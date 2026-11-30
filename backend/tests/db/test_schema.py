@@ -284,8 +284,8 @@ def test_the_failure_counter_cannot_go_negative(conn: Connection):
 
 def test_a_session_is_stored_by_the_hash_of_its_id(conn: Connection):
     insert = text(
-        "INSERT INTO sessions (id_hash, csrf_hash, created_at, last_seen_at)"
-        " VALUES (:id, 'c', '2026-11-30T10:00:00+00:00', '2026-11-30T10:00:00+00:00')"
+        "INSERT INTO sessions (id_hash, created_at, last_seen_at)"
+        " VALUES (:id, '2026-11-30T10:00:00+00:00', '2026-11-30T10:00:00+00:00')"
     )
     conn.execute(insert, {"id": "h1"})
     with pytest.raises(IntegrityError):

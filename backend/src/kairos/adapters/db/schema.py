@@ -222,7 +222,6 @@ sessions = Table(
     "sessions",
     metadata,
     Column("id_hash", Text, primary_key=True),
-    Column("csrf_hash", Text, nullable=False),
     Column("created_at", Text, nullable=False),
     Column("last_seen_at", Text, nullable=False),
 )

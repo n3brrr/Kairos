@@ -48,10 +48,9 @@ def login(body: LoginRequest, request: Request, response: Response) -> SessionRe
 
 @router.get("", operation_id="get_session")
 def get_session(request: Request) -> SessionResponse:
-    """A fresh CSRF token for the page after a reload; the previous one stops working."""
-    auth: AuthService = request.app.state.auth
+    """The session's CSRF token, so a page can recover it after a reload. It never changes."""
     session: Session = request.state.session
-    return SessionResponse(csrf_token=auth.rotate_csrf(session), expires_at=session.expires_at)
+    return SessionResponse(csrf_token=session.csrf_token, expires_at=session.expires_at)
 
 
 @router.delete("", operation_id="logout", status_code=204)

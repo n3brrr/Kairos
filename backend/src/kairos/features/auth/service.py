@@ -9,7 +9,7 @@ import hashlib
 import hmac
 import secrets
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal
 
@@ -47,8 +47,8 @@ class Done:
 class LoggedIn:
     """The raw tokens go to the browser once; only their hashes are stored."""
 
-    session_token: str
-    csrf_token: str
+    session_token: str = field(repr=False)
+    csrf_token: str = field(repr=False)
     expires_at: datetime
 
 
@@ -61,7 +61,7 @@ class LoginRefused:
 @dataclass(frozen=True)
 class Session:
     id_hash: str
-    csrf_hash: str
+    csrf_token: str = field(repr=False)
     created_at: datetime
     last_seen_at: datetime
 
@@ -72,6 +72,15 @@ class Session:
 
 def _digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _csrf_for(session_token: str) -> str:
+    """The CSRF token of a session: derived from its id, so it is stable and stores nothing.
+
+    A page that reloads, or a second tab, gets the same token. Whoever can read the cookie value
+    already holds the session, and the cookie is `HttpOnly`.
+    """
+    return hashlib.sha256(b"kairos-csrf:" + session_token.encode()).hexdigest()
 
 
 def default_token() -> str:
@@ -163,11 +172,11 @@ class AuthService:
             if self._hasher.needs_rehash(current.password_hash):
                 uow.auth.replace_hash(self._hasher.hash(password))
             uow.auth.delete_dead_sessions(now)
-            session_token, csrf_token = self._token(), self._token()
-            uow.auth.add_session(_digest(session_token), _digest(csrf_token), now)
+            session_token = self._token()
+            uow.auth.add_session(_digest(session_token), now)
             event = Event(EventType.OWNER_LOGGED_IN, OWNER_ID, OWNER_ACTOR, {})
             append_events(uow.conn, [event], now, self._new_id)
-            return LoggedIn(session_token, csrf_token, now + ABSOLUTE_LIMIT)
+            return LoggedIn(session_token, _csrf_for(session_token), now + ABSOLUTE_LIMIT)
 
     # --- sessions -------------------------------------------------------------------------
 
@@ -190,17 +199,10 @@ class AuthService:
             with UnitOfWork(self._engine) as uow:
                 uow.auth.touch_session(id_hash, now)
             last_seen = now
-        return Session(id_hash, row.csrf_hash, row.created_at, last_seen)
+        return Session(id_hash, _csrf_for(session_token), row.created_at, last_seen)
 
     def csrf_ok(self, session: Session, csrf_token: str) -> bool:
-        return hmac.compare_digest(_digest(csrf_token), session.csrf_hash)
-
-    def rotate_csrf(self, session: Session) -> str:
-        """Replace the session's CSRF token; the old one stops working."""
-        csrf_token = self._token()
-        with UnitOfWork(self._engine) as uow:
-            uow.auth.set_csrf_hash(session.id_hash, _digest(csrf_token))
-        return csrf_token
+        return hmac.compare_digest(csrf_token, session.csrf_token)
 
     def logout(self, session: Session) -> None:
         now = self._clock()

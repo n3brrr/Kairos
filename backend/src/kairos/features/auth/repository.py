@@ -22,7 +22,6 @@ class OwnerRow:
 @dataclass(frozen=True)
 class SessionRow:
     id_hash: str
-    csrf_hash: str
     created_at: datetime
     last_seen_at: datetime
 
@@ -92,11 +91,10 @@ class AuthRepository:
 
     # --- sessions -------------------------------------------------------------------------
 
-    def add_session(self, id_hash: str, csrf_hash: str, at: datetime) -> None:
+    def add_session(self, id_hash: str, at: datetime) -> None:
         self._conn.execute(
             insert(sessions).values(
                 id_hash=id_hash,
-                csrf_hash=csrf_hash,
                 created_at=at.isoformat(),
                 last_seen_at=at.isoformat(),
             )
@@ -112,7 +110,6 @@ class AuthRepository:
             return None
         return SessionRow(
             id_hash=row["id_hash"],
-            csrf_hash=row["csrf_hash"],
             created_at=datetime.fromisoformat(row["created_at"]),
             last_seen_at=datetime.fromisoformat(row["last_seen_at"]),
         )
@@ -122,11 +119,6 @@ class AuthRepository:
             update(sessions)
             .where(sessions.c.id_hash == id_hash)
             .values(last_seen_at=at.isoformat())
-        )
-
-    def set_csrf_hash(self, id_hash: str, csrf_hash: str) -> None:
-        self._conn.execute(
-            update(sessions).where(sessions.c.id_hash == id_hash).values(csrf_hash=csrf_hash)
         )
 
     def delete_session(self, id_hash: str) -> bool:

@@ -193,20 +193,65 @@ def test_the_lock_writes_one_event_and_survives_a_restart(
     assert isinstance(restarted.login(PASSWORD), LoginRefused)
 
 
-def test_two_failures_at_the_same_moment_both_count(owned: AuthService, migrated_engine: Engine):
+class _BarrierHasher(PasswordHasher):
+    """Makes two logins overlap: each waits for the other after reading and before writing."""
+
+    def __init__(self, barrier: threading.Barrier) -> None:
+        super().__init__(time_cost=1, memory_cost=8, parallelism=1)
+        self._barrier = barrier
+
+    def verify(self, stored: str, password: str) -> bool:
+        self._barrier.wait(timeout=10)
+        return super().verify(stored, password)
+
+
+def test_two_failures_that_overlap_are_both_counted(
+    owned: AuthService, migrated_engine: Engine, clock: FakeClock
+):
     barrier = threading.Barrier(2)
-
-    def attempt() -> None:
-        barrier.wait()
-        owned.login(WRONG)
-
-    threads = [threading.Thread(target=attempt) for _ in range(2)]
+    ids = count(100)
+    racing = AuthService(
+        migrated_engine, clock, lambda: f"race-{next(ids)}", _BarrierHasher(barrier)
+    )
+    threads = [threading.Thread(target=lambda: racing.login(WRONG)) for _ in range(2)]
     for thread in threads:
         thread.start()
     for thread in threads:
-        thread.join()
+        thread.join(timeout=20)
     with migrated_engine.connect() as conn:
         assert conn.execute(text("SELECT failed_attempts FROM owner")).scalar_one() == 2
+
+
+class _LocksWhileVerifying(PasswordHasher):
+    """Between the first read and the write, five other attempts lock the account."""
+
+    def __init__(self, other: AuthService) -> None:
+        super().__init__(time_cost=1, memory_cost=8, parallelism=1)
+        self._other = other
+        self.armed = False
+
+    def verify(self, stored: str, password: str) -> bool:
+        if self.armed:
+            self.armed = False
+            for _ in range(5):
+                self._other.login(WRONG)
+        return super().verify(stored, password)
+
+
+def test_a_correct_password_that_arrives_just_as_the_account_locks_is_refused(
+    owned: AuthService,
+    migrated_engine: Engine,
+    clock: FakeClock,
+    make_service: Callable[[Engine], AuthService],
+):
+    sneaky = _LocksWhileVerifying(owned)
+    ids = count(200)
+    racing = AuthService(migrated_engine, clock, lambda: f"late-{next(ids)}", sneaky)
+    sneaky.armed = True
+    result = racing.login(PASSWORD)
+    assert isinstance(result, LoginRefused) and result.kind == "locked"
+    assert _snapshot(migrated_engine)["sessions"] == []
+    assert EventType.OWNER_LOGGED_IN not in _types(migrated_engine)
 
 
 # --- sessions (Review Focus 3) ------------------------------------------------------------
@@ -287,18 +332,32 @@ def test_setting_a_password_clears_a_lock(owned: AuthService):
 # --- csrf ---------------------------------------------------------------------------------
 
 
-def test_the_csrf_token_matches_only_its_session_and_rotates(owned: AuthService):
+def test_the_csrf_token_belongs_to_its_session_and_is_stable(owned: AuthService):
     one, two = _login(owned), _login(owned)
     session_one = owned.authenticate(one.session_token)
     assert session_one is not None
     assert owned.csrf_ok(session_one, one.csrf_token)
     assert not owned.csrf_ok(session_one, two.csrf_token)
     assert not owned.csrf_ok(session_one, "")
-    fresh = owned.rotate_csrf(session_one)
-    again = owned.authenticate(one.session_token)
-    assert again is not None
-    assert owned.csrf_ok(again, fresh)
-    assert not owned.csrf_ok(again, one.csrf_token)  # the old one stopped working
+    again = owned.authenticate(one.session_token)  # a reload, or a second tab
+    assert again is not None and again.csrf_token == one.csrf_token
+    assert owned.csrf_ok(again, one.csrf_token)
+
+
+def test_the_csrf_token_is_not_the_session_token_nor_stored(
+    owned: AuthService, migrated_engine: Engine
+):
+    logged = _login(owned)
+    assert logged.csrf_token != logged.session_token
+    assert logged.csrf_token not in repr(_snapshot(migrated_engine))
+
+
+def test_a_session_does_not_print_its_tokens(owned: AuthService):
+    logged = _login(owned)
+    session = owned.authenticate(logged.session_token)
+    assert session is not None
+    for shown in (repr(logged), repr(session)):
+        assert logged.session_token not in shown and logged.csrf_token not in shown
 
 
 def test_the_chain_stays_valid_through_all_of_it(owned: AuthService, migrated_engine: Engine):

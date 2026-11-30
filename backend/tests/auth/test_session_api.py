@@ -94,19 +94,13 @@ def test_a_cookie_sent_with_the_login_is_ignored_and_a_fresh_one_is_issued(api: 
     assert "attacker-chosen-value" not in response.headers["set-cookie"]
 
 
-def test_get_session_gives_a_fresh_csrf_token_and_retires_the_old_one(
-    api: TestClient,
-):
+def test_get_session_gives_the_same_csrf_token_so_two_tabs_do_not_fight(api: TestClient):
     first = _login(api).json()["csrf_token"]
-    fresh = api.get("/api/session")
-    assert fresh.status_code == 200
-    new = fresh.json()["csrf_token"]
-    assert new != first
-    stale = api.delete("/api/session", headers={**JSON_ORIGIN, "X-CSRF-Token": first})
-    assert stale.status_code == 403
-    assert (
-        api.delete("/api/session", headers={**JSON_ORIGIN, "X-CSRF-Token": new}).status_code == 204
-    )
+    for _ in range(2):  # a reload in this tab, and another tab asking too
+        again = api.get("/api/session")
+        assert again.status_code == 200 and again.json()["csrf_token"] == first
+    token_headers = {**JSON_ORIGIN, "X-CSRF-Token": first}
+    assert api.delete("/api/session", headers=token_headers).status_code == 204
 
 
 def test_without_a_session_get_session_is_401_and_a_bad_cookie_is_cleared(api: TestClient):
