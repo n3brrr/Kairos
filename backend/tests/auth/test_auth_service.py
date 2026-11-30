@@ -386,3 +386,28 @@ def test_a_hash_made_with_older_parameters_is_replaced_at_the_next_login(
     after = stored()
     assert after != before and "t=2" in after
     assert isinstance(stronger.login(PASSWORD), LoggedIn)
+
+
+def test_a_login_sweeps_the_sessions_that_have_died(
+    owned: AuthService, clock: FakeClock, migrated_engine: Engine
+):
+    _login(owned)
+    clock.advance(days=8)  # the first session is dead but nobody used it, so nothing removed it
+    assert len(_snapshot(migrated_engine)["sessions"]) == 1
+    _login(owned)
+    assert len(_snapshot(migrated_engine)["sessions"]) == 1  # only the new one is left
+
+
+def test_the_first_attempt_with_no_owner_does_no_extra_hashing(
+    service: AuthService, cheap_hasher: PasswordHasher, monkeypatch: pytest.MonkeyPatch
+):
+    hashed: list[str] = []
+    real_hash = cheap_hasher.hash
+
+    def spy(password: str) -> str:
+        hashed.append(password)
+        return real_hash(password)
+
+    monkeypatch.setattr(cheap_hasher, "hash", spy)
+    service.login(PASSWORD)
+    assert hashed == []  # the dummy hash was made when the hasher was built

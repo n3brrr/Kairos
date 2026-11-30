@@ -163,3 +163,21 @@ def test_the_check_notices_a_raw_route_and_a_mount(app: FastAPI):
     app.add_route("/api/raw", lambda _request: PlainTextResponse("x"))
     app.mount("/api/sub", Starlette())
     assert _unguardable(app) == ["/api/raw", "/api/sub"]
+
+
+def test_put_and_patch_and_delete_need_csrf_too(api: TestClient, app: FastAPI):
+    @app.put("/api/zzz-put")
+    def put() -> dict[str, str]:
+        return {"ok": "yes"}
+
+    @app.patch("/api/zzz-patch")
+    def patch() -> dict[str, str]:
+        return {"ok": "yes"}
+
+    token = _login(api)
+    for method, path in (("PUT", "/api/zzz-put"), ("PATCH", "/api/zzz-patch")):
+        assert api.request(method, path, headers={"Origin": ORIGIN}).status_code == 403
+        wrong = api.request(method, path, headers={"Origin": ORIGIN, "X-CSRF-Token": "no"})
+        assert wrong.status_code == 403
+        right = api.request(method, path, headers={"Origin": ORIGIN, "X-CSRF-Token": token})
+        assert right.status_code == 200

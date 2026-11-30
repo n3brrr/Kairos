@@ -111,3 +111,25 @@ def test_the_command_is_required():
     with pytest.raises(SystemExit) as stop:
         main([])
     assert stop.value.code == 2
+
+
+def test_the_command_says_where_the_account_was_written(
+    data_dir: Path, hasher: PasswordHasher, capsys: pytest.CaptureFixture[str]
+):
+    assert _run("create", data_dir, hasher, PASSWORD, PASSWORD) == 0
+    assert str(data_dir / "kairos.db") in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("error", [EOFError, KeyboardInterrupt])
+def test_a_closed_prompt_or_ctrl_c_is_a_clean_refusal(
+    data_dir: Path,
+    hasher: PasswordHasher,
+    capsys: pytest.CaptureFixture[str],
+    error: type[BaseException],
+):
+    def interrupted(_prompt: str) -> str:
+        raise error
+
+    code = main(["create", "--data-dir", str(data_dir)], prompt=interrupted, hasher=hasher)
+    assert code == 1
+    assert "Traceback" not in capsys.readouterr().err

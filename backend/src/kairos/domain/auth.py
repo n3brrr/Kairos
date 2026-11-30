@@ -13,6 +13,7 @@ from kairos.domain.model import is_blank
 LOCK_AFTER = 5
 """Failed logins in a row before the account locks."""
 MIN_PASSWORD_LENGTH = 12
+MAX_PASSWORD_LENGTH = 1024
 IDLE_LIMIT = timedelta(hours=12)
 ABSOLUTE_LIMIT = timedelta(days=7)
 MAX_LOCK = timedelta(minutes=15)
@@ -52,9 +53,10 @@ def should_touch(now: datetime, last_seen_at: datetime) -> bool:
 
 
 def check_new_password(password: str) -> Rejected | None:
-    if is_blank(password) or len(password) < MIN_PASSWORD_LENGTH:
+    if is_blank(password) or not MIN_PASSWORD_LENGTH <= len(password) <= MAX_PASSWORD_LENGTH:
         return Rejected(
             RejectionCode.WEAK_PASSWORD,
-            f"A password needs at least {MIN_PASSWORD_LENGTH} characters.",
+            f"A password needs at least {MIN_PASSWORD_LENGTH} characters, at most "
+            f"{MAX_PASSWORD_LENGTH}.",
         )
     return None

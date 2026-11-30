@@ -63,7 +63,11 @@ def main(
         if args.command == "set-password" and not exists:
             print("There is no owner yet. Run create first.", file=sys.stderr)
             return 1
-        password = _ask_twice(prompt)
+        try:
+            password = _ask_twice(prompt)
+        except (EOFError, KeyboardInterrupt):
+            print("Cancelled.", file=sys.stderr)
+            return 1
         if password is None:
             return 1
         result = (
@@ -74,7 +78,8 @@ def main(
         if isinstance(result, Rejected):
             print(result.message, file=sys.stderr)
             return 1
-        print("Owner created." if args.command == "create" else "Password changed. Sessions ended.")
+        done = "Owner created" if args.command == "create" else "Password changed, sessions ended"
+        print(f"{done} ({settings.database_path}).")
         return 0
     finally:
         engine.dispose()

@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -68,6 +69,7 @@ def create_app(
     app.state.settings = settings
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
     app.add_exception_handler(ApiError, _api_error)
+    app.add_exception_handler(RequestValidationError, _invalid_request)
 
     @app.middleware("http")
     async def no_store(
@@ -98,6 +100,16 @@ def _api_error(_request: Request, exc: Exception) -> JSONResponse:
     if exc.clear_cookie:
         response.delete_cookie(COOKIE_NAME, path="/")
     return response
+
+
+def _invalid_request(_request: Request, exc: Exception) -> JSONResponse:
+    """A 422 that names the bad fields but never repeats what was sent (it may be a password)."""
+    assert isinstance(exc, RequestValidationError)
+    errors = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+    return JSONResponse(
+        {"code": "invalid_request", "message": "The request is not valid.", "errors": errors},
+        status_code=422,
+    )
 
 
 def _serve_spa(app: FastAPI, static_dir: Path) -> None:

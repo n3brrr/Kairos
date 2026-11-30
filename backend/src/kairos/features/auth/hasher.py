@@ -29,7 +29,8 @@ class PasswordHasher:
             memory_cost=memory_cost if memory_cost is not None else DEFAULT_MEMORY_COST,
             parallelism=parallelism if parallelism is not None else DEFAULT_PARALLELISM,
         )
-        self._dummy: str | None = None
+        # Made now so that the first attempt with no owner costs the same as any other.
+        self._dummy = self._argon2.hash(secrets.token_urlsafe(16))
 
     def hash(self, password: str) -> str:
         return self._argon2.hash(password)
@@ -49,6 +50,4 @@ class PasswordHasher:
 
     def dummy_verify(self) -> None:
         """Do the work of one verification, so "no owner" costs as much as "wrong password"."""
-        if self._dummy is None:
-            self._dummy = self._argon2.hash(secrets.token_urlsafe(16))
         self._matches(self._dummy, secrets.token_urlsafe(16))

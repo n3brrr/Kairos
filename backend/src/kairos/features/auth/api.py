@@ -5,7 +5,7 @@ from datetime import datetime
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel, Field
 
-from kairos.domain.auth import ABSOLUTE_LIMIT
+from kairos.domain.auth import ABSOLUTE_LIMIT, MAX_PASSWORD_LENGTH
 from kairos.features.auth.guard import COOKIE_NAME, ApiError
 from kairos.features.auth.service import AuthService, LoggedIn, Session
 
@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/session", tags=["session"])
 
 
 class LoginRequest(BaseModel):
-    password: str = Field(min_length=1, max_length=1024)
+    password: str = Field(min_length=1, max_length=MAX_PASSWORD_LENGTH, repr=False)
 
 
 class SessionResponse(BaseModel):

@@ -9,6 +9,7 @@ from kairos.domain.auth import (
     IDLE_LIMIT,
     LOCK_AFTER,
     MAX_LOCK,
+    MAX_PASSWORD_LENGTH,
     MIN_PASSWORD_LENGTH,
     after_failure,
     check_new_password,
@@ -24,7 +25,7 @@ MINUTE = timedelta(minutes=1)
 
 
 def test_the_constants_are_the_designed_ones():
-    assert (LOCK_AFTER, MIN_PASSWORD_LENGTH) == (5, 12)
+    assert (LOCK_AFTER, MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH) == (5, 12, 1024)
     assert (
         timedelta(hours=12),
         timedelta(days=7),
@@ -95,7 +96,7 @@ def test_a_weak_password_is_refused(password: str):
 
 
 @pytest.mark.parametrize(
-    "password", ["a" * 12, "correct horse battery", "ñandú-ñandú-1", "x" * 500]
+    "password", ["a" * 12, "correct horse battery", "ñandú-ñandú-1", "x" * 500, "y" * 1024]
 )
 def test_a_long_enough_password_is_accepted(password: str):
     assert check_new_password(password) is None

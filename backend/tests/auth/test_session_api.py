@@ -156,3 +156,31 @@ def test_the_interactive_docs_are_off_and_the_schema_is_private(api: TestClient)
 def test_the_login_body_is_validated(api: TestClient):
     assert api.post("/api/session", json={}, headers=JSON_ORIGIN).status_code == 422
     assert api.post("/api/session", json={"password": ""}, headers=JSON_ORIGIN).status_code == 422
+
+
+def test_a_password_in_a_bad_request_is_never_echoed_back(api: TestClient):
+    too_long = "p" * 2000
+    for body in ({"password": too_long}, {"password": 12345678901234}, {"password": ["x" * 20]}):
+        response = api.post("/api/session", json=body, headers=JSON_ORIGIN)
+        assert response.status_code == 422
+        assert response.json()["code"] == "invalid_request"
+        raw = response.text
+        assert too_long not in raw and "12345678901234" not in raw and "x" * 20 not in raw
+        assert "input" not in response.json()["errors"][0]
+
+
+def test_the_login_model_does_not_print_the_password():
+    from kairos.features.auth.api import LoginRequest
+
+    assert "hunter2-hunter2" not in repr(LoginRequest(password="hunter2-hunter2"))
+
+
+def test_the_cookie_lives_exactly_as_long_as_the_absolute_session_limit(api: TestClient):
+    assert "max-age=604800" in _login(api).headers["set-cookie"].lower()
+
+
+def test_logout_clears_the_cookie(api: TestClient):
+    token = _login(api).json()["csrf_token"]
+    response = api.delete("/api/session", headers={**JSON_ORIGIN, "X-CSRF-Token": token})
+    cookie = response.headers["set-cookie"].lower()
+    assert f"{COOKIE}=" in cookie and "max-age=0" in cookie

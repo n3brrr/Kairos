@@ -148,6 +148,12 @@ class AuthService:
         if (wait := retry_after(now, owner.locked_until)) is not None:
             return LoginRefused("locked", wait)  # a locked account is never even checked
         correct = self._hasher.verify(owner.password_hash, password)
+        # Rehashing is slow: do it before the write lock is taken, not while holding it.
+        upgraded = (
+            self._hasher.hash(password)
+            if correct and self._hasher.needs_rehash(owner.password_hash)
+            else None
+        )
         with UnitOfWork(self._engine) as uow:
             current = uow.auth.get_owner()  # re-read under the write lock: a race may have locked
             if current is None:
@@ -169,8 +175,8 @@ class AuthService:
                     append_events(uow.conn, [lock], now, self._new_id)
                 return LoginRefused("invalid", None)
             uow.auth.reset_failures()
-            if self._hasher.needs_rehash(current.password_hash):
-                uow.auth.replace_hash(self._hasher.hash(password))
+            if upgraded is not None:
+                uow.auth.replace_hash(upgraded)
             uow.auth.delete_dead_sessions(now)
             session_token = self._token()
             uow.auth.add_session(_digest(session_token), now)
