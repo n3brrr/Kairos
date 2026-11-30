@@ -13,12 +13,14 @@ def test_spa_fallback_serves_index_for_deep_links(
     assert r.status_code == 200 and "kairos" in r.text
 
 
-def test_unknown_api_path_is_a_json_404(
+def test_an_anonymous_unknown_api_path_is_a_json_401_never_the_spa(
     make_client: Callable[[Path | None], TestClient], tmp_path: Path
 ) -> None:
     (tmp_path / "index.html").write_text("<html>kairos</html>")
-    r = make_client(tmp_path).get("/api/nope")
-    assert r.status_code == 404 and r.headers["content-type"].startswith("application/json")
+    with make_client(tmp_path) as client:  # run the lifespan: the guard needs the auth service
+        r = client.get("/api/nope")
+    assert r.status_code == 401 and r.headers["content-type"].startswith("application/json")
+    assert "kairos" not in r.text
 
 
 def test_app_starts_without_a_static_dir(client: TestClient) -> None:
@@ -76,12 +78,23 @@ def test_assets_are_served_and_a_missing_asset_is_a_404_not_the_index(
     assert client.get("/assets/missing.js").status_code == 404
 
 
-@pytest.mark.parametrize("path", ["/api", "/api/", "/api/tasks/1", "/mcp", "/mcp/", "/mcp/sse"])
+@pytest.mark.parametrize(
+    ("path", "status"),
+    [
+        ("/api", 401),  # default deny answers an anonymous caller before the 404
+        ("/api/", 401),
+        ("/api/tasks/1", 401),
+        ("/mcp", 404),
+        ("/mcp/", 404),
+        ("/mcp/sse", 404),
+    ],
+)
 def test_the_catch_all_never_shadows_api_or_mcp(
-    make_client: Callable[[Path | None], TestClient], static_dir: Path, path: str
+    make_client: Callable[[Path | None], TestClient], static_dir: Path, path: str, status: int
 ) -> None:
-    r = make_client(static_dir).get(path)
-    assert r.status_code == 404 and "kairos" not in r.text
+    with make_client(static_dir) as client:
+        r = client.get(path)
+    assert r.status_code == status and "kairos" not in r.text
 
 
 def test_paths_outside_the_static_dir_are_never_served(

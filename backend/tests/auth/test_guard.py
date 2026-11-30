@@ -2,9 +2,11 @@
 
 import re
 
-from fastapi import FastAPI
-from fastapi.routing import APIRoute
+from fastapi import APIRouter, FastAPI
+from fastapi.routing import APIRoute, RouteContext, iter_route_contexts
 from fastapi.testclient import TestClient
+from starlette.applications import Starlette
+from starlette.responses import PlainTextResponse
 
 from kairos.features.auth.guard import PUBLIC_ROUTES
 
@@ -35,20 +37,19 @@ def _add_throwaway_routes(app: FastAPI) -> list[str]:
     return writes
 
 
-def _api_routes(app: FastAPI) -> set[tuple[str, str]]:
-    """Every (method, path template) under `/api`: the schema's paths, plus routes it hides.
+def _contexts(app: FastAPI) -> list[RouteContext]:
+    """Every route under `/api` with its full path, however it was included (prefixes, nesting,
+    hidden from the schema, raw Starlette routes and mounts)."""
+    return [c for c in iter_route_contexts(app.routes) if (c.path or "").startswith("/api")]
 
-    FastAPI keeps included routers lazy, so the schema is the way to list their routes; routes
-    declared with `include_in_schema=False` are found among the app's own routes.
-    """
-    app.openapi_schema = None  # routes were added after the schema was first built
-    found = {
-        (method.upper(), path) for path, item in app.openapi()["paths"].items() for method in item
-    }
-    for route in app.routes:
-        if isinstance(route, APIRoute):
-            found |= {(method, route.path) for method in route.methods or ()}
-    return {(method, path) for method, path in found if path.startswith("/api")}
+
+def _unguardable(app: FastAPI) -> list[str]:
+    """Routes under `/api` that FastAPI's dependencies never reach: raw routes and mounts."""
+    return sorted(c.path or "" for c in _contexts(app) if not isinstance(c.route, APIRoute))
+
+
+def _api_routes(app: FastAPI) -> set[tuple[str, str]]:
+    return {(m, c.path or "") for c in _contexts(app) for m in (c.methods or ()) if m != "HEAD"}
 
 
 def test_every_route_outside_the_allow_list_refuses_an_anonymous_caller(
@@ -117,3 +118,48 @@ def test_every_api_response_is_marked_no_store(api: TestClient):
     assert api.get("/api/health").headers["cache-control"] == "no-store"
     assert api.get("/api/session").headers["cache-control"] == "no-store"  # also the 401
     assert api.get("/api/nothing-here").headers["cache-control"] == "no-store"
+
+
+# --- routes the plain `@app.get` walk would miss (the review of PR A) ---------------------------
+
+
+def _router(prefix: str = "", *, hidden: bool = False) -> APIRouter:
+    router = APIRouter(prefix=prefix)
+
+    @router.get("/inner-read", include_in_schema=not hidden)
+    def read() -> dict[str, str]:
+        return {"secret": "data"}
+
+    return router
+
+
+def test_a_router_included_with_a_prefix_is_private(api: TestClient, app: FastAPI):
+    app.include_router(_router(), prefix="/api")
+    assert api.get("/api/inner-read").status_code == 401
+    _login(api)
+    assert api.get("/api/inner-read").status_code == 200
+
+
+def test_a_nested_router_is_private(api: TestClient, app: FastAPI):
+    outer = APIRouter(prefix="/api")
+    outer.include_router(_router("/projects"))
+    app.include_router(outer)
+    assert api.get("/api/projects/inner-read").status_code == 401
+
+
+def test_a_hidden_route_in_a_prefixed_router_is_private_and_the_walk_lists_it(
+    api: TestClient, app: FastAPI
+):
+    app.include_router(_router(hidden=True), prefix="/api")
+    assert ("GET", "/api/inner-read") in _api_routes(app)
+    assert api.get("/api/inner-read").status_code == 401
+
+
+def test_no_route_under_api_escapes_the_dependency(app: FastAPI):
+    assert _unguardable(app) == []
+
+
+def test_the_check_notices_a_raw_route_and_a_mount(app: FastAPI):
+    app.add_route("/api/raw", lambda _request: PlainTextResponse("x"))
+    app.mount("/api/sub", Starlette())
+    assert _unguardable(app) == ["/api/raw", "/api/sub"]

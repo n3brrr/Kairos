@@ -1,8 +1,10 @@
 """Default deny for `/api`: a route is private unless it is on the explicit allow-list.
 
 `guard` is installed once as an app-wide dependency, so a route added later without a thought for
-authentication is protected anyway. Unsafe methods also need an allowed `Origin` and the session's
-CSRF token (slice 3 design §5.4, §5.5).
+authentication is protected anyway. FastAPI dependencies reach only `APIRoute`s: a raw Starlette
+route or a mount under `/api` would escape, and `tests/auth/test_guard.py` fails if one exists.
+Unsafe methods also need an allowed `Origin` and the session's CSRF token (slice 3 design §5.4,
+§5.5).
 """
 
 from collections.abc import Mapping
@@ -48,8 +50,9 @@ def _check_origin(request: Request) -> None:
 
 def guard(request: Request) -> None:
     """Authenticate `/api` requests; the SPA and the allow-listed routes pass untouched."""
-    route = request.scope.get("route")
-    path: str = getattr(route, "path", request.url.path)
+    # The path that was actually requested, never `scope["route"].path`: for a router included
+    # with a prefix that is the route's own path without the prefix, and it would pass as public.
+    path: str = request.scope["path"]
     if not path.startswith("/api"):
         return
     key = (request.method, path)
