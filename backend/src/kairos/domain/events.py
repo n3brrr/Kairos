@@ -26,6 +26,11 @@ class EventType(StrEnum):
     PROJECT_PROPOSED = "project_proposed"
     PROJECT_PROPOSAL_RESOLVED = "project_proposal_resolved"
     PROJECT_STATUS_CHANGED = "project_status_changed"
+    OWNER_CREATED = "owner_created"
+    OWNER_PASSWORD_CHANGED = "owner_password_changed"
+    OWNER_LOGGED_IN = "owner_logged_in"
+    OWNER_LOGGED_OUT = "owner_logged_out"
+    LOGIN_LOCKED = "login_locked"
 
 
 @dataclass(frozen=True)

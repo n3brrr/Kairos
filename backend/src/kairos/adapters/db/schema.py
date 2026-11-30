@@ -202,6 +202,31 @@ Index(
     sqlite_where=text("state = 'pending'"),
 )
 
+# The one owner account and its browser sessions (design §9). Only hashes are stored: the password
+# hash, and the SHA-256 of each session id and CSRF token. The absolute session limit is derived
+# from `created_at`, so there is no expiry column to drift out of step.
+owner = Table(
+    "owner",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("password_hash", Text, nullable=False),
+    Column("created_at", Text, nullable=False),
+    Column("password_changed_at", Text, nullable=False),
+    Column("failed_attempts", Integer, nullable=False, server_default="0"),
+    Column("locked_until", Text),
+    CheckConstraint("id = 'owner'", name="ck_owner_single"),
+    CheckConstraint("failed_attempts >= 0", name="ck_owner_failed_attempts"),
+)
+
+sessions = Table(
+    "sessions",
+    metadata,
+    Column("id_hash", Text, primary_key=True),
+    Column("csrf_hash", Text, nullable=False),
+    Column("created_at", Text, nullable=False),
+    Column("last_seen_at", Text, nullable=False),
+)
+
 # The append-only, hash-chained history (ADR-0006). Triggers forbid UPDATE and DELETE and check
 # the chain on insert; they are created by the migration.
 events = Table(

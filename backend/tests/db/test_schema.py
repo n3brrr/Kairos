@@ -253,3 +253,41 @@ def test_a_proposal_must_match_its_kind(conn: Connection, bad: dict[str, str | N
     with pytest.raises(IntegrityError):
         _proposal(conn, **bad)  # type: ignore[arg-type]
     conn.rollback()
+
+
+def _owner(conn: Connection, owner_id: str = "owner", failed: int = 0) -> None:
+    conn.execute(
+        text(
+            "INSERT INTO owner (id, password_hash, created_at, password_changed_at,"
+            " failed_attempts) VALUES (:id, 'hash', '2026-11-30T10:00:00+00:00',"
+            " '2026-11-30T10:00:00+00:00', :failed)"
+        ),
+        {"id": owner_id, "failed": failed},
+    )
+
+
+def test_there_is_at_most_one_owner_and_it_is_called_owner(conn: Connection):
+    _owner(conn)
+    with pytest.raises(IntegrityError):
+        _owner(conn)
+    conn.rollback()
+    with pytest.raises(IntegrityError):
+        _owner(conn, owner_id="someone")
+    conn.rollback()
+
+
+def test_the_failure_counter_cannot_go_negative(conn: Connection):
+    with pytest.raises(IntegrityError):
+        _owner(conn, failed=-1)
+    conn.rollback()
+
+
+def test_a_session_is_stored_by_the_hash_of_its_id(conn: Connection):
+    insert = text(
+        "INSERT INTO sessions (id_hash, csrf_hash, created_at, last_seen_at)"
+        " VALUES (:id, 'c', '2026-11-30T10:00:00+00:00', '2026-11-30T10:00:00+00:00')"
+    )
+    conn.execute(insert, {"id": "h1"})
+    with pytest.raises(IntegrityError):
+        conn.execute(insert, {"id": "h1"})
+    conn.rollback()
