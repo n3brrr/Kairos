@@ -167,3 +167,14 @@
 - [ ] **Step 1: Regenerate** `uv run --project backend python tools/gen_api_types.py` from the repo root; commit only the generated file. **Step 2: Run** `python tools/check.py`. Expected: `check: OK` (the drift check included).
 - [ ] **Step 3: Verify in Docker** as in Task 6: log in, `GET /api/tasks` with the cookie, `POST /api/tasks` with and without the CSRF header (`200` and `403`), `docker compose exec kairos python -m kairos.features.history` prints `OK`.
 - [ ] **Step 4: Independent review** of the whole branch; fix Critical and Important test-first. **Step 5:** rewrite `docs/STATUS.md` (slice 3 done; slice 4 first task is the subagent-identity spike of the design §7), push, open PR B. The owner merges.
+
+---
+
+## Amendments made while building PR A (2026-11-30, after its independent review)
+
+- **Task 1:** `sessions` has no `csrf_hash` and no `expires_at`: the CSRF token is derived from the session id (`sha256("kairos-csrf:" + session_token)`), so it is stable and nothing is stored. `GET /api/session` returns the same token every time and is a plain read; `AuthService.rotate_csrf` does not exist.
+- **Task 2:** a maximum password length of 1024 (`MAX_PASSWORD_LENGTH`) joins the minimum of 12.
+- **Task 3:** `AuthService.login` rehashes before taking the write lock; the dummy hash is made when the hasher is built; `Session.csrf_token` replaces `csrf_hash`; `owner_exists()` was added for the local command. Two race tests use a barrier and a locking hasher so they fail when the counter or the lock is not re-read inside the transaction.
+- **Task 4:** the data folder is chosen with `--data-dir`; the command prints the database path and refuses cleanly on EOF or Ctrl-C.
+- **Task 5:** the guard reads `scope["path"]` (the requested path), not the route's own path, because a router included with a prefix would otherwise pass as public. The schema is served at `/api/openapi.json`. A 422 uses a handler that drops `input`. `GET /api/session` is a plain read. For PR B: every router must be included with `app.include_router`; a raw route or a mount under `/api` fails `test_no_route_under_api_escapes_the_dependency`.
+- **Task 6:** `CLAUDE.md` documents the command, that `set-password` clears a lock, and `KAIROS_ALLOWED_ORIGINS` for `pnpm dev`; the API types are regenerated in PR A, because the session routes change the schema.
