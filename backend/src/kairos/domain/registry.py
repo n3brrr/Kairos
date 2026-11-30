@@ -50,6 +50,16 @@ def is_plain_orchestrator(actor: Actor) -> bool:
     return actor.kind is ActorKind.ORCHESTRATOR and actor.via is None
 
 
+def holds_orchestrator_profile(actor: Actor, registrar: AgentProfile | None) -> bool:
+    """Whether `registrar` is the stored `ORCHESTRATOR` profile of this orchestrator session."""
+    return (
+        is_plain_orchestrator(actor)
+        and registrar is not None
+        and registrar.kind is ActorKind.ORCHESTRATOR
+        and registrar.id == actor.id
+    )
+
+
 def _owner_only(actor: Actor) -> Rejected | None:
     if actor.kind is not ActorKind.OWNER:
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner registers this.")
@@ -72,10 +82,19 @@ def decide_create_project(
 
 
 def decide_create_epic(
-    actor: Actor, epic: Epic, project_exists: bool, id_taken: bool = False
+    actor: Actor,
+    epic: Epic,
+    project_exists: bool,
+    id_taken: bool = False,
+    registrar: AgentProfile | None = None,
 ) -> RegistryDecision[Epic]:
-    if actor.kind is not ActorKind.OWNER and not is_plain_orchestrator(actor):
-        return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator.")
+    """The owner creates epics anywhere; the orchestrator only in the projects it holds."""
+    if actor.kind is not ActorKind.OWNER:
+        if not holds_orchestrator_profile(actor, registrar):
+            return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator.")
+        assert registrar is not None
+        if epic.project_id not in registrar.allowed_project_ids:
+            return Rejected(RejectionCode.OUT_OF_SCOPE, "That project is outside your scope.")
     if is_blank(epic.id) or is_blank(epic.title):
         return Rejected(RejectionCode.EMPTY_TEXT, "An epic needs an id and a title.")
     if not project_exists:
@@ -102,12 +121,7 @@ def decide_register_agent(
     `registrar` is the acting orchestrator's own stored profile (the use case loads it).
     """
     scoped = actor.kind is not ActorKind.OWNER
-    if scoped and not (
-        is_plain_orchestrator(actor)
-        and registrar is not None
-        and registrar.kind is ActorKind.ORCHESTRATOR
-        and registrar.id == actor.id
-    ):
+    if scoped and not holds_orchestrator_profile(actor, registrar):
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator.")
     if is_blank(profile.id):
         return Rejected(RejectionCode.EMPTY_TEXT, "An agent needs an id.")
@@ -125,10 +139,11 @@ def decide_register_agent(
         if not (
             profile.allowed_project_ids <= registrar.allowed_project_ids
             and profile.allowed_task_types <= registrar.allowed_task_types
+            and profile.queue_limit <= registrar.queue_limit
         ):
             return Rejected(
                 RejectionCode.OUT_OF_SCOPE,
-                "A profile cannot hold a project or task type its registrar does not hold.",
+                "A profile cannot hold a project, task type or queue its registrar does not hold.",
             )
         payload["registered_by_scope"] = True
     if id_taken:

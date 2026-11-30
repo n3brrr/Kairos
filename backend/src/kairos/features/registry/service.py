@@ -30,6 +30,11 @@ from kairos.features.history.log import append_events
 from kairos.features.tasks.unit_of_work import UnitOfWork
 
 
+def _registrar(uow: UnitOfWork, actor: Actor) -> AgentProfile | None:
+    """The acting orchestrator's own stored profile; the domain decides what it allows."""
+    return uow.registry.get_agent(actor.id) if actor.kind is ActorKind.ORCHESTRATOR else None
+
+
 class RegistryService:
     def __init__(self, engine: Engine, clock: Clock, new_id: NewId) -> None:
         self._engine = engine
@@ -48,14 +53,13 @@ class RegistryService:
                 epic,
                 uow.registry.project_exists(epic.project_id),
                 uow.registry.item_exists(epic.id),
+                _registrar(uow, actor),
             )
             return self._finish(uow, decision, uow.registry.save_epic)
 
     def register_agent(self, actor: Actor, profile: AgentProfile) -> RegistryDecision[AgentProfile]:
         with UnitOfWork(self._engine) as uow:
-            registrar = (
-                uow.registry.get_agent(actor.id) if actor.kind is ActorKind.ORCHESTRATOR else None
-            )
+            registrar = _registrar(uow, actor)
             decision = decide_register_agent(
                 actor, profile, registrar, uow.registry.get_agent(profile.id) is not None
             )
@@ -83,6 +87,7 @@ class RegistryService:
                 tuple(files),
                 uow.registry.item_exists(project.id),
                 uow.registry.pending_proposal_exists(project.id),
+                _registrar(uow, actor),
             )
             return self._store_proposal(uow, decision)
 
@@ -104,6 +109,7 @@ class RegistryService:
                 summary,
                 tuple(files),
                 uow.registry.pending_proposal_exists(project_id),
+                _registrar(uow, actor),
             )
             return self._store_proposal(uow, decision)
 

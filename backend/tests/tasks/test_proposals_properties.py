@@ -38,6 +38,7 @@ PROFILES = [
     AgentProfile("o5", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"})),
 ]
 ORCHESTRATOR_SCOPE = (frozenset({"bug"}), frozenset({"p1"}))  # what the seeded `o1` holds
+ORCHESTRATOR_QUEUE_LIMIT = 3
 
 # What the random walk reached over every example: a walk that never gets anywhere proves nothing.
 COVERAGE: Counter[str] = Counter()
@@ -169,7 +170,13 @@ class Machine(RuleBasedStateMachine):
         replayed = dict(SEEDED)
         registered_by_orchestrator: list[str] = []
         for event in env.events():
-            if event.type is EventType.ITEM_CREATED and event.payload.get("kind") == "project":
+            if (
+                event.type is EventType.ITEM_CREATED
+                and event.payload.get("kind") == "epic"
+                and event.actor_kind is ActorKind.ORCHESTRATOR
+            ):
+                assert event.payload["project"] in ORCHESTRATOR_SCOPE[1], "epic outside its scope"
+            elif event.type is EventType.ITEM_CREATED and event.payload.get("kind") == "project":
                 replayed[event.entity_id] = "active"
                 assert event.actor_kind is ActorKind.OWNER, "a non-owner created a project"
             elif event.type is EventType.PROJECT_STATUS_CHANGED:
@@ -178,6 +185,8 @@ class Machine(RuleBasedStateMachine):
             elif event.type is EventType.PROJECT_PROPOSAL_RESOLVED:
                 assert event.actor_kind is ActorKind.OWNER, "a non-owner resolved a proposal"
             elif event.type is EventType.PROJECT_PROPOSED:
+                if event.payload["kind"] == "change_status":
+                    assert event.entity_id in ORCHESTRATOR_SCOPE[1], "proposal outside its scope"
                 assert (event.actor_kind, event.actor_id) == (ActorKind.ORCHESTRATOR, "o1")
                 assert event.via is None, "a subagent proposed"
             elif event.type is EventType.AGENT_REGISTERED and event.actor_kind is not (
@@ -193,6 +202,7 @@ class Machine(RuleBasedStateMachine):
             assert profile.kind is ActorKind.AGENT, "the orchestrator registered an orchestrator"
             assert profile.allowed_task_types <= types
             assert profile.allowed_project_ids <= projects
+            assert profile.queue_limit <= ORCHESTRATOR_QUEUE_LIMIT
 
 
 def test_the_registry_invariants_hold_under_random_use(migrated_template: Path):

@@ -19,7 +19,7 @@ A secondary, explicit goal: the repo is **public** and must show recruiters prof
 
 - **Owner (human):** the single owner. Has every permission.
 - **Agents:** Claude Code sessions with their own identity: name, specialty (for example "bugs"), allowed task types and projects, token. Several can work at once in the same project.
-- **Orchestrator:** an agent with an extended role that decides who does what. It does not approve. A session that is the orchestrator (not one of its subagents) also **proposes** opening a project or changing a project's status (the owner decides, §6.6), creates epics, and registers agent profiles **inside its own scope** (§6.1, §6.8). **(decided with the owner on 2026-11-30)**
+- **Orchestrator:** an agent with an extended role that decides who does what. It does not approve. A session that is the orchestrator (not one of its subagents) also **proposes** opening a project or changing a project's status (the owner decides, §6.6), creates epics, and registers agent profiles, all **inside its own scope**: the projects, task types and queue length of its own profile (§6.1, §6.8). **(decided with the owner on 2026-11-30)**
 - **System (stage 3):** automations act as an actor with bounded permissions.
 
 ## 3. Goals, non-goals and anti-goals
@@ -101,9 +101,9 @@ A **type** (bug, feature, chore, research, personal…) defines **which of the b
 | Reopen `done` or `cancelled` (to `backlog` or `ready`, with a reason) | yes | no | no |
 | Cancel | yes | **no** | only requests (§6.6) |
 | Delete | yes | **no** | **no** |
-| Open a project or change its status | yes, directly | proposes; the owner approves (§6.6) | no |
-| Create an epic | yes | yes | no |
-| Register an agent profile (new id only) | yes | yes, only an `agent` profile inside its own projects and task types | no |
+| Open a project or change its status | yes, directly | proposes; the owner approves (§6.6). A status change only for a project it holds | no |
+| Create an epic | yes | yes, only in a project it holds | no |
+| Register an agent profile (new id only) | yes | yes, only an `agent` profile inside its own projects and task types, with a queue no longer than its own | no |
 | Change permissions of an existing profile, tokens, automations | yes | **no** | **no** |
 
 The owner can also work on a task at the same time as an agent, but there is **never more than one active agent** on the same task.
@@ -158,7 +158,7 @@ Backend layers (ADR-0003): `domain/` (pure: statuses, gates, permissions), `feat
 
 Planned tools (exact names left to the plan):
 - **Agent:** get its context and tasks, view a task, start it, release it with a reason, comment, update permitted fields, record evidence on a criterion, submit for review with a summary, propose a task, request cancellation.
-- **Orchestrator (adds):** list all tasks and agents, assign, triage proposals, split an epic into proposals, create epics, propose opening a project or changing a project's status (with a summary and files), and register agents inside its own scope.
+- **Orchestrator (adds):** list all tasks and agents, assign, triage proposals, split an epic into proposals, create epics, propose opening a project or changing a project's status (with a summary and files), and register agents, each inside its own scope.
 
 The spike (ADR-0005) validates authentication before this design is fixed.
 

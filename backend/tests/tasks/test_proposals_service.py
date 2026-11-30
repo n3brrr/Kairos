@@ -36,7 +36,7 @@ def _project_status(env: Env, project_id: str) -> ProjectStatus | None:
 def test_the_orchestrator_proposes_and_the_owner_decides(env: Env):
     opened = env.registry.propose_open_project(ORCH, GARDEN, "A garden", FILES)
     closed = env.registry.propose_project_status(
-        ORCH, "p2", ProjectStatus.ARCHIVED, "All done", ("docs/done.md",)
+        ORCH, "p1", ProjectStatus.ARCHIVED, "All done", ("docs/done.md",)
     )
     assert isinstance(opened, Proposed) and isinstance(closed, Proposed)
     assert opened.proposal.id is not None and closed.proposal.id is not None
@@ -45,7 +45,7 @@ def test_the_orchestrator_proposes_and_the_owner_decides(env: Env):
     pending = env.registry.pending_project_proposals(OWNER)
     assert [(p.project_id, p.kind) for p in pending] == [
         ("p9", ProposalKind.OPEN_PROJECT),
-        ("p2", ProposalKind.CHANGE_STATUS),
+        ("p1", ProposalKind.CHANGE_STATUS),
     ]
     assert pending[0].files == FILES and pending[0].summary == "A garden"
 
@@ -57,7 +57,7 @@ def test_the_orchestrator_proposes_and_the_owner_decides(env: Env):
     assert approved.proposal.state is ProposalState.APPROVED
     assert rejected.proposal.state is ProposalState.REJECTED
     assert _project_status(env, "p9") is ProjectStatus.ACTIVE
-    assert _project_status(env, "p2") is ProjectStatus.ACTIVE  # the rejection changed nothing
+    assert _project_status(env, "p1") is ProjectStatus.ACTIVE  # the rejection changed nothing
     assert env.registry.pending_project_proposals(OWNER) == []
 
     types = [e.type for e in env.events()]
@@ -286,4 +286,48 @@ def test_the_orchestrator_creates_epics_but_its_subagent_does_not(env: Env):
     before = env.snapshot()
     result = env.registry.create_epic(SUB, Epic("e8", "p1", "Goal"))
     assert _code(result) is RejectionCode.NOT_PERMITTED
+    assert env.snapshot() == before
+
+
+# --- the orchestrator's own scope bounds epics, status proposals and the queue it hands out ----
+
+
+def test_the_orchestrator_cannot_create_an_epic_outside_its_projects(env: Env):
+    before = env.snapshot()
+    result = env.registry.create_epic(ORCH, Epic("e9", "p2", "Goal"))  # `o1` holds only p1
+    assert _code(result) is RejectionCode.OUT_OF_SCOPE
+    assert env.snapshot() == before
+
+
+def test_the_orchestrator_cannot_propose_a_status_for_a_project_it_does_not_hold(env: Env):
+    before = env.snapshot()
+    for project_id in ("p2", "ghost"):  # an unknown project answers the same: nothing to probe
+        result = env.registry.propose_project_status(
+            ORCH, project_id, ProjectStatus.ARCHIVED, "Why", FILES
+        )
+        assert _code(result) is RejectionCode.OUT_OF_SCOPE
+    assert env.snapshot() == before
+
+
+def test_the_orchestrator_cannot_hand_out_a_longer_queue_than_its_own(env: Env):
+    before = env.snapshot()
+    too_long = AgentProfile(
+        "a9", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"}), queue_limit=4
+    )
+    assert _code(env.registry.register_agent(ORCH, too_long)) is RejectionCode.OUT_OF_SCOPE
+    assert env.snapshot() == before
+    fits = AgentProfile("a9", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"}), queue_limit=3)
+    assert isinstance(env.registry.register_agent(ORCH, fits), Created)
+
+
+def test_an_orchestrator_without_a_stored_profile_proposes_and_creates_nothing(env: Env):
+    ghost = Actor(ActorKind.ORCHESTRATOR, "ghost")
+    before = env.snapshot()
+    results = (
+        env.registry.propose_open_project(ghost, GARDEN, "A garden", FILES),
+        env.registry.propose_project_status(ghost, "p1", ProjectStatus.PAUSED, "Pause", FILES),
+        env.registry.create_epic(ghost, Epic("e9", "p1", "Goal")),
+    )
+    for result in results:
+        assert _code(result) is RejectionCode.NOT_PERMITTED
     assert env.snapshot() == before

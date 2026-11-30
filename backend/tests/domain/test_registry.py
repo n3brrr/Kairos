@@ -60,7 +60,7 @@ def test_only_the_owner_creates_a_project_directly(kind: ActorKind, operation: s
     ],
 )
 def test_the_owner_and_the_plain_orchestrator_create_epics(actor: Actor, allowed: bool):
-    decision = decide_create_epic(actor, EPIC, True)
+    decision = decide_create_epic(actor, EPIC, True, registrar=ORCH_PROFILE)
     if allowed:
         assert isinstance(decision, Created)
         assert decision.events[0].actor == actor
@@ -240,3 +240,54 @@ def test_the_registrar_must_be_the_actors_own_profile():
     someone_else = AgentProfile("o2", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"}))
     decision = decide_register_agent(OWN_ACTOR, AGENT_PROFILE, someone_else)
     assert _code(decision) is RejectionCode.NOT_PERMITTED
+
+
+# --- the orchestrator's own scope also bounds epics and the queue it hands out -----------------
+
+
+def test_an_orchestrator_creates_epics_only_in_its_own_projects():
+    inside = decide_create_epic(OWN_ACTOR, Epic("e1", "p2", "Goal"), True, registrar=ORCH_PROFILE)
+    assert isinstance(inside, Created)
+    outside = decide_create_epic(OWN_ACTOR, Epic("e1", "p3", "Goal"), True, registrar=ORCH_PROFILE)
+    assert _code(outside) is RejectionCode.OUT_OF_SCOPE
+
+
+def test_an_epic_outside_the_scope_does_not_reveal_whether_the_project_exists():
+    for exists in (True, False):
+        decision = decide_create_epic(
+            OWN_ACTOR, Epic("e1", "p3", "Goal"), exists, registrar=ORCH_PROFILE
+        )
+        assert _code(decision) is RejectionCode.OUT_OF_SCOPE
+
+
+@pytest.mark.parametrize(
+    "registrar",
+    [
+        None,
+        AgentProfile("o1", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"})),
+        AgentProfile("o2", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"})),
+    ],
+    ids=["none", "agent-profile", "other-id"],
+)
+def test_an_orchestrator_needs_its_own_stored_profile_to_create_an_epic(
+    registrar: AgentProfile | None,
+):
+    decision = decide_create_epic(OWN_ACTOR, EPIC, True, registrar=registrar)
+    assert _code(decision) is RejectionCode.NOT_PERMITTED
+
+
+def test_the_owner_creates_epics_anywhere_without_a_registrar():
+    assert isinstance(decide_create_epic(OWNER, Epic("e1", "p9", "Goal"), True), Created)
+
+
+def test_an_orchestrator_cannot_hand_out_a_longer_queue_than_its_own():
+    own = AgentProfile(
+        "o1", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"}), queue_limit=2
+    )
+    fits = AgentProfile("a1", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"}), queue_limit=2)
+    too_long = AgentProfile(
+        "a1", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"}), queue_limit=3
+    )
+    assert isinstance(decide_register_agent(OWN_ACTOR, fits, own), Created)
+    assert _code(decide_register_agent(OWN_ACTOR, too_long, own)) is RejectionCode.OUT_OF_SCOPE
+    assert isinstance(decide_register_agent(OWNER, too_long), Created)  # the owner is not capped

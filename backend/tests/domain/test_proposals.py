@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from kairos.domain.actor import Actor, ActorKind
+from kairos.domain.actor import Actor, ActorKind, AgentProfile
 from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.events import EventType
 from kairos.domain.proposals import (
@@ -38,6 +38,8 @@ ACTORS = {
 NEW_PROJECT = Project("p9", "Garden", "Personal")
 EXISTING = Project("p1", "Kairos", "Development")
 FILES = ("docs/plan.md", "backend/src/app.py")
+# What the orchestrator holds: it may propose only about p1, and open any new project.
+REGISTRAR = AgentProfile("o1", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"}))
 
 
 def _code(decision: Any) -> RejectionCode:
@@ -53,8 +55,9 @@ def propose_open(
     files: tuple[str, ...] = FILES,
     id_taken: bool = False,
     pending: bool = False,
+    registrar: AgentProfile | None = REGISTRAR,
 ):
-    return decide_propose_open_project(actor, project, summary, files, id_taken, pending)
+    return decide_propose_open_project(actor, project, summary, files, id_taken, pending, registrar)
 
 
 def propose_status(
@@ -65,8 +68,12 @@ def propose_status(
     summary: str = "Done, close it",
     files: tuple[str, ...] = FILES,
     pending: bool = False,
+    project_id: str = "p1",
+    registrar: AgentProfile | None = REGISTRAR,
 ):
-    return decide_propose_project_status(actor, project, "p1", target, summary, files, pending)
+    return decide_propose_project_status(
+        actor, project, project_id, target, summary, files, pending, registrar
+    )
 
 
 OPEN_PROPOSAL = ProjectProposal(
@@ -347,3 +354,36 @@ def test_the_owner_sees_every_pending_proposal_and_the_orchestrator_only_its_own
     assert visible_proposals(ORCHESTRATOR, everything) == [mine]
     for who in ("subagent", "agent", "system"):
         assert visible_proposals(ACTORS[who], everything) == []
+
+
+# --- the orchestrator needs its own profile, and status proposals stay inside its projects -----
+
+
+@pytest.mark.parametrize(
+    "registrar",
+    [
+        None,
+        AgentProfile("o1", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"})),
+        AgentProfile("o2", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"})),
+    ],
+    ids=["none", "agent-profile", "other-id"],
+)
+def test_an_orchestrator_without_its_own_stored_profile_proposes_nothing(
+    registrar: AgentProfile | None,
+):
+    assert _code(propose_open(ORCHESTRATOR, registrar=registrar)) is RejectionCode.NOT_PERMITTED
+    assert _code(propose_status(ORCHESTRATOR, registrar=registrar)) is RejectionCode.NOT_PERMITTED
+
+
+def test_a_status_proposal_outside_the_orchestrators_projects_is_out_of_scope():
+    outside = propose_status(ORCHESTRATOR, project=Project("p2", "Other", "Dev"), project_id="p2")
+    assert _code(outside) is RejectionCode.OUT_OF_SCOPE
+
+
+def test_an_out_of_scope_proposal_does_not_reveal_whether_the_project_exists():
+    ghost = propose_status(ORCHESTRATOR, project=None, project_id="p2")
+    assert _code(ghost) is RejectionCode.OUT_OF_SCOPE
+
+
+def test_opening_a_new_project_is_not_limited_to_the_orchestrators_projects():
+    assert isinstance(propose_open(ORCHESTRATOR, project=Project("p77", "New", "Dev")), Proposed)

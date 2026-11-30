@@ -9,11 +9,16 @@ creating the project); a subagent of the orchestrator never proposes either.
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
-from kairos.domain.actor import Actor, ActorKind
+from kairos.domain.actor import Actor, ActorKind, AgentProfile
 from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.events import Event, EventType
 from kairos.domain.model import is_blank
-from kairos.domain.registry import Created, Project, is_plain_orchestrator
+from kairos.domain.registry import (
+    Created,
+    Project,
+    holds_orchestrator_profile,
+    is_plain_orchestrator,
+)
 from kairos.domain.status import ProjectStatus
 
 
@@ -61,8 +66,8 @@ class Resolved:
     events: tuple[Event, ...]
 
 
-def _may_propose(actor: Actor) -> Rejected | None:
-    if not is_plain_orchestrator(actor):
+def _may_propose(actor: Actor, registrar: AgentProfile | None) -> Rejected | None:
+    if not holds_orchestrator_profile(actor, registrar):
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the orchestrator proposes.")
     return None
 
@@ -88,8 +93,10 @@ def decide_propose_open_project(
     files: tuple[str, ...],
     id_taken: bool,
     pending: bool,
+    registrar: AgentProfile | None = None,
 ) -> Proposed | Rejected:
-    if (refusal := _may_propose(actor)) is not None:
+    """Any orchestrator may propose a new project: it is not in anyone's scope yet."""
+    if (refusal := _may_propose(actor, registrar)) is not None:
         return refusal
     if (refusal := _bad_text(summary, files)) is not None:
         return refusal
@@ -126,9 +133,14 @@ def decide_propose_project_status(
     summary: str,
     files: tuple[str, ...],
     pending: bool,
+    registrar: AgentProfile | None = None,
 ) -> Proposed | Rejected:
-    if (refusal := _may_propose(actor)) is not None:
+    """Only about a project the orchestrator holds; checked before the project is looked up."""
+    if (refusal := _may_propose(actor, registrar)) is not None:
         return refusal
+    assert registrar is not None
+    if project_id not in registrar.allowed_project_ids:
+        return Rejected(RejectionCode.OUT_OF_SCOPE, "That project is outside your scope.")
     if (refusal := _bad_text(summary, files)) is not None:
         return refusal
     if project is None:
