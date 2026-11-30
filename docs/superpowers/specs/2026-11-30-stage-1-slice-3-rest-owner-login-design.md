@@ -1,6 +1,6 @@
 # Stage 1, slice 3: REST and owner login (design)
 
-**Date:** 2026-11-30 · **Status:** draft for the owner's approval · **Parent:** [`2026-11-26-stage-1-decomposition-design.md`](2026-11-26-stage-1-decomposition-design.md), [`2026-11-26-kairos-design.md`](2026-11-26-kairos-design.md) §7 and §9.
+**Date:** 2026-11-30 · **Status:** approved (PR #23); amended while building PR A, see the notes marked *(amended)* · **Parent:** [`2026-11-26-stage-1-decomposition-design.md`](2026-11-26-stage-1-decomposition-design.md), [`2026-11-26-kairos-design.md`](2026-11-26-kairos-design.md) §7 and §9.
 
 ## 1. Intent and why
 
@@ -42,7 +42,7 @@ The owner's words (2026-11-30): "go with the minimum and test everything little 
 - C. Reuse a bearer token for the owner, kept in the browser. Readable by any script on the page, which defeats `HttpOnly`; design §9 asks for the cookie.
 
 **CSRF**
-- **A. A per-session token in a request header, plus an `Origin` check, on top of `SameSite=Strict` (chosen).** Three independent layers; the header cannot be set by a cross-site form.
+- **A. A per-session token in a request header, plus an `Origin` check, on top of `SameSite=Strict` (chosen).** Three independent layers; the header cannot be set by a cross-site form. *(Amended: the token is derived from the session id, not stored; see §5.4.)*
 - B. `SameSite=Strict` alone. It leaves only the browser between a hostile page and the owner's data, and design §9 lists CSRF protection as its own item.
 
 **Attempt limiting**
@@ -55,33 +55,34 @@ The owner's words (2026-11-30): "go with the minimum and test everything little 
 ### 5.1 Data (migration `0003`)
 
 - `owner(id TEXT PK CHECK id = 'owner', password_hash TEXT NOT NULL, created_at, password_changed_at, failed_attempts INTEGER NOT NULL DEFAULT 0, locked_until TEXT)`. At most one row.
-- `sessions(id_hash TEXT PK, csrf_hash TEXT NOT NULL, created_at TEXT, last_seen_at TEXT, expires_at TEXT)`. The raw session id and CSRF token are 256-bit random values that exist only in the cookie and in the login response.
+- `sessions(id_hash TEXT PK, created_at TEXT, last_seen_at TEXT)`. *(Amended: no `csrf_hash` and no `expires_at` column. The absolute limit is `created_at` plus 7 days, and the CSRF token is derived, see §5.4.)* The raw session id is a 256-bit random value that exists only in the cookie.
 - Authentication events go to the append-only log with new event types: `owner_created`, `owner_password_changed`, `owner_logged_in`, `owner_logged_out`, `login_locked` (actor `SYSTEM` `auth` for the lock). Individual failed attempts are **not** logged (my call: a local attacker could bloat the chain); the counter on the owner row is enough.
 
 ### 5.2 Password and the local command
 
 - `argon2-cffi` `PasswordHasher` with its defaults (RFC 9106 low-memory profile). The builder tunes it to about 0.2 s on the owner's machine and records the numbers; hashing briefly needs about 64 MiB, which is acceptable next to the 62 MiB idle container.
-- `python -m kairos.features.owner create` prompts for the password twice with no echo (`getpass`), enforces a minimum length of 12, refuses if an owner exists, and writes `owner_created`. `set-password` does the same for an existing owner, deletes every session and writes `owner_password_changed`. Inside Docker: `docker compose exec kairos python -m kairos.features.owner create`. Exit codes follow the `history` command (`0` ok, `1` refused, `2` no database).
+- `python -m kairos.features.owner create` prompts for the password twice with no echo (`getpass`), enforces a length of 12 to 1024 characters, refuses if an owner exists, and writes `owner_created`. `set-password` does the same for an existing owner, deletes every session and writes `owner_password_changed`. Inside Docker: `docker compose exec kairos python -m kairos.features.owner create`. Exit codes follow the `history` command (`0` ok, `1` refused, `2` no database).
 - No default password and no account created by the server itself.
 
 ### 5.3 Login, sessions, attempt limiting
 
 - `POST /api/session {password}` returns `200 {csrf_token, expires_at}` and sets the cookie `kairos_session` (`HttpOnly`, `SameSite=Strict`, `Path=/`, no `Secure` because the port is plain HTTP on loopback; a setting turns it on behind TLS later).
-- `GET /api/session` returns the same body for a valid session (the UI asks it on load) or `401`. `DELETE /api/session` ends it.
+- `GET /api/session` returns the same body for a valid session (the UI asks it on load) or `401`. `DELETE /api/session` ends it. *(Amended: the CSRF token it returns never changes for a session, so a reload or a second tab cannot invalidate another tab's token, and the request is a plain read. `expires_at` is the absolute limit; the 12-hour idle limit can end the session earlier.)*
 - Every successful login creates a fresh session id on the server; a cookie sent with the login request is ignored (no session fixation). Every `/api` response carries `Cache-Control: no-store`.
-- Wrong password and "no owner yet" answer the same `401` after the same work (a dummy hash verification), so the response does not reveal which.
+- Wrong password and "no owner yet" answer the same `401` after the same work (a dummy hash verification made when the hasher is built), so the response does not reveal which. *(Known and accepted: the sixth attempt answers `429` only when an owner exists, so a caller can still tell. With one account that cannot be created over HTTP this leaks nothing useful.)*
+- *(Accepted trade-off, amended)* A local process can keep the owner locked out by sending one wrong guess before each lock ends, because attempts made during a lock are neither verified nor counted. That is what makes brute force useless, and on loopback it is acceptable; `set-password` clears the lock and is the recovery.
 - After 5 failures the account locks for 1 minute, doubling with each further failure up to 15 minutes; a success resets the counter. While locked, login answers `429` with `Retry-After` **without checking the password**, so guessing during the lock learns nothing. The lock writes `login_locked` once.
 - A session expires after 12 hours without use or 7 days after login. `last_seen_at` is refreshed at most once a minute (reads stay reads). Expired rows are deleted at login.
 
 ### 5.4 CSRF and origin
 
-- Every `POST`, `PUT`, `PATCH` and `DELETE` under `/api` needs the header `X-CSRF-Token` matching the session (compared as hashes in constant time) and an `Origin` header whose value is an allowed origin. A missing `Origin` on an unsafe method is refused (browsers always send it). Failure is `403`.
-- Allowed origins default to `http://localhost:8000` and `http://127.0.0.1:8000`, derived from `allowed_hosts` and the port; `KAIROS_ALLOWED_ORIGINS` adds more (the Vite dev server, `http://localhost:5173`).
+- Every `POST`, `PUT`, `PATCH` and `DELETE` under `/api` needs the header `X-CSRF-Token` matching the session. *(Amended: the token is the SHA-256 of `"kairos-csrf:"` plus the session cookie value, recomputed on each request and compared in constant time; nothing is stored. Whoever can read the `HttpOnly` cookie already holds the session.)* and an `Origin` header whose value is an allowed origin. A missing `Origin` on an unsafe method is refused (browsers always send it). Failure is `403`.
+- Allowed origins default to `http://localhost:8000` and `http://127.0.0.1:8000`. *(Amended: the list is a fixed default, and `KAIROS_ALLOWED_ORIGINS` **replaces** it, so for `pnpm dev` set it to both the defaults and `http://localhost:5173`; the Vite proxy keeps the browser's `Origin`.)*
 - Login itself is exempt from the CSRF header (there is no session yet) but still needs an allowed `Origin`.
 
 ### 5.5 Who is anonymous
 
-An explicit allow-list: `GET /api/health`, `POST /api/session`, and the static SPA files. Everything else under `/api` needs a session. `/docs` and `/redoc` are turned off; `/openapi.json` needs a session (the type generator calls `create_app().openapi()` in process, so it is unaffected). A structural test lists every route and fails if one outside the allow-list answers an anonymous caller with anything but `401`.
+An explicit allow-list: `GET /api/health`, `POST /api/session`, and the static SPA files. Everything else under `/api` needs a session. `/docs` and `/redoc` are turned off; `/openapi.json` is gone and the schema is served at `/api/openapi.json`, which needs a session *(amended: a schema route made by FastAPI is a plain Starlette route that app-wide dependencies never reach)* (the type generator calls `create_app().openapi()` in process, so it is unaffected). A structural test lists every route and fails if one outside the allow-list answers an anonymous caller with anything but `401`.
 
 ### 5.6 The REST surface (the minimum)
 
@@ -130,3 +131,9 @@ A and B stop mistakes and prompt injection; only C stops a determined caller run
 ## 8. Left to the builder
 
 Module layout under `features/owner/` and `features/session/`, the exact argon2 parameters, the minimum-password-length message, DTO names, how the allow-list is expressed, and the clock injection for the lock tests.
+
+## 9. Found while building PR A (amended)
+
+- **The guard checks the requested path, not the route's own path.** For a router included with a prefix, `scope["route"].path` lacks the prefix, so an anonymous caller could read it. The guard uses `scope["path"]`; dependencies reach only `APIRoute`s, so a raw route or a mount under `/api` would escape, and a test (`iter_route_contexts`) fails if one exists. An unknown `/api` path answers an anonymous caller `401`, not `404`.
+- **A 422 never repeats what was sent.** A validation error names the field and the reason and drops `input`, because the input may be a password.
+- **A login sweeps the sessions that have died**; `set-password` also clears the lock; the local command prints the database it wrote to.

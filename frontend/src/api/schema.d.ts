@@ -30,7 +30,7 @@ export interface paths {
         };
         /**
          * Get Session
-         * @description A fresh CSRF token for the page after a reload; the previous one stops working.
+         * @description The session's CSRF token, so a page can recover it after a reload. It never changes.
          */
         get: operations["get_session"];
         put?: never;

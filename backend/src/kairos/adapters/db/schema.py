@@ -203,8 +203,9 @@ Index(
 )
 
 # The one owner account and its browser sessions (design §9). Only hashes are stored: the password
-# hash, and the SHA-256 of each session id and CSRF token. The absolute session limit is derived
-# from `created_at`, so there is no expiry column to drift out of step.
+# hash and the SHA-256 of each session id (the CSRF token is derived from the session id). The
+# absolute session limit is derived from `created_at`, so there is no expiry column to drift out
+# of step.
 owner = Table(
     "owner",
     metadata,

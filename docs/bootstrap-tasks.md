@@ -109,3 +109,14 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
 - **Criteria:**
   - [x] Design in `docs/superpowers/specs/` with approaches, the minimal REST surface, the authentication design and the hand-off to slice 4.
   - [ ] The owner reviews the design and merges the PR.
+
+## BOOT-021 — Slice 3, PR A: the owner can log in
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-021-owner-login` · **Plan:** Tasks 1–6 of [`2026-11-30-stage-1-slice-3-rest-owner-login.md`](superpowers/plans/2026-11-30-stage-1-slice-3-rest-owner-login.md) · **Depends on:** BOOT-020
+- **Criteria:**
+  - [x] Migration `0003`, the pure authentication rules, `AuthService`, the local command and the default-deny guard, with a test that walks every route.
+  - [x] Independent review: every Critical and Important finding fixed test-first.
+  - [x] Verified in Docker with `--build`.
+  - [ ] The owner merges the PR.
+
+## BOOT-022 — Slice 3, PR B: the minimal REST surface
+- **Type:** feat · **Status:** `todo` · **Plan:** Tasks 7–10 of the same plan · **Depends on:** BOOT-021
