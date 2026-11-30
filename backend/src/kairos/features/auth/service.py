@@ -123,6 +123,10 @@ class AuthService:
             event = Event(EventType.OWNER_PASSWORD_CHANGED, OWNER_ID, OWNER_ACTOR, {})
             return self._record(uow, now, event)
 
+    def owner_exists(self) -> bool:
+        with self._engine.connect() as conn:
+            return AuthRepository(conn).get_owner() is not None
+
     # --- logging in -----------------------------------------------------------------------
 
     def login(self, password: str) -> LoggedIn | LoginRefused:
