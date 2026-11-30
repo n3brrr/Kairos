@@ -17,7 +17,7 @@ brainstorming → approved spec → writing-plans → TDD (red/green) → verifi
 
 ## Code status
 
-The pure domain (`backend/src/kairos/domain/`: statuses, gates, permission policy, dependencies, assignment, approval requests; tested with table-driven and property-based tests, run by `uv run pytest -q` in `backend/`), a health endpoint, a PWA skeleton and the tooling. No persistence, REST API or MCP endpoint yet. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
+The pure domain (`backend/src/kairos/domain/`: statuses, gates, permission policy, dependencies, assignment, approval requests; tested with table-driven and property-based tests, run by `uv run pytest -q` in `backend/`), persistence (SQLite, migrations, the hash-chained event log) with the task and registry use cases, the owner account with login (a session cookie, CSRF and attempt limiting; every `/api` route is private unless it is on an allow-list), a health endpoint, a PWA skeleton and the tooling. No task REST routes or MCP endpoint yet. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
 
 Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 
@@ -32,7 +32,8 @@ Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 | `pnpm test` / `lint` / `typecheck` / `build` / `dev` | `frontend/` | Vitest, Biome, `tsc`, production build, dev server (proxies `/api` to `127.0.0.1:8000`). |
 | `uv run uvicorn kairos.main:create_app --factory` | `backend/` | Start the backend. On startup it creates `<KAIROS_DATA_DIR>/kairos.db` (default `/data`) and migrates it; set `KAIROS_DATA_DIR` to a folder you own when running outside Docker. |
 | `uv run python -m kairos.features.history [--data-dir PATH]` | `backend/` | Verify the event hash chain of `<data-dir>/kairos.db` (default: `KAIROS_DATA_DIR`, `/data`). Exit `0` good, `1` broken (prints the first broken `seq`), `2` no database. |
-| `docker compose up -d --wait` | repo root | Build and start the single container (`kairos:dev`) on `127.0.0.1:8000`; waits until it is healthy. Data lives in the named volume `kairos-data`. |
+| `uv run python -m kairos.features.owner create` (or `set-password`) `[--data-dir PATH]` | `backend/` | One-time local command: create the owner account (asks for the password twice, no echo) or change it (ends every session). In Docker: `docker compose exec kairos python -m kairos.features.owner create`. Exit `0` done, `1` refused, `2` no data folder. |
+| `docker compose up -d --wait` | repo root | Build and start the single container (`kairos:dev`) on `127.0.0.1:8000`; waits until it is healthy. Data lives in the named volume `kairos-data`. It does **not** rebuild an existing `kairos:dev`: add `--build` after changing code. |
 | `docker compose down` | repo root | Stop it. **Never add `-v`**: that deletes the data volume. |
 
 ## Claude Code project configuration (`.claude/`)
