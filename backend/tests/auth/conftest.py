@@ -1,12 +1,17 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from itertools import count
+from pathlib import Path
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
+from kairos.config import Settings
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import AuthService
+from kairos.main import create_app
 
 PASSWORD = "correct horse battery"
 START = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
@@ -55,3 +60,21 @@ def make_service(clock: FakeClock, cheap_hasher: PasswordHasher) -> Callable[[En
 @pytest.fixture
 def service(migrated_engine: Engine, make_service: Callable[[Engine], AuthService]) -> AuthService:
     return make_service(migrated_engine)
+
+
+ORIGIN = "http://localhost:8000"
+
+
+@pytest.fixture
+def app(tmp_path: Path, clock: FakeClock, cheap_hasher: PasswordHasher) -> FastAPI:
+    """The real app over a fresh database, with a hand-moved clock and a cheap hasher."""
+    settings = Settings(data_dir=tmp_path / "data")
+    return create_app(settings, hasher=cheap_hasher, clock=clock)
+
+
+@pytest.fixture
+def api(app: FastAPI) -> Iterator[TestClient]:
+    """A client of the running app (the lifespan has run) and an owner who has not logged in."""
+    with TestClient(app, base_url=ORIGIN) as client:
+        app.state.auth.create_owner(PASSWORD)
+        yield client
