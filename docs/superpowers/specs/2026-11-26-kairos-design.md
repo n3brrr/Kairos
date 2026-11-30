@@ -19,7 +19,7 @@ A secondary, explicit goal: the repo is **public** and must show recruiters prof
 
 - **Owner (human):** the single owner. Has every permission.
 - **Agents:** Claude Code sessions with their own identity: name, specialty (for example "bugs"), allowed task types and projects, token. Several can work at once in the same project.
-- **Orchestrator:** an agent with an extended role that decides who does what. It does not approve.
+- **Orchestrator:** an agent with an extended role that decides who does what. It does not approve. A session that is the orchestrator (not one of its subagents) also **proposes** opening a project or changing a project's status (the owner decides, §6.6), creates epics, and registers agent profiles **inside its own scope** (§6.1, §6.8). **(decided with the owner on 2026-11-30)**
 - **System (stage 3):** automations act as an actor with bounded permissions.
 
 ## 3. Goals, non-goals and anti-goals
@@ -69,7 +69,7 @@ Detail and consequences in ADR-0001.
 ### 6.1 Hierarchy and per-class behavior
 Project › Epic › Task › Subtask. A task may hang directly from a project, without an epic. How they map to tables is left to the builder (recommendation: one `items` table with `kind` and `parent_id`). Each class behaves differently **(my call)**:
 
-- **Project:** its own lifecycle (active, queued, paused, archived) and an **area** attribute (editable list, for example Personal, Development). No criteria or review.
+- **Project:** its own lifecycle (active, queued, paused, archived) and an **area** attribute (editable list, for example Personal, Development). No criteria or review. The owner opens it and changes its status directly; the orchestrator can only **propose** either, and the owner approves it like a pull request (§6.6). Nobody but the owner deletes a project.
 - **Epic:** groups tasks. No assignment, criteria or review. Its status is **derived** from its children: not started, in progress, or complete when all its tasks are done or cancelled.
 - **Task:** the assignable unit. Uses the seven statuses, criteria and review. **It is the only class that counts** toward "one in progress per agent".
 - **Subtask:** a step of a task with its own kanban status (`todo`, `in_progress`, `in_review` = pending approval, `done`, `cancelled`) and no assignment of its own: whoever carries the task carries it. The owner, the orchestrator and the agent carrying the task (a subagent included, recorded as `via`) move it among `todo`, `in_progress` and `in_review`; only the owner approves (`done`), cancels or reopens it, as with tasks (golden rule 2). A task cannot move to `in_review` while a subtask is `todo` or `in_progress`; approving the delivery approves the subtasks still `in_review` **(decided with the owner after the slice 2 plan)**.
@@ -101,7 +101,10 @@ A **type** (bug, feature, chore, research, personal…) defines **which of the b
 | Reopen `done` or `cancelled` (to `backlog` or `ready`, with a reason) | yes | no | no |
 | Cancel | yes | **no** | only requests (§6.6) |
 | Delete | yes | **no** | **no** |
-| Change permissions, tokens, automations | yes | **no** | **no** |
+| Open a project or change its status | yes, directly | proposes; the owner approves (§6.6) | no |
+| Create an epic | yes | yes | no |
+| Register an agent profile (new id only) | yes | yes, only an `agent` profile inside its own projects and task types | no |
+| Change permissions of an existing profile, tokens, automations | yes | **no** | **no** |
 
 The owner can also work on a task at the same time as an agent, but there is **never more than one active agent** on the same task.
 
@@ -119,6 +122,8 @@ Every task has acceptance criteria; each criterion is met by attaching **evidenc
 
 ### 6.6 Approval requests
 Like a PR: an agent that wants to cancel or close a task creates a **request** with a description and a reason; it stays pending until the owner approves or rejects it (with a note). Moving to `in_review` implicitly creates the approval request for the delivery.
+
+**Project proposals (decided with the owner on 2026-11-30).** The orchestrator (never a subagent) can propose opening a project or moving one to any status (`active`, `queued`, `paused`, `archived`). The proposal carries a summary and the list of files involved (informational paths; Kairos never reads the repository), and it changes nothing until the owner approves it. The owner reads the summary and the files, then approves, or rejects with a note. One proposal may be pending per project, and a proposed project does not exist until it is approved. Nobody but the owner deletes a project.
 
 ### 6.7 Dependencies, dates and recurrence
 "Blocks" dependencies, no cycles. A **cancelled dependency counts as resolved** and the owner gets a warning **(my call)**. Dates with semantics: start, due date and recurrence (the model stores it from stage 1; the engine that generates instances arrives in stage 3).

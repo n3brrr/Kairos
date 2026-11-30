@@ -5,6 +5,7 @@ The UI and the code use the same English term. The Spanish column only maps the 
 | Term (UI and code) | Spanish (chat) | Meaning |
 |---|---|---|
 | Project (`Project`) | Proyecto | Highest-level container. States: active, queued, paused, archived. Has an **area** (Personal, Development…). |
+| Project proposal (`ProjectProposal`) | Propuesta de proyecto | A request, made by the orchestrator, to open a project or change a project's status. It carries a summary and the files involved, changes nothing until the owner approves it, and the owner may reject it with a note. |
 | Epic (`Epic`, kind of `Item`) | Épica | Groups tasks of the same goal inside a project. |
 | Task (`Task`, kind of `Item`) | Tarea | Unit of work assignable to a human or an agent. |
 | Subtask (`Subtask`, kind of `Item`) | Subtarea | Step of a task; not assigned separately. Statuses: todo, in progress, in review (pending approval), done, cancelled. Whoever carries the task moves it among the first three; only the owner approves, cancels or reopens it. |
