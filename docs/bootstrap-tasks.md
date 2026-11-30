@@ -97,9 +97,15 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] PR C (#21, BOOT-017): repositories, `TaskService`, `RegistryService`, queries and database startup.
 
 ## BOOT-018 — Project proposals and orchestrator registry rights
-- **Type:** feat · **Status:** `in_review` · **Plan:** [`2026-11-30-project-proposals.md`](superpowers/plans/2026-11-30-project-proposals.md) · **Depends on:** BOOT-017
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-018-project-proposals` (PR #22) · **Plan:** [`2026-11-30-project-proposals.md`](superpowers/plans/2026-11-30-project-proposals.md) · **Depends on:** BOOT-017
 - **Criteria:**
   - [x] The orchestrator proposes opening a project or changing its status; the owner approves or rejects with a note, like a pull request (ADR-0007).
   - [x] The orchestrator creates epics and registers agent profiles inside its own scope; a subagent of it cannot.
   - [x] Migration `0002`, use cases, and tests (table-driven, a state machine, mutation checks).
-  - [ ] The owner merges the PR.
+  - [x] The owner merges the PR.
+
+## BOOT-019 — Stage 1 slice 3 design (REST and owner login)
+- **Type:** design · **Status:** `in_review` · **Branch:** `docs/BOOT-019-slice-3-design` · **Depends on:** BOOT-018
+- **Criteria:**
+  - [x] Design in `docs/superpowers/specs/` with approaches, the minimal REST surface, the authentication design and the hand-off to slice 4.
+  - [ ] The owner reviews the design and merges the PR.
