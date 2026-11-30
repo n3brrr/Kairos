@@ -28,18 +28,18 @@ PROJECT = Project("p1", "Kairos", "Development")
 EPIC = Epic("e1", "p1", "Persistence")
 PROFILE = AgentProfile("a1", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"}))
 
+SUBAGENT = Actor(ActorKind.ORCHESTRATOR, "o1", via="sub")
+
 Decide = Callable[[Actor], RegistryDecision[Any]]
-OPERATIONS: dict[str, Decide] = {
+OWNER_ONLY: dict[str, Decide] = {
     "project": lambda actor: decide_create_project(actor, PROJECT),
-    "epic": lambda actor: decide_create_epic(actor, EPIC, True),
-    "agent": lambda actor: decide_register_agent(actor, PROFILE),
 }
 
 
-@pytest.mark.parametrize("operation", list(OPERATIONS))
+@pytest.mark.parametrize("operation", list(OWNER_ONLY))
 @pytest.mark.parametrize("kind", list(ACTORS))
-def test_only_the_owner_registers_anything(kind: ActorKind, operation: str):
-    decision = OPERATIONS[operation](ACTORS[kind])
+def test_only_the_owner_creates_a_project_directly(kind: ActorKind, operation: str):
+    decision = OWNER_ONLY[operation](ACTORS[kind])
     if kind is ActorKind.OWNER:
         assert isinstance(decision, Created)
         assert len(decision.events) == 1
@@ -47,6 +47,93 @@ def test_only_the_owner_registers_anything(kind: ActorKind, operation: str):
     else:
         assert isinstance(decision, Rejected)
         assert decision.code is RejectionCode.NOT_PERMITTED
+
+
+@pytest.mark.parametrize(
+    ("actor", "allowed"),
+    [
+        (OWNER, True),
+        (ACTORS[ActorKind.ORCHESTRATOR], True),
+        (SUBAGENT, False),
+        (ACTORS[ActorKind.AGENT], False),
+        (ACTORS[ActorKind.SYSTEM], False),
+    ],
+)
+def test_the_owner_and_the_plain_orchestrator_create_epics(actor: Actor, allowed: bool):
+    decision = decide_create_epic(actor, EPIC, True)
+    if allowed:
+        assert isinstance(decision, Created)
+        assert decision.events[0].actor == actor
+    else:
+        assert isinstance(decision, Rejected)
+        assert decision.code is RejectionCode.NOT_PERMITTED
+
+
+# --- registering agent profiles --------------------------------------------------------------
+
+ORCH_PROFILE = AgentProfile(
+    "o1", ActorKind.ORCHESTRATOR, frozenset({"bug", "chore"}), frozenset({"p1", "p2"})
+)
+AGENT_PROFILE = AgentProfile("a1", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"}))
+OWN_ACTOR = ACTORS[ActorKind.ORCHESTRATOR]
+
+
+@pytest.mark.parametrize(
+    ("actor", "registrar"),
+    [
+        (ACTORS[ActorKind.ORCHESTRATOR], None),
+        (SUBAGENT, ORCH_PROFILE),
+        (ACTORS[ActorKind.AGENT], AGENT_PROFILE),
+        (ACTORS[ActorKind.AGENT], ORCH_PROFILE),
+        (ACTORS[ActorKind.SYSTEM], ORCH_PROFILE),
+        (ACTORS[ActorKind.ORCHESTRATOR], AGENT_PROFILE),
+    ],
+)
+def test_nobody_else_registers_a_profile(actor: Actor, registrar: AgentProfile | None):
+    decision = decide_register_agent(actor, PROFILE, registrar)
+    assert _code(decision) is RejectionCode.NOT_PERMITTED
+
+
+def test_the_owner_registers_any_profile_without_a_registrar():
+    assert isinstance(decide_register_agent(OWNER, PROFILE), Created)
+    assert isinstance(decide_register_agent(OWNER, ORCH_PROFILE), Created)
+
+
+def test_an_orchestrator_registers_an_agent_inside_its_scope():
+    decision = decide_register_agent(OWN_ACTOR, AGENT_PROFILE, ORCH_PROFILE)
+    assert isinstance(decision, Created)
+    assert decision.item == AGENT_PROFILE
+    (event,) = decision.events
+    assert event.actor == OWN_ACTOR
+    assert event.payload == {"kind": "agent", "queue_limit": 3, "registered_by_scope": True}
+
+
+@pytest.mark.parametrize(
+    "profile",
+    [
+        AgentProfile("a1", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1", "p3"})),
+        AgentProfile("a1", ActorKind.AGENT, frozenset({"bug", "feature"}), frozenset({"p1"})),
+    ],
+)
+def test_an_orchestrator_cannot_grant_what_it_does_not_hold(profile: AgentProfile):
+    decision = decide_register_agent(OWN_ACTOR, profile, ORCH_PROFILE)
+    assert _code(decision) is RejectionCode.OUT_OF_SCOPE
+
+
+def test_an_orchestrator_cannot_register_an_orchestrator_profile():
+    other = AgentProfile("o2", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"}))
+    assert _code(decide_register_agent(OWN_ACTOR, other, ORCH_PROFILE)) is (
+        RejectionCode.FIELD_NOT_ALLOWED
+    )
+
+
+def test_an_orchestrator_registration_still_checks_the_profile_itself():
+    blank = AgentProfile(" ", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"}))
+    assert _code(decide_register_agent(OWN_ACTOR, blank, ORCH_PROFILE)) is RejectionCode.EMPTY_TEXT
+    zero = AgentProfile("a1", ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"}), queue_limit=0)
+    assert _code(decide_register_agent(OWN_ACTOR, zero, ORCH_PROFILE)) is (
+        RejectionCode.FIELD_NOT_ALLOWED
+    )
 
 
 def test_project_starts_active_and_records_item_created():

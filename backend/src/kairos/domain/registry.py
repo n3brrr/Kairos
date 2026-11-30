@@ -1,7 +1,9 @@
-"""Registering what tasks hang from: projects, epics and agent profiles. The owner only.
+"""Registering what tasks hang from: projects, epics and agent profiles.
 
-An agent cannot grant itself scope, and the orchestrator cannot create the containers it
-assigns work into, so these decisions are the owner's (design §6.3, §6.8).
+A project is the owner's to create directly (the orchestrator proposes one, see
+`proposals.py`). The owner and the orchestrator session (never a subagent) create epics. The
+owner registers any agent profile; the orchestrator registers an `agent` profile only inside
+its own scope, so nobody grants more than it holds (design §2, §6.1, §6.8; ADR-0007).
 """
 
 from dataclasses import dataclass
@@ -43,6 +45,11 @@ class Created[T]:
 type RegistryDecision[T] = Created[T] | Rejected
 
 
+def is_plain_orchestrator(actor: Actor) -> bool:
+    """The orchestrator session itself: a subagent acting for it (`via` set) does not count."""
+    return actor.kind is ActorKind.ORCHESTRATOR and actor.via is None
+
+
 def _owner_only(actor: Actor) -> Rejected | None:
     if actor.kind is not ActorKind.OWNER:
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner registers this.")
@@ -61,8 +68,8 @@ def decide_create_project(actor: Actor, project: Project) -> RegistryDecision[Pr
 
 
 def decide_create_epic(actor: Actor, epic: Epic, project_exists: bool) -> RegistryDecision[Epic]:
-    if (refusal := _owner_only(actor)) is not None:
-        return refusal
+    if actor.kind is not ActorKind.OWNER and not is_plain_orchestrator(actor):
+        return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator.")
     if is_blank(epic.id) or is_blank(epic.title):
         return Rejected(RejectionCode.EMPTY_TEXT, "An epic needs an id and a title.")
     if not project_exists:
@@ -76,9 +83,21 @@ def decide_create_epic(actor: Actor, epic: Epic, project_exists: bool) -> Regist
     return Created(epic, (event,))
 
 
-def decide_register_agent(actor: Actor, profile: AgentProfile) -> RegistryDecision[AgentProfile]:
-    if (refusal := _owner_only(actor)) is not None:
-        return refusal
+def decide_register_agent(
+    actor: Actor, profile: AgentProfile, registrar: AgentProfile | None = None
+) -> RegistryDecision[AgentProfile]:
+    """The owner registers any profile; the orchestrator an `agent` profile within its own scope.
+
+    `registrar` is the acting orchestrator's own stored profile (the use case loads it).
+    """
+    scoped = actor.kind is not ActorKind.OWNER
+    if scoped and not (
+        is_plain_orchestrator(actor)
+        and registrar is not None
+        and registrar.kind is ActorKind.ORCHESTRATOR
+        and registrar.id == actor.id
+    ):
+        return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator.")
     if is_blank(profile.id):
         return Rejected(RejectionCode.EMPTY_TEXT, "An agent needs an id.")
     if profile.kind not in (ActorKind.AGENT, ActorKind.ORCHESTRATOR) or profile.queue_limit < 1:
@@ -86,10 +105,20 @@ def decide_register_agent(actor: Actor, profile: AgentProfile) -> RegistryDecisi
             RejectionCode.FIELD_NOT_ALLOWED,
             "A profile describes an agent or the orchestrator, with a queue of at least one.",
         )
-    event = Event(
-        EventType.AGENT_REGISTERED,
-        profile.id,
-        actor,
-        {"kind": profile.kind.value, "queue_limit": profile.queue_limit},
-    )
+    payload: dict[str, object] = {"kind": profile.kind.value, "queue_limit": profile.queue_limit}
+    if registrar is not None and scoped:
+        if profile.kind is not ActorKind.AGENT:
+            return Rejected(
+                RejectionCode.FIELD_NOT_ALLOWED, "The orchestrator registers agent profiles only."
+            )
+        if not (
+            profile.allowed_project_ids <= registrar.allowed_project_ids
+            and profile.allowed_task_types <= registrar.allowed_task_types
+        ):
+            return Rejected(
+                RejectionCode.OUT_OF_SCOPE,
+                "A profile cannot hold a project or task type its registrar does not hold.",
+            )
+        payload["registered_by_scope"] = True
+    event = Event(EventType.AGENT_REGISTERED, profile.id, actor, payload)
     return Created(profile, (event,))
