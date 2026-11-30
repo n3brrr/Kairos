@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-11-30 · **Phase:** stage 1. Slices 1 and 2 are in `main`; project proposals (BOOT-018) are in review; slice 3 (REST and owner login) is next.
+**Last updated:** 2026-11-30 · **Phase:** stage 1. Slices 1 and 2 are in `main`; project proposals (BOOT-018, PR #22) are merged too; the slice 3 design (BOOT-019) is in review.
 
 ## Where we are
 
@@ -15,7 +15,8 @@
 - **Decisions beyond the plan** (ledger R1 to R13; the ones that change the spec are now written in §6.4 and §6.5): the one-in-progress rule per agent is an invariant nobody can override, the owner included; the queue limit is checked at assignment only; evidence only enters through `decide_attach_evidence`; a task's type cannot change while it is assigned; `created_by` grants visibility only while a task is unassigned.
 - **Slice 2 (persistence and history) is in `main`** (PRs #19, #20 and #21; [plan](superpowers/plans/2026-11-26-stage-1-slice-2-persistence.md)): subtasks with a kanban status; SQLite in WAL with an Alembic baseline, partial unique indexes and triggers; the hash-chained event log and `python -m kairos.features.history` to verify it; repositories, `TaskService` (13 use cases, each one transaction), `RegistryService`, visibility-filtered `TaskQueries`, and the app migrating its database on startup. Measured in Docker at that time: 80 MiB idle RAM, a 249 MB image, `verify` answers `OK`.
 - **Owner ruling of 2026-11-30 (ADR-0007):** the slice 2 plan said projects, epics and agents were owner-only; that was the builder's call. Now the orchestrator session (never a subagent) **proposes** opening a project or changing a project's status (any status), and the owner approves or rejects it with a summary and the files involved, like a pull request. The orchestrator creates epics and registers `agent` profiles only inside its own scope (its projects, task types and queue length); a status proposal is limited to a project it holds. Nobody but the owner deletes a project.
-- **BOOT-018 (branch `feat/BOOT-018-project-proposals`, worktree `Kairos-wt/BOOT-018`, [plan](superpowers/plans/2026-11-30-project-proposals.md)) is in review:** domain decisions in `domain/proposals.py` and `domain/registry.py`, migration `0002` (`project_proposals`), `RegistryService` use cases. `python tools/check.py` printed `check: OK` on the final code (910 backend tests). An independent review (opus) found 0 Critical and 2 Important issues (a flaky state-machine test and an overclaim about `via`), both fixed, plus rules that lived in the service and now live in `domain/`.
+- **BOOT-018 is in `main`** (PR #22, [plan](superpowers/plans/2026-11-30-project-proposals.md)): domain decisions in `domain/proposals.py` and `domain/registry.py`, migration `0002` (`project_proposals`), `RegistryService` use cases. `python tools/check.py` printed `check: OK` on the final code (910 backend tests). An independent review (opus) found 0 Critical and 2 Important issues (a flaky state-machine test and an overclaim about `via`), both fixed.
+- **Slice 3 design (BOOT-019, branch `docs/BOOT-019-slice-3-design`, worktree `Kairos-wt/BOOT-019`) is in review:** [`superpowers/specs/2026-11-30-stage-1-slice-3-rest-owner-login-design.md`](superpowers/specs/2026-11-30-stage-1-slice-3-rest-owner-login-design.md). The owner chose the **minimum REST surface** and to test step by step. It also records the three-layer harness that keeps a subagent from acting as the orchestrator (a hook, subagent definitions, and a per-subagent token checked by the server), handed to slice 4.
 - **Verified in Docker (2026-11-30):** `docker compose up -d --build --wait` from the worktree, then `docker compose exec kairos python -m kairos.features.history` printed `OK: 0 events verified`, the database was at revision `0002` with the `project_proposals` table, `/api/health` answered `ok`, the image was 249 MB and idle RAM about 62 MiB. **`docker compose up -d --wait` alone does not rebuild an existing `kairos:dev`: use `--build` after the code changes.**
 - Nothing is running. Leftover scratch volumes (empty, or a database with 0 events) from my verifications: `boot-006_kairos-data`, `boot-009_kairos-data`, `boot-017_kairos-data` and `boot-018_kairos-data`. The project hook `guard_bash.py` blocks `docker volume rm` on purpose, so the owner removes them: `docker volume rm boot-006_kairos-data boot-009_kairos-data boot-017_kairos-data boot-018_kairos-data` (type it with `!` in the prompt). Never `docker compose down -v` on the real one.
 
@@ -27,15 +28,15 @@
 
 ## Next (in order)
 
-1. The owner merges the BOOT-018 PR (**Squash and merge**).
-2. Slice 3 (REST and owner login): brainstorm what is open (CSRF and attempt-limiting details, the one-time local command that creates the owner, and how the REST edges expose proposals), write its plan, then execute it natively.
-3. Slices 4 to 6, one plan each, in order.
+1. The owner reads and merges the slice 3 design PR (**Squash and merge**), or asks for changes.
+2. Write the slice 3 plan (two PRs: **A** account, sessions, CSRF, attempt limiting, local command, migration `0003`; **B** the minimal REST surface, error table and generated types), then execute it natively.
+3. Slices 4 to 6, one plan each, in order. Slice 4 starts with a spike on subagent identity (see the design, §7).
 
 ## Waiting on the owner
 
-- Merge the BOOT-018 PR (**Squash and merge**).
+- Merge the slice 3 design PR (**Squash and merge**).
+- Remove the four scratch Docker volumes listed above (the project hook blocks `docker volume rm`, on purpose).
 - **Decide how agents finish tasks that have subtasks** if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
-- Remove the four scratch volumes listed above.
 
 ## How to resume ("continúa por donde lo dejaste")
 
