@@ -37,7 +37,7 @@
 - Modify `backend/src/kairos/domain/registry.py` (epic rule), `domain/events.py` (three event types).
 - Create `backend/src/kairos/adapters/db/migrations/versions/0002_project_proposals.py`; modify `adapters/db/schema.py`.
 - Modify `backend/src/kairos/features/registry/repository.py` and `service.py`.
-- Tests: `tests/domain/test_proposals.py`, `tests/domain/test_registry.py` (epic rule), `tests/db/test_migrations.py`, `tests/test_app_database.py` (head `0002`), `tests/registry/` is new: `test_proposals_service.py`, `test_proposals_properties.py` (basenames unique across `tests/`).
+- Tests: `tests/domain/test_proposals.py`, `tests/domain/test_registry.py` (epic rule), `tests/db/test_migrations.py`, `tests/test_app_database.py` (head `0002`), `tests/tasks/test_proposals_service.py` and `tests/tasks/test_proposals_properties.py` (they reuse the `env` fixture there; basenames unique across `tests/`).
 - Docs: spec, slice 2 plan "My calls", `docs/GLOSSARY.md`, `.claude/agents/orchestrator.md`, `docs/adr/0007-orchestrator-proposes-projects.md`, `docs/STATUS.md`, `docs/ROADMAP.md` if it names this.
 
 ---
@@ -86,23 +86,23 @@
 
 ### Task 4: Repository and use cases
 
-**Files:** modify `features/registry/repository.py`, `features/registry/service.py`; create `tests/registry/test_proposals_service.py`.
+**Files:** modify `features/registry/repository.py`, `features/registry/service.py`; create `tests/tasks/test_proposals_service.py`.
 
 **Interfaces — Produces:**
 - `RegistryRepository`: `get_project(project_id) -> Project | None`, `add_proposal(p: ProjectProposal) -> ProjectProposal` (returns it with `id`), `get_proposal(proposal_id: int) -> ProjectProposal | None`, `pending_proposal_exists(project_id) -> bool`, `update_proposal(p) -> None` (state and note), `pending_proposals() -> list[ProjectProposal]` (insertion order).
 - `RegistryService`: `propose_open_project(actor, project, summary, files) -> Proposed | Rejected`, `propose_project_status(actor, project_id, target, summary, files) -> Proposed | Rejected`, `resolve_project_proposal(actor, proposal_id, approve, note=None) -> Resolved | Rejected` (unknown id `NOT_FOUND`), `change_project_status(actor, project_id, target) -> Created[Project] | Rejected`, `pending_project_proposals(actor) -> list[ProjectProposal]` (owner: all; orchestrator without `via`: its own; everyone else: empty). Each writes in one `UnitOfWork` with `append_events`; a `Rejected` rolls back.
 
 - [ ] **Step 1: Write the failing tests** in `test_proposals_service.py` using the `Env` fixture from `tests/tasks/support.py`: (a) lifecycle: the orchestrator proposes opening `p9` and a status change for `p1`, the owner sees both, approves the first (the project exists and is `ACTIVE`) and rejects the second with a note (the project is unchanged); the log has the expected event types in order and `verify_chain` is ok. (b) `register_agent` through the service: the orchestrator registers an in-scope agent, then the new agent shows in `registry.list_agents()`; the Review Focus 6 cases are rejected with the tables untouched; the service loads the actor's profile with `get_agent(actor.id)`. (c) Review Focus 2: parametrized over every method above and the actors orchestrator-with-`via`, agent, system and the plain orchestrator for the owner-only ones: `Rejected`, tables and event count untouched. (d) Review Focus 3 and 5 through the service, including the rollback leaving the proposal pending. (e) the orchestrator sees only its own pending proposals.
-- [ ] **Step 2: Run** `uv run pytest tests/registry -q`. Expected: FAIL.
+- [ ] **Step 2: Run** `uv run pytest tests/tasks/test_proposals_service.py tests/tasks/test_proposals_properties.py -q`. Expected: FAIL.
 - [ ] **Step 3: Implement** the repository methods (SQLAlchemy Core, `files` as JSON) and the service methods on the existing `_finish` pattern; on approval save the project, update the proposal and append all events in the same transaction.
 - [ ] **Step 4: Run** `uv run pytest -q`, `uv run pyright`, `uv run ruff check --config pyproject.toml . ../tools`. Expected: clean. **Commit** `feat(registry): add project proposals use cases (BOOT-018)`.
 
 ### Task 5: Invariants, review and close
 
-**Files:** create `tests/registry/test_proposals_properties.py`; modify `docs/STATUS.md` (use the `update-status` skill), `docs/ROADMAP.md` only if it mentions project lifecycle.
+**Files:** create `tests/tasks/test_proposals_properties.py`; modify `docs/STATUS.md` (use the `update-status` skill), `docs/ROADMAP.md` only if it mentions project lifecycle.
 
 - [ ] **Step 1: Write a Hypothesis state machine** over `RegistryService` (owner, orchestrator, a subagent orchestrator, an agent; `max_examples=25`, `stateful_step_count=20`) checking after every step: the chain verifies; at most one pending proposal per project id; every project row's status equals the replay of `item_created` and `project_status_changed` events; no project exists or changes status without an owner event as its last cause; no event of type `project_status_changed` has a non-owner actor; every stored `AGENT` profile registered by an orchestrator is within that orchestrator's scope at registration time (add profile registration to the machine's rules).
-- [ ] **Step 2: Run** `uv run pytest tests/registry -q`. Expected: PASS; fix any gap test-first, never by loosening an assertion.
+- [ ] **Step 2: Run** `uv run pytest tests/tasks/test_proposals_service.py tests/tasks/test_proposals_properties.py -q`. Expected: PASS; fix any gap test-first, never by loosening an assertion.
 - [ ] **Step 3: Run the whole check** `python tools/check.py` from the repo root. Expected: `check: OK`.
 - [ ] **Step 4: Verify in Docker** if the daemon is running: `docker compose up -d --wait`, `docker compose exec kairos python -m kairos.features.history`, expected `OK`, revision `0002`; `docker compose down` (never `-v`). If Docker is off, say so in the PR.
 - [ ] **Step 5: Independent review** of the whole branch with the `reviewer` agent against the spec and golden rules; fix findings test-first.

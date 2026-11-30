@@ -19,5 +19,7 @@ Task approval requests (spec §6.6) are unchanged. Project proposals are a separ
 
 - A new `project_proposals` table and three event types (`project_proposed`, `project_proposal_resolved`, `project_status_changed`); the history stays append-only.
 - Registering a profile now depends on the registrar's own stored profile, so the service loads it before deciding.
-- Slice 4 must decide who may issue a token for an agent that an orchestrator registered, and must build the actor's `via` correctly: a subagent must never pass as the orchestrator.
+- **"Never a subagent" is advisory until slice 4.** ADR-0005 says subagents share the session token and `via` is a label the client declares, so a subagent that omits `via` cannot be told from the orchestrator. The rule is enforced in the domain and tested against an honest caller; it becomes a real boundary only when the server derives `via` from a per-subagent token. What still holds today: projects need the owner's approval, and epics and agents stay inside the orchestrator's own scope.
+- Slice 4 must decide who may issue a token for an agent that an orchestrator registered, and must build the actor's `via` from the token.
+- Left open for the owner: whether the orchestrator's `queue_limit` for a new agent is capped, and whether epics and proposals are limited to the orchestrator's own projects. Today they are not.
 - The spec (§2, §6.1, §6.6, the permission table) and the orchestrator agent definition were amended in the same pull request.

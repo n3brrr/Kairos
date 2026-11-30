@@ -133,12 +133,12 @@ An agent does not self-assign: it starts only what the orchestrator or the owner
 
 **Queue.** Decided with the owner: an agent is **not limited to a single assigned task**. It may have a queue of up to 3 assigned tasks (limit configurable per agent **(my call)**) but **only one `in_progress`**. Tasks in `in_review`, waiting for the owner's approval, do not count toward the limit.
 
-**Subagents on large tasks.** The owner asked to be able to use "a couple of subagents or more" on large tasks. **My interpretation:** an agent may lean on subagents of its own session. Kairos treats them as the **same agent** (no extra permissions, and there is still a single active agent per task) and records in the history which subagent did what, as attribution only. Whether each subagent has its own token depends on the spike (ADR-0005).
+**Subagents on large tasks.** The owner asked to be able to use "a couple of subagents or more" on large tasks. **My interpretation:** an agent may lean on subagents of its own session. Kairos treats them as the **same agent** (no extra permissions, and there is still a single active agent per task) and records in the history which subagent did what, as attribution only. The one exception is the orchestrator's subagents: they cannot propose projects, create epics or register agents (§2). Until the server knows who a subagent is (a per-subagent token, stage 1 slice 4), that exception rests on the `via` label the caller declares, so it is **advisory, not a privilege boundary**. Whether each subagent has its own token depends on the spike (ADR-0005).
 
 ### 6.9 Visibility
 - **Agent:** sees its assigned tasks in full, plus the minimum context to work: parent project or epic (title and summary) and, for what blocks it, id, title and status. It does not see the content of other agents' tasks.
-- **Orchestrator:** sees all tasks (it needs to distribute them) and the agents' profiles, never the tokens.
-- **Owner:** sees everything.
+- **Orchestrator:** sees all tasks (it needs to distribute them) and the agents' profiles, never the tokens. It sees its own pending project proposals, not other orchestrators'.
+- **Owner:** sees everything, including every pending project proposal.
 
 ### 6.10 History
 Immutable, append-only, hash-chained event log (ADR-0006). Every event stores who (owner, which agent) and why.
@@ -158,7 +158,7 @@ Backend layers (ADR-0003): `domain/` (pure: statuses, gates, permissions), `feat
 
 Planned tools (exact names left to the plan):
 - **Agent:** get its context and tasks, view a task, start it, release it with a reason, comment, update permitted fields, record evidence on a criterion, submit for review with a summary, propose a task, request cancellation.
-- **Orchestrator (adds):** list all tasks and agents, assign, triage proposals, split an epic into proposals.
+- **Orchestrator (adds):** list all tasks and agents, assign, triage proposals, split an epic into proposals, create epics, propose opening a project or changing a project's status (with a summary and files), and register agents inside its own scope.
 
 The spike (ADR-0005) validates authentication before this design is fixed.
 
