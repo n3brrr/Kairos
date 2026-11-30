@@ -210,3 +210,33 @@ def test_queue_limit_is_at_least_one(limit: int):
 def test_a_profile_needs_an_id():
     profile = AgentProfile(" ", ActorKind.AGENT, frozenset(), frozenset())
     assert _code(decide_register_agent(OWNER, profile)) is RejectionCode.EMPTY_TEXT
+
+
+# --- a taken id is refused by the domain, not only by the use case ----------------------------
+
+
+TAKEN: dict[str, Decide] = {
+    "project": lambda actor: decide_create_project(actor, PROJECT, id_taken=True),
+    "epic": lambda actor: decide_create_epic(actor, EPIC, True, id_taken=True),
+    "agent": lambda actor: decide_register_agent(actor, PROFILE, ORCH_PROFILE, id_taken=True),
+}
+
+
+@pytest.mark.parametrize("operation", list(TAKEN))
+def test_a_taken_id_is_already_exists_for_whoever_may_register(operation: str):
+    assert _code(TAKEN[operation](OWNER)) is RejectionCode.ALREADY_EXISTS
+
+
+def test_an_orchestrator_with_a_taken_id_is_already_exists_and_a_stranger_learns_nothing():
+    in_scope = decide_register_agent(OWN_ACTOR, AGENT_PROFILE, ORCH_PROFILE, id_taken=True)
+    assert _code(in_scope) is RejectionCode.ALREADY_EXISTS
+    stranger = decide_register_agent(ACTORS[ActorKind.AGENT], PROFILE, None, id_taken=True)
+    assert _code(stranger) is RejectionCode.NOT_PERMITTED
+    epic = decide_create_epic(ACTORS[ActorKind.AGENT], EPIC, True, id_taken=True)
+    assert _code(epic) is RejectionCode.NOT_PERMITTED
+
+
+def test_the_registrar_must_be_the_actors_own_profile():
+    someone_else = AgentProfile("o2", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"}))
+    decision = decide_register_agent(OWN_ACTOR, AGENT_PROFILE, someone_else)
+    assert _code(decision) is RejectionCode.NOT_PERMITTED

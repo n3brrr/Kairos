@@ -56,24 +56,32 @@ def _owner_only(actor: Actor) -> Rejected | None:
     return None
 
 
-def decide_create_project(actor: Actor, project: Project) -> RegistryDecision[Project]:
+def decide_create_project(
+    actor: Actor, project: Project, id_taken: bool = False
+) -> RegistryDecision[Project]:
     if (refusal := _owner_only(actor)) is not None:
         return refusal
     if is_blank(project.id) or is_blank(project.title) or is_blank(project.area):
         return Rejected(RejectionCode.EMPTY_TEXT, "A project needs an id, a title and an area.")
+    if id_taken:
+        return Rejected(RejectionCode.ALREADY_EXISTS, "That project already exists.")
     event = Event(
         EventType.ITEM_CREATED, project.id, actor, {"kind": "project", "title": project.title}
     )
     return Created(project, (event,))
 
 
-def decide_create_epic(actor: Actor, epic: Epic, project_exists: bool) -> RegistryDecision[Epic]:
+def decide_create_epic(
+    actor: Actor, epic: Epic, project_exists: bool, id_taken: bool = False
+) -> RegistryDecision[Epic]:
     if actor.kind is not ActorKind.OWNER and not is_plain_orchestrator(actor):
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator.")
     if is_blank(epic.id) or is_blank(epic.title):
         return Rejected(RejectionCode.EMPTY_TEXT, "An epic needs an id and a title.")
     if not project_exists:
         return Rejected(RejectionCode.NOT_FOUND, f"No project {epic.project_id}.")
+    if id_taken:
+        return Rejected(RejectionCode.ALREADY_EXISTS, "That epic already exists.")
     event = Event(
         EventType.ITEM_CREATED,
         epic.id,
@@ -84,7 +92,10 @@ def decide_create_epic(actor: Actor, epic: Epic, project_exists: bool) -> Regist
 
 
 def decide_register_agent(
-    actor: Actor, profile: AgentProfile, registrar: AgentProfile | None = None
+    actor: Actor,
+    profile: AgentProfile,
+    registrar: AgentProfile | None = None,
+    id_taken: bool = False,
 ) -> RegistryDecision[AgentProfile]:
     """The owner registers any profile; the orchestrator an `agent` profile within its own scope.
 
@@ -120,5 +131,7 @@ def decide_register_agent(
                 "A profile cannot hold a project or task type its registrar does not hold.",
             )
         payload["registered_by_scope"] = True
+    if id_taken:
+        return Rejected(RejectionCode.ALREADY_EXISTS, "That agent already exists.")
     event = Event(EventType.AGENT_REGISTERED, profile.id, actor, payload)
     return Created(profile, (event,))

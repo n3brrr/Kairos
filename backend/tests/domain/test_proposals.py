@@ -17,6 +17,7 @@ from kairos.domain.proposals import (
     decide_propose_open_project,
     decide_propose_project_status,
     decide_resolve_project_proposal,
+    visible_proposals,
 )
 from kairos.domain.registry import Created, Project
 from kairos.domain.status import ProjectStatus
@@ -324,3 +325,25 @@ def test_changing_a_status_needs_a_project_and_a_different_status():
     assert _code(decide_change_project_status(OWNER, EXISTING, ProjectStatus.ACTIVE)) is (
         RejectionCode.WRONG_STATUS
     )
+
+
+# --- an unknown proposal and who sees a pending one --------------------------------------------
+
+
+def test_an_unknown_proposal_is_not_found_for_the_owner_and_not_permitted_for_the_rest():
+    assert _code(decide_resolve_project_proposal(OWNER, None, True, None, None, False)) is (
+        RejectionCode.NOT_FOUND
+    )
+    for who in ("orchestrator", "subagent", "agent", "system"):
+        decision = decide_resolve_project_proposal(ACTORS[who], None, True, None, None, False)
+        assert _code(decision) is RejectionCode.NOT_PERMITTED
+
+
+def test_the_owner_sees_every_pending_proposal_and_the_orchestrator_only_its_own():
+    mine = OPEN_PROPOSAL
+    theirs = replace(STATUS_PROPOSAL, requested_by="o2")
+    everything = [mine, theirs]
+    assert visible_proposals(OWNER, everything) == everything
+    assert visible_proposals(ORCHESTRATOR, everything) == [mine]
+    for who in ("subagent", "agent", "system"):
+        assert visible_proposals(ACTORS[who], everything) == []

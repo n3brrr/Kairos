@@ -115,9 +115,21 @@ class Machine(RuleBasedStateMachine):
         pid=st.sampled_from(PROJECT_IDS),
         to=st.sampled_from(list(ProjectStatus)),
         opening=st.booleans(),
-        approve=st.booleans(),
     )
-    def propose_and_decide(self, pid: str, to: ProjectStatus, opening: bool, approve: bool) -> None:
+    def propose_and_approve(self, pid: str, to: ProjectStatus, opening: bool) -> None:
+        self._propose_and_decide(pid, to, opening, approve=True)
+
+    @rule(
+        pid=st.sampled_from(PROJECT_IDS),
+        to=st.sampled_from(list(ProjectStatus)),
+        opening=st.booleans(),
+    )
+    def propose_and_reject(self, pid: str, to: ProjectStatus, opening: bool) -> None:
+        self._propose_and_decide(pid, to, opening, approve=False)
+
+    def _propose_and_decide(
+        self, pid: str, to: ProjectStatus, opening: bool, approve: bool
+    ) -> None:
         """The orchestrator proposes something, then the owner decides it."""
         registry = self.env.registry
         if opening:
@@ -127,6 +139,14 @@ class Machine(RuleBasedStateMachine):
         for proposal in registry.pending_project_proposals(OWNER):
             if proposal.project_id == pid and proposal.id is not None:
                 registry.resolve_project_proposal(OWNER, proposal.id, approve, "because")
+
+    @rule(agent_id=st.sampled_from(["a8", "a9"]), queue_limit=st.integers(min_value=1, max_value=3))
+    def orchestrator_registers_an_agent(self, agent_id: str, queue_limit: int) -> None:
+        """A fresh, in-scope agent: the one registration the orchestrator may make."""
+        profile = AgentProfile(
+            agent_id, ActorKind.AGENT, frozenset({"bug"}), frozenset({"p1"}), queue_limit
+        )
+        self.env.registry.register_agent(ORCH, profile)
 
     # --- what must always hold --------------------------------------------------------------
 
@@ -190,6 +210,7 @@ def test_the_registry_invariants_hold_under_random_use(migrated_template: Path):
                 HealthCheck.filter_too_much,
             ],
             database=None,
+            derandomize=True,
         ),
     )
     for reached in (

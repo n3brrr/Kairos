@@ -157,7 +157,7 @@ def decide_propose_project_status(
 
 def decide_resolve_project_proposal(
     actor: Actor,
-    proposal: ProjectProposal,
+    proposal: ProjectProposal | None,
     approve: bool,
     note: str | None,
     project: Project | None,
@@ -165,12 +165,15 @@ def decide_resolve_project_proposal(
 ) -> Resolved | Rejected:
     """The owner approves or rejects a pending proposal; rejecting needs a note.
 
-    `project` is the stored project the proposal names (`None` if there is none) and `id_taken`
-    says whether any item already uses the id of a project to be opened: both are re-checked here
-    because they may have changed since the proposal was made.
+    `proposal` is `None` when the id matches nothing; a non-owner is refused before that is
+    revealed. `project` is the stored project the proposal names (`None` if there is none)
+    and `id_taken` says whether any item already uses the id of a project to be opened: both
+    are re-checked here because they may have changed since the proposal was made.
     """
     if (refusal := _owner_only(actor)) is not None:
         return refusal
+    if proposal is None:
+        return Rejected(RejectionCode.NOT_FOUND, "No such proposal.")
     if proposal.state is not ProposalState.PENDING:
         return Rejected(RejectionCode.REQUEST_NOT_PENDING, "The proposal was already resolved.")
     if not approve and is_blank(note):
@@ -230,3 +233,12 @@ def decide_change_project_status(
         {"from": project.status.value, "to": target.value},
     )
     return Created(replace(project, status=target), (event,))
+
+
+def visible_proposals(actor: Actor, pending: list[ProjectProposal]) -> list[ProjectProposal]:
+    """The owner sees every pending proposal, the orchestrator only its own, nobody else any."""
+    if actor.kind is ActorKind.OWNER:
+        return list(pending)
+    if is_plain_orchestrator(actor):
+        return [p for p in pending if p.requested_by == actor.id]
+    return []
