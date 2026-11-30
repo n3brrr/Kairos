@@ -31,18 +31,24 @@ def test_the_owner_registers_a_project_an_epic_and_an_agent(env: Env):
     assert env.verify().ok
 
 
-def test_nobody_but_the_owner_registers_anything_and_nothing_is_written(env: Env):
+def test_an_agent_registers_nothing_and_nothing_is_written(env: Env):
     before = env.snapshot()
     profile = AgentProfile("x", ActorKind.AGENT, frozenset(), frozenset())
-    for actor in (ORCH, A1):
-        results = (
-            env.registry.create_project(actor, Project("px", "X", "Dev")),
-            env.registry.create_epic(actor, Epic("ex", "p1", "X")),
-            env.registry.register_agent(actor, profile),
-        )
-        for result in results:
-            assert isinstance(result, Rejected)
-            assert result.code is RejectionCode.NOT_PERMITTED
+    results = (
+        env.registry.create_project(A1, Project("px", "X", "Dev")),
+        env.registry.create_epic(A1, Epic("ex", "p1", "X")),
+        env.registry.register_agent(A1, profile),
+    )
+    for result in results:
+        assert isinstance(result, Rejected)
+        assert result.code is RejectionCode.NOT_PERMITTED
+    assert env.snapshot() == before
+
+
+def test_the_orchestrator_cannot_create_a_project_directly(env: Env):
+    before = env.snapshot()
+    result = env.registry.create_project(ORCH, Project("px", "X", "Dev"))
+    assert isinstance(result, Rejected) and result.code is RejectionCode.NOT_PERMITTED
     assert env.snapshot() == before
 
 

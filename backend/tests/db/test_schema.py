@@ -192,3 +192,64 @@ def test_an_event_that_does_not_continue_the_chain_is_refused(conn: Connection):
     _event(conn, "e1", GENESIS, "1" * 64)
     with pytest.raises(IntegrityError, match="chain"):
         _event(conn, "e2", GENESIS, "2" * 64)  # must continue from the last hash
+
+
+def _proposal(
+    conn: Connection,
+    project_id: str = "p9",
+    kind: str = "open_project",
+    state: str = "pending",
+    title: str | None = "Garden",
+    area: str | None = "Personal",
+    target: str | None = None,
+) -> None:
+    conn.execute(
+        text(
+            "INSERT INTO project_proposals (project_id, kind, requested_by, summary, files,"
+            " title, area, target_status, state) VALUES (:project_id, :kind, 'o1', 'Why', '[]',"
+            " :title, :area, :target, :state)"
+        ),
+        {
+            "project_id": project_id,
+            "kind": kind,
+            "state": state,
+            "title": title,
+            "area": area,
+            "target": target,
+        },
+    )
+
+
+def test_a_proposal_may_name_a_project_that_does_not_exist_yet(conn: Connection):
+    _proposal(conn)
+    _proposal(conn, project_id="p1", kind="change_status", title=None, area=None, target="paused")
+
+
+def test_only_one_proposal_is_pending_per_project_but_resolved_ones_do_not_count(
+    conn: Connection,
+):
+    _proposal(conn, state="rejected")
+    _proposal(conn, state="approved")
+    _proposal(conn)
+    with pytest.raises(IntegrityError):
+        _proposal(conn)
+    conn.rollback()
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"kind": "delete_project"},
+        {"state": "withdrawn"},
+        {"title": None},
+        {"area": None},
+        {"target": "paused"},
+        {"kind": "change_status", "title": "Garden", "area": None, "target": "paused"},
+        {"kind": "change_status", "title": None, "area": None, "target": None},
+        {"kind": "change_status", "title": None, "area": None, "target": "deleted"},
+    ],
+)
+def test_a_proposal_must_match_its_kind(conn: Connection, bad: dict[str, str | None]):
+    with pytest.raises(IntegrityError):
+        _proposal(conn, **bad)  # type: ignore[arg-type]
+    conn.rollback()

@@ -19,7 +19,7 @@ A secondary, explicit goal: the repo is **public** and must show recruiters prof
 
 - **Owner (human):** the single owner. Has every permission.
 - **Agents:** Claude Code sessions with their own identity: name, specialty (for example "bugs"), allowed task types and projects, token. Several can work at once in the same project.
-- **Orchestrator:** an agent with an extended role that decides who does what. It does not approve.
+- **Orchestrator:** an agent with an extended role that decides who does what. It does not approve. A session that is the orchestrator (not one of its subagents) also **proposes** opening a project or changing a project's status (the owner decides, §6.6), creates epics, and registers agent profiles, all **inside its own scope**: the projects, task types and queue length of its own profile (§6.1, §6.8). **(decided with the owner on 2026-11-30)**
 - **System (stage 3):** automations act as an actor with bounded permissions.
 
 ## 3. Goals, non-goals and anti-goals
@@ -69,7 +69,7 @@ Detail and consequences in ADR-0001.
 ### 6.1 Hierarchy and per-class behavior
 Project › Epic › Task › Subtask. A task may hang directly from a project, without an epic. How they map to tables is left to the builder (recommendation: one `items` table with `kind` and `parent_id`). Each class behaves differently **(my call)**:
 
-- **Project:** its own lifecycle (active, queued, paused, archived) and an **area** attribute (editable list, for example Personal, Development). No criteria or review.
+- **Project:** its own lifecycle (active, queued, paused, archived) and an **area** attribute (editable list, for example Personal, Development). No criteria or review. The owner opens it and changes its status directly; the orchestrator can only **propose** either, and the owner approves it like a pull request (§6.6). Nobody but the owner deletes a project.
 - **Epic:** groups tasks. No assignment, criteria or review. Its status is **derived** from its children: not started, in progress, or complete when all its tasks are done or cancelled.
 - **Task:** the assignable unit. Uses the seven statuses, criteria and review. **It is the only class that counts** toward "one in progress per agent".
 - **Subtask:** a step of a task with its own kanban status (`todo`, `in_progress`, `in_review` = pending approval, `done`, `cancelled`) and no assignment of its own: whoever carries the task carries it. The owner, the orchestrator and the agent carrying the task (a subagent included, recorded as `via`) move it among `todo`, `in_progress` and `in_review`; only the owner approves (`done`), cancels or reopens it, as with tasks (golden rule 2). A task cannot move to `in_review` while a subtask is `todo` or `in_progress`; approving the delivery approves the subtasks still `in_review` **(decided with the owner after the slice 2 plan)**.
@@ -101,7 +101,10 @@ A **type** (bug, feature, chore, research, personal…) defines **which of the b
 | Reopen `done` or `cancelled` (to `backlog` or `ready`, with a reason) | yes | no | no |
 | Cancel | yes | **no** | only requests (§6.6) |
 | Delete | yes | **no** | **no** |
-| Change permissions, tokens, automations | yes | **no** | **no** |
+| Open a project or change its status | yes, directly | proposes; the owner approves (§6.6). A status change only for a project it holds | no |
+| Create an epic | yes | yes, only in a project it holds | no |
+| Register an agent profile (new id only) | yes | yes, only an `agent` profile inside its own projects and task types, with a queue no longer than its own | no |
+| Change permissions of an existing profile, tokens, automations | yes | **no** | **no** |
 
 The owner can also work on a task at the same time as an agent, but there is **never more than one active agent** on the same task.
 
@@ -120,6 +123,8 @@ Every task has acceptance criteria; each criterion is met by attaching **evidenc
 ### 6.6 Approval requests
 Like a PR: an agent that wants to cancel or close a task creates a **request** with a description and a reason; it stays pending until the owner approves or rejects it (with a note). Moving to `in_review` implicitly creates the approval request for the delivery.
 
+**Project proposals (decided with the owner on 2026-11-30).** The orchestrator (never a subagent) can propose opening a project or moving one to any status (`active`, `queued`, `paused`, `archived`). The proposal carries a summary and the list of files involved (informational paths; Kairos never reads the repository), and it changes nothing until the owner approves it. The owner reads the summary and the files, then approves, or rejects with a note. One proposal may be pending per project, and a proposed project does not exist until it is approved. Nobody but the owner deletes a project.
+
 ### 6.7 Dependencies, dates and recurrence
 "Blocks" dependencies, no cycles. A **cancelled dependency counts as resolved** and the owner gets a warning **(my call)**. Dates with semantics: start, due date and recurrence (the model stores it from stage 1; the engine that generates instances arrives in stage 3).
 
@@ -128,12 +133,12 @@ An agent does not self-assign: it starts only what the orchestrator or the owner
 
 **Queue.** Decided with the owner: an agent is **not limited to a single assigned task**. It may have a queue of up to 3 assigned tasks (limit configurable per agent **(my call)**) but **only one `in_progress`**. Tasks in `in_review`, waiting for the owner's approval, do not count toward the limit.
 
-**Subagents on large tasks.** The owner asked to be able to use "a couple of subagents or more" on large tasks. **My interpretation:** an agent may lean on subagents of its own session. Kairos treats them as the **same agent** (no extra permissions, and there is still a single active agent per task) and records in the history which subagent did what, as attribution only. Whether each subagent has its own token depends on the spike (ADR-0005).
+**Subagents on large tasks.** The owner asked to be able to use "a couple of subagents or more" on large tasks. **My interpretation:** an agent may lean on subagents of its own session. Kairos treats them as the **same agent** (no extra permissions, and there is still a single active agent per task) and records in the history which subagent did what, as attribution only. The one exception is the orchestrator's subagents: they cannot propose projects, create epics or register agents (§2). Until the server knows who a subagent is (a per-subagent token, stage 1 slice 4), that exception rests on the `via` label the caller declares, so it is **advisory, not a privilege boundary**. Whether each subagent has its own token depends on the spike (ADR-0005).
 
 ### 6.9 Visibility
 - **Agent:** sees its assigned tasks in full, plus the minimum context to work: parent project or epic (title and summary) and, for what blocks it, id, title and status. It does not see the content of other agents' tasks.
-- **Orchestrator:** sees all tasks (it needs to distribute them) and the agents' profiles, never the tokens.
-- **Owner:** sees everything.
+- **Orchestrator:** sees all tasks (it needs to distribute them) and the agents' profiles, never the tokens. It sees its own pending project proposals, not other orchestrators'.
+- **Owner:** sees everything, including every pending project proposal.
 
 ### 6.10 History
 Immutable, append-only, hash-chained event log (ADR-0006). Every event stores who (owner, which agent) and why.
@@ -153,7 +158,7 @@ Backend layers (ADR-0003): `domain/` (pure: statuses, gates, permissions), `feat
 
 Planned tools (exact names left to the plan):
 - **Agent:** get its context and tasks, view a task, start it, release it with a reason, comment, update permitted fields, record evidence on a criterion, submit for review with a summary, propose a task, request cancellation.
-- **Orchestrator (adds):** list all tasks and agents, assign, triage proposals, split an epic into proposals.
+- **Orchestrator (adds):** list all tasks and agents, assign, triage proposals, split an epic into proposals, create epics, propose opening a project or changing a project's status (with a summary and files), and register agents, each inside its own scope.
 
 The spike (ADR-0005) validates authentication before this design is fixed.
 

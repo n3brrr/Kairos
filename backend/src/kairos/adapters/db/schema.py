@@ -164,6 +164,44 @@ Index(
     sqlite_where=text("state = 'pending'"),
 )
 
+# What the orchestrator proposes about projects (ADR-0007). No foreign key on `project_id`: an
+# `open_project` proposal names a project that does not exist until the owner approves it.
+project_proposals = Table(
+    "project_proposals",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("project_id", Text, nullable=False),
+    Column("kind", Text, nullable=False),
+    Column("requested_by", Text, nullable=False),
+    Column("via", Text),
+    Column("summary", Text, nullable=False),
+    Column("files", JSON, nullable=False),
+    Column("title", Text),
+    Column("area", Text),
+    Column("target_status", Text),
+    Column("state", Text, nullable=False),
+    Column("note", Text),
+    CheckConstraint("kind IN ('open_project', 'change_status')", name="ck_proposals_kind"),
+    CheckConstraint("state IN ('pending', 'approved', 'rejected')", name="ck_proposals_state"),
+    CheckConstraint(
+        "target_status IS NULL OR target_status IN ('active', 'queued', 'paused', 'archived')",
+        name="ck_proposals_target",
+    ),
+    CheckConstraint(
+        "(kind = 'open_project' AND title IS NOT NULL AND area IS NOT NULL"
+        " AND target_status IS NULL)"
+        " OR (kind = 'change_status' AND title IS NULL AND area IS NULL"
+        " AND target_status IS NOT NULL)",
+        name="ck_proposals_fields",
+    ),
+)
+Index(
+    "one_pending_proposal_per_project",
+    project_proposals.c.project_id,
+    unique=True,
+    sqlite_where=text("state = 'pending'"),
+)
+
 # The append-only, hash-chained history (ADR-0006). Triggers forbid UPDATE and DELETE and check
 # the chain on insert; they are created by the migration.
 events = Table(
