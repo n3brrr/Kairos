@@ -20,7 +20,7 @@ _TOUCH_EVERY = timedelta(seconds=60)
 
 
 def lock_for(failures: int) -> timedelta | None:
-    """How long the account locks after `failures` failures in a row (1, 2, 4, 8, then 15 minutes)."""
+    """The lock after `failures` failures in a row: 1, 2, 4, 8, then 15 minutes."""
     if failures < LOCK_AFTER:
         return None
     steps = min(failures - LOCK_AFTER, 4)  # 2**4 minutes already exceeds the cap; no overflow
