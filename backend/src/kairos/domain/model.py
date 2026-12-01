@@ -1,5 +1,6 @@
 """The item model: hierarchy, tasks, criteria, evidence and approval requests."""
 
+import re
 from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
@@ -25,6 +26,18 @@ _PARENTS: dict[ItemKind, frozenset[ItemKind | None]] = {
 def can_parent(parent: ItemKind | None, child: ItemKind) -> bool:
     """Project > Epic > Task > Subtask; a task may hang directly from a project."""
     return parent in _PARENTS[child]
+
+
+MAX_IDENTIFIER_LENGTH = 128
+# An id appears in a URL path, so it may hold only characters every client sends unchanged:
+# no `/`, `?`, `#` or `%`, no control or look-alike characters, and not `.` or `..` (clients
+# resolve dot segments). It starts with a letter or a digit.
+_IDENTIFIER = re.compile(rf"[A-Za-z0-9][A-Za-z0-9._:-]{{0,{MAX_IDENTIFIER_LENGTH - 1}}}")
+
+
+def is_identifier(value: str) -> bool:
+    """Whether `value` is a short, URL-safe id (letters, digits and `._:-`, no leading symbol)."""
+    return _IDENTIFIER.fullmatch(value) is not None
 
 
 def is_blank(text: str | None) -> bool:
