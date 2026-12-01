@@ -124,9 +124,15 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] An independent review with every Important finding fixed test-first, and the owner merges the PR.
 
 ## BOOT-022 — Stage 1 slice 3, PR B: the minimal REST surface
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-022-rest-api` · **Depends on:** BOOT-021
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-022-rest-api` (PR #26) · **Depends on:** BOOT-021
 - **Criteria:**
   - [x] The rejection-to-HTTP table (exhaustive over `RejectionCode`) and edge validation (blank ids, NUL bytes, lone surrogates, unknown fields).
   - [x] Registry read queries by actor, and the routes for tasks, approvals, projects, epics, agents and proposals, all acting as the owner.
   - [x] Generated API types, `check: OK`, and a Docker run through the real API.
-  - [ ] An independent review with every Important finding fixed test-first, and the owner merges the PR.
+  - [x] An independent review with every Important finding fixed test-first, and the owner merges the PR.
+
+## BOOT-024 — Stage 1 slice 4 design (MCP, agents and tokens)
+- **Type:** design · **Status:** `in_review` · **Branch:** `docs/BOOT-024-slice-4-design` · **Depends on:** BOOT-022
+- **Criteria:**
+  - [x] Design in `docs/superpowers/specs/` with approaches, the token and identity model, the tools, the harness and the three-PR delivery, read by a fresh builder first.
+  - [ ] The owner reviews the design and merges the PR.

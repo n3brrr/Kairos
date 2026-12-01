@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-01 · **Phase:** stage 1. Slices 1 and 2, the project proposals (BOOT-018) and slice 3 part A (the owner can log in, BOOT-021, PR #25) are in `main`. **Slice 3 part B (the minimal REST surface, BOOT-022) is in review.**
+**Last updated:** 2026-12-01 · **Phase:** stage 1. Slices 1 and 2, the project proposals (BOOT-018) and slice 3 part A (the owner can log in, BOOT-021, PR #25) are in `main`. **Slice 3 is done: part B (the minimal REST surface, BOOT-022, PR #26) is in `main` too. The slice 4 design (BOOT-024) is in review.**
 
 ## Where we are
 
@@ -12,11 +12,11 @@
 - **Slice 2 (persistence and history) is in `main`:** subtasks with a kanban status; SQLite in WAL with an Alembic baseline, partial unique indexes and triggers; the hash-chained event log and `python -m kairos.features.history` to verify it; repositories, `TaskService`, `RegistryService`, visibility-filtered `TaskQueries`, and the app migrating its database on startup.
 - **Owner ruling of 2026-11-30 (ADR-0007), in `main` (BOOT-018):** the orchestrator session (never a subagent) **proposes** opening a project or changing a project's status; the owner approves or rejects it with a summary and the files involved, like a pull request. The orchestrator creates epics and registers `agent` profiles only inside its own scope. Nobody but the owner deletes a project.
 - **Slice 3 part A is in `main`** (BOOT-021, PR #25; design [`specs/2026-11-30-stage-1-slice-3-rest-owner-login-design.md`](superpowers/specs/2026-11-30-stage-1-slice-3-rest-owner-login-design.md), plan [`plans/2026-11-30-stage-1-slice-3-rest-owner-login.md`](superpowers/plans/2026-11-30-stage-1-slice-3-rest-owner-login.md)): migration `0003` (`owner`, `sessions`), pure rules in `domain/auth.py`, `AuthService` (argon2id, hashed session ids, a CSRF token derived from the session), the local command `python -m kairos.features.owner create|set-password`, and a default-deny guard: every `/api` route is private unless it is `GET /api/health` or `POST /api/session`; writes need an allowed `Origin` and `X-CSRF-Token`.
-- **Slice 3 part B (BOOT-022, branch `feat/BOOT-022-rest-api`, worktree `Kairos-wt/BOOT-022`) is in review.** Routes, all acting as the owner and thin over the existing use cases: `GET/POST /api/tasks`, `GET /api/tasks/{id}` and `/history`, `POST /api/tasks/{id}/move`, `GET /api/approvals`, `POST /api/approvals/{task_id}/resolve`, `GET /api/proposals`, `POST /api/proposals/{id}/resolve`, `GET/POST /api/projects`, `POST /api/projects/{id}/status`, `POST /api/epics`, `GET/POST /api/agents`. Pieces: `adapters/http/errors.py` (one table from `RejectionCode` to a status, exhaustive by test; the `Problem`, `ApiErrorBody` and `InvalidRequest` bodies), `adapters/http/edges.py` (`CleanText`, `FreeText`, `Identifier`, and `Strict` bodies that refuse unknown fields such as `via` or `actor`), `features/registry/queries.py`, and visibility of the registry in `domain/visibility.py`. `python tools/check.py` printed `check: OK` on the final code (1201 backend tests, API types regenerated).
+- **Slice 3 part B is in `main`** (BOOT-022, PR #26). Routes, all acting as the owner and thin over the existing use cases: `GET/POST /api/tasks`, `GET /api/tasks/{id}` and `/history`, `POST /api/tasks/{id}/move`, `GET /api/approvals`, `POST /api/approvals/{task_id}/resolve`, `GET /api/proposals`, `POST /api/proposals/{id}/resolve`, `GET/POST /api/projects`, `POST /api/projects/{id}/status`, `POST /api/epics`, `GET/POST /api/agents`. Pieces: `adapters/http/errors.py` (one table from `RejectionCode` to a status, exhaustive by test; the `Problem`, `ApiErrorBody` and `InvalidRequest` bodies), `adapters/http/edges.py` (`CleanText`, `FreeText`, `Identifier`, and `Strict` bodies that refuse unknown fields such as `via` or `actor`), `features/registry/queries.py`, and visibility of the registry in `domain/visibility.py`. `python tools/check.py` printed `check: OK` on the final code (1201 backend tests, API types regenerated).
 - **The independent review of part B (opus) found 0 Critical and 4 Important issues, all fixed test-first:** a proposal id beyond what SQLite stores answered `500`; the generated contract declared error bodies the routes never return (it would have made a slice 5 client crash on a CSRF refusal); `Identifier` accepted ids no URL can address (`a/b`, `..`), leaving a card nobody could open; and the registry visibility rule lived outside `domain/`. Ids now match `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}`.
 - **Decisions beyond the plan:** the test folder is `backend/tests/rest` (a `tests/http` package shadows the standard library's `http`); creates answer `200`; the proposal routes live in `features/registry/api.py`; the server makes the task id when the client sends none.
 - **Verified in Docker (2026-12-01, `docker compose -p boot022 up -d --build --wait`):** anonymous `401`, a write without the CSRF token `403`, with it `200`, an unknown field `422`, an id `a/b` `422`, a proposal id of 23 digits `422`, `history` printed `OK: 7 events verified`, the database was at revision `0003`, idle RAM about 88 MiB, image 251 MB.
-- Nothing is running. Leftover scratch volumes from my verifications (throwaway owner, no real data): `boot022_kairos-data` and `boot021b_kairos-data`. The project hook `guard_bash.py` blocks `docker volume rm` on purpose, so the owner removes them with `! docker volume rm boot022_kairos-data boot021b_kairos-data`. Never `docker compose down -v` on the real one.
+- Nothing is running and no scratch Docker volume is left (the owner removed them). Never `docker compose down -v` on the real one.
 
 ## What the spike decided (ADR-0005)
 
@@ -26,13 +26,12 @@
 
 ## Next (in order)
 
-1. The owner reads and merges the part B PR (**Squash and merge**), or asks for changes.
-2. Slice 4 (MCP, agents and tokens): write its plan from the stage 1 design and the slice 3 design §7, starting with the spike on subagent identity. Then slices 5 and 6, one plan each.
+1. The owner reads and merges the slice 4 design PR (**Squash and merge**), or asks for changes: [`superpowers/specs/2026-12-01-stage-1-slice-4-mcp-agents-tokens-design.md`](superpowers/specs/2026-12-01-stage-1-slice-4-mcp-agents-tokens-design.md). It cuts the slice into three PRs: **A** tokens and identity (migration `0004`, the session-versus-subagent rule in the domain, the local `agents token` command), **B** `/mcp` and the agent tools, **C** the spike (ADR-0008), the orchestrator tools and the harness.
+2. Write the slice 4 plan (three PRs), then execute it natively. Then slices 5 and 6, one plan each.
 
 ## Waiting on the owner
 
-- Merge the part B PR (**Squash and merge**).
-- Remove the two scratch Docker volumes listed above.
+- Merge the slice 4 design PR (**Squash and merge**). Calls I made that you may change are listed in §10 of the design: tokens never expire, a subagent is an agent for **every** write (more than ADR-0007's three actions), the committed agent files hold no tokens, and the spike runs in the already-trusted main checkout with at most 6 `claude -p` runs in the whole slice.
 - **Decide how agents finish tasks that have subtasks** if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")
