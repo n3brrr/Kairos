@@ -206,7 +206,7 @@ def test_two_issues_that_overlap_leave_exactly_one_token(seeded: Engine, clock: 
     secrets_ = count(1)
 
     def new_secret() -> str:
-        barrier.wait(timeout=10)  # both threads have read before either one writes
+        barrier.wait(timeout=10)  # both threads reach the transaction together; it serializes them
         return f"kai_{next(secrets_):043d}"
 
     racing = TokenService(seeded, clock, lambda: f"race{next(ids):030d}", new_secret)

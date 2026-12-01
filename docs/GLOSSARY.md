@@ -21,7 +21,7 @@ The UI and the code use the same English term. The Spanish column only maps the 
 | Actor (`Actor`) | Actor | Who performs an action: human, agent, orchestrator or system. |
 | Agent (`Agent`) | Agente | A Claude Code session with identity, specialty, scope and token. |
 | Orchestrator (`Orchestrator`) | Orquestador | Agent with an extended role: assigns and triages, but does not approve. |
-| Subagent (`Subagent`) | Subagente | An agent's helper inside its session, for large tasks. No permissions of its own; recorded only as attribution (`via`). |
+| Subagent (`Subagent`) | Subagente | An agent's helper inside its session, for large tasks. By default it shares its session's connection and is recorded only as attribution (`via`); with a token of its own (`token issue --via NAME`) the server knows it is a subagent. A subagent of the orchestrator is an agent for every write, so it can never run an orchestrator-only action; it reads what its session reads. |
 | Proposal (status `proposed`) | Propuesta | A task created by an agent, waiting for triage. |
 | Approval request (`ApprovalRequest`) | Solicitud de aprobación | A PR-like request with description and reason. The human decides it. |
 | Assignment (`Assignment`) | Asignación | Task ↔ agent relation. An agent has one in-progress task. |

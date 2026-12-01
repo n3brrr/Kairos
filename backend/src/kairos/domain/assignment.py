@@ -31,6 +31,13 @@ def decide_assign(task: Task, actor: Actor, agent: AgentProfile, load: int) -> D
         return Rejected(RejectionCode.WRONG_STATUS, "Only a ready task can be assigned.")
     if task.assignee is not None:
         return Rejected(RejectionCode.ALREADY_ASSIGNED, "The task already has an assignee.")
+    if agent.kind is ActorKind.ORCHESTRATOR:
+        # The orchestrator coordinates and never carries a task. If it could, its subagents (agents
+        # for every write, `effective_kind`) could start and submit it: stronger than the session.
+        return Rejected(
+            RejectionCode.OUT_OF_SCOPE,
+            "The orchestrator coordinates work; it does not carry tasks.",
+        )
     if (
         task.type not in agent.allowed_task_types
         or task.project_id not in agent.allowed_project_ids
