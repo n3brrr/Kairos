@@ -12,7 +12,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from pydantic import BaseModel
 
-from kairos.adapters.http.edges import CleanText, FreeText, Identifier
+from kairos.adapters.http.edges import CleanText, FreeText, Identifier, Labels, LongText
 from kairos.domain.actor import ActorKind
 from kairos.domain.decision import Decision
 from kairos.domain.model import Evidence, EvidenceKind, Priority, Subtask
@@ -84,7 +84,7 @@ def register_agent_tools(server: MCPServer, services: Callable[[], McpServices])
         return _task(decision)
 
     @server.tool()
-    def comment_task(task_id: Identifier, text: CleanText) -> TaskResponse:
+    def comment_task(task_id: Identifier, text: LongText) -> TaskResponse:
         """Add a comment to a task you carry."""
         return _task(services().tasks.comment(current_actor.get(), task_id, text))
 
@@ -94,7 +94,7 @@ def register_agent_tools(server: MCPServer, services: Callable[[], McpServices])
         title: CleanText | None = None,
         description: FreeText | None = None,
         priority: Priority | None = None,
-        labels: list[CleanText] | None = None,
+        labels: Labels | None = None,
         delivery_summary: FreeText | None = None,
         working_notes: FreeText | None = None,
     ) -> TaskResponse:
@@ -113,7 +113,7 @@ def register_agent_tools(server: MCPServer, services: Callable[[], McpServices])
 
     @server.tool()
     def attach_evidence(
-        task_id: Identifier, criterion_id: Identifier, kind: EvidenceKind, content: CleanText
+        task_id: Identifier, criterion_id: Identifier, kind: EvidenceKind, content: LongText
     ) -> TaskResponse:
         """Record evidence that a criterion of your task is met (text, a link or command output)."""
         actor = current_actor.get()

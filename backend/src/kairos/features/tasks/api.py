@@ -1,11 +1,12 @@
 """`/api/tasks`: list, read, history, create and move. Thin: the domain decides, this translates."""
 
 from datetime import date, datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-from kairos.adapters.http.edges import CleanText, FreeText, Identifier, Strict
+from kairos.adapters.http.edges import CleanText, Drafts, FreeText, Identifier, Labels, Strict
 from kairos.adapters.http.errors import PROBLEM_RESPONSES, or_refuse
 from kairos.adapters.runtime import NewId
 from kairos.domain.events import EventType
@@ -143,12 +144,12 @@ class CreateTaskRequest(Strict):
     parent_id: Identifier | None = None
     description: FreeText = ""
     priority: Priority = Priority.P2
-    labels: list[CleanText] = []
+    labels: Labels = []
     start_date: date | None = None
     due_date: date | None = None
     recurrence: CleanText | None = None
-    criteria: list[CriterionDraft] = []
-    subtasks: list[SubtaskDraft] = []
+    criteria: Annotated[list[CriterionDraft], Drafts] = []
+    subtasks: Annotated[list[SubtaskDraft], Drafts] = []
 
 
 class MoveRequest(Strict):
