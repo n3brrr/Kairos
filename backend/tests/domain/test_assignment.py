@@ -125,3 +125,17 @@ def test_unassign_rules():
     assert _code(decide_unassign(_task(), OWNER, "x")) is RejectionCode.NOT_ASSIGNED
     in_progress = _task(Status.IN_PROGRESS, assignee="a1")
     assert _code(decide_unassign(in_progress, OWNER, "x")) is RejectionCode.WRONG_STATUS
+
+
+ORCH_PROFILE = AgentProfile(
+    "o1", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"}), queue_limit=3
+)
+
+
+@pytest.mark.parametrize("actor", [OWNER, ORCH])
+def test_a_task_is_never_assigned_to_an_orchestrator_profile(actor: Actor):
+    """The orchestrator coordinates (design section 6.8). If it could carry a task, its own
+    subagents (agents for every write) would be able to start and submit it: stronger than the
+    session itself."""
+    decision = decide_assign(_task(), actor, ORCH_PROFILE, load=0)
+    assert _code(decision) is RejectionCode.OUT_OF_SCOPE

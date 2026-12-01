@@ -8,7 +8,7 @@ permissions are one data table (`SUBTASK_RULES`); `decide_move_subtask` interpre
 
 from dataclasses import dataclass, replace
 
-from kairos.domain.actor import Actor, ActorKind
+from kairos.domain.actor import Actor, ActorKind, effective_kind
 from kairos.domain.decision import Allowed, Decision, Rejected, RejectionCode
 from kairos.domain.events import Event, EventType
 from kairos.domain.model import Subtask, Task, is_blank
@@ -53,7 +53,7 @@ def _not_permitted(message: str) -> Rejected:
 
 def _reviewing(task: Task, actor: Actor) -> Rejected | None:
     """While the owner reviews a delivery, its subtasks are fixed for everybody else."""
-    if task.status is Status.IN_REVIEW and actor.kind is not ActorKind.OWNER:
+    if task.status is Status.IN_REVIEW and effective_kind(actor) is not ActorKind.OWNER:
         return Rejected(
             RejectionCode.WRONG_STATUS, "The owner is reviewing this task: its subtasks are fixed."
         )
@@ -63,11 +63,11 @@ def _reviewing(task: Task, actor: Actor) -> Rejected | None:
 def decide_add_subtask(task: Task, actor: Actor, subtask: Subtask) -> Decision:
     """Add a `TODO` subtask: the owner or orchestrator, or an agent inside its own proposal."""
     drafting = (
-        actor.kind is ActorKind.AGENT
+        effective_kind(actor) is ActorKind.AGENT
         and task.status is Status.PROPOSED
         and task.created_by == actor.id
     )
-    if actor.kind not in _DEFINERS and not drafting:
+    if effective_kind(actor) not in _DEFINERS and not drafting:
         return _not_permitted("This actor cannot add subtasks to this task.")
     if task.status in CLOSED:
         return Rejected(RejectionCode.WRONG_STATUS, "A closed task takes no new subtasks.")
@@ -97,9 +97,9 @@ def decide_move_subtask(
     reason: str | None = None,
 ) -> Decision:
     """Move one subtask to `target`, if the actor may and the rule's conditions hold."""
-    if actor.kind is ActorKind.SYSTEM:
+    if effective_kind(actor) is ActorKind.SYSTEM:
         return _not_permitted("The system actor cannot move subtasks yet.")
-    if actor.kind is ActorKind.AGENT:
+    if effective_kind(actor) is ActorKind.AGENT:
         if task.assignee != actor.id:
             return Rejected(RejectionCode.NOT_ASSIGNED, "The task is not assigned to this agent.")
         if task.status is not Status.IN_PROGRESS:
@@ -119,7 +119,7 @@ def decide_move_subtask(
             RejectionCode.INVALID_TRANSITION,
             f"A subtask cannot move from {current.status.value} to {target.value}.",
         )
-    if actor.kind not in rule.actors:
+    if effective_kind(actor) not in rule.actors:
         return _not_permitted("This actor cannot make that subtask move.")
     if rule.requires_reason and is_blank(reason):
         return Rejected(RejectionCode.REASON_REQUIRED, "Reopening a subtask needs a reason.")

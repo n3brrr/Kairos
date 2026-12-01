@@ -7,7 +7,7 @@ owner resolves a request.
 
 from dataclasses import replace
 
-from kairos.domain.actor import Actor, ActorKind
+from kairos.domain.actor import Actor, ActorKind, effective_kind
 from kairos.domain.decision import (
     Allowed,
     Decision,
@@ -89,7 +89,7 @@ def decide_request_cancellation(
     task: Task, actor: Actor, reason: str | None, pending_exists: bool
 ) -> Decision:
     """The agent carrying `task` asks the owner to cancel it. The task itself does not change."""
-    if actor.kind is not ActorKind.AGENT:
+    if effective_kind(actor) is not ActorKind.AGENT:
         return Rejected(
             RejectionCode.NOT_PERMITTED, "Only the assigned agent requests cancellation."
         )
@@ -127,7 +127,7 @@ def decide_resolve_request(
     """
     if request.task_id != task.id:
         raise ValueError(f"request for {request.task_id} resolved against task {task.id}")
-    if actor.kind is not ActorKind.OWNER:
+    if effective_kind(actor) is not ActorKind.OWNER:
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner resolves requests.")
     if request.state is not RequestState.PENDING:
         return Rejected(RejectionCode.REQUEST_NOT_PENDING, "The request was already resolved.")

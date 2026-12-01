@@ -8,7 +8,7 @@ its own scope, so nobody grants more than it holds (design §2, §6.1, §6.8; AD
 
 from dataclasses import dataclass
 
-from kairos.domain.actor import Actor, ActorKind, AgentProfile
+from kairos.domain.actor import Actor, ActorKind, AgentProfile, effective_kind
 from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.events import Event, EventType
 from kairos.domain.model import is_blank
@@ -47,7 +47,7 @@ type RegistryDecision[T] = Created[T] | Rejected
 
 def is_plain_orchestrator(actor: Actor) -> bool:
     """The orchestrator session itself: a subagent acting for it (`via` set) does not count."""
-    return actor.kind is ActorKind.ORCHESTRATOR and actor.via is None
+    return effective_kind(actor) is ActorKind.ORCHESTRATOR
 
 
 def holds_orchestrator_profile(actor: Actor, registrar: AgentProfile | None) -> bool:
@@ -61,7 +61,7 @@ def holds_orchestrator_profile(actor: Actor, registrar: AgentProfile | None) -> 
 
 
 def _owner_only(actor: Actor) -> Rejected | None:
-    if actor.kind is not ActorKind.OWNER:
+    if effective_kind(actor) is not ActorKind.OWNER:
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner registers this.")
     return None
 
@@ -89,7 +89,7 @@ def decide_create_epic(
     registrar: AgentProfile | None = None,
 ) -> RegistryDecision[Epic]:
     """The owner creates epics anywhere; the orchestrator only in the projects it holds."""
-    if actor.kind is not ActorKind.OWNER:
+    if effective_kind(actor) is not ActorKind.OWNER:
         if not holds_orchestrator_profile(actor, registrar):
             return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator.")
         assert registrar is not None
@@ -120,7 +120,7 @@ def decide_register_agent(
 
     `registrar` is the acting orchestrator's own stored profile (the use case loads it).
     """
-    scoped = actor.kind is not ActorKind.OWNER
+    scoped = effective_kind(actor) is not ActorKind.OWNER
     if scoped and not holds_orchestrator_profile(actor, registrar):
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator.")
     if is_blank(profile.id):

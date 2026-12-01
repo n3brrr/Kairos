@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import cast
 
-from kairos.domain.actor import Actor, ActorKind, AgentProfile
+from kairos.domain.actor import Actor, ActorKind, AgentProfile, effective_kind
 from kairos.domain.decision import Allowed, Decision, Rejected, RejectionCode
 from kairos.domain.events import Event, EventType
 from kairos.domain.graph import would_create_cycle
@@ -47,7 +47,7 @@ def _not_permitted(message: str) -> Rejected:
 
 def decide_create(actor: Actor, profile: AgentProfile | None, draft: Task) -> Decision:
     """Create a task from `draft`: the owner in `BACKLOG`, everyone else as a proposal."""
-    if actor.kind is ActorKind.SYSTEM:
+    if effective_kind(actor) is ActorKind.SYSTEM:
         return _not_permitted("The system actor cannot create tasks yet.")
     if is_blank(draft.title):
         return Rejected(RejectionCode.EMPTY_TEXT, "A task needs a title.")
@@ -65,7 +65,7 @@ def decide_create(actor: Actor, profile: AgentProfile | None, draft: Task) -> De
     if problem is not None:
         return Rejected(RejectionCode.FIELD_NOT_ALLOWED, problem)
     status = Status.BACKLOG
-    if actor.kind in _AGENT_KINDS:
+    if effective_kind(actor) in _AGENT_KINDS:
         if profile is None:
             return _not_permitted("An agent needs a profile to create a proposal.")
         if draft.type not in profile.allowed_task_types or (
@@ -129,7 +129,7 @@ def _criteria_problem(task: Task, actor: Actor, value: object) -> str | None:
     ids = [criterion.id for criterion in new_criteria]
     if len(set(ids)) != len(ids):
         return "Criterion ids must be unique."
-    if actor.kind is not ActorKind.OWNER:
+    if effective_kind(actor) is not ActorKind.OWNER:
         dropped = {c.id for c in task.criteria if c.evidence} - set(ids)
         if dropped:
             names = ", ".join(sorted(dropped))
@@ -151,7 +151,7 @@ def decide_update_fields(
     fields = frozenset(changes)
     if not fields or not fields <= EDITABLE_FIELDS:
         return Rejected(RejectionCode.FIELD_NOT_ALLOWED, "No fields, or fields that cannot be set.")
-    if actor.kind is ActorKind.ORCHESTRATOR:
+    if effective_kind(actor) is ActorKind.ORCHESTRATOR:
         if task.status in CLOSED:
             return Rejected(RejectionCode.WRONG_STATUS, "A closed task cannot be edited.")
         if "criteria" in fields and task.status is Status.IN_REVIEW:
@@ -159,11 +159,11 @@ def decide_update_fields(
                 RejectionCode.WRONG_STATUS,
                 "The owner is reviewing this task: its criteria are fixed.",
             )
-    elif actor.kind is ActorKind.AGENT:
+    elif effective_kind(actor) is ActorKind.AGENT:
         refusal = _agent_may_edit(task, actor, fields)
         if refusal is not None:
             return refusal
-    elif actor.kind is not ActorKind.OWNER:
+    elif effective_kind(actor) is not ActorKind.OWNER:
         return _not_permitted("The system actor cannot edit tasks yet.")
     if "type" in fields:
         # An assignee was chosen for this type: changing it would put the task out of scope.
@@ -171,7 +171,7 @@ def decide_update_fields(
             return Rejected(
                 RejectionCode.FIELD_NOT_ALLOWED, "Unassign the task before changing its type."
             )
-        if actor.kind is ActorKind.AGENT:
+        if effective_kind(actor) is ActorKind.AGENT:
             if profile is None:
                 return _not_permitted("An agent needs a profile to change a type.")
             if changes["type"] not in profile.allowed_task_types:
@@ -194,12 +194,12 @@ def decide_attach_evidence(
     task: Task, actor: Actor, criterion_id: str, evidence: Evidence
 ) -> Decision:
     """Attach evidence to a criterion: the owner any time, the assignee while in progress."""
-    if actor.kind is ActorKind.AGENT:
+    if effective_kind(actor) is ActorKind.AGENT:
         if task.assignee != actor.id:
             return Rejected(RejectionCode.NOT_ASSIGNED, "The task is not assigned to this agent.")
         if task.status is not Status.IN_PROGRESS:
             return Rejected(RejectionCode.WRONG_STATUS, "Evidence is attached while in progress.")
-    elif actor.kind is not ActorKind.OWNER:
+    elif effective_kind(actor) is not ActorKind.OWNER:
         return _not_permitted("Only the owner or the assigned agent attaches evidence.")
     if is_blank(evidence.content):
         return Rejected(RejectionCode.EMPTY_TEXT, "Evidence cannot be empty.")
@@ -223,8 +223,8 @@ def decide_attach_evidence(
 
 def decide_comment(task: Task, actor: Actor, text: str) -> Decision:
     """Add a comment: the owner and the orchestrator always, an agent on the task it carries."""
-    if actor.kind not in _DEFINERS and not (
-        actor.kind is ActorKind.AGENT and task.assignee == actor.id
+    if effective_kind(actor) not in _DEFINERS and not (
+        effective_kind(actor) is ActorKind.AGENT and task.assignee == actor.id
     ):
         return _not_permitted("This actor cannot comment on this task.")
     if is_blank(text):
@@ -236,7 +236,7 @@ def decide_add_dependency(
     task: Task, actor: Actor, blocker_id: str, blocked_by: Mapping[str, frozenset[str]]
 ) -> Decision:
     """Make `task` blocked by `blocker_id`; `blocked_by` maps each known task id to its blockers."""
-    if actor.kind not in _DEFINERS:
+    if effective_kind(actor) not in _DEFINERS:
         return _not_permitted("Only the owner or the orchestrator changes dependencies.")
     if would_create_cycle(blocked_by, blocker_id, task.id):
         return Rejected(RejectionCode.DEPENDENCY_CYCLE, "That dependency would create a cycle.")
@@ -249,7 +249,7 @@ def decide_add_dependency(
 
 
 def decide_remove_dependency(task: Task, actor: Actor, blocker_id: str) -> Decision:
-    if actor.kind not in _DEFINERS:
+    if effective_kind(actor) not in _DEFINERS:
         return _not_permitted("Only the owner or the orchestrator changes dependencies.")
     if blocker_id not in task.blocked_by:
         return Rejected(RejectionCode.UNKNOWN_DEPENDENCY, f"{blocker_id} does not block this task.")

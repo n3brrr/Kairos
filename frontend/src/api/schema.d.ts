@@ -418,7 +418,7 @@ export interface components {
          * EventType
          * @enum {string}
          */
-        EventType: "item_created" | "status_changed" | "assigned" | "unassigned" | "gate_overridden" | "fields_updated" | "evidence_attached" | "comment_added" | "approval_requested" | "approval_resolved" | "dependency_added" | "dependency_removed" | "subtask_added" | "subtask_status_changed" | "agent_registered" | "project_proposed" | "project_proposal_resolved" | "project_status_changed" | "owner_created" | "owner_password_changed" | "owner_logged_in" | "owner_logged_out" | "login_locked";
+        EventType: "item_created" | "status_changed" | "assigned" | "unassigned" | "gate_overridden" | "fields_updated" | "evidence_attached" | "comment_added" | "approval_requested" | "approval_resolved" | "dependency_added" | "dependency_removed" | "subtask_added" | "subtask_status_changed" | "agent_registered" | "project_proposed" | "project_proposal_resolved" | "project_status_changed" | "owner_created" | "owner_password_changed" | "owner_logged_in" | "owner_logged_out" | "login_locked" | "token_issued" | "token_revoked";
         /** EvidenceResponse */
         EvidenceResponse: {
             /** Kind */

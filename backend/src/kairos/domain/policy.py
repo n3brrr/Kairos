@@ -5,7 +5,7 @@ The permissions are one data table (`TRANSITION_RULES`); `decide_transition` int
 
 from dataclasses import dataclass, replace
 
-from kairos.domain.actor import Actor, ActorKind
+from kairos.domain.actor import Actor, ActorKind, effective_kind
 from kairos.domain.decision import Allowed, Decision, GateCode, GateFailure, Rejected, RejectionCode
 from kairos.domain.events import Event, EventType
 from kairos.domain.gates import GateContext, check_gates
@@ -105,18 +105,23 @@ def decide_transition(
     override_reason: str | None = None,
 ) -> Decision:
     """Decide whether `actor` may move `task` to `target`, and what that records."""
-    if actor.kind is ActorKind.SYSTEM:
+    if effective_kind(actor) is ActorKind.SYSTEM:
         return _reject(RejectionCode.NOT_PERMITTED, "The system actor has no permissions yet.")
     rule = _RULES.get((task.status, target))
     if rule is None:
         return _reject(
             RejectionCode.INVALID_TRANSITION, f"A task cannot go from {task.status} to {target}."
         )
-    if actor.kind not in rule.actors:
+    if effective_kind(actor) not in rule.actors:
         return _reject(
-            RejectionCode.NOT_PERMITTED, f"{actor.kind} may not move {task.status} to {target}."
+            RejectionCode.NOT_PERMITTED,
+            f"{effective_kind(actor)} may not move {task.status} to {target}.",
         )
-    if actor.kind is ActorKind.AGENT and rule.agent_must_be_assignee and task.assignee != actor.id:
+    if (
+        effective_kind(actor) is ActorKind.AGENT
+        and rule.agent_must_be_assignee
+        and task.assignee != actor.id
+    ):
         return _reject(RejectionCode.NOT_ASSIGNED, "The task is not assigned to this agent.")
     if rule.requires_reason and is_blank(reason):
         return _reject(RejectionCode.REASON_REQUIRED, "A reason is required for this transition.")
@@ -125,7 +130,11 @@ def decide_transition(
     failures = check_gates(task, target, actor, ctx) if rule.gated else ()
     if failures:
         overridable = not any(f.code in _NOT_OVERRIDABLE for f in failures)
-        if not (actor.kind is ActorKind.OWNER and overridable and not is_blank(override_reason)):
+        if not (
+            effective_kind(actor) is ActorKind.OWNER
+            and overridable
+            and not is_blank(override_reason)
+        ):
             return _reject(
                 RejectionCode.GATE_FAILED, " ".join(f.message for f in failures), failures
             )

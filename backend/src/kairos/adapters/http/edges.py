@@ -4,16 +4,11 @@ The domain judges rules; it does not judge bytes. Text that cannot be stored or 
 (a NUL byte, a lone surrogate) or that is only blank is refused here with a `422`, never a `500`.
 """
 
-import re
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict
 
-MAX_IDENTIFIER_LENGTH = 128
-# An id appears in a URL path, so it may hold only characters every client sends unchanged:
-# no `/`, `?`, `#` or `%`, no control or look-alike characters, and not `.` or `..` (clients
-# resolve dot segments). It starts with a letter or a digit.
-_IDENTIFIER = re.compile(rf"[A-Za-z0-9][A-Za-z0-9._:-]{{0,{MAX_IDENTIFIER_LENGTH - 1}}}")
+from kairos.domain.model import MAX_IDENTIFIER_LENGTH, is_identifier
 
 
 def _check_characters(value: str) -> None:
@@ -40,7 +35,7 @@ def _free_text(value: str) -> str:
 
 
 def _identifier(value: str) -> str:
-    if _IDENTIFIER.fullmatch(value) is None:
+    if not is_identifier(value):
         raise ValueError(
             f"An identifier is 1 to {MAX_IDENTIFIER_LENGTH} letters, digits, dots, colons, "
             "dashes or underscores, and starts with a letter or a digit."

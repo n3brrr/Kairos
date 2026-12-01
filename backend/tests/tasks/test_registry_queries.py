@@ -27,11 +27,11 @@ def test_the_orchestrator_session_sees_everything_too(env: Env):
     assert [a.id for a in queries.list_agents(orchestrator)] == ["a1", "a2", "o1"]
 
 
-def test_a_subagent_of_the_orchestrator_sees_only_what_an_agent_sees(env: Env):
+def test_a_subagent_of_the_orchestrator_reads_what_its_session_reads(env: Env):
     queries = RegistryQueries(env.engine)
     subagent = Actor(ActorKind.ORCHESTRATOR, "o1", via="reviewer")
-    assert _ids(queries.list_projects(subagent)) == ["p1"]
-    assert [a.id for a in queries.list_agents(subagent)] == ["o1"]
+    assert _ids(queries.list_projects(subagent)) == ["p1", "p2"]
+    assert [a.id for a in queries.list_agents(subagent)] == ["a1", "a2", "o1"]
 
 
 def test_an_agent_sees_its_own_profile_and_the_projects_it_may_work_on(env: Env):

@@ -31,6 +31,8 @@ class EventType(StrEnum):
     OWNER_LOGGED_IN = "owner_logged_in"
     OWNER_LOGGED_OUT = "owner_logged_out"
     LOGIN_LOCKED = "login_locked"
+    TOKEN_ISSUED = "token_issued"
+    TOKEN_REVOKED = "token_revoked"
 
 
 @dataclass(frozen=True)

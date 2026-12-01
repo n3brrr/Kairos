@@ -138,7 +138,14 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner reviews the design and merges the PR.
 
 ## BOOT-025 — Stage 1 slice 4 plan (MCP, agents and tokens)
-- **Type:** plan · **Status:** `in_review` · **Branch:** `docs/BOOT-025-slice-4-plan` · **Depends on:** BOOT-024
+- **Type:** plan · **Status:** `done` · **Branch:** `docs/BOOT-025-slice-4-plan` (PR #29) · **Depends on:** BOOT-024
 - **Criteria:**
   - [x] Plan in `docs/superpowers/plans/` with exact interfaces, tests and review focus, split into PR A (BOOT-026 tokens and identity), PR B (BOOT-027 `/mcp` and agent tools) and PR C (BOOT-028 spike, orchestrator tools and harness).
-  - [ ] The owner reviews the plan and merges the PR.
+  - [x] The owner reviews the plan and merges the PR.
+
+## BOOT-026 — Stage 1 slice 4, PR A: tokens and identity
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-026-agent-tokens` · **Depends on:** BOOT-025
+- **Criteria:**
+  - [x] A subagent of the orchestrator is an agent for every write (`effective_kind`), with a hand-written table test and a structural test.
+  - [x] Token rules in `domain/tokens.py`, migration `0004`, `TokenService` (hash only, revoke effective on the next request, one active token per agent and subagent) and the local `agents token` command.
+  - [ ] An independent review with every Important finding fixed test-first, and the owner merges the PR.

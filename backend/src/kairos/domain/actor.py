@@ -20,6 +20,17 @@ class Actor:
     via: str | None = None
 
 
+def effective_kind(actor: Actor) -> ActorKind:
+    """The kind a decision must use: a subagent of the orchestrator is an agent for every write.
+
+    A token with `via` speaks for a subagent, which can never run an orchestrator-only action
+    (design: slice 4 §5.2). Reads are not narrowed: `visibility.py` reads `actor.kind`.
+    """
+    if actor.kind is ActorKind.ORCHESTRATOR and actor.via is not None:
+        return ActorKind.AGENT
+    return actor.kind
+
+
 @dataclass(frozen=True)
 class AgentProfile:
     """What an agent or the orchestrator may work on. `kind` is `AGENT` or `ORCHESTRATOR`."""
