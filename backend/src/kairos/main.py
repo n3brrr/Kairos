@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from mcp.server.mcpserver import MCPServer
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.routing import Route
 
@@ -43,8 +44,9 @@ def create_app(
     *,
     hasher: PasswordHasher | None = None,
     clock: Clock = system_clock,
+    extra_mcp_tools: Callable[[MCPServer], None] = lambda _server: None,
 ) -> FastAPI:
-    """Build the app. `hasher` and `clock` are replaced only by tests."""
+    """Build the app. `hasher`, `clock` and `extra_mcp_tools` are replaced only by tests."""
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -67,7 +69,9 @@ def create_app(
         finally:
             engine.dispose()
 
-    mcp_mount = build_mcp_app(lambda: app.state.tokens, lambda: settings.allowed_origins)
+    mcp_mount = build_mcp_app(
+        lambda: app.state.tokens, lambda: settings.allowed_origins, extra_mcp_tools
+    )
 
     # The interactive docs are off and the schema is served by a guarded route below; `guard` is
     # an app-wide dependency, so every `/api` route is private unless it is on the allow-list.
