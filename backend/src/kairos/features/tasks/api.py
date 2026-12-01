@@ -1,0 +1,210 @@
+"""`/api/tasks`: list, read, history, create and move. Thin: the domain decides, this translates."""
+
+from datetime import date, datetime
+
+from fastapi import APIRouter, Request
+from pydantic import BaseModel
+
+from kairos.adapters.http.edges import CleanText, FreeText, Identifier, Strict
+from kairos.adapters.http.errors import PROBLEM_RESPONSES, or_refuse
+from kairos.domain.events import EventType
+from kairos.domain.model import Criterion, Priority, Subtask, Task
+from kairos.domain.status import Status, SubtaskStatus
+from kairos.features.auth.guard import OwnerActor
+from kairos.features.history.log import EventRecord
+from kairos.features.tasks.queries import TaskQueries
+from kairos.features.tasks.service import TaskService
+
+router = APIRouter(prefix="/api/tasks", tags=["tasks"], responses=PROBLEM_RESPONSES)
+
+
+class EvidenceResponse(BaseModel):
+    kind: str
+    content: str
+    added_by: str
+
+
+class CriterionResponse(BaseModel):
+    id: str
+    text: str
+    evidence: list[EvidenceResponse]
+
+
+class SubtaskResponse(BaseModel):
+    id: str
+    title: str
+    status: SubtaskStatus
+
+
+class TaskResponse(BaseModel):
+    id: str
+    title: str
+    type: str
+    project_id: str
+    created_by: str
+    parent_id: str | None
+    status: Status
+    priority: Priority
+    description: str
+    labels: list[str]
+    start_date: date | None
+    due_date: date | None
+    recurrence: str | None
+    criteria: list[CriterionResponse]
+    subtasks: list[SubtaskResponse]
+    blocked_by: list[str]
+    assignee: str | None
+    delivery_summary: str
+    working_notes: str
+
+
+def task_response(task: Task) -> TaskResponse:
+    return TaskResponse(
+        id=task.id,
+        title=task.title,
+        type=task.type,
+        project_id=task.project_id,
+        created_by=task.created_by,
+        parent_id=task.parent_id,
+        status=task.status,
+        priority=task.priority,
+        description=task.description,
+        labels=list(task.labels),
+        start_date=task.start_date,
+        due_date=task.due_date,
+        recurrence=task.recurrence,
+        criteria=[
+            CriterionResponse(
+                id=c.id,
+                text=c.text,
+                evidence=[
+                    EvidenceResponse(kind=e.kind.value, content=e.content, added_by=e.added_by)
+                    for e in c.evidence
+                ],
+            )
+            for c in task.criteria
+        ],
+        subtasks=[SubtaskResponse(id=s.id, title=s.title, status=s.status) for s in task.subtasks],
+        blocked_by=sorted(task.blocked_by),
+        assignee=task.assignee,
+        delivery_summary=task.delivery_summary,
+        working_notes=task.working_notes,
+    )
+
+
+class EventResponse(BaseModel):
+    """One event of the history. The hash chain is verified with the local command, not shown."""
+
+    seq: int
+    id: str
+    at: datetime
+    actor_kind: str
+    actor_id: str
+    via: str | None
+    entity_id: str
+    type: EventType
+    payload: dict[str, object]
+    reason: str | None
+
+
+def _event_response(record: EventRecord) -> EventResponse:
+    return EventResponse(
+        seq=record.seq,
+        id=record.id,
+        at=record.at,
+        actor_kind=record.actor_kind.value,
+        actor_id=record.actor_id,
+        via=record.via,
+        entity_id=record.entity_id,
+        type=record.type,
+        payload=dict(record.payload),
+        reason=record.reason,
+    )
+
+
+class CriterionDraft(Strict):
+    id: Identifier
+    text: CleanText
+
+
+class SubtaskDraft(Strict):
+    id: Identifier
+    title: CleanText
+
+
+class CreateTaskRequest(Strict):
+    """What the owner decides about a new task. Who created it and its status are not asked."""
+
+    id: Identifier | None = None
+    title: CleanText
+    type: Identifier
+    project_id: Identifier
+    parent_id: Identifier | None = None
+    description: FreeText = ""
+    priority: Priority = Priority.P2
+    labels: list[CleanText] = []
+    start_date: date | None = None
+    due_date: date | None = None
+    recurrence: CleanText | None = None
+    criteria: list[CriterionDraft] = []
+    subtasks: list[SubtaskDraft] = []
+
+
+class MoveRequest(Strict):
+    to: Status
+    reason: CleanText | None = None
+    override_reason: CleanText | None = None
+
+
+@router.get("", operation_id="list_tasks")
+def list_tasks(
+    request: Request,
+    actor: OwnerActor,
+    status: Status | None = None,
+    assignee: str | None = None,
+) -> list[TaskResponse]:
+    queries: TaskQueries = request.app.state.queries
+    return [task_response(t) for t in queries.list_tasks(actor, status=status, assignee=assignee)]
+
+
+@router.get("/{task_id}", operation_id="get_task")
+def get_task(task_id: str, request: Request, actor: OwnerActor) -> TaskResponse:
+    queries: TaskQueries = request.app.state.queries
+    return task_response(or_refuse(queries.get_task(actor, task_id)))
+
+
+@router.get("/{task_id}/history", operation_id="get_task_history")
+def get_task_history(task_id: str, request: Request, actor: OwnerActor) -> list[EventResponse]:
+    queries: TaskQueries = request.app.state.queries
+    return [_event_response(r) for r in or_refuse(queries.task_history(actor, task_id))]
+
+
+@router.post("", operation_id="create_task")
+def create_task(body: CreateTaskRequest, request: Request, actor: OwnerActor) -> TaskResponse:
+    service: TaskService = request.app.state.tasks
+    draft = Task(
+        id=body.id or request.app.state.new_id(),
+        title=body.title,
+        type=body.type,
+        project_id=body.project_id,
+        created_by=actor.id,
+        parent_id=body.parent_id,
+        priority=body.priority,
+        description=body.description,
+        labels=tuple(body.labels),
+        start_date=body.start_date,
+        due_date=body.due_date,
+        recurrence=body.recurrence,
+        criteria=tuple(Criterion(c.id, c.text) for c in body.criteria),
+        subtasks=tuple(Subtask(s.id, s.title) for s in body.subtasks),
+    )
+    return task_response(or_refuse(service.create_task(actor, draft)).task)
+
+
+@router.post("/{task_id}/move", operation_id="move_task")
+def move_task(task_id: str, body: MoveRequest, request: Request, actor: OwnerActor) -> TaskResponse:
+    service: TaskService = request.app.state.tasks
+    decision = service.move_task(
+        actor, task_id, body.to, reason=body.reason, override_reason=body.override_reason
+    )
+    return task_response(or_refuse(decision).task)

@@ -20,7 +20,7 @@ Plan: [`superpowers/plans/2026-11-26-stage-0-foundations.md`](superpowers/plans/
 
 ## Stage 1: "Dogfood-ready" core — 🟦
 
-Cut into six slices, each with its own plan: pure domain → persistence and history → REST and owner login → MCP, agents and tokens → minimal UI → dogfood. See [`superpowers/specs/2026-11-26-stage-1-decomposition-design.md`](superpowers/specs/2026-11-26-stage-1-decomposition-design.md). **Slice 1 (pure domain): done. Slice 2 (persistence and history): built, last PR in review.**
+Cut into six slices, each with its own plan: pure domain → persistence and history → REST and owner login → MCP, agents and tokens → minimal UI → dogfood. See [`superpowers/specs/2026-11-26-stage-1-decomposition-design.md`](superpowers/specs/2026-11-26-stage-1-decomposition-design.md). **Slices 1 (pure domain), 2 (persistence and history) and 3 part A (owner login) are done; slice 3 part B (the minimal REST surface) is in review.**
 
 - Pure domain: statuses, gates, permissions, invariants (with property-based tests).
 - SQLite persistence + hash-chained immutable history.

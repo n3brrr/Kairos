@@ -8,8 +8,9 @@ Unsafe methods also need an allowed `Origin` and the session's CSRF token (slice
 """
 
 from collections.abc import Mapping
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
 
 from kairos.domain.actor import Actor, ActorKind
 from kairos.features.auth.repository import OWNER_ID
@@ -75,3 +76,7 @@ def guard(request: Request) -> None:
 def owner_actor() -> Actor:
     """REST acts only as the owner: agents come in through MCP."""
     return Actor(ActorKind.OWNER, OWNER_ID)
+
+
+OwnerActor = Annotated[Actor, Depends(owner_actor)]
+"""The parameter type of a route: the owner, the only actor REST has."""

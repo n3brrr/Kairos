@@ -1,0 +1,207 @@
+"""`/api/tasks`: list, read, history, create and move, as the owner."""
+
+from typing import cast
+
+import pytest
+from sqlalchemy import text
+
+from kairos.features.history.verify import verify_chain
+
+from .conftest import Api, task_body
+
+FORBIDDEN_KEYS = {"hash", "prev_hash", "password", "password_hash", "token", "session", "secret"}
+
+
+def _keys(value: object) -> set[str]:
+    """Every object key found anywhere in a decoded JSON document."""
+    if isinstance(value, dict):
+        mapping = cast(dict[str, object], value)
+        found = set(mapping)
+        for item in mapping.values():
+            found |= _keys(item)
+        return found
+    if isinstance(value, list):
+        found: set[str] = set()
+        for item in cast(list[object], value):
+            found |= _keys(item)
+        return found
+    return set()
+
+
+def test_the_owner_creates_lists_reads_and_moves_a_task(api: Api, project: str):
+    created = api.post("/api/tasks", task_body(description="Explain the board."))
+    assert created.status_code == 200, created.text
+    task = created.json()
+    assert len(task["id"]) >= 16  # the server made the id
+    assert task["status"] == "backlog" and task["created_by"] == "owner"
+    assert task["criteria"] == [{"id": "c1", "text": "The docs build", "evidence": []}]
+    assert task["blocked_by"] == [] and task["assignee"] is None
+
+    assert [t["id"] for t in api.get("/api/tasks").json()] == [task["id"]]
+    assert api.get(f"/api/tasks/{task['id']}").json() == task
+
+    moved = api.post(f"/api/tasks/{task['id']}/move", {"to": "ready"})
+    assert moved.status_code == 200 and moved.json()["status"] == "ready"
+    assert api.get(f"/api/tasks/{task['id']}").json()["status"] == "ready"
+
+
+def test_a_client_chosen_id_is_used(api: Api, project: str):
+    response = api.post("/api/tasks", task_body(id="KAI-12"))
+    assert response.status_code == 200 and response.json()["id"] == "KAI-12"
+
+
+def test_the_list_filters_by_status_and_refuses_an_unknown_one(api: Api, task_id: str):
+    assert len(api.get("/api/tasks", status="backlog").json()) == 1
+    assert api.get("/api/tasks", status="ready").json() == []
+    assert api.get("/api/tasks", assignee="a1").json() == []
+    assert api.get("/api/tasks", status="nonsense").status_code == 422
+
+
+def test_the_history_lists_the_events_without_their_hashes(api: Api, task_id: str):
+    api.post(f"/api/tasks/{task_id}/move", {"to": "ready"})
+    history = api.get(f"/api/tasks/{task_id}/history")
+    assert history.status_code == 200
+    events = history.json()
+    assert [e["type"] for e in events] == ["item_created", "status_changed"]
+    assert events[1]["payload"] == {"from": "backlog", "to": "ready"}
+    assert events[1]["actor_kind"] == "owner" and events[1]["actor_id"] == "owner"
+    assert not (_keys(events) & FORBIDDEN_KEYS)
+
+
+def test_a_full_run_leaves_a_verifiable_event_log(api: Api, task_in_review: str):
+    assert api.get("/api/tasks", status="in_review").json()[0]["id"] == task_in_review
+    with api.app.state.engine.connect() as conn:
+        assert verify_chain(conn).ok
+
+
+def test_no_response_carries_a_secret(api: Api, task_in_review: str):
+    for path in ("/api/tasks", f"/api/tasks/{task_in_review}", "/api/approvals", "/api/projects"):
+        assert not (_keys(api.get(path).json()) & FORBIDDEN_KEYS), path
+
+
+# --- every refusal of the table ------------------------------------------------------------
+
+
+def test_an_unknown_task_is_a_404_with_the_problem_body(api: Api, project: str):
+    for response in (
+        api.get("/api/tasks/nope"),
+        api.get("/api/tasks/nope/history"),
+        api.post("/api/tasks/nope/move", {"to": "ready"}),
+    ):
+        assert response.status_code == 404
+        assert response.json() == {"code": "not_found", "message": "No such task.", "gates": []}
+
+
+def test_a_failed_gate_is_a_409_that_lists_the_gates(api: Api, task_id: str):
+    api.post(f"/api/tasks/{task_id}/move", {"to": "ready"})
+    api.post(f"/api/tasks/{task_id}/move", {"to": "in_progress"})
+    response = api.post(f"/api/tasks/{task_id}/move", {"to": "in_review"})
+    assert response.status_code == 409
+    body = response.json()
+    assert body["code"] == "gate_failed"
+    gates = {g["code"] for g in body["gates"]}
+    assert {"criteria_without_evidence", "empty_delivery_summary"} <= gates
+    assert api.get(f"/api/tasks/{task_id}").json()["status"] == "in_progress"
+
+
+def test_an_invalid_transition_is_a_409(api: Api, task_id: str):
+    response = api.post(f"/api/tasks/{task_id}/move", {"to": "done"})
+    assert response.status_code == 409 and response.json()["code"] == "invalid_transition"
+
+
+def test_a_missing_reason_is_a_422(api: Api, task_id: str):
+    api.post(f"/api/tasks/{task_id}/move", {"to": "cancelled"})
+    response = api.post(f"/api/tasks/{task_id}/move", {"to": "backlog"})
+    assert response.status_code == 422 and response.json()["code"] == "reason_required"
+
+
+def test_a_taken_id_is_a_409(api: Api, project: str):
+    assert api.post("/api/tasks", task_body(id="t1")).status_code == 200
+    response = api.post("/api/tasks", task_body(id="t1"))
+    assert response.status_code == 409 and response.json()["code"] == "already_exists"
+
+
+def test_an_id_that_names_a_project_is_a_409_too(api: Api, project: str):
+    response = api.post("/api/tasks", task_body(id="p1"))
+    assert response.status_code == 409 and response.json()["code"] == "already_exists"
+
+
+def test_a_task_in_an_unknown_project_or_of_an_unknown_type_is_a_404(api: Api, project: str):
+    assert api.post("/api/tasks", task_body(project_id="nope")).status_code == 404
+    assert api.post("/api/tasks", task_body(type="nope")).status_code == 404
+
+
+# --- what a client sends is checked before the domain sees it ------------------------------
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"title": ""},
+        {"title": "   "},
+        {"title": "bad\u0000title"},
+        {"title": "lone \ud800 surrogate"},
+        {"id": ""},
+        {"id": "two words"},
+        {"id": "x" * 129},
+        {"id": "nul\u0000id"},
+        {"project_id": ""},
+        {"type": " "},
+        {"priority": "P9"},
+        {"labels": ["fine", ""]},
+        {"start_date": "tomorrow"},
+        {"description": "bad\u0000"},
+        {"criteria": [{"id": "", "text": "x"}]},
+        {"criteria": [{"id": "c1", "text": "x"}, {"id": "c1", "text": "y"}]},
+    ],
+)
+def test_bad_input_is_a_422_and_never_a_500(api: Api, project: str, changes: dict[str, object]):
+    before = api.event_count()
+    response = api.post("/api/tasks", task_body(**changes))
+    assert response.status_code == 422, response.text
+    assert api.event_count() == before
+
+
+@pytest.mark.parametrize(
+    "field", ["via", "actor", "created_by", "status", "assignee", "blocked_by"]
+)
+def test_a_field_the_server_decides_is_refused_not_trusted(api: Api, project: str, field: str):
+    response = api.post("/api/tasks", task_body(**{field: "owner"}))
+    assert response.status_code == 422
+    assert api.get("/api/tasks").json() == []
+
+
+def test_a_move_to_an_unknown_status_or_with_extra_fields_is_a_422(api: Api, task_id: str):
+    assert api.post(f"/api/tasks/{task_id}/move", {"to": "flying"}).status_code == 422
+    assert api.post(f"/api/tasks/{task_id}/move", {"to": "ready", "via": "x"}).status_code == 422
+    assert api.post(f"/api/tasks/{task_id}/move", {}).status_code == 422
+    assert api.post(f"/api/tasks/{task_id}/move", {"to": "ready", "reason": " "}).status_code == 422
+
+
+def test_a_422_never_repeats_what_was_sent(api: Api, project: str):
+    response = api.post("/api/tasks", task_body(priority="SECRET-VALUE"))
+    assert response.status_code == 422 and "SECRET-VALUE" not in response.text
+
+
+def test_a_refused_write_changes_nothing(api: Api, task_id: str):
+    with api.app.state.engine.connect() as conn:
+        before = conn.execute(text("SELECT count(*) FROM items")).scalar_one()
+    assert api.post(f"/api/tasks/{task_id}/move", {"to": "done"}).status_code == 409
+    assert api.post("/api/tasks", task_body(id=task_id)).status_code == 409
+    with api.app.state.engine.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM items")).scalar_one() == before
+
+
+@pytest.mark.parametrize("bad_id", ["a/b", "..", "a%2Fb", "a?b", "t\x071", "t​1"])
+def test_an_id_no_route_could_address_is_refused_when_it_is_chosen(
+    api: Api, project: str, bad_id: str
+):
+    response = api.post("/api/tasks", task_body(id=bad_id))
+    assert response.status_code == 422
+    assert api.get("/api/tasks").json() == []
+
+
+def test_every_id_the_api_accepts_can_be_read_back(api: Api, project: str):
+    for good_id in ("KAI-12", "a.b", "v1.2:3", "UPPER_lower-9"):
+        assert api.post("/api/tasks", task_body(id=good_id)).status_code == 200
+        assert api.get(f"/api/tasks/{good_id}").json()["id"] == good_id
