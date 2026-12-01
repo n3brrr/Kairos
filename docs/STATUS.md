@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-11-30 · **Phase:** stage 1. Slices 1 and 2 and the project proposals (BOOT-018) are in `main`; slice 3 is split in two PRs: **A** (the owner can log in, BOOT-021) is in review, **B** (the minimal REST surface, BOOT-022) comes after it.
+**Last updated:** 2026-11-30 · **Phase:** stage 1. Slices 1 and 2 are in `main`; project proposals (BOOT-018, PR #22) are merged too; the slice 3 design (BOOT-019, PR #23) is merged and its plan (BOOT-020) is in review.
 
 ## Where we are
 
@@ -16,12 +16,10 @@
 - **Slice 2 (persistence and history) is in `main`** (PRs #19, #20 and #21; [plan](superpowers/plans/2026-11-26-stage-1-slice-2-persistence.md)): subtasks with a kanban status; SQLite in WAL with an Alembic baseline, partial unique indexes and triggers; the hash-chained event log and `python -m kairos.features.history` to verify it; repositories, `TaskService` (13 use cases, each one transaction), `RegistryService`, visibility-filtered `TaskQueries`, and the app migrating its database on startup. Measured in Docker at that time: 80 MiB idle RAM, a 249 MB image, `verify` answers `OK`.
 - **Owner ruling of 2026-11-30 (ADR-0007):** the slice 2 plan said projects, epics and agents were owner-only; that was the builder's call. Now the orchestrator session (never a subagent) **proposes** opening a project or changing a project's status (any status), and the owner approves or rejects it with a summary and the files involved, like a pull request. The orchestrator creates epics and registers `agent` profiles only inside its own scope (its projects, task types and queue length); a status proposal is limited to a project it holds. Nobody but the owner deletes a project.
 - **BOOT-018 is in `main`** (PR #22, [plan](superpowers/plans/2026-11-30-project-proposals.md)): domain decisions in `domain/proposals.py` and `domain/registry.py`, migration `0002` (`project_proposals`), `RegistryService` use cases. `python tools/check.py` printed `check: OK` on the final code (910 backend tests). An independent review (opus) found 0 Critical and 2 Important issues (a flaky state-machine test and an overclaim about `via`), both fixed.
-- **Slice 3 design is in `main`** (BOOT-019, PR #23): [`superpowers/specs/2026-11-30-stage-1-slice-3-rest-owner-login-design.md`](superpowers/specs/2026-11-30-stage-1-slice-3-rest-owner-login-design.md), amended while building PR A. The owner chose the **minimum REST surface** and to test step by step. It also records the three-layer harness that keeps a subagent from acting as the orchestrator (a hook, subagent definitions, and a per-subagent token checked by the server), handed to slice 4.
-- **Slice 3 plan** (BOOT-020, PR #24): [`superpowers/plans/2026-11-30-stage-1-slice-3-rest-owner-login.md`](superpowers/plans/2026-11-30-stage-1-slice-3-rest-owner-login.md). The owner approved it in chat; the PR may still be open.
-- **PR A (BOOT-021, branch `feat/BOOT-021-owner-login`, worktree `Kairos-wt/BOOT-021`) is in review.** It adds migration `0003` (`owner`, `sessions`), pure rules in `domain/auth.py` (lock schedule 1, 2, 4, 8, 15 minutes after 5 failures; sessions die after 12 h idle or 7 days), `AuthService` (argon2id, hashed session ids, a CSRF token derived from the session), the local command `python -m kairos.features.owner create|set-password`, and a default-deny guard: every `/api` route is private unless it is `GET /api/health` or `POST /api/session`; writes need an allowed `Origin` and `X-CSRF-Token`. `python tools/check.py` printed `check: OK` on the final code (1024 backend tests, API types regenerated).
-- **The independent review of PR A (opus) found 0 Critical, 3 Important, 10 Minor; every Important one is fixed test-first.** The serious one: the guard read the route's own path, so a router included with a prefix answered an anonymous caller (my earlier ruling that "the guard still protects it" was wrong; I reproduced it, fixed it, and a test now fails if any raw route or mount exists under `/api`). The two race tests passed for the wrong reason and now fail when the counter or the lock is not re-read inside the transaction. The CSRF token no longer rotates on `GET /api/session` (two tabs fought each other): it is derived from the session. A 422 never repeats the password.
-- **Verified in Docker (2026-11-30, `docker compose -p boot021b up -d --build --wait`):** the owner was created with the local command, login answered `200` with an `HttpOnly`, `SameSite=strict` cookie, `403` without `Origin`, `401` anonymous, `429` with `Retry-After: 60` after five failures in an earlier run, the CSRF token was the same on every `GET /api/session`, a 1100-character password was refused without being echoed, logout needed the token, `history` printed `OK: 3 events verified`, the database was at revision `0003`, idle RAM about 87 MiB, image about 251 MB.
-- Nothing is running. Leftover scratch volumes from my verifications (a database with a throwaway owner, no real data): `boot-021_kairos-data` and `boot021b_kairos-data`. The project hook `guard_bash.py` blocks `docker volume rm` on purpose, so the owner removes them: `docker volume rm boot-021_kairos-data boot021b_kairos-data`. Never `docker compose down -v` on the real one.
+- **Slice 3 design is in `main`** (BOOT-019, PR #23): [`superpowers/specs/2026-11-30-stage-1-slice-3-rest-owner-login-design.md`](superpowers/specs/2026-11-30-stage-1-slice-3-rest-owner-login-design.md). The owner chose the **minimum REST surface** and to test step by step. It also records the three-layer harness that keeps a subagent from acting as the orchestrator (a hook, subagent definitions, and a per-subagent token checked by the server), handed to slice 4.
+- **Slice 3 plan (BOOT-020, branch `docs/BOOT-020-slice-3-plan`, worktree `Kairos-wt/BOOT-020`) is in review:** [`superpowers/plans/2026-11-30-stage-1-slice-3-rest-owner-login.md`](superpowers/plans/2026-11-30-stage-1-slice-3-rest-owner-login.md): PR A (BOOT-021, the owner can log in: migration `0003`, pure auth rules, `AuthService`, the local command, a default-deny guard) then PR B (BOOT-022, the minimal REST surface, the rejection-to-HTTP table, generated types).
+- **Verified in Docker (2026-11-30):** `docker compose up -d --build --wait` from the worktree, then `docker compose exec kairos python -m kairos.features.history` printed `OK: 0 events verified`, the database was at revision `0002` with the `project_proposals` table, `/api/health` answered `ok`, the image was 249 MB and idle RAM about 62 MiB. **`docker compose up -d --wait` alone does not rebuild an existing `kairos:dev`: use `--build` after the code changes.**
+- Nothing is running. Leftover scratch volumes (empty, or a database with 0 events) from my verifications: `boot-006_kairos-data`, `boot-009_kairos-data`, `boot-017_kairos-data` and `boot-018_kairos-data`. The project hook `guard_bash.py` blocks `docker volume rm` on purpose, so the owner removes them: `docker volume rm boot-006_kairos-data boot-009_kairos-data boot-017_kairos-data boot-018_kairos-data` (type it with `!` in the prompt). Never `docker compose down -v` on the real one.
 
 ## What the spike decided (ADR-0005)
 
@@ -31,14 +29,14 @@
 
 ## Next (in order)
 
-1. The owner reads and merges PR A (**Squash and merge**), and the plan PR #24 if it is still open.
-2. Execute PR B (BOOT-022, plan Tasks 7 to 10, branch from `main` after A): the rejection-to-HTTP table, edge validation, registry read queries, the minimal routes and the regenerated types. Every new router must be included so the guard covers it (the walk test in `tests/auth/test_guard.py` checks it).
+1. The owner reads and merges the slice 3 plan PR (**Squash and merge**), or asks for changes.
+2. Execute PR A (BOOT-021) natively, then its independent review and PR; after the owner merges it, PR B (BOOT-022).
 3. Slices 4 to 6, one plan each, in order. Slice 4 starts with a spike on subagent identity (design §7).
 
 ## Waiting on the owner
 
-- Merge PR A (**Squash and merge**).
-- Remove the two scratch Docker volumes listed above.
+- Merge the slice 3 plan PR (**Squash and merge**).
+- Remove the four scratch Docker volumes listed above (the project hook blocks `docker volume rm`, on purpose): in PowerShell, `docker volume rm boot-006_kairos-data boot-009_kairos-data boot-017_kairos-data boot-018_kairos-data`.
 - **Decide how agents finish tasks that have subtasks** if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")

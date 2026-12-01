@@ -105,18 +105,13 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner merges the PR.
 
 ## BOOT-019 — Stage 1 slice 3 design (REST and owner login)
-- **Type:** design · **Status:** `in_review` · **Branch:** `docs/BOOT-019-slice-3-design` · **Depends on:** BOOT-018
+- **Type:** design · **Status:** `done` · **Branch:** `docs/BOOT-019-slice-3-design` (PR #23) · **Depends on:** BOOT-018
 - **Criteria:**
   - [x] Design in `docs/superpowers/specs/` with approaches, the minimal REST surface, the authentication design and the hand-off to slice 4.
-  - [ ] The owner reviews the design and merges the PR.
+  - [x] The owner reviews the design and merges the PR.
 
-## BOOT-021 — Slice 3, PR A: the owner can log in
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-021-owner-login` · **Plan:** Tasks 1–6 of [`2026-11-30-stage-1-slice-3-rest-owner-login.md`](superpowers/plans/2026-11-30-stage-1-slice-3-rest-owner-login.md) · **Depends on:** BOOT-020
+## BOOT-020 — Stage 1 slice 3 plan (REST and owner login)
+- **Type:** plan · **Status:** `in_review` · **Branch:** `docs/BOOT-020-slice-3-plan` · **Depends on:** BOOT-019
 - **Criteria:**
-  - [x] Migration `0003`, the pure authentication rules, `AuthService`, the local command and the default-deny guard, with a test that walks every route.
-  - [x] Independent review: every Critical and Important finding fixed test-first.
-  - [x] Verified in Docker with `--build`.
-  - [ ] The owner merges the PR.
-
-## BOOT-022 — Slice 3, PR B: the minimal REST surface
-- **Type:** feat · **Status:** `todo` · **Plan:** Tasks 7–10 of the same plan · **Depends on:** BOOT-021
+  - [x] Plan in `docs/superpowers/plans/` with exact interfaces, tests and review focus, split into PR A (BOOT-021) and PR B (BOOT-022).
+  - [ ] The owner reviews the plan and merges the PR.
