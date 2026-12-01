@@ -16,7 +16,9 @@ EXPECTED_TABLES = {
     "events",
     "evidence",
     "items",
+    "owner",
     "project_proposals",
+    "sessions",
     "task_types",
 }
 
@@ -71,3 +73,10 @@ def test_the_defense_triggers_and_indexes_exist(conn: Connection):
         "one_pending_request_per_task",
         "one_pending_proposal_per_project",
     } <= names("index")
+
+
+def test_downgrade_to_0002_drops_the_owner_and_sessions_tables(migrated_engine: Engine):
+    downgrade(migrated_engine, "0002")
+    assert _tables(migrated_engine) == EXPECTED_TABLES - {"owner", "sessions"}
+    upgrade(migrated_engine)
+    assert _tables(migrated_engine) == EXPECTED_TABLES

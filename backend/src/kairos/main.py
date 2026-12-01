@@ -1,19 +1,25 @@
 """Application factory. Run with `uvicorn kairos.main:create_app --factory`."""
 
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from kairos import __version__
 from kairos.adapters.db.engine import make_engine
 from kairos.adapters.db.migrate import upgrade
-from kairos.adapters.runtime import system_clock, uuid_ids
+from kairos.adapters.runtime import Clock, system_clock, uuid_ids
 from kairos.config import Settings
+from kairos.features.auth.api import router as session_router
+from kairos.features.auth.guard import COOKIE_NAME, ApiError, guard
+from kairos.features.auth.hasher import PasswordHasher
+from kairos.features.auth.service import AuthService
 from kairos.features.health.api import router as health_router
 from kairos.features.registry.service import RegistryService
 from kairos.features.tasks.queries import TaskQueries
@@ -24,7 +30,13 @@ from kairos.features.tasks.service import TaskService
 _RESERVED_SEGMENTS = frozenset({"api", "mcp", "assets"})
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    hasher: PasswordHasher | None = None,
+    clock: Clock = system_clock,
+) -> FastAPI:
+    """Build the app. `hasher` and `clock` are replaced only by tests."""
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -34,21 +46,70 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         engine = make_engine(settings.database_path)
         upgrade(engine)
         app.state.engine = engine
-        app.state.tasks = TaskService(engine, system_clock, uuid_ids)
-        app.state.registry = RegistryService(engine, system_clock, uuid_ids)
+        app.state.tasks = TaskService(engine, clock, uuid_ids)
+        app.state.registry = RegistryService(engine, clock, uuid_ids)
         app.state.queries = TaskQueries(engine)
+        app.state.auth = AuthService(engine, clock, uuid_ids, hasher or PasswordHasher())
         try:
             yield
         finally:
             engine.dispose()
 
-    app = FastAPI(title="Kairos", version=__version__, lifespan=lifespan)
+    # The interactive docs are off and the schema is served by a guarded route below; `guard` is
+    # an app-wide dependency, so every `/api` route is private unless it is on the allow-list.
+    app = FastAPI(
+        title="Kairos",
+        version=__version__,
+        lifespan=lifespan,
+        dependencies=[Depends(guard)],
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+    )
+    app.state.settings = settings
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
+    app.add_exception_handler(ApiError, _api_error)
+    app.add_exception_handler(RequestValidationError, _invalid_request)
+
+    @app.middleware("http")
+    async def no_store(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        response = await call_next(request)
+        if request.url.path.startswith("/api"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.get("/api/openapi.json", include_in_schema=False)
+    def openapi_schema() -> dict[str, Any]:
+        return app.openapi()
+
     app.include_router(health_router)
+    app.include_router(session_router)
     # The SPA catch-all matches every GET, so it must be registered after every other route.
     if settings.static_dir is not None and (settings.static_dir / "index.html").is_file():
         _serve_spa(app, settings.static_dir)
     return app
+
+
+def _api_error(_request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, ApiError)
+    response = JSONResponse(
+        {"code": exc.code, "message": exc.message}, status_code=exc.status, headers=exc.headers
+    )
+    if exc.clear_cookie:
+        response.delete_cookie(COOKIE_NAME, path="/")
+    return response
+
+
+def _invalid_request(_request: Request, exc: Exception) -> JSONResponse:
+    """A 422 that names the bad fields but never repeats what was sent (it may be a password)."""
+    assert isinstance(exc, RequestValidationError)
+    errors = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+    return JSONResponse(
+        {"code": "invalid_request", "message": "The request is not valid.", "errors": errors},
+        status_code=422,
+    )
 
 
 def _serve_spa(app: FastAPI, static_dir: Path) -> None:

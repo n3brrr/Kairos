@@ -28,6 +28,7 @@ class RejectionCode(StrEnum):
     DUPLICATE_SUBTASK = "duplicate_subtask"
     NOT_FOUND = "not_found"
     ALREADY_EXISTS = "already_exists"
+    WEAK_PASSWORD = "weak_password"
 
 
 class GateCode(StrEnum):
