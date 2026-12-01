@@ -17,7 +17,7 @@ brainstorming → approved spec → writing-plans → TDD (red/green) → verifi
 
 ## Code status
 
-The pure domain (`backend/src/kairos/domain/`: statuses, gates, permission policy, dependencies, assignment, approval requests; tested with table-driven and property-based tests, run by `uv run pytest -q` in `backend/`), persistence (SQLite, migrations, the hash-chained event log) with the task and registry use cases, the owner account with login (a session cookie, CSRF and attempt limiting; every `/api` route is private unless it is on an allow-list), a health endpoint, a PWA skeleton and the tooling. No task REST routes or MCP endpoint yet. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
+The pure domain (`backend/src/kairos/domain/`: statuses, gates, permission policy, dependencies, assignment, approval requests; tested with table-driven and property-based tests, run by `uv run pytest -q` in `backend/`), persistence (SQLite, migrations, the hash-chained event log) with the task and registry use cases, the owner account with login (a session cookie, CSRF and attempt limiting; every `/api` route is private unless it is on an allow-list), a minimal REST surface for the owner (tasks, approvals, projects, epics, agents and project proposals), a health endpoint, a PWA skeleton and the tooling. No MCP endpoint yet. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
 
 Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 

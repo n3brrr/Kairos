@@ -111,7 +111,22 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner reviews the design and merges the PR.
 
 ## BOOT-020 — Stage 1 slice 3 plan (REST and owner login)
-- **Type:** plan · **Status:** `in_review` · **Branch:** `docs/BOOT-020-slice-3-plan` · **Depends on:** BOOT-019
+- **Type:** plan · **Status:** `done` · **Branch:** `docs/BOOT-020-slice-3-plan` (PR #24) · **Depends on:** BOOT-019
 - **Criteria:**
   - [x] Plan in `docs/superpowers/plans/` with exact interfaces, tests and review focus, split into PR A (BOOT-021) and PR B (BOOT-022).
-  - [ ] The owner reviews the plan and merges the PR.
+  - [x] The owner reviews the plan and merges the PR.
+
+## BOOT-021 — Stage 1 slice 3, PR A: owner login
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-021-owner-login` (PR #25) · **Depends on:** BOOT-020
+- **Criteria:**
+  - [x] Migration `0003`, pure authentication rules, argon2id, sessions with hashed ids, attempt limiting and the local `owner` command.
+  - [x] A default-deny guard on `/api` with CSRF and `Origin` checks, and a test that fails if any route escapes it.
+  - [x] An independent review with every Important finding fixed test-first, and the owner merges the PR.
+
+## BOOT-022 — Stage 1 slice 3, PR B: the minimal REST surface
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-022-rest-api` · **Depends on:** BOOT-021
+- **Criteria:**
+  - [x] The rejection-to-HTTP table (exhaustive over `RejectionCode`) and edge validation (blank ids, NUL bytes, lone surrogates, unknown fields).
+  - [x] Registry read queries by actor, and the routes for tasks, approvals, projects, epics, agents and proposals, all acting as the owner.
+  - [x] Generated API types, `check: OK`, and a Docker run through the real API.
+  - [ ] An independent review with every Important finding fixed test-first, and the owner merges the PR.
