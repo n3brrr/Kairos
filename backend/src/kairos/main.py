@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.routing import Route
 
 from kairos import __version__
 from kairos.adapters.db.engine import make_engine
@@ -23,12 +24,14 @@ from kairos.features.auth.guard import COOKIE_NAME, ApiError, guard
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import AuthService
 from kairos.features.health.api import router as health_router
+from kairos.features.mcp.server import MCP_PATH, build_mcp_app
 from kairos.features.registry.api import router as registry_router
 from kairos.features.registry.queries import RegistryQueries
 from kairos.features.registry.service import RegistryService
 from kairos.features.tasks.api import router as tasks_router
 from kairos.features.tasks.queries import TaskQueries
 from kairos.features.tasks.service import TaskService
+from kairos.features.tokens.service import TokenService
 
 # First path segments the SPA fallback must never answer for: the backend's own routes, and
 # the build assets (a missing hashed asset must be a 404, never the index page).
@@ -57,10 +60,14 @@ def create_app(
         app.state.queries = TaskQueries(engine)
         app.state.registry_queries = RegistryQueries(engine)
         app.state.auth = AuthService(engine, clock, uuid_ids, hasher or PasswordHasher())
+        app.state.tokens = TokenService(engine, clock, uuid_ids)
         try:
-            yield
+            async with mcp_mount.lifespan():
+                yield
         finally:
             engine.dispose()
+
+    mcp_mount = build_mcp_app(lambda: app.state.tokens, lambda: settings.allowed_origins)
 
     # The interactive docs are off and the schema is served by a guarded route below; `guard` is
     # an app-wide dependency, so every `/api` route is private unless it is on the allow-list.
@@ -97,6 +104,10 @@ def create_app(
     app.include_router(tasks_router)
     app.include_router(approvals_router)
     app.include_router(registry_router)
+    # `/mcp` is outside the `/api` guard: its own door (`McpAuthMiddleware`) wraps it. A mount only
+    # matches `/mcp/...`, so the exact path needs its own route.
+    app.router.routes.append(Route(MCP_PATH, endpoint=mcp_mount.entry))
+    app.mount(MCP_PATH, mcp_mount.entry)
     # The SPA catch-all matches every GET, so it must be registered after every other route.
     if settings.static_dir is not None and (settings.static_dir / "index.html").is_file():
         _serve_spa(app, settings.static_dir)
