@@ -105,7 +105,13 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner merges the PR.
 
 ## BOOT-019 — Stage 1 slice 3 design (REST and owner login)
-- **Type:** design · **Status:** `in_review` · **Branch:** `docs/BOOT-019-slice-3-design` · **Depends on:** BOOT-018
+- **Type:** design · **Status:** `done` · **Branch:** `docs/BOOT-019-slice-3-design` (PR #23) · **Depends on:** BOOT-018
 - **Criteria:**
   - [x] Design in `docs/superpowers/specs/` with approaches, the minimal REST surface, the authentication design and the hand-off to slice 4.
-  - [ ] The owner reviews the design and merges the PR.
+  - [x] The owner reviews the design and merges the PR.
+
+## BOOT-020 — Stage 1 slice 3 plan (REST and owner login)
+- **Type:** plan · **Status:** `in_review` · **Branch:** `docs/BOOT-020-slice-3-plan` · **Depends on:** BOOT-019
+- **Criteria:**
+  - [x] Plan in `docs/superpowers/plans/` with exact interfaces, tests and review focus, split into PR A (BOOT-021) and PR B (BOOT-022).
+  - [ ] The owner reviews the plan and merges the PR.
