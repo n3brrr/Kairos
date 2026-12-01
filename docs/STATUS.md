@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-01 · **Phase:** stage 1. Slices 1 and 2, the project proposals (BOOT-018) and slice 3 part A (the owner can log in, BOOT-021, PR #25) are in `main`. **Slice 3 is done: part B (the minimal REST surface, BOOT-022, PR #26) is in `main` too. The slice 4 design (BOOT-024) is in review.**
+**Last updated:** 2026-12-01 · **Phase:** stage 1. Slices 1 to 3 are in `main`, and so is the slice 4 design (BOOT-024, PR #28). **The slice 4 plan (BOOT-025) is in review.**
 
 ## Where we are
 
@@ -26,12 +26,12 @@
 
 ## Next (in order)
 
-1. The owner reads and merges the slice 4 design PR (**Squash and merge**), or asks for changes: [`superpowers/specs/2026-12-01-stage-1-slice-4-mcp-agents-tokens-design.md`](superpowers/specs/2026-12-01-stage-1-slice-4-mcp-agents-tokens-design.md). It cuts the slice into three PRs: **A** tokens and identity (migration `0004`, the session-versus-subagent rule in the domain, the local `agents token` command), **B** `/mcp` and the agent tools, **C** the spike (ADR-0008), the orchestrator tools and the harness.
-2. Write the slice 4 plan (three PRs), then execute it natively. Then slices 5 and 6, one plan each.
+1. The owner reads and merges the slice 4 plan PR (**Squash and merge**), or asks for changes: [`superpowers/plans/2026-12-01-stage-1-slice-4-mcp-agents-tokens.md`](superpowers/plans/2026-12-01-stage-1-slice-4-mcp-agents-tokens.md). Three PRs: **A** tokens and identity (BOOT-026, Tasks 1 to 6), **B** `/mcp` and the agent tools (BOOT-027, Tasks 7 to 11), **C** the spike, the orchestrator tools and the harness (BOOT-028, Tasks 12 to 17).
+2. Execute PR A natively from `origin/main` in `Kairos-wt/BOOT-026`, then B and C, each after the previous one is merged. Then slices 5 and 6, one plan each.
 
 ## Waiting on the owner
 
-- Merge the slice 4 design PR (**Squash and merge**). Calls I made that you may change are listed in §10 of the design: tokens never expire, a subagent is an agent for **every** write (more than ADR-0007's three actions), the committed agent files hold no tokens, and the spike runs in the already-trusted main checkout with at most 6 `claude -p` runs in the whole slice.
+- Merge the slice 4 plan PR (**Squash and merge**).
 - **Decide how agents finish tasks that have subtasks** if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")
