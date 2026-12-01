@@ -53,6 +53,15 @@ class RegistryRepository:
             return None
         return Project(row["id"], row["title"], row["area"], ProjectStatus(row["status"]))
 
+    def list_projects(self) -> list[Project]:
+        rows = self._conn.execute(
+            select(items).where(items.c.kind == "project").order_by(literal_column("items.rowid"))
+        )
+        return [
+            Project(row["id"], row["title"], row["area"], ProjectStatus(row["status"]))
+            for row in rows.mappings()
+        ]
+
     def add_proposal(self, proposal: ProjectProposal) -> ProjectProposal:
         """Store a new proposal and return it with its generated `id`."""
         result = self._conn.execute(

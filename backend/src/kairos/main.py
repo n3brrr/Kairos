@@ -21,6 +21,7 @@ from kairos.features.auth.guard import COOKIE_NAME, ApiError, guard
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import AuthService
 from kairos.features.health.api import router as health_router
+from kairos.features.registry.queries import RegistryQueries
 from kairos.features.registry.service import RegistryService
 from kairos.features.tasks.queries import TaskQueries
 from kairos.features.tasks.service import TaskService
@@ -49,6 +50,7 @@ def create_app(
         app.state.tasks = TaskService(engine, clock, uuid_ids)
         app.state.registry = RegistryService(engine, clock, uuid_ids)
         app.state.queries = TaskQueries(engine)
+        app.state.registry_queries = RegistryQueries(engine)
         app.state.auth = AuthService(engine, clock, uuid_ids, hasher or PasswordHasher())
         try:
             yield
