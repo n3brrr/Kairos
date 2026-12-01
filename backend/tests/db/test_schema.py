@@ -291,3 +291,62 @@ def test_a_session_is_stored_by_the_hash_of_its_id(conn: Connection):
     with pytest.raises(IntegrityError):
         conn.execute(insert, {"id": "h1"})
     conn.rollback()
+
+
+# --- agent tokens ----------------------------------------------------------------------------
+
+
+def _token(
+    conn: Connection,
+    token_id: str,
+    agent: str = "a1",
+    via: str | None = None,
+    revoked: str | None = None,
+    token_hash: str | None = None,
+) -> None:
+    conn.execute(
+        text(
+            "INSERT INTO agent_tokens (id, agent_id, via, token_hash, created_at, revoked_at)"
+            " VALUES (:id, :agent, :via, :hash, '2026-12-01T12:00:00+00:00', :revoked)"
+        ),
+        {
+            "id": token_id,
+            "agent": agent,
+            "via": via,
+            "hash": token_hash or f"hash-{token_id}",
+            "revoked": revoked,
+        },
+    )
+
+
+def test_a_second_active_token_for_one_agent_and_subagent_is_refused(base: Connection):
+    _token(base, "tok_1")
+    with pytest.raises(IntegrityError):
+        _token(base, "tok_2")  # the session's own token (no `via`) again
+    _token(base, "tok_3", via="reviewer")
+    with pytest.raises(IntegrityError):
+        _token(base, "tok_4", via="reviewer")
+
+
+def test_a_revoked_token_makes_room_for_a_new_one(base: Connection):
+    _token(base, "tok_1", revoked="2026-12-01T13:00:00+00:00")
+    _token(base, "tok_2")
+    _token(base, "tok_3", revoked="2026-12-01T13:00:00+00:00")  # revoked ones pile up
+
+
+def test_two_agents_may_each_hold_a_token(base: Connection):
+    _token(base, "tok_1")
+    _token(base, "tok_2", agent="a2")
+
+
+def test_a_token_needs_an_existing_agent(base: Connection):
+    with pytest.raises(IntegrityError):
+        _token(base, "tok_1", agent="ghost")
+
+
+def test_a_token_hash_is_unique_and_a_blank_via_is_refused(base: Connection):
+    _token(base, "tok_1", token_hash="same")
+    with pytest.raises(IntegrityError):
+        _token(base, "tok_2", via="x", token_hash="same")
+    with pytest.raises(IntegrityError):
+        _token(base, "tok_3", via="")

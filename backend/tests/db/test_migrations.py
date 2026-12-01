@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import Connection, Engine, inspect, text
@@ -8,6 +9,7 @@ from kairos.adapters.db.migrate import downgrade, upgrade
 from kairos.adapters.db.schema import metadata
 
 EXPECTED_TABLES = {
+    "agent_tokens",
     "agents",
     "approval_requests",
     "comments",
@@ -46,6 +48,10 @@ def test_downgrade_to_base_removes_everything_and_upgrade_restores_it(migrated_e
     assert _tables(migrated_engine) == EXPECTED_TABLES
 
 
+# Alembic cannot compare an expression-based index (`coalesce(via, '')`); the next test and
+# `tests/db/test_schema.py` check that one by its effect instead.
+@pytest.mark.filterwarnings("ignore:autogenerate skipping metadata-specified expression-based")
+@pytest.mark.filterwarnings("ignore:Skipped unsupported reflection of expression-based index")
 def test_the_migrated_database_matches_the_table_definitions(conn: Connection):
     context = MigrationContext.configure(conn, opts={"compare_type": True})
     assert compare_metadata(context, metadata) == []
@@ -72,11 +78,19 @@ def test_the_defense_triggers_and_indexes_exist(conn: Connection):
         "one_in_progress_per_agent",
         "one_pending_request_per_task",
         "one_pending_proposal_per_project",
+        "one_active_token_per_agent_via",
     } <= names("index")
+
+
+def test_downgrade_to_0003_drops_only_the_agent_tokens(migrated_engine: Engine):
+    downgrade(migrated_engine, "0003")
+    assert _tables(migrated_engine) == EXPECTED_TABLES - {"agent_tokens"}
+    upgrade(migrated_engine)
+    assert _tables(migrated_engine) == EXPECTED_TABLES
 
 
 def test_downgrade_to_0002_drops_the_owner_and_sessions_tables(migrated_engine: Engine):
     downgrade(migrated_engine, "0002")
-    assert _tables(migrated_engine) == EXPECTED_TABLES - {"owner", "sessions"}
+    assert _tables(migrated_engine) == EXPECTED_TABLES - {"owner", "sessions", "agent_tokens"}
     upgrade(migrated_engine)
     assert _tables(migrated_engine) == EXPECTED_TABLES

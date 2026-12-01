@@ -17,6 +17,7 @@ from sqlalchemy import (
     MetaData,
     Table,
     Text,
+    func,
     text,
 )
 
@@ -225,6 +226,28 @@ sessions = Table(
     Column("id_hash", Text, primary_key=True),
     Column("created_at", Text, nullable=False),
     Column("last_seen_at", Text, nullable=False),
+)
+
+# One row per agent token: the secret is never stored, only its SHA-256 (design: slice 4 §5.1).
+agent_tokens = Table(
+    "agent_tokens",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("agent_id", Text, ForeignKey("agents.id"), nullable=False),
+    Column("via", Text),
+    Column("token_hash", Text, nullable=False, unique=True),
+    Column("created_at", Text, nullable=False),
+    Column("last_used_at", Text),
+    Column("revoked_at", Text),
+    CheckConstraint("via IS NULL OR length(via) > 0", name="ck_agent_tokens_via"),
+)
+# One active token per agent and subagent; `coalesce` because SQLite treats NULLs as distinct.
+Index(
+    "one_active_token_per_agent_via",
+    agent_tokens.c.agent_id,
+    func.coalesce(agent_tokens.c.via, ""),
+    unique=True,
+    sqlite_where=text("revoked_at IS NULL"),
 )
 
 # The append-only, hash-chained history (ADR-0006). Triggers forbid UPDATE and DELETE and check
