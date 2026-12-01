@@ -73,6 +73,11 @@ def decide_revoke_token(actor: Actor, token: AgentToken | None) -> Event | Rejec
     return Event(EventType.TOKEN_REVOKED, token.id, actor, payload)
 
 
+def decide_list_tokens(actor: Actor) -> Rejected | None:
+    """Only the owner lists tokens (handles, agents and dates; never a secret or a hash)."""
+    return _owner_only(actor, "lists")
+
+
 def should_touch(now: datetime, last_used_at: datetime | None) -> bool:
     """Refresh `last_used_at` at most once a minute, so authenticating stays a read."""
     return last_used_at is None or now - last_used_at >= TOUCH_EVERY
