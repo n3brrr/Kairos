@@ -132,7 +132,13 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] An independent review with every Important finding fixed test-first, and the owner merges the PR.
 
 ## BOOT-024 — Stage 1 slice 4 design (MCP, agents and tokens)
-- **Type:** design · **Status:** `in_review` · **Branch:** `docs/BOOT-024-slice-4-design` · **Depends on:** BOOT-022
+- **Type:** design · **Status:** `done` · **Branch:** `docs/BOOT-024-slice-4-design` (PR #28) · **Depends on:** BOOT-022
 - **Criteria:**
   - [x] Design in `docs/superpowers/specs/` with approaches, the token and identity model, the tools, the harness and the three-PR delivery, read by a fresh builder first.
-  - [ ] The owner reviews the design and merges the PR.
+  - [x] The owner reviews the design and merges the PR.
+
+## BOOT-025 — Stage 1 slice 4 plan (MCP, agents and tokens)
+- **Type:** plan · **Status:** `in_review` · **Branch:** `docs/BOOT-025-slice-4-plan` · **Depends on:** BOOT-024
+- **Criteria:**
+  - [x] Plan in `docs/superpowers/plans/` with exact interfaces, tests and review focus, split into PR A (BOOT-026 tokens and identity), PR B (BOOT-027 `/mcp` and agent tools) and PR C (BOOT-028 spike, orchestrator tools and harness).
+  - [ ] The owner reviews the plan and merges the PR.
