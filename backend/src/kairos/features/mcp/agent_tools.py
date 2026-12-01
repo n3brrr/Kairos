@@ -1,23 +1,27 @@
-"""The tools every agent has: read its context and its tasks (design §8).
+"""The tools every agent has: read its context and its tasks, work them, propose more (design §8).
 
 A tool is a thin translation: it takes the caller's `Actor` from the door (`current_actor`),
 calls the use case or the query, and answers with the REST response models. No permission lives
-here; a task the actor may not see answers exactly like one that does not exist.
+here; a task the actor may not see answers exactly like one that does not exist, and there is no
+tool to approve, cancel, delete or resolve anything: those use cases are not an agent's.
 """
 
 from collections.abc import Callable
+from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 from pydantic import BaseModel
 
-from kairos.adapters.http.edges import Identifier
+from kairos.adapters.http.edges import CleanText, FreeText, Identifier
 from kairos.domain.actor import ActorKind
-from kairos.domain.status import Status
+from kairos.domain.decision import Decision
+from kairos.domain.model import Evidence, EvidenceKind, Priority, Subtask
+from kairos.domain.status import Status, SubtaskStatus
 from kairos.features.mcp.auth import current_actor
 from kairos.features.mcp.results import unwrap
 from kairos.features.mcp.services import McpServices
 from kairos.features.registry.api import AgentResponse, agent_response
-from kairos.features.tasks.api import TaskResponse, task_response
+from kairos.features.tasks.api import CreateTaskRequest, TaskResponse, task_draft, task_response
 
 
 class IdentityResponse(BaseModel):
@@ -63,3 +67,105 @@ def register_agent_tools(server: MCPServer, services: Callable[[], McpServices])
     def get_task(task_id: Identifier) -> TaskResponse:
         """One task you may see, in full. A task you may not see is reported as not found."""
         return task_response(unwrap(services().queries.get_task(current_actor.get(), task_id)))
+
+    # --- working a task ---------------------------------------------------------------------
+
+    @server.tool()
+    def start_task(task_id: Identifier) -> TaskResponse:
+        """Start a task assigned to you (ready to in progress). You may have one running."""
+        return _task(services().tasks.move_task(current_actor.get(), task_id, Status.IN_PROGRESS))
+
+    @server.tool()
+    def release_task(task_id: Identifier, reason: CleanText) -> TaskResponse:
+        """Give a task back, with a reason: it returns to ready and loses its assignee."""
+        decision = services().tasks.move_task(
+            current_actor.get(), task_id, Status.READY, reason=reason
+        )
+        return _task(decision)
+
+    @server.tool()
+    def comment_task(task_id: Identifier, text: CleanText) -> TaskResponse:
+        """Add a comment to a task you carry."""
+        return _task(services().tasks.comment(current_actor.get(), task_id, text))
+
+    @server.tool()
+    def update_task(
+        task_id: Identifier,
+        title: CleanText | None = None,
+        description: FreeText | None = None,
+        priority: Priority | None = None,
+        labels: list[CleanText] | None = None,
+        delivery_summary: FreeText | None = None,
+        working_notes: FreeText | None = None,
+    ) -> TaskResponse:
+        """Change the fields you may: the delivery summary and working notes of your task, or
+        anything in your own proposal. Only the fields you pass change."""
+        given: dict[str, Any] = {
+            "title": title,
+            "description": description,
+            "priority": priority,
+            "labels": tuple(labels) if labels is not None else None,
+            "delivery_summary": delivery_summary,
+            "working_notes": working_notes,
+        }
+        changes = {name: value for name, value in given.items() if value is not None}
+        return _task(services().tasks.update_fields(current_actor.get(), task_id, changes))
+
+    @server.tool()
+    def attach_evidence(
+        task_id: Identifier, criterion_id: Identifier, kind: EvidenceKind, content: CleanText
+    ) -> TaskResponse:
+        """Record evidence that a criterion of your task is met (text, a link or command output)."""
+        actor = current_actor.get()
+        evidence = Evidence(kind, content, added_by=actor.id)
+        return _task(services().tasks.attach_evidence(actor, task_id, criterion_id, evidence))
+
+    @server.tool()
+    def submit_for_review(task_id: Identifier, summary: CleanText) -> TaskResponse:
+        """Hand your task to the owner: write the delivery summary, then move it to review.
+
+        If the move is refused (a criterion without evidence, a subtask still open) the summary
+        stays written and the answer lists the gates that failed."""
+        actor, tasks = current_actor.get(), services().tasks
+        unwrap(tasks.update_fields(actor, task_id, {"delivery_summary": summary}))
+        return _task(tasks.move_task(actor, task_id, Status.IN_REVIEW))
+
+    @server.tool()
+    def request_cancellation(task_id: Identifier, reason: CleanText) -> TaskResponse:
+        """Ask the owner to cancel your task. Only the owner decides; the task does not change."""
+        return _task(services().tasks.request_cancellation(current_actor.get(), task_id, reason))
+
+    # --- proposing and subtasks -------------------------------------------------------------
+
+    @server.tool()
+    def propose_task(task: CreateTaskRequest) -> TaskResponse:
+        """Propose a task inside your scope. It starts as a proposal; others triage it."""
+        s, actor = services(), current_actor.get()
+        return _task(s.tasks.create_task(actor, task_draft(task, actor.id, s.new_id)))
+
+    @server.tool()
+    def add_subtask(task_id: Identifier, subtask_id: Identifier, title: CleanText) -> TaskResponse:
+        """Add a step to a task. You may do it inside your own proposal."""
+        decision = services().tasks.add_subtask(
+            current_actor.get(), task_id, Subtask(subtask_id, title)
+        )
+        return _task(decision)
+
+    @server.tool()
+    def move_subtask(
+        task_id: Identifier,
+        subtask_id: Identifier,
+        to: SubtaskStatus,
+        reason: CleanText | None = None,
+    ) -> TaskResponse:
+        """Move a step of your task in progress (to do, in progress, in review). Only the owner
+        closes a step."""
+        decision = services().tasks.move_subtask(
+            current_actor.get(), task_id, subtask_id, to, reason=reason
+        )
+        return _task(decision)
+
+
+def _task(decision: Decision) -> TaskResponse:
+    """The task a use case decided on, or end the tool call with the refusal."""
+    return task_response(unwrap(decision).task)

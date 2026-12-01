@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from kairos.adapters.http.edges import CleanText, FreeText, Identifier, Strict
 from kairos.adapters.http.errors import PROBLEM_RESPONSES, or_refuse
+from kairos.adapters.runtime import NewId
 from kairos.domain.events import EventType
 from kairos.domain.model import Criterion, Priority, Subtask, Task
 from kairos.domain.status import Status, SubtaskStatus
@@ -179,15 +180,14 @@ def get_task_history(task_id: str, request: Request, actor: OwnerActor) -> list[
     return [_event_response(r) for r in or_refuse(queries.task_history(actor, task_id))]
 
 
-@router.post("", operation_id="create_task")
-def create_task(body: CreateTaskRequest, request: Request, actor: OwnerActor) -> TaskResponse:
-    service: TaskService = request.app.state.tasks
-    draft = Task(
-        id=body.id or request.app.state.new_id(),
+def task_draft(body: CreateTaskRequest, created_by: str, new_id: NewId) -> Task:
+    """The task a request describes; the server makes the id when the client sent none."""
+    return Task(
+        id=body.id or new_id(),
         title=body.title,
         type=body.type,
         project_id=body.project_id,
-        created_by=actor.id,
+        created_by=created_by,
         parent_id=body.parent_id,
         priority=body.priority,
         description=body.description,
@@ -198,6 +198,12 @@ def create_task(body: CreateTaskRequest, request: Request, actor: OwnerActor) ->
         criteria=tuple(Criterion(c.id, c.text) for c in body.criteria),
         subtasks=tuple(Subtask(s.id, s.title) for s in body.subtasks),
     )
+
+
+@router.post("", operation_id="create_task")
+def create_task(body: CreateTaskRequest, request: Request, actor: OwnerActor) -> TaskResponse:
+    service: TaskService = request.app.state.tasks
+    draft = task_draft(body, actor.id, request.app.state.new_id)
     return task_response(or_refuse(service.create_task(actor, draft)).task)
 
 

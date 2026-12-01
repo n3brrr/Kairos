@@ -119,7 +119,8 @@ def test_tools_list_follows_the_kind_of_the_caller(live: str, app: FastAPI):
     agent = tool_names(live, issue(app, "a1"))
     session = tool_names(live, issue(app, "o1"))
     subagent = tool_names(live, issue(app, "o1", "reviewer"))
-    own = ["explode", "get_context", "get_task", "list_my_tasks", "probe", "reject"]
-    assert sorted(agent) == own
-    assert sorted(session) == sorted([*own, "orchestrator_probe"])
-    assert sorted(subagent) == own
+    assert "orchestrator_probe" not in agent and "orchestrator_probe" not in subagent
+    assert "orchestrator_probe" in session
+    assert sorted(agent) == sorted(subagent)
+    assert sorted(session) == sorted([*agent, "orchestrator_probe"])
+    assert {"probe", "get_context"} <= set(agent)
