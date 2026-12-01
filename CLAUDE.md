@@ -53,7 +53,7 @@ Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 CLAUDE.md                ✓  this file
 docs/                    ✓  context, status, roadmap, ADRs, specs, plans
 .claude/                 ✓  agents/ · skills/ · rules/ · settings.json
-.mcp.json                   Kairos connected to itself                    (stage 1)
+.mcp.json                ✓  Kairos connected to itself                    (stage 1)
 backend/                 ✓  Python: domain/ (pure) · features/ · adapters/
 frontend/                ✓  React: features/ (dashboard, board, task, agents)
 tools/                   ✓  repo tooling: check, type generation, hooks   (stage 0)
