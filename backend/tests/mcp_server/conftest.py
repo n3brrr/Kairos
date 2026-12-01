@@ -16,6 +16,9 @@ from mcp.client.streamable_http import streamable_http_client
 from kairos.config import Settings
 from kairos.domain.actor import Actor, ActorKind, AgentProfile
 from kairos.domain.decision import Rejected
+from kairos.domain.model import Criterion, Task
+from kairos.domain.registry import Project
+from kairos.domain.status import Status
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.tokens.service import Issued
 from kairos.main import create_app
@@ -84,11 +87,17 @@ def revoke_all(app: FastAPI) -> None:
         app.state.tokens.revoke(OWNER, token.id)
 
 
-def with_client[T](base_url: str, token: str, use: Callable[[Client], Awaitable[T]]) -> T:
+def with_client[T](
+    base_url: str,
+    token: str,
+    use: Callable[[Client], Awaitable[T]],
+    extra_headers: dict[str, str] | None = None,
+) -> T:
     """Run `use` with a real MCP client connected to `/mcp` with this bearer token."""
 
     async def run() -> T:
-        http = httpx2.AsyncClient(headers={"Authorization": f"Bearer {token}"})
+        headers = {**(extra_headers or {}), "Authorization": f"Bearer {token}"}
+        http = httpx2.AsyncClient(headers=headers)
         async with http, Client(streamable_http_client(f"{base_url}/mcp", http_client=http)) as c:
             return await use(c)
 
@@ -102,10 +111,45 @@ def tool_names(base_url: str, token: str) -> list[str]:
     return with_client(base_url, token, use)
 
 
-def call(base_url: str, token: str, name: str, **arguments: Any) -> Any:
+def call(
+    base_url: str,
+    token: str,
+    name: str,
+    _headers: dict[str, str] | None = None,
+    **arguments: Any,
+) -> Any:
     """Call one tool and return the SDK's result object (errors come back in `is_error`)."""
 
     async def use(client: Client) -> Any:
         return await client.call_tool(name, arguments)
 
-    return with_client(base_url, token, use)
+    return with_client(base_url, token, use, _headers)
+
+
+def make_task(
+    app: FastAPI,
+    task_id: str,
+    agent_id: str | None = None,
+    status: Status = Status.READY,
+) -> None:
+    """A task with one criterion in `p1`: ready, assigned to `agent_id`, then moved to `status`."""
+    registry, tasks = app.state.registry, app.state.tasks
+    if not any(p.id == "p1" for p in app.state.registry_queries.list_projects(OWNER)):
+        created = registry.create_project(OWNER, Project("p1", "Kairos", "Development"))
+        assert not isinstance(created, Rejected), created
+    draft = Task(
+        id=task_id,
+        title=f"Task {task_id}",
+        type="chore",
+        project_id="p1",
+        created_by="owner",
+        criteria=(Criterion("c1", "It works"),),
+    )
+    assert not isinstance(tasks.create_task(OWNER, draft), Rejected)
+    assert not isinstance(tasks.move_task(OWNER, task_id, Status.READY), Rejected)
+    if agent_id is not None:
+        assigned = tasks.assign_task(OWNER, task_id, agent_id)
+        assert not isinstance(assigned, Rejected), assigned
+    if status is not Status.READY:
+        moved = tasks.move_task(OWNER, task_id, status, override_reason="a test setup")
+        assert not isinstance(moved, Rejected), moved

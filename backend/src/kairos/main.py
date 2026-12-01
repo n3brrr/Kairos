@@ -25,7 +25,9 @@ from kairos.features.auth.guard import COOKIE_NAME, ApiError, guard
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import AuthService
 from kairos.features.health.api import router as health_router
+from kairos.features.mcp.agent_tools import register_agent_tools
 from kairos.features.mcp.server import MCP_PATH, build_mcp_app
+from kairos.features.mcp.services import McpServices
 from kairos.features.registry.api import router as registry_router
 from kairos.features.registry.queries import RegistryQueries
 from kairos.features.registry.service import RegistryService
@@ -69,8 +71,21 @@ def create_app(
         finally:
             engine.dispose()
 
+    def mcp_services() -> McpServices:
+        return McpServices(
+            app.state.tasks,
+            app.state.registry,
+            app.state.queries,
+            app.state.registry_queries,
+            app.state.new_id,
+        )
+
+    def register_mcp_tools(server: MCPServer) -> None:
+        register_agent_tools(server, mcp_services)
+        extra_mcp_tools(server)
+
     mcp_mount = build_mcp_app(
-        lambda: app.state.tokens, lambda: settings.allowed_origins, extra_mcp_tools
+        lambda: app.state.tokens, lambda: settings.allowed_origins, register_mcp_tools
     )
 
     # The interactive docs are off and the schema is served by a guarded route below; `guard` is
