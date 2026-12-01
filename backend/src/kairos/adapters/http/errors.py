@@ -55,7 +55,7 @@ class Problem(BaseModel):
 
     code: str
     message: str
-    gates: list[GateProblem] = []
+    gates: list[GateProblem]
 
 
 def problem_response(rejected: Rejected) -> JSONResponse:
@@ -67,12 +67,36 @@ def problem_response(rejected: Rejected) -> JSONResponse:
     return JSONResponse(problem.model_dump(), status_code=status_for(rejected.code))
 
 
+class ApiErrorBody(BaseModel):
+    """A refusal by the guard (not logged in, bad CSRF token or origin): no gates."""
+
+    code: str
+    message: str
+
+
+class FieldProblem(BaseModel):
+    loc: list[str | int]
+    msg: str
+    type: str
+
+
+class InvalidRequest(BaseModel):
+    """A body or parameter that is not valid: the fields that failed, never their values."""
+
+    code: str
+    message: str
+    errors: list[FieldProblem]
+
+
 PROBLEM_RESPONSES: dict[int | str, dict[str, Any]] = {
-    403: {"model": Problem},
+    401: {"model": ApiErrorBody},
+    403: {"model": Problem | ApiErrorBody},
     404: {"model": Problem},
     409: {"model": Problem},
+    422: {"model": Problem | InvalidRequest},
 }
-"""What a route may answer besides its result, for the generated contract."""
+"""What a route may answer besides its result, for the generated contract: each status with the
+model its real body validates against (`tests/rest/test_contract.py` checks them)."""
 
 
 class Refused(Exception):

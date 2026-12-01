@@ -1,6 +1,8 @@
 """Projects, epics, agent profiles and project proposals, as the owner."""
 
-from fastapi import APIRouter, Request
+from typing import Annotated
+
+from fastapi import APIRouter, Path, Request
 from pydantic import BaseModel, Field
 
 from kairos.adapters.http.edges import CleanText, Identifier, Strict
@@ -15,6 +17,7 @@ from kairos.features.registry.service import RegistryService
 
 router = APIRouter(prefix="/api", tags=["registry"], responses=PROBLEM_RESPONSES)
 
+MAX_SQLITE_INTEGER = 2**63 - 1
 MAX_QUEUE_LIMIT = 1000
 """An upper bound for the edge: a number SQLite cannot store must be a 422, never a 500."""
 
@@ -183,7 +186,7 @@ def list_proposals(request: Request, actor: OwnerActor) -> list[ProposalResponse
 
 @router.post("/proposals/{proposal_id}/resolve", operation_id="resolve_proposal")
 def resolve_proposal(
-    proposal_id: int,
+    proposal_id: Annotated[int, Path(ge=1, le=MAX_SQLITE_INTEGER)],
     body: ResolveProposalRequest,
     request: Request,
     actor: OwnerActor,

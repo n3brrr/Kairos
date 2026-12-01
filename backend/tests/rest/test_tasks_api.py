@@ -190,3 +190,18 @@ def test_a_refused_write_changes_nothing(api: Api, task_id: str):
     assert api.post("/api/tasks", task_body(id=task_id)).status_code == 409
     with api.app.state.engine.connect() as conn:
         assert conn.execute(text("SELECT count(*) FROM items")).scalar_one() == before
+
+
+@pytest.mark.parametrize("bad_id", ["a/b", "..", "a%2Fb", "a?b", "t\x071", "t​1"])
+def test_an_id_no_route_could_address_is_refused_when_it_is_chosen(
+    api: Api, project: str, bad_id: str
+):
+    response = api.post("/api/tasks", task_body(id=bad_id))
+    assert response.status_code == 422
+    assert api.get("/api/tasks").json() == []
+
+
+def test_every_id_the_api_accepts_can_be_read_back(api: Api, project: str):
+    for good_id in ("KAI-12", "a.b", "v1.2:3", "UPPER_lower-9"):
+        assert api.post("/api/tasks", task_body(id=good_id)).status_code == 200
+        assert api.get(f"/api/tasks/{good_id}").json()["id"] == good_id

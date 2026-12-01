@@ -1,5 +1,7 @@
 """`/api/projects`, `/api/epics`, `/api/agents` and `/api/proposals`."""
 
+import pytest
+
 from kairos.domain.actor import Actor, ActorKind
 from kairos.domain.proposals import Proposed
 from kairos.domain.registry import Project
@@ -128,3 +130,19 @@ def test_an_unknown_or_resolved_proposal_is_refused(api: Api, project: str):
     api.post(f"/api/proposals/{proposal_id}/resolve", {"approve": True})
     again = api.post(f"/api/proposals/{proposal_id}/resolve", {"approve": True})
     assert again.status_code == 409 and again.json()["code"] == "request_not_pending"
+
+
+@pytest.mark.parametrize(
+    "proposal_id",
+    ["99999999999999999999999", "9223372036854775808", "-9223372036854775809", "0", "-1"],
+)
+def test_a_proposal_id_outside_what_the_database_can_hold_is_a_422_not_a_500(
+    api: Api, proposal_id: str
+):
+    response = api.post(f"/api/proposals/{proposal_id}/resolve", {"approve": True})
+    assert response.status_code == 422
+
+
+def test_the_largest_possible_proposal_id_is_simply_unknown(api: Api):
+    response = api.post(f"/api/proposals/{2**63 - 1}/resolve", {"approve": True})
+    assert response.status_code == 404

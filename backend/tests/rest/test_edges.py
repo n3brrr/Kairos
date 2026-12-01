@@ -58,7 +58,13 @@ def test_a_plain_identifier_is_accepted(value: str):
 
 
 @pytest.mark.parametrize(
-    "value", ["", "   ", "t 1", "t\t1", "t\n1", "a" * 129, "a\x00b", "\ud800", " t1", "t1 "]
+    "value",
+    [
+        *["", "   ", "t 1", "t\t1", "t\n1", "a" * 129, "a\x00b", "\ud800", " t1", "t1 "],
+        "t1\n",  # a `$` anchor would let a trailing newline through
+        *["a/b", "a\\b", "a?b", "a#b", "a%b", ".", "..", ".hidden", "-lead", ":lead"],
+        *["t​1", "t\x071", "\x1b[31m", "café", "t 1"],
+    ],
 )
 def test_an_identifier_must_be_one_short_word(value: str):
     with pytest.raises(ValidationError):
