@@ -75,11 +75,11 @@ def test_an_agent_sees_only_the_projects_it_may_work_on_and_only_itself():
     assert not can_view_profile(agent, _A2)
 
 
-def test_a_subagent_of_the_orchestrator_is_treated_like_an_agent_here():
-    assert can_view_project(_SUBAGENT, "p1", _O1)
-    assert not can_view_project(_SUBAGENT, "p2", _O1)
+def test_a_subagent_of_the_orchestrator_reads_what_its_session_reads():
+    assert can_view_project(_SUBAGENT, "p2", _O1)
+    assert can_view_project(_SUBAGENT, "p9", None)
     assert can_view_profile(_SUBAGENT, _O1)
-    assert not can_view_profile(_SUBAGENT, _A1)
+    assert can_view_profile(_SUBAGENT, _A1)
 
 
 def test_an_actor_without_its_own_stored_profile_sees_no_project():

@@ -13,7 +13,7 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
 
 from kairos.adapters.runtime import Clock, NewId
-from kairos.domain.actor import Actor, ActorKind, AgentProfile
+from kairos.domain.actor import Actor, ActorKind, AgentProfile, effective_kind
 from kairos.domain.approval import (
     decide_move_task,
     decide_request_cancellation,
@@ -210,7 +210,7 @@ class TaskService:
     # --- helpers --------------------------------------------------------------------------
 
     def _profile(self, uow: UnitOfWork, actor: Actor) -> AgentProfile | None:
-        if actor.kind not in _AGENT_KINDS:
+        if effective_kind(actor) not in _AGENT_KINDS:
             return None
         return uow.registry.get_agent(actor.id)
 
@@ -237,7 +237,7 @@ class TaskService:
         """Facts the gates need: the type, the blockers' statuses, the carrier's other work."""
         task_type = uow.tasks.get_task_type(task.type) or TaskType(task.type, frozenset())
         statuses = uow.tasks.statuses(task.blocked_by)
-        carrier = actor.id if actor.kind is ActorKind.AGENT else task.assignee
+        carrier = actor.id if effective_kind(actor) is ActorKind.AGENT else task.assignee
         others = (
             uow.tasks.other_in_progress(carrier, excluding=task.id) if carrier else frozenset[str]()
         )

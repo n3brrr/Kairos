@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from kairos.domain.actor import Actor, ActorKind
+from kairos.domain.actor import Actor, ActorKind, effective_kind
 from kairos.domain.decision import GateCode, GateFailure
 from kairos.domain.model import Task, TaskType, is_blank
 from kairos.domain.status import SUBTASK_OPEN, Status
@@ -55,10 +55,12 @@ def check_gates(
     if target is Status.IN_PROGRESS:
         if ctx.open_blockers:
             fail(GateCode.OPEN_DEPENDENCIES, _blocked_message(ctx))
-        if actor.kind is ActorKind.AGENT and task.assignee != actor.id:
+        if effective_kind(actor) is ActorKind.AGENT and task.assignee != actor.id:
             fail(GateCode.NOT_ASSIGNED_TO_ACTOR, "The task is not assigned to this agent.")
         # One `IN_PROGRESS` task per agent binds whoever moves the task, the owner included.
-        if ctx.other_in_progress and (actor.kind is ActorKind.AGENT or task.assignee is not None):
+        if ctx.other_in_progress and (
+            effective_kind(actor) is ActorKind.AGENT or task.assignee is not None
+        ):
             fail(GateCode.AGENT_BUSY, "The agent already has a task in progress.")
 
     if target is Status.IN_REVIEW:

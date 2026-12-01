@@ -9,7 +9,7 @@ creating the project); a subagent of the orchestrator never proposes either.
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
-from kairos.domain.actor import Actor, ActorKind, AgentProfile
+from kairos.domain.actor import Actor, ActorKind, AgentProfile, effective_kind
 from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.events import Event, EventType
 from kairos.domain.model import is_blank
@@ -73,7 +73,7 @@ def _may_propose(actor: Actor, registrar: AgentProfile | None) -> Rejected | Non
 
 
 def _owner_only(actor: Actor) -> Rejected | None:
-    if actor.kind is not ActorKind.OWNER:
+    if effective_kind(actor) is not ActorKind.OWNER:
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner decides this.")
     return None
 
@@ -249,7 +249,7 @@ def decide_change_project_status(
 
 def visible_proposals(actor: Actor, pending: list[ProjectProposal]) -> list[ProjectProposal]:
     """The owner sees every pending proposal, the orchestrator only its own, nobody else any."""
-    if actor.kind is ActorKind.OWNER:
+    if effective_kind(actor) is ActorKind.OWNER:
         return list(pending)
     if is_plain_orchestrator(actor):
         return [p for p in pending if p.requested_by == actor.id]

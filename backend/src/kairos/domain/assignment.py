@@ -7,7 +7,7 @@ assign; the invariants below bind both of them.
 from collections.abc import Iterable
 from dataclasses import replace
 
-from kairos.domain.actor import Actor, ActorKind, AgentProfile
+from kairos.domain.actor import Actor, ActorKind, AgentProfile, effective_kind
 from kairos.domain.decision import Allowed, Decision, Rejected, RejectionCode
 from kairos.domain.events import Event, EventType
 from kairos.domain.model import Task, is_blank
@@ -25,7 +25,7 @@ def queue_load(tasks: Iterable[Task], agent_id: str) -> int:
 
 def decide_assign(task: Task, actor: Actor, agent: AgentProfile, load: int) -> Decision:
     """Assign a `READY` task to `agent`, whose current queue load is `load` (see `queue_load`)."""
-    if actor.kind not in _ASSIGNERS:
+    if effective_kind(actor) not in _ASSIGNERS:
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator assigns.")
     if task.status is not Status.READY:
         return Rejected(RejectionCode.WRONG_STATUS, "Only a ready task can be assigned.")
@@ -44,7 +44,7 @@ def decide_assign(task: Task, actor: Actor, agent: AgentProfile, load: int) -> D
 
 def decide_unassign(task: Task, actor: Actor, reason: str | None) -> Decision:
     """Remove the assignee of a `READY` task, with a reason."""
-    if actor.kind not in _ASSIGNERS:
+    if effective_kind(actor) not in _ASSIGNERS:
         return Rejected(
             RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator unassigns."
         )

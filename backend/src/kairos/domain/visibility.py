@@ -6,7 +6,6 @@ the rules it must apply. Every entry point (REST today, MCP later) uses these fu
 
 from kairos.domain.actor import Actor, ActorKind, AgentProfile
 from kairos.domain.model import Task
-from kairos.domain.registry import is_plain_orchestrator
 
 _AGENT_KINDS = frozenset({ActorKind.AGENT, ActorKind.ORCHESTRATOR})
 
@@ -24,9 +23,9 @@ def can_view_task(actor: Actor, task: Task) -> bool:
 
 
 def _sees_whole_registry(actor: Actor) -> bool:
-    """The owner and the orchestrator session itself; a subagent acting for it (`via` set) is
-    treated like any agent, the safe side."""
-    return actor.kind is ActorKind.OWNER or is_plain_orchestrator(actor)
+    """The owner and the orchestrator, session or subagent: a subagent reads what its session
+    reads (it is only narrowed for writes, see `effective_kind`)."""
+    return actor.kind in (ActorKind.OWNER, ActorKind.ORCHESTRATOR)
 
 
 def can_view_project(actor: Actor, project_id: str, own_profile: AgentProfile | None) -> bool:
