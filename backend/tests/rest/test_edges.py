@@ -3,12 +3,16 @@
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from kairos.adapters.http.edges import CleanText, Identifier, clean_text
+from kairos.adapters.http.edges import CleanText, FreeText, Identifier, clean_text
 
 
 class Body(BaseModel):
     text: CleanText
     ident: Identifier = "x"
+
+
+class FreeBody(BaseModel):
+    free: FreeText
 
 
 def test_surrounding_whitespace_is_stripped():
@@ -59,3 +63,14 @@ def test_a_plain_identifier_is_accepted(value: str):
 def test_an_identifier_must_be_one_short_word(value: str):
     with pytest.raises(ValidationError):
         Body(text="x", ident=value)
+
+
+def test_free_text_may_be_blank_and_is_kept_as_written():
+    assert FreeBody(free="").free == ""
+    assert FreeBody(free="  two  spaces\n").free == "  two  spaces\n"
+
+
+@pytest.mark.parametrize("value", ["a\x00b", "\ud800"])
+def test_free_text_still_refuses_what_cannot_be_stored(value: str):
+    with pytest.raises(ValidationError):
+        FreeBody(free=value)

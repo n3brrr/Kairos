@@ -1,5 +1,8 @@
 """From a domain `Rejected` to an HTTP response: one pure table and one body shape."""
 
+from typing import Any
+
+from fastapi import Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -52,7 +55,7 @@ class Problem(BaseModel):
 
     code: str
     message: str
-    gates: list[GateProblem]
+    gates: list[GateProblem] = []
 
 
 def problem_response(rejected: Rejected) -> JSONResponse:
@@ -62,3 +65,31 @@ def problem_response(rejected: Rejected) -> JSONResponse:
         gates=[GateProblem(code=g.code.value, message=g.message) for g in rejected.gates],
     )
     return JSONResponse(problem.model_dump(), status_code=status_for(rejected.code))
+
+
+PROBLEM_RESPONSES: dict[int | str, dict[str, Any]] = {
+    403: {"model": Problem},
+    404: {"model": Problem},
+    409: {"model": Problem},
+}
+"""What a route may answer besides its result, for the generated contract."""
+
+
+class Refused(Exception):
+    """Raised by a route when the domain said no; the handler turns it into a `Problem`."""
+
+    def __init__(self, rejected: Rejected) -> None:
+        super().__init__(rejected.message)
+        self.rejected = rejected
+
+
+def or_refuse[T](result: T | Rejected) -> T:
+    """The decision's `Allowed` side, or raise `Refused` for the `Rejected` one."""
+    if isinstance(result, Rejected):
+        raise Refused(result)
+    return result
+
+
+def handle_refused(_request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, Refused)
+    return problem_response(exc.rejected)

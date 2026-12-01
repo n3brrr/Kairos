@@ -14,15 +14,19 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from kairos import __version__
 from kairos.adapters.db.engine import make_engine
 from kairos.adapters.db.migrate import upgrade
+from kairos.adapters.http.errors import Refused, handle_refused
 from kairos.adapters.runtime import Clock, system_clock, uuid_ids
 from kairos.config import Settings
+from kairos.features.approvals.api import router as approvals_router
 from kairos.features.auth.api import router as session_router
 from kairos.features.auth.guard import COOKIE_NAME, ApiError, guard
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import AuthService
 from kairos.features.health.api import router as health_router
+from kairos.features.registry.api import router as registry_router
 from kairos.features.registry.queries import RegistryQueries
 from kairos.features.registry.service import RegistryService
+from kairos.features.tasks.api import router as tasks_router
 from kairos.features.tasks.queries import TaskQueries
 from kairos.features.tasks.service import TaskService
 
@@ -47,6 +51,7 @@ def create_app(
         engine = make_engine(settings.database_path)
         upgrade(engine)
         app.state.engine = engine
+        app.state.new_id = uuid_ids
         app.state.tasks = TaskService(engine, clock, uuid_ids)
         app.state.registry = RegistryService(engine, clock, uuid_ids)
         app.state.queries = TaskQueries(engine)
@@ -71,6 +76,7 @@ def create_app(
     app.state.settings = settings
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
     app.add_exception_handler(ApiError, _api_error)
+    app.add_exception_handler(Refused, handle_refused)
     app.add_exception_handler(RequestValidationError, _invalid_request)
 
     @app.middleware("http")
@@ -88,6 +94,9 @@ def create_app(
 
     app.include_router(health_router)
     app.include_router(session_router)
+    app.include_router(tasks_router)
+    app.include_router(approvals_router)
+    app.include_router(registry_router)
     # The SPA catch-all matches every GET, so it must be registered after every other route.
     if settings.static_dir is not None and (settings.static_dir / "index.html").is_file():
         _serve_spa(app, settings.static_dir)

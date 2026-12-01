@@ -6,7 +6,7 @@ The domain judges rules; it does not judge bytes. Text that cannot be stored or 
 
 from typing import Annotated
 
-from pydantic import AfterValidator
+from pydantic import AfterValidator, BaseModel, ConfigDict
 
 MAX_IDENTIFIER_LENGTH = 128
 
@@ -29,6 +29,11 @@ def clean_text(value: str) -> str:
     return stripped
 
 
+def _free_text(value: str) -> str:
+    _check_characters(value)
+    return value
+
+
 def _identifier(value: str) -> str:
     _check_characters(value)
     if not value:
@@ -45,3 +50,12 @@ CleanText = Annotated[str, AfterValidator(clean_text)]
 
 Identifier = Annotated[str, AfterValidator(_identifier)]
 """One word of at most 128 characters: no whitespace, NUL or lone surrogate."""
+
+FreeText = Annotated[str, AfterValidator(_free_text)]
+"""Text that may be blank (a description) but never holds a NUL byte or a lone surrogate."""
+
+
+class Strict(BaseModel):
+    """A request body: a field nobody declared (`via`, `actor`, `created_by`) is refused."""
+
+    model_config = ConfigDict(extra="forbid")
