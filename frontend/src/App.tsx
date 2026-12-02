@@ -1,11 +1,16 @@
 import { Route, Switch } from "wouter";
+import { useSession } from "./api/session";
+import { LoginPage } from "./features/login/LoginPage";
 import { Frame } from "./features/shell/Frame";
 import { NotFound } from "./features/shell/NotFound";
 import { messages } from "./messages";
 
 export function App() {
+  const { status, logout } = useSession();
+  if (status === "loading") return <p className="loading">{messages.loading}</p>;
+  if (status === "anonymous") return <LoginPage />;
   return (
-    <Frame>
+    <Frame onLogout={() => void logout()}>
       <Switch>
         <Route path="/">
           <h2>{messages.tabs.dashboard}</h2>

@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { makeQueryClient } from "./api/queryClient";
+import { SessionProvider } from "./api/session";
 import "./theme.css";
 
 const root = document.getElementById("root");
@@ -12,7 +13,9 @@ const queryClient = makeQueryClient();
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <SessionProvider>
+        <App />
+      </SessionProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

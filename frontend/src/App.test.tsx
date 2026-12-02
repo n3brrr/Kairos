@@ -1,15 +1,10 @@
-import { render, screen } from "@testing-library/react";
-import { Router } from "wouter";
-import { memoryLocation } from "wouter/memory-location";
-import { App } from "./App";
+import { screen } from "@testing-library/react";
 import { messages } from "./messages";
+import { mockFetch } from "./test/mockFetch";
+import { renderApp, SESSION } from "./test/renderApp";
 
-it("renders the app name from the message catalog", () => {
-  const { hook } = memoryLocation({ path: "/" });
-  render(
-    <Router hook={hook}>
-      <App />
-    </Router>,
-  );
-  expect(screen.getByRole("heading", { name: messages.appName })).toBeInTheDocument();
+it("renders the app name from the message catalog once logged in", async () => {
+  mockFetch({ "GET /api/session": { json: SESSION } });
+  renderApp("/");
+  expect(await screen.findByRole("heading", { name: messages.appName })).toBeInTheDocument();
 });

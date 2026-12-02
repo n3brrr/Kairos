@@ -1,8 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
-import { App } from "../../App";
 import { messages } from "../../messages";
+import { mockFetch } from "../../test/mockFetch";
+import { renderApp, SESSION } from "../../test/renderApp";
 import { Frame } from "./Frame";
 
 function at(path: string, ui: React.ReactNode) {
@@ -37,12 +38,17 @@ it("calls onLogout from the log out button, when there is one", async () => {
   expect(onLogout).toHaveBeenCalledOnce();
 });
 
-it("shows the Dashboard at the root", () => {
-  at("/", <App />);
+it("shows the Dashboard at the root", async () => {
+  mockFetch({ "GET /api/session": { json: SESSION } });
+  renderApp("/");
+  expect(
+    await screen.findByRole("heading", { name: messages.tabs.dashboard, level: 2 }),
+  ).toBeInTheDocument();
   expect(tab(messages.tabs.dashboard)).toHaveAttribute("aria-current", "page");
 });
 
-it("shows the not-found page for an address nobody serves", () => {
-  at("/nowhere", <App />);
-  expect(screen.getByText(messages.notFound)).toBeInTheDocument();
+it("shows the not-found page for an address nobody serves", async () => {
+  mockFetch({ "GET /api/session": { json: SESSION } });
+  renderApp("/nowhere");
+  expect(await screen.findByText(messages.notFound)).toBeInTheDocument();
 });
