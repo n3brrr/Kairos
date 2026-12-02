@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { messages } from "../../messages";
-import { APPROVALS, boardRoutes, EMPTY_BOARD } from "../../test/board";
+import { APPROVALS, boardRoutes, EMPTY_BOARD, PROPOSALS, task } from "../../test/board";
 import { mockFetch } from "../../test/mockFetch";
 import { renderApp, SESSION } from "../../test/renderApp";
 
@@ -66,4 +66,54 @@ it("says the data could not be loaded instead of showing an empty queue", async 
   const region = await needsYou();
   expect(await within(region).findByRole("alert")).toHaveTextContent(messages.preview.failed);
   expect(within(region).queryByText(dashboard.nothingNeedsYou)).not.toBeInTheDocument();
+});
+
+it("counts as blocked only a task whose blocker is still open", async () => {
+  const tasks = [
+    task({ id: "open", title: "Open blocker", status: "in_progress" }),
+    task({ id: "finished", title: "Done blocker", status: "done" }),
+    task({ id: "dropped", title: "Cancelled blocker", status: "cancelled" }),
+    task({ id: "w1", title: "Waits on an open task", blocked_by: ["open"] }),
+    task({ id: "w2", title: "Waits on a done task", blocked_by: ["finished"] }),
+    task({ id: "w3", title: "Waits on a cancelled task", blocked_by: ["dropped"] }),
+    task({ id: "w4", title: "Waits on an unknown task", blocked_by: ["ghost"] }),
+  ];
+  mockFetch({ "GET /api/session": { json: SESSION }, ...boardRoutes({ tasks }) });
+  renderApp("/");
+  const region = await screen.findByRole("region", { name: dashboard.tasksByStatus });
+  expect(await within(region).findByText(dashboard.blocked(2))).toBeInTheDocument();
+});
+
+it("still lists the requests when the proposals cannot be loaded", async () => {
+  mockFetch({
+    "GET /api/session": { json: SESSION },
+    ...boardRoutes(),
+    "GET /api/proposals": { status: 500, text: "boom" },
+  });
+  renderApp("/");
+  const region = await needsYou();
+  expect(await within(region).findByText("All criteria have evidence.")).toBeInTheDocument();
+  expect(within(region).getByRole("alert")).toHaveTextContent(messages.preview.failed);
+});
+
+it("shows the status a change-status proposal asks for", async () => {
+  const [base] = PROPOSALS;
+  if (!base) throw new Error("fixture");
+  const proposal = {
+    ...base,
+    kind: "change_status" as const,
+    project_id: "lab",
+    title: null,
+    area: null,
+    target_status: "active" as const,
+  };
+  mockFetch({
+    "GET /api/session": { json: SESSION },
+    ...boardRoutes({ approvals: [], proposals: [proposal] }),
+  });
+  renderApp("/");
+  const region = await needsYou();
+  expect(
+    await within(region).findByText(dashboard.proposal("change_status", "lab", "active")),
+  ).toBeInTheDocument();
 });

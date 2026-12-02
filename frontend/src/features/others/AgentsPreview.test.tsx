@@ -1,7 +1,8 @@
 import { act, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { POLL_MS } from "../../api/queries";
 import { messages } from "../../messages";
-import { AGENTS, boardRoutes } from "../../test/board";
+import { AGENTS, type Agent, boardRoutes } from "../../test/board";
 import { mockFetch } from "../../test/mockFetch";
 import { renderApp, SESSION } from "../../test/renderApp";
 
@@ -43,4 +44,51 @@ it("keeps the data and says so when a later poll fails", async () => {
   await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
   expect(await screen.findByRole("alert")).toHaveTextContent(messages.preview.refreshFailed);
   expect(screen.getByText("o1")).toBeInTheDocument();
+});
+
+it("shows an empty scope as none, because it allows nothing", async () => {
+  const idle: Agent = {
+    id: "a3",
+    kind: "agent",
+    allowed_task_types: [],
+    allowed_project_ids: [],
+    queue_limit: 1,
+  };
+  mockFetch({ "GET /api/session": { json: SESSION }, ...boardRoutes({ agents: [idle] }) });
+  renderApp("/others");
+  expect(await screen.findByText(others.agentMeta("agent", [], [], 1))).toHaveTextContent(
+    /types: none · projects: none/,
+  );
+});
+
+it("returns to the login when a poll answers 401, and shows no old data after", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  let polls = 0;
+  let release: () => void = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  mockFetch({
+    "GET /api/session": { json: SESSION },
+    "POST /api/session": { json: SESSION },
+    ...boardRoutes(),
+    "GET /api/agents": async () => {
+      polls += 1;
+      if (polls === 1) return { json: AGENTS };
+      if (polls === 2) return { status: 401, json: { code: "unauthenticated", message: "x" } };
+      await held;
+      return { json: AGENTS };
+    },
+  });
+  renderApp("/others");
+  expect(await screen.findByText("o1")).toBeInTheDocument();
+  await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
+  const password = await screen.findByLabelText(messages.login.password);
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  await user.type(password, "again");
+  await user.click(screen.getByRole("button", { name: messages.login.submit }));
+  expect(await screen.findByText(messages.loading)).toBeInTheDocument();
+  expect(screen.queryByText("o1")).not.toBeInTheDocument();
+  release();
+  expect(await screen.findByText("o1")).toBeInTheDocument();
 });

@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { messages } from "../../messages";
-import { boardRoutes, LONG_TITLE, PROJECTS } from "../../test/board";
+import { boardRoutes, LONG_TITLE, PROJECTS, task } from "../../test/board";
 import { mockFetch } from "../../test/mockFetch";
 import { renderApp, SESSION } from "../../test/renderApp";
 
@@ -52,4 +52,28 @@ it("says when there are no projects, and when a project has no tasks", async () 
   renderApp("/kanban");
   const kairos = await screen.findByRole("region", { name: "Kairos" });
   expect(await within(kairos).findByText(kanban.noTasks)).toBeInTheDocument();
+});
+
+it("shows the blocked badge only for blockers that are still open", async () => {
+  const tasks = [
+    task({ id: "finished", title: "Done blocker", status: "done" }),
+    task({ id: "w1", title: "Waits on a done task", blocked_by: ["finished"] }),
+    task({ id: "w2", title: "Waits on an unknown task", blocked_by: ["finished", "ghost"] }),
+  ];
+  mockFetch({ "GET /api/session": { json: SESSION }, ...boardRoutes({ tasks }) });
+  renderApp("/kanban");
+  expect(await screen.findByText(kanban.blockedBy(["ghost"]))).toBeInTheDocument();
+  expect(screen.queryByText(kanban.blockedBy(["finished"]))).not.toBeInTheDocument();
+  expect(screen.getAllByText(/^Blocked by/)).toHaveLength(1);
+});
+
+it("says once, not once per project, that the tasks could not be loaded", async () => {
+  mockFetch({
+    "GET /api/session": { json: SESSION },
+    ...boardRoutes(),
+    "GET /api/tasks": { status: 500, text: "boom" },
+  });
+  renderApp("/kanban");
+  expect(await screen.findByRole("alert")).toHaveTextContent(messages.preview.failed);
+  expect(screen.getAllByRole("alert")).toHaveLength(1);
 });

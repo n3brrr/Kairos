@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { openBlockers, statusesOf } from "../../api/blockers";
 import { STATUS_ORDER, useApprovals, useProposals, useTasks } from "../../api/queries";
 import { messages } from "../../messages";
 import { Loaded, PreviewNote } from "../shell/Loaded";
@@ -25,16 +26,18 @@ function NeedsYou() {
   // The title comes from the task list when it has arrived; until then the id stands in.
   const titleOf = (taskId: string) =>
     tasks.data?.find((task) => task.id === taskId)?.title ?? taskId;
+  // Each list loads (or fails) on its own; "nothing" only when both answered and both are empty.
+  const nothing = approvals.data?.length === 0 && proposals.data?.length === 0;
   return (
     <section aria-labelledby={heading} className="panel">
       <h3 id={heading}>{dashboard.needsYou}</h3>
-      <Loaded query={approvals}>
-        {(requests) => (
-          <Loaded query={proposals}>
-            {(pending) =>
-              requests.length + pending.length === 0 ? (
-                <p className="muted">{dashboard.nothingNeedsYou}</p>
-              ) : (
+      {nothing ? (
+        <p className="muted">{dashboard.nothingNeedsYou}</p>
+      ) : (
+        <>
+          <Loaded query={approvals}>
+            {(requests) =>
+              requests.length > 0 && (
                 <ul className="items">
                   {requests.map((request) => (
                     <li key={`${request.task_id}:${request.kind}`}>
@@ -45,11 +48,23 @@ function NeedsYou() {
                       {request.reason && <span>{request.reason}</span>}
                     </li>
                   ))}
+                </ul>
+              )
+            }
+          </Loaded>
+          <Loaded query={proposals}>
+            {(pending) =>
+              pending.length > 0 && (
+                <ul className="items">
                   {pending.map((proposal) => (
                     <li key={proposal.id}>
                       <strong>{proposal.title ?? proposal.project_id}</strong>
                       <span className="muted">
-                        {dashboard.proposal(proposal.kind, proposal.project_id)}
+                        {dashboard.proposal(
+                          proposal.kind,
+                          proposal.project_id,
+                          proposal.target_status,
+                        )}
                       </span>
                       <span>{proposal.summary}</span>
                     </li>
@@ -58,8 +73,8 @@ function NeedsYou() {
               )
             }
           </Loaded>
-        )}
-      </Loaded>
+        </>
+      )}
     </section>
   );
 }
@@ -71,19 +86,23 @@ function StatusCounts() {
     <section aria-labelledby={heading} className="panel">
       <h3 id={heading}>{dashboard.tasksByStatus}</h3>
       <Loaded query={tasks}>
-        {(all) => (
-          <ul className="counts">
-            {STATUS_ORDER.map((status) => (
-              <li key={status}>
-                {messages.count(
-                  messages.statuses[status],
-                  all.filter((task) => task.status === status).length,
-                )}
-              </li>
-            ))}
-            <li>{dashboard.blocked(all.filter((task) => task.blocked_by.length > 0).length)}</li>
-          </ul>
-        )}
+        {(all) => {
+          const statuses = statusesOf(all);
+          const blocked = all.filter((task) => openBlockers(task, statuses).length > 0);
+          return (
+            <ul className="counts">
+              {STATUS_ORDER.map((status) => (
+                <li key={status}>
+                  {messages.count(
+                    messages.statuses[status],
+                    all.filter((task) => task.status === status).length,
+                  )}
+                </li>
+              ))}
+              <li>{dashboard.blocked(blocked.length)}</li>
+            </ul>
+          );
+        }}
       </Loaded>
     </section>
   );

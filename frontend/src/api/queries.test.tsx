@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { AGENTS, APPROVALS, boardRoutes, PROJECTS, PROPOSALS, TASKS } from "../test/board";
 import { mockFetch } from "../test/mockFetch";
@@ -15,6 +15,24 @@ import { makeQueryClient } from "./queryClient";
 
 afterEach(() => {
   vi.useRealTimers();
+  focusManager.setFocused(undefined);
+});
+
+function countByPath(calls: Request[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const call of calls) {
+    const path = new URL(call.url).pathname;
+    counts[path] = (counts[path] ?? 0) + 1;
+  }
+  return counts;
+}
+
+const EACH = (times: number) => ({
+  "/api/projects": times,
+  "/api/tasks": times,
+  "/api/agents": times,
+  "/api/approvals": times,
+  "/api/proposals": times,
 });
 
 function Probe() {
@@ -57,10 +75,19 @@ it("polls every list again after POLL_MS", async () => {
   await waitFor(() => expect(fetchMock.calls).toHaveLength(5));
   await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
   await waitFor(() => expect(fetchMock.calls).toHaveLength(10));
-  const paths = fetchMock.calls.map((call) => new URL(call.url).pathname).sort();
-  expect(new Set(paths)).toEqual(
-    new Set(["/api/projects", "/api/tasks", "/api/agents", "/api/approvals", "/api/proposals"]),
-  );
+  expect(countByPath(fetchMock.calls)).toEqual(EACH(2));
+});
+
+it("does not poll while the tab is hidden, and refetches when it comes back", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const fetchMock = mockFetch(boardRoutes());
+  mount();
+  await waitFor(() => expect(fetchMock.calls).toHaveLength(5));
+  act(() => focusManager.setFocused(false));
+  await act(() => vi.advanceTimersByTimeAsync(POLL_MS * 3));
+  expect(fetchMock.calls).toHaveLength(5);
+  act(() => focusManager.setFocused(true));
+  await waitFor(() => expect(countByPath(fetchMock.calls)).toEqual(EACH(2)));
 });
 
 it("orders the statuses as the board's columns", () => {

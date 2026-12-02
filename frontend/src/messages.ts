@@ -32,7 +32,8 @@ const actorKinds: Record<Schemas["ActorKind"], string> = {
   orchestrator: "orchestrator",
   system: "system",
 };
-const list = (items: readonly string[]) => (items.length > 0 ? items.join(", ") : "any");
+// An empty scope allows nothing (domain/assignment.py), so it reads "none", never "any".
+const list = (items: readonly string[]) => (items.length > 0 ? items.join(", ") : "none");
 
 export const messages = {
   appName: "Kairos",
@@ -67,8 +68,11 @@ export const messages = {
     nothingNeedsYou: "Nothing needs you.",
     request: (kind: Schemas["RequestKind"], who: string) =>
       `${requestKinds[kind]} · asked by ${who}`,
-    proposal: (kind: Schemas["ProposalKind"], project: string) =>
-      `${proposalKinds[kind]} · ${project}`,
+    proposal: (
+      kind: Schemas["ProposalKind"],
+      project: string,
+      target: Schemas["ProjectStatus"] | null = null,
+    ) => `${proposalKinds[kind]} · ${project}${target ? ` → ${projectStatuses[target]}` : ""}`,
     tasksByStatus: "Tasks by status",
     blocked: (count: number) => `Blocked: ${count}`,
   },
