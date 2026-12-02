@@ -29,7 +29,7 @@ class ProjectResponse(BaseModel):
     status: ProjectStatus
 
 
-def _project_response(project: Project) -> ProjectResponse:
+def project_response(project: Project) -> ProjectResponse:
     return ProjectResponse(
         id=project.id, title=project.title, area=project.area, status=project.status
     )
@@ -100,7 +100,7 @@ class ProposalResponse(BaseModel):
     note: str | None
 
 
-def _proposal_response(proposal: ProjectProposal) -> ProposalResponse:
+def proposal_response(proposal: ProjectProposal) -> ProposalResponse:
     assert proposal.id is not None  # a stored proposal always has one
     return ProposalResponse(
         id=proposal.id,
@@ -126,7 +126,7 @@ class ResolveProposalRequest(Strict):
 @router.get("/projects", operation_id="list_projects")
 def list_projects(request: Request, actor: OwnerActor) -> list[ProjectResponse]:
     queries: RegistryQueries = request.app.state.registry_queries
-    return [_project_response(p) for p in queries.list_projects(actor)]
+    return [project_response(p) for p in queries.list_projects(actor)]
 
 
 @router.post("/projects", operation_id="create_project")
@@ -135,7 +135,7 @@ def create_project(
 ) -> ProjectResponse:
     service: RegistryService = request.app.state.registry
     project = Project(body.id, body.title, body.area)
-    return _project_response(or_refuse(service.create_project(actor, project)).item)
+    return project_response(or_refuse(service.create_project(actor, project)).item)
 
 
 @router.post("/projects/{project_id}/status", operation_id="change_project_status")
@@ -147,7 +147,7 @@ def change_project_status(
 ) -> ProjectResponse:
     service: RegistryService = request.app.state.registry
     decision = service.change_project_status(actor, project_id, body.status)
-    return _project_response(or_refuse(decision).item)
+    return project_response(or_refuse(decision).item)
 
 
 @router.post("/epics", operation_id="create_epic")
@@ -181,7 +181,7 @@ def register_agent(
 @router.get("/proposals", operation_id="list_proposals")
 def list_proposals(request: Request, actor: OwnerActor) -> list[ProposalResponse]:
     service: RegistryService = request.app.state.registry
-    return [_proposal_response(p) for p in service.pending_project_proposals(actor)]
+    return [proposal_response(p) for p in service.pending_project_proposals(actor)]
 
 
 @router.post("/proposals/{proposal_id}/resolve", operation_id="resolve_proposal")
@@ -193,4 +193,4 @@ def resolve_proposal(
 ) -> ProposalResponse:
     service: RegistryService = request.app.state.registry
     decision = service.resolve_project_proposal(actor, proposal_id, body.approve, body.note)
-    return _proposal_response(or_refuse(decision).proposal)
+    return proposal_response(or_refuse(decision).proposal)

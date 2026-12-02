@@ -26,6 +26,7 @@ from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import AuthService
 from kairos.features.health.api import router as health_router
 from kairos.features.mcp.agent_tools import register_agent_tools
+from kairos.features.mcp.orchestrator_tools import register_orchestrator_tools
 from kairos.features.mcp.server import MCP_PATH, build_mcp_app
 from kairos.features.mcp.services import McpServices
 from kairos.features.registry.api import router as registry_router
@@ -82,6 +83,7 @@ def create_app(
 
     def register_mcp_tools(server: MCPServer) -> None:
         register_agent_tools(server, mcp_services)
+        register_orchestrator_tools(server, mcp_services)
         extra_mcp_tools(server)
 
     mcp_mount = build_mcp_app(
