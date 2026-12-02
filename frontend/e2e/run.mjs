@@ -7,6 +7,8 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+// Node 24 strips the types of a .ts import: the strings come from the same catalog as the UI.
+import { messages } from "../src/messages.ts";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:5173";
 const PASSWORD = process.env.DEMO_PASSWORD ?? "demo-password-123";
@@ -25,36 +27,47 @@ const scenarios = {
   // Point 1: the shell and login.
   async shell(page) {
     await page.goto(BASE_URL);
-    await page.getByLabel("Password").waitFor();
+    const { tabs, login } = messages;
+    const password = page.getByLabel(login.password);
+    const submit = page.getByRole("button", { name: login.submit });
+    await password.waitFor();
     await shot(page, "01-login");
-    await page.getByLabel("Password").fill("not-the-password");
-    await page.getByRole("button", { name: "Log in" }).click();
+    await password.fill("not-the-password");
+    await submit.click();
     await page.getByRole("alert").waitFor();
     check(
-      (await page.getByRole("alert").innerText()).includes("not correct"),
+      (await page.getByRole("alert").textContent()) === login.invalid,
       "wrong password message",
     );
     await shot(page, "02-login-wrong-password");
-    await page.getByLabel("Password").fill(PASSWORD);
-    await page.getByRole("button", { name: "Log in" }).click();
+    await password.fill(PASSWORD);
+    await submit.click();
     const nav = page.getByRole("navigation");
     await nav.waitFor();
-    for (const tab of ["Dashboard", "Kanban", "Others"]) {
+    for (const tab of Object.values(tabs)) {
       check(await nav.getByRole("link", { name: tab }).isVisible(), `${tab} tab is visible`);
     }
     await shot(page, "03-dashboard");
-    await nav.getByRole("link", { name: "Kanban" }).click();
-    await page.getByRole("heading", { name: "Kanban", level: 2 }).waitFor();
+    await nav.getByRole("link", { name: tabs.kanban }).click();
+    await page.getByRole("heading", { name: tabs.kanban, level: 2 }).waitFor();
     await shot(page, "04-kanban");
-    await nav.getByRole("link", { name: "Others" }).click();
-    await page.getByRole("heading", { name: "Others", level: 2 }).waitFor();
+    await nav.getByRole("link", { name: tabs.others }).click();
+    await page.getByRole("heading", { name: tabs.others, level: 2 }).waitFor();
     await shot(page, "05-others");
     await page.reload();
-    await page.getByRole("navigation").waitFor();
+    await nav.waitFor();
     check(page.url().endsWith("/others"), "a reload keeps the address and the session");
-    await page.getByRole("button", { name: "Log out" }).click();
-    await page.getByLabel("Password").waitFor();
+    await page.getByRole("button", { name: messages.logout }).click();
+    await password.waitFor();
     await shot(page, "06-logged-out");
+    // A login made at /login lands on the Dashboard, not on a not-found page.
+    await page.goto(`${BASE_URL}/login`);
+    await password.fill(PASSWORD);
+    await submit.click();
+    await page.getByRole("heading", { name: tabs.dashboard, level: 2 }).waitFor();
+    check(new URL(page.url()).pathname === "/", "/login goes to the Dashboard after the login");
+    await page.getByRole("button", { name: messages.logout }).click();
+    await password.waitFor();
   },
 };
 
