@@ -157,13 +157,11 @@ def test_the_session_registers_an_agent_profile_inside_its_scope_only(live: str,
     }
     registered = _ok(call(live, o1, "orchestrator_register_agent", **profile))
     assert registered["id"] == "a9" and registered["kind"] == "agent"
-    wider = call(
-        live, o1, "orchestrator_register_agent", **{**profile, "id": "a8", "queue_limit": 9}
-    )
+    wider_profile: dict[str, Any] = {**profile, "id": "a8", "queue_limit": 9}
+    wider = call(live, o1, "orchestrator_register_agent", **wider_profile)
     assert wider.is_error and _problem(wider).code == "out_of_scope"
-    other = call(
-        live, o1, "orchestrator_register_agent", **{**profile, "id": "a7", "kind": "orchestrator"}
-    )
+    other_profile: dict[str, Any] = {**profile, "id": "a7", "kind": "orchestrator"}
+    other = call(live, o1, "orchestrator_register_agent", **other_profile)
     assert other.is_error and _problem(other).code == "field_not_allowed"
 
 
