@@ -33,6 +33,15 @@
             "command": "python \"$CLAUDE_PROJECT_DIR/tools/hooks/guard_bash.py\""
           }
         ]
+      },
+      {
+        "matcher": "mcp__kairos.*|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/tools/hooks/guard_orchestrator.py\""
+          }
+        ]
       }
     ],
     "PostToolUse": [

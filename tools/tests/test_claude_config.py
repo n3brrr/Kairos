@@ -70,3 +70,21 @@ def test_settings_hooks_point_at_existing_scripts():
     for command in commands:
         script = re.search(r"tools/hooks/\w+\.py", command)
         assert script and (ROOT / script.group(0)).is_file(), command
+
+
+def test_the_orchestrator_guard_runs_before_kairos_tools_and_bash():
+    settings = json.loads((CLAUDE / "settings.json").read_text(encoding="utf-8"))
+    groups = [
+        group
+        for group in settings["hooks"]["PreToolUse"]
+        if any("guard_orchestrator.py" in hook["command"] for hook in group["hooks"])
+    ]
+    assert len(groups) == 1
+    matcher = groups[0]["matcher"]
+    for tool in (
+        "Bash",
+        "mcp__kairos__orchestrator_assign_task",
+        "mcp__kairos_reviewer__orchestrator_assign_task",
+    ):
+        assert re.fullmatch(matcher, tool), tool
+    assert not re.fullmatch(matcher, "Read")
