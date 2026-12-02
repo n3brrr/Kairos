@@ -144,8 +144,15 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner reviews the plan and merges the PR.
 
 ## BOOT-026 — Stage 1 slice 4, PR A: tokens and identity
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-026-agent-tokens` · **Depends on:** BOOT-025
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-026-agent-tokens` (PR #30, merged) · **Depends on:** BOOT-025
 - **Criteria:**
   - [x] A subagent of the orchestrator is an agent for every write (`effective_kind`), with a hand-written table test and a structural test.
   - [x] Token rules in `domain/tokens.py`, migration `0004`, `TokenService` (hash only, revoke effective on the next request, one active token per agent and subagent) and the local `agents token` command.
+  - [x] An independent review with every Important finding fixed test-first, and the owner merges the PR.
+
+## BOOT-027 — Stage 1 slice 4, PR B: `/mcp` and the agent tools
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-027-mcp-agent-tools` · **Depends on:** BOOT-026
+- **Criteria:**
+  - [x] The authenticated `/mcp` endpoint (bearer token on every request, `Origin` check, `503` on a busy database, `no-store`), refusals as readable tool errors, and the 13 agent tools; identity from the token only, tested with a real MCP client.
+  - [x] Size limits on text and lists at the edge, `.mcp.json` and the connect recipe, `check: OK`, a Docker run and a real Claude Code call to `get_context`.
   - [ ] An independent review with every Important finding fixed test-first, and the owner merges the PR.

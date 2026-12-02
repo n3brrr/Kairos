@@ -67,7 +67,7 @@ class AgentResponse(BaseModel):
     queue_limit: int
 
 
-def _agent_response(profile: AgentProfile) -> AgentResponse:
+def agent_response(profile: AgentProfile) -> AgentResponse:
     return AgentResponse(
         id=profile.id,
         kind=profile.kind,
@@ -160,7 +160,7 @@ def create_epic(body: CreateEpicRequest, request: Request, actor: OwnerActor) ->
 @router.get("/agents", operation_id="list_agents")
 def list_agents(request: Request, actor: OwnerActor) -> list[AgentResponse]:
     queries: RegistryQueries = request.app.state.registry_queries
-    return [_agent_response(a) for a in queries.list_agents(actor)]
+    return [agent_response(a) for a in queries.list_agents(actor)]
 
 
 @router.post("/agents", operation_id="register_agent")
@@ -175,7 +175,7 @@ def register_agent(
         allowed_project_ids=frozenset(body.allowed_project_ids),
         queue_limit=body.queue_limit,
     )
-    return _agent_response(or_refuse(service.register_agent(actor, profile)).item)
+    return agent_response(or_refuse(service.register_agent(actor, profile)).item)
 
 
 @router.get("/proposals", operation_id="list_proposals")

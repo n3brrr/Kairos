@@ -84,9 +84,9 @@ def test_assets_are_served_and_a_missing_asset_is_a_404_not_the_index(
         ("/api", 401),  # default deny answers an anonymous caller before the 404
         ("/api/", 401),
         ("/api/tasks/1", 401),
-        ("/mcp", 404),
-        ("/mcp/", 404),
-        ("/mcp/sse", 404),
+        ("/mcp", 401),  # `/mcp` has its own door, like `/api`
+        ("/mcp/", 401),
+        ("/mcp/sse", 401),
     ],
 )
 def test_the_catch_all_never_shadows_api_or_mcp(

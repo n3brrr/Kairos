@@ -58,13 +58,17 @@ class Problem(BaseModel):
     gates: list[GateProblem]
 
 
-def problem_response(rejected: Rejected) -> JSONResponse:
-    problem = Problem(
+def problem_of(rejected: Rejected) -> Problem:
+    """The body every door (REST and MCP) answers a domain refusal with."""
+    return Problem(
         code=rejected.code.value,
         message=rejected.message,
         gates=[GateProblem(code=g.code.value, message=g.message) for g in rejected.gates],
     )
-    return JSONResponse(problem.model_dump(), status_code=status_for(rejected.code))
+
+
+def problem_response(rejected: Rejected) -> JSONResponse:
+    return JSONResponse(problem_of(rejected).model_dump(), status_code=status_for(rejected.code))
 
 
 class ApiErrorBody(BaseModel):

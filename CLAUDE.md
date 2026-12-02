@@ -17,7 +17,7 @@ brainstorming → approved spec → writing-plans → TDD (red/green) → verifi
 
 ## Code status
 
-The pure domain (`backend/src/kairos/domain/`: statuses, gates, permission policy, dependencies, assignment, approval requests; tested with table-driven and property-based tests, run by `uv run pytest -q` in `backend/`), persistence (SQLite, migrations, the hash-chained event log) with the task and registry use cases, the owner account with login (a session cookie, CSRF and attempt limiting; every `/api` route is private unless it is on an allow-list), agent tokens (hashed, revocable, issued by a local command) from which the server builds the `Actor`, a minimal REST surface for the owner (tasks, approvals, projects, epics, agents and project proposals), a health endpoint, a PWA skeleton and the tooling. No MCP endpoint yet. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
+The pure domain (`backend/src/kairos/domain/`: statuses, gates, permission policy, dependencies, assignment, approval requests; tested with table-driven and property-based tests, run by `uv run pytest -q` in `backend/`), persistence (SQLite, migrations, the hash-chained event log) with the task and registry use cases, the owner account with login (a session cookie, CSRF and attempt limiting; every `/api` route is private unless it is on an allow-list), agent tokens (hashed, revocable, issued by a local command) from which the server builds the `Actor`, a minimal REST surface for the owner (tasks, approvals, projects, epics, agents and project proposals), an MCP endpoint at `/mcp` with the agent tools (bearer token on every request; the orchestrator tools and the Claude Code harness come with the next PR), a health endpoint, a PWA skeleton and the tooling. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
 
 Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 
@@ -37,6 +37,10 @@ Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 | `docker compose up -d --wait` | repo root | Build and start the single container (`kairos:dev`) on `127.0.0.1:8000`; waits until it is healthy. Data lives in the named volume `kairos-data`. It does **not** rebuild an existing `kairos:dev`: add `--build` after changing code. |
 | `docker compose down` | repo root | Stop it. **Never add `-v`**: that deletes the data volume. |
 
+## Connect an agent (MCP)
+
+`.mcp.json` points Claude Code at `http://127.0.0.1:8000/mcp` with `Authorization: Bearer ${KAIROS_TOKEN}`. To connect a session: register the agent profile (owner, `POST /api/agents`), run the token command above in the container and copy the secret it prints **once**, start Claude Code with `KAIROS_TOKEN` set to it, and check `claude mcp list` (a missing variable shows as a failed server with a `Missing environment variables` warning; a wrong or revoked token as `HTTP 401`). A project `.mcp.json` server needs approval the first time (the interactive prompt, or `--settings` with `{"enabledMcpjsonServers": ["kairos"]}` for an unattended run). The agent then has these tools: `get_context`, `list_my_tasks`, `get_task`, `start_task`, `release_task`, `comment_task`, `update_task`, `attach_evidence`, `submit_for_review`, `propose_task`, `request_cancellation`, `add_subtask` and `move_subtask`. There is no tool to approve, cancel, delete or resolve anything. For an unattended `claude -p` smoke call, run it from **another folder** with `--mcp-config <file> --strict-mcp-config`: inside this repo the `Stop` hook below asks the headless session to update `docs/STATUS.md`, and it does.
+
 ## Claude Code project configuration (`.claude/`)
 
 - **Hooks** (`tools/hooks/`, unit-tested, wired in `.claude/settings.json`): `guard_bash.py` blocks force-push, push to `main`, `git add .`/`-A`, `--no-verify`, `reset --hard`, `gh pr merge`, `npm`/`npx`/`yarn`, and Docker commands that delete volumes; `format_on_edit.py` formats edited files with the same config as `check`; `status_reminder.py` (Stop) reminds you to update `docs/STATUS.md` when code is newer than it.
@@ -49,7 +53,7 @@ Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 CLAUDE.md                ✓  this file
 docs/                    ✓  context, status, roadmap, ADRs, specs, plans
 .claude/                 ✓  agents/ · skills/ · rules/ · settings.json
-.mcp.json                   Kairos connected to itself                    (stage 1)
+.mcp.json                ✓  Kairos connected to itself                    (stage 1)
 backend/                 ✓  Python: domain/ (pure) · features/ · adapters/
 frontend/                ✓  React: features/ (dashboard, board, task, agents)
 tools/                   ✓  repo tooling: check, type generation, hooks   (stage 0)
