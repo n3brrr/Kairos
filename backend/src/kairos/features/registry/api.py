@@ -51,6 +51,10 @@ class EpicResponse(BaseModel):
     title: str
 
 
+def epic_response(epic: Epic) -> EpicResponse:
+    return EpicResponse(id=epic.id, project_id=epic.project_id, title=epic.title)
+
+
 class CreateEpicRequest(Strict):
     id: Identifier
     project_id: Identifier
@@ -154,7 +158,7 @@ def change_project_status(
 def create_epic(body: CreateEpicRequest, request: Request, actor: OwnerActor) -> EpicResponse:
     service: RegistryService = request.app.state.registry
     epic = or_refuse(service.create_epic(actor, Epic(body.id, body.project_id, body.title))).item
-    return EpicResponse(id=epic.id, project_id=epic.project_id, title=epic.title)
+    return epic_response(epic)
 
 
 @router.get("/agents", operation_id="list_agents")
