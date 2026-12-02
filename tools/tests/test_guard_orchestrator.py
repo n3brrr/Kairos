@@ -19,9 +19,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 def fixture(name: str, **changes: Any) -> dict[str, Any]:
-    payload: dict[str, Any] = json.loads(
-        (FIXTURES / f"hook_{name}.json").read_text("utf-8")
-    )
+    payload: dict[str, Any] = json.loads((FIXTURES / f"hook_{name}.json").read_text("utf-8"))
     payload.update(changes)
     return payload
 
@@ -156,9 +154,7 @@ def test_a_payload_that_names_nothing_to_deny_passes(payload: dict[str, Any]):
 
 
 def test_an_empty_agent_id_still_marks_a_subagent():
-    payload = fixture(
-        "subagent_kairos_tool", agent_id="", tool_name="mcp__kairos__orchestrator_x"
-    )
+    payload = fixture("subagent_kairos_tool", agent_id="", tool_name="mcp__kairos__orchestrator_x")
     assert decide(payload) is not None
 
 
@@ -176,9 +172,7 @@ def _run(stdin: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_the_hook_exits_2_with_the_reason_on_stderr_when_it_denies():
-    payload = fixture(
-        "subagent_kairos_tool", tool_name="mcp__kairos__orchestrator_assign_task"
-    )
+    payload = fixture("subagent_kairos_tool", tool_name="mcp__kairos__orchestrator_assign_task")
     result = _run(json.dumps(payload))
     assert result.returncode == 2
     assert result.stderr.strip()
@@ -186,9 +180,7 @@ def test_the_hook_exits_2_with_the_reason_on_stderr_when_it_denies():
 
 
 def test_the_hook_exits_0_for_the_session():
-    payload = fixture(
-        "session_kairos_tool", tool_name="mcp__kairos__orchestrator_assign_task"
-    )
+    payload = fixture("session_kairos_tool", tool_name="mcp__kairos__orchestrator_assign_task")
     assert _run(json.dumps(payload)).returncode == 0
 
 

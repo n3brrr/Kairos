@@ -145,23 +145,17 @@ def test_every_subagent_has_an_explicit_allowlist_of_tools():
 
 def test_the_orchestrator_lists_each_orchestrator_tool_and_only_the_known_subagents():
     tools = _tools("orchestrator")
-    assert sorted(t for t in tools if t.startswith("mcp__")) == sorted(
-        ORCHESTRATOR_TOOLS
-    )
+    assert sorted(t for t in tools if t.startswith("mcp__")) == sorted(ORCHESTRATOR_TOOLS)
     spawn = [t for t in tools if t.startswith("Agent(")]
     assert len(spawn) == 1, tools
-    allowed = [
-        a.strip() for a in spawn[0].removeprefix("Agent(").removesuffix(")").split(",")
-    ]
+    allowed = [a.strip() for a in spawn[0].removeprefix("Agent(").removesuffix(")").split(",")]
     assert sorted(allowed) == sorted(n for n in _agent_names() if n != "orchestrator")
 
 
 def test_no_subagent_may_spawn_other_agents():
     for name in _agent_names():
         if name != "orchestrator":
-            assert not [t for t in _tools(name) if t.startswith(("Agent", "Task"))], (
-                name
-            )
+            assert not [t for t in _tools(name) if t.startswith(("Agent", "Task"))], name
 
 
 def test_no_agent_file_carries_a_token_or_its_own_mcp_server():
