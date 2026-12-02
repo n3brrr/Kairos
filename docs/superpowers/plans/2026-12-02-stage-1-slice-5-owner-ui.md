@@ -25,7 +25,7 @@
 
 ## Demo server (used by every point)
 
-Never the owner's real data. In a scratch folder `DEMO` (outside the repo): `uv run --project backend python tools/demo/seed.py --data-dir DEMO` (Task 4), then from `backend/`: `KAIROS_DATA_DIR=DEMO KAIROS_ALLOWED_ORIGINS='["http://localhost:8000","http://127.0.0.1:8000","http://localhost:5173"]' uv run uvicorn kairos.main:create_app --factory`, and from `frontend/`: `pnpm dev`. The owner opens `http://localhost:5173` and logs in with the demo password printed by the seed. Stop both processes when the owner is done.
+Never the owner's real data. In a new, empty scratch folder `DEMO` (outside the repo): `uv run --project backend python tools/demo/seed.py --data-dir DEMO` (Task 4), then from `backend/`: `KAIROS_DATA_DIR=DEMO KAIROS_ALLOWED_ORIGINS='["http://localhost:5173"]' uv run uvicorn kairos.main:create_app --factory --port 8001`, and from `frontend/`: `KAIROS_API_TARGET=http://127.0.0.1:8001 pnpm dev`. The demo backend is on **8001**, never 8000, so neither the demo nor `pnpm e2e` can reach the real container (ruling of the point 1 review: an e2e run sends a wrong password, which against the real account would count toward its lock and enter its history). The owner opens `http://localhost:5173` and logs in with the demo password printed by the seed. Stop both processes when the owner is done.
 
 ## Review Focus
 

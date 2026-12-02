@@ -46,7 +46,7 @@ What sets it apart:
 - **No Anthropic API.** Kairos never calls Claude. Claude Code sessions will connect to it over MCP, using your own Claude plan.
 - **Local and private.** One container, one SQLite file in a named Docker volume, and a port published on `127.0.0.1` only. No cloud account and no API keys.
 
-> **Project status:** early development (stage 1 of the [roadmap](docs/ROADMAP.md)). The domain rules, persistence, owner login and a minimal REST API work. The MCP endpoint for agents and the board UI are not built yet: the web app currently only shows that it can reach the server. [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
+> **Project status:** early development (stage 1 of the [roadmap](docs/ROADMAP.md)). The domain rules, persistence, owner login, a minimal REST API and the MCP endpoint for agents work. The board UI is being built a point at a time: today it has the login and the three-tab frame (Dashboard, Kanban, Others). [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
 
 ## Features
 
@@ -62,7 +62,7 @@ What exists today:
 | Immutable history | An append-only event log where each event stores the hash of the previous one. A command verifies the chain and reports the first broken event. |
 | Owner account | Password login (hashed with Argon2), session cookie, CSRF protection, attempt limiting with a lockout, and a local command to create the account or reset the password. |
 | REST API | Owner-only endpoints for tasks, approvals, projects, epics, agents and project proposals under `/api`. Every `/api` route is private unless it is on an explicit allow-list. |
-| Web app | A dark-theme installable PWA skeleton. All UI text lives in a message catalog so another language can be added later. |
+| Web app | A dark-theme installable PWA: login (with the lockout's wait), log out, and the three-tab frame (Dashboard, Kanban, Others) that the next points fill in. All UI text lives in a message catalog so another language can be added later. |
 
 ## Architecture
 
@@ -127,6 +127,22 @@ To log in through the Vite dev server, start the backend with the dev origin all
 export KAIROS_ALLOWED_ORIGINS='["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5173"]'
 ```
 
+### Demo board
+
+To look at the UI without touching real data, seed a scratch folder and run the backend on port 8001, so nothing can reach the container on 8000:
+
+```bash
+export DEMO=/path/to/a/new/empty/folder
+uv run --project backend python tools/demo/seed.py --data-dir "$DEMO"     # from the repo root; prints the password
+
+# backend/
+KAIROS_DATA_DIR="$DEMO" KAIROS_ALLOWED_ORIGINS='["http://localhost:5173"]'   uv run uvicorn kairos.main:create_app --factory --port 8001
+
+# frontend/ (another terminal)
+KAIROS_API_TARGET=http://127.0.0.1:8001 pnpm dev    # open http://localhost:5173
+pnpm e2e                                            # screenshots in frontend/e2e/out/
+```
+
 ### Configuration
 
 All settings are optional environment variables with the `KAIROS_` prefix. List values are JSON.
@@ -153,17 +169,19 @@ Python runs through `uv` and JavaScript/TypeScript through `pnpm` only (never `p
 | `uv run --project backend python tools/gen_api_types.py [--check]` | repo root | Regenerate, or verify, `frontend/src/api/schema.d.ts` from the OpenAPI schema. |
 | `uv run python -m kairos.features.history [--data-dir PATH]` | `backend/` | Verify the event hash chain. Exit `0` good, `1` broken (prints the first broken event), `2` no database. |
 | `uv run python -m kairos.features.owner create` or `set-password` | `backend/` | Create the owner account or change its password. `set-password` also ends every session and clears a lockout. |
-| `pnpm dev` | `frontend/` | Vite dev server. |
+| `uv run --project backend python tools/demo/seed.py --data-dir PATH` | repo root | Fill a new, empty scratch folder with a demo board and print the demo password. Refuses any folder that is not empty. |
+| `pnpm dev` | `frontend/` | Vite dev server. It proxies `/api` to `KAIROS_API_TARGET` (default `http://127.0.0.1:8000`). |
 | `pnpm build` | `frontend/` | Type check, then production build. |
 | `pnpm test` | `frontend/` | Vitest. |
 | `pnpm lint` | `frontend/` | Biome. |
 | `pnpm typecheck` | `frontend/` | `tsc --noEmit`. |
+| `pnpm e2e` | `frontend/` | Playwright scenarios with screenshots against a running demo (see [Demo board](#demo-board)). Needs the browser once: `pnpm exec playwright install chromium`. |
 
 ## Quality and tests
 
 - **Domain tests are table-driven and property-based.** The transition policy is checked for every (status, status, actor kind) combination against a hand-written copy of the design. A stateful [Hypothesis](https://hypothesis.readthedocs.io/) model plays the use cases and checks the invariants after every step.
 - **Backend:** `pytest` over the domain, persistence, auth and REST layers; `pyright` in strict mode; `ruff` for lint and format.
-- **Frontend:** Vitest with Testing Library; Biome for lint and format; `tsc` for types.
+- **Frontend:** Vitest with Testing Library; Biome for lint and format; `tsc` for types. Playwright scenarios (`pnpm e2e`) drive the real app against a demo board and save a screenshot per step; they are not part of `check`.
 - **Contracts:** `gen_api_types.py --check` fails when the generated TypeScript types differ from the OpenAPI schema.
 - **Repository tooling:** the Claude Code hooks and the `.claude/` configuration have their own tests.
 - **CI:** a GitHub Actions workflow runs `python tools/check.py` and a Docker smoke test (build, start, health check) on every pull request.
