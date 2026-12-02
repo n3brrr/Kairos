@@ -1,16 +1,10 @@
-import { render, screen } from "@testing-library/react";
-import { App } from "./App";
-import { api } from "./api/client";
+import { screen } from "@testing-library/react";
 import { messages } from "./messages";
+import { mockFetch } from "./test/mockFetch";
+import { renderApp, SESSION } from "./test/renderApp";
 
-it("renders the app name from the message catalog", () => {
-  vi.spyOn(api, "GET").mockResolvedValue({ data: { status: "ok", version: "0.1.0" } } as never);
-  render(<App />);
-  expect(screen.getByRole("heading", { name: messages.appName })).toBeInTheDocument();
-});
-
-it("shows the server version once the health check answers", async () => {
-  vi.spyOn(api, "GET").mockResolvedValue({ data: { status: "ok", version: "0.1.0" } } as never);
-  render(<App />);
-  expect(await screen.findByText(messages.serverConnected("0.1.0"))).toBeInTheDocument();
+it("renders the app name from the message catalog once logged in", async () => {
+  mockFetch({ "GET /api/session": { json: SESSION } });
+  renderApp("/");
+  expect(await screen.findByRole("heading", { name: messages.appName })).toBeInTheDocument();
 });

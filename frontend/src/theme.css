@@ -1,0 +1,134 @@
+/* The look is redesigned in stage 2: components use only these variables. */
+:root {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #171a21;
+  --surface-2: #1f232c;
+  --border: #2b303b;
+  --text: #e6e8ec;
+  --text-dim: #9aa3b2;
+  --accent: #7c9cff;
+  --danger: #ff6b6b;
+  --warn: #f2b84b;
+  --ok: #5fcf94;
+  --radius: 8px;
+  --gap: 12px;
+  --gap-xs: 4px;
+  --pad-control: 6px 10px;
+  --pad-tab: 6px 12px;
+  --width-form: 320px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-size-title: 1.1rem;
+  --line-height: 1.4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: var(--line-height);
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--pad-control);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.frame-header {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--gap) * 2);
+  padding: var(--gap) calc(var(--gap) * 2);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.frame-header h1 {
+  margin: 0;
+  font-size: var(--font-size-title);
+}
+
+.frame-nav {
+  display: flex;
+  gap: var(--gap);
+  flex: 1;
+}
+
+.frame-nav a {
+  padding: var(--pad-tab);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text-dim);
+}
+
+.frame-nav a[aria-current="page"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.frame-main {
+  padding: calc(var(--gap) * 2);
+}
+
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  width: var(--width-form);
+  padding: calc(var(--gap) * 2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.login-form h1 {
+  margin: 0;
+}
+
+.login-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  color: var(--text-dim);
+}
+
+[role="alert"] {
+  margin: 0;
+  color: var(--danger);
+}
+
+.loading {
+  padding: calc(var(--gap) * 2);
+  color: var(--text-dim);
+}

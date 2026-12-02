@@ -1,0 +1,128 @@
+"""The demo seed: a believable board on a scratch folder, built only through the use cases."""
+
+from pathlib import Path
+
+import pytest
+from demo.seed import DEMO_PASSWORD, main, seed
+from sqlalchemy import text
+
+from kairos.adapters.db.engine import make_engine
+from kairos.adapters.runtime import system_clock, uuid_ids
+from kairos.domain.actor import Actor, ActorKind
+from kairos.domain.approval import RequestKind
+from kairos.domain.decision import Rejected, RejectionCode
+from kairos.domain.status import Status
+from kairos.features.auth.hasher import PasswordHasher
+from kairos.features.auth.repository import OWNER_ID
+from kairos.features.auth.service import AuthService, LoggedIn
+from kairos.features.history.verify import verify_chain
+from kairos.features.registry.queries import RegistryQueries
+from kairos.features.registry.service import RegistryService
+from kairos.features.tasks.queries import TaskQueries
+
+OWNER = Actor(ActorKind.OWNER, OWNER_ID)
+FAST = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1)
+
+
+@pytest.fixture
+def seeded(tmp_path: Path) -> Path:
+    folder = tmp_path / "demo"
+    assert seed(folder, hasher=FAST) == 0
+    return folder
+
+
+def _engine(folder: Path):
+    return make_engine(folder / "kairos.db")
+
+
+def test_the_owner_exists_and_the_documented_password_logs_in(seeded: Path):
+    engine = _engine(seeded)
+    auth = AuthService(engine, system_clock, uuid_ids, FAST)
+    assert auth.owner_exists()
+    assert DEMO_PASSWORD == "demo-password-123"
+    assert isinstance(auth.login(DEMO_PASSWORD), LoggedIn)
+    engine.dispose()
+
+
+def test_it_has_two_projects_and_three_profiles(seeded: Path):
+    engine = _engine(seeded)
+    queries = RegistryQueries(engine)
+    assert len(queries.list_projects(OWNER)) == 2
+    kinds = sorted(profile.kind for profile in queries.list_agents(OWNER))
+    assert kinds == [ActorKind.AGENT, ActorKind.AGENT, ActorKind.ORCHESTRATOR]
+    engine.dispose()
+
+
+def test_tasks_exist_in_every_status_and_some_are_blocked(seeded: Path):
+    engine = _engine(seeded)
+    tasks = TaskQueries(engine).list_tasks(OWNER)
+    assert {task.status for task in tasks} == set(Status)
+    assert len(tasks) >= 12
+    assert sum(1 for task in tasks if task.blocked_by) == 2
+    assert max(len(task.title) for task in tasks) > 150
+    engine.dispose()
+
+
+def test_the_backlog_has_a_task_that_cannot_go_to_ready_and_one_that_can(seeded: Path):
+    engine = _engine(seeded)
+    backlog = TaskQueries(engine).list_tasks(OWNER, status=Status.BACKLOG)
+    assert any(not task.criteria for task in backlog)
+    assert any(task.criteria for task in backlog)
+    engine.dispose()
+
+
+def test_there_are_two_pending_requests_and_one_pending_proposal(seeded: Path):
+    engine = _engine(seeded)
+    requests = TaskQueries(engine).pending_requests(OWNER)
+    assert sorted(request.kind for request in requests) == [
+        RequestKind.CANCELLATION,
+        RequestKind.DELIVERY,
+    ]
+    proposals = RegistryService(engine, system_clock, uuid_ids).pending_project_proposals(OWNER)
+    assert len(proposals) == 1
+    engine.dispose()
+
+
+def test_the_event_chain_is_intact(seeded: Path):
+    engine = _engine(seeded)
+    with engine.connect() as conn:
+        assert verify_chain(conn).ok
+        assert conn.execute(text("SELECT count(*) FROM events")).scalar_one() > 20
+    engine.dispose()
+
+
+def test_a_folder_that_already_holds_a_database_is_refused_and_untouched(seeded: Path):
+    before = (seeded / "kairos.db").read_bytes()
+    assert seed(seeded, hasher=FAST) == 1
+    assert (seeded / "kairos.db").read_bytes() == before
+
+
+def test_a_folder_that_is_not_empty_is_refused_and_untouched(tmp_path: Path):
+    folder = tmp_path / "busy"
+    folder.mkdir()
+    (folder / "notes.txt").write_text("mine", encoding="utf-8")
+    assert seed(folder, hasher=FAST) == 1
+    assert [entry.name for entry in folder.iterdir()] == ["notes.txt"]
+
+
+def test_a_refused_step_says_the_folder_is_half_seeded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    def refuse(*_args: object, **_kwargs: object) -> Rejected:
+        return Rejected(RejectionCode.NOT_PERMITTED, "No.")
+
+    monkeypatch.setattr(RegistryService, "create_project", refuse)
+    folder = tmp_path / "demo"
+    with pytest.raises(SystemExit) as stopped:
+        seed(folder, hasher=FAST)
+    assert "not_permitted" in str(stopped.value)
+    assert str(folder) in str(stopped.value)
+    assert "delete" in str(stopped.value)
+
+
+def test_main_prints_the_password_and_returns_the_exit_code(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    assert main(["--data-dir", str(tmp_path / "d")], hasher=FAST) == 0
+    assert DEMO_PASSWORD in capsys.readouterr().out
+    assert main(["--data-dir", str(tmp_path / "d")], hasher=FAST) == 1
