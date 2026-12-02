@@ -177,3 +177,10 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
 - **Criteria:**
   - [x] Plan in `docs/superpowers/plans/` with exact interfaces, tests and review focus, split into five points: BOOT-031 shell and login, BOOT-032 Kanban, BOOT-033 Dashboard, BOOT-034 task panel, BOOT-035 Others (point 6, activity, only if asked).
   - [ ] The owner reviews the plan and merges the PR.
+
+## BOOT-036 — Sort the task list by priority
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-036-task-priority-sort` (PR #37) · **Depends on:** —
+- **Criteria:**
+  - [x] `GET /api/tasks?sort=priority` puts P0 first and keeps creation order on ties; `sort=created` is the default; another value is `422`; the MCP tools keep the default.
+  - [x] A REST test (red before, green after); `schema.d.ts` regenerated; `python tools/check.py` passes.
+  - [ ] The owner merges the PR.
