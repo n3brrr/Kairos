@@ -27,10 +27,17 @@ class TaskQueries:
         return task if task is not None and can_view_task(actor, task) else _NOT_FOUND
 
     def list_tasks(
-        self, actor: Actor, *, status: Status | None = None, assignee: str | None = None
+        self,
+        actor: Actor,
+        *,
+        status: Status | None = None,
+        assignee: str | None = None,
+        by_priority: bool = False,
     ) -> list[Task]:
         with self._engine.connect() as conn:
-            tasks = TaskRepository(conn).list_tasks(status=status, assignee=assignee)
+            tasks = TaskRepository(conn).list_tasks(
+                status=status, assignee=assignee, by_priority=by_priority
+            )
         return [task for task in tasks if can_view_task(actor, task)]
 
     def pending_requests(self, actor: Actor) -> list[ApprovalRequest]:
