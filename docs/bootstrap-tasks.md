@@ -151,8 +151,17 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] An independent review with every Important finding fixed test-first, and the owner merges the PR.
 
 ## BOOT-027 — Stage 1 slice 4, PR B: `/mcp` and the agent tools
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-027-mcp-agent-tools` · **Depends on:** BOOT-026
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-027-mcp-agent-tools` (PR #31, merged) · **Depends on:** BOOT-026
 - **Criteria:**
   - [x] The authenticated `/mcp` endpoint (bearer token on every request, `Origin` check, `503` on a busy database, `no-store`), refusals as readable tool errors, and the 13 agent tools; identity from the token only, tested with a real MCP client.
   - [x] Size limits on text and lists at the edge, `.mcp.json` and the connect recipe, `check: OK`, a Docker run and a real Claude Code call to `get_context`.
-  - [ ] An independent review with every Important finding fixed test-first, and the owner merges the PR.
+  - [x] An independent review with every Important finding fixed test-first, and the owner merges the PR.
+
+## BOOT-028 — Stage 1 slice 4, PR C: the spike, the orchestrator tools and the harness
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-028-orchestrator-harness` · **Depends on:** BOOT-027
+- **Criteria:**
+  - [x] The spike measured on the installed build (4 `claude -p` runs) and ADR-0008 records what is a boundary and what is a mitigation; the recorded hook payloads are fixtures.
+  - [x] The 13 `orchestrator_*` tools (4 reads, 9 writes), refused by the domain to an orchestrator token with `via` and to every agent, never shown to them, and no tool to approve, cancel, delete or resolve.
+  - [x] The `guard_orchestrator.py` hook, wired and unit-tested over the recorded payloads, and agent definitions with explicit allowlists, checked by a structural test and tied to the server's tool list.
+  - [x] `check: OK`, a Docker run with a real MCP client, and an independent review with every Important finding fixed.
+  - [ ] The owner merges the PR.

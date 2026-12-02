@@ -122,5 +122,6 @@ def test_tools_list_follows_the_kind_of_the_caller(live: str, app: FastAPI):
     assert "orchestrator_probe" not in agent and "orchestrator_probe" not in subagent
     assert "orchestrator_probe" in session
     assert sorted(agent) == sorted(subagent)
-    assert sorted(session) == sorted([*agent, "orchestrator_probe"])
+    # The session has every tool an agent has, plus the `orchestrator_*` ones (the real reads too).
+    assert sorted(n for n in session if not n.startswith("orchestrator_")) == sorted(agent)
     assert {"probe", "get_context"} <= set(agent)
