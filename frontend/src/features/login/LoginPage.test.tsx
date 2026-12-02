@@ -1,6 +1,6 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { setCsrfToken } from "../../api/client";
+import { api, setCsrfToken } from "../../api/client";
 import { messages } from "../../messages";
 import { mockFetch } from "../../test/mockFetch";
 import { NOT_LOGGED, renderApp, SESSION } from "../../test/renderApp";
@@ -56,6 +56,28 @@ it("shows how long to wait when the account is locked", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(messages.login.locked(120));
 });
 
+it("says the account is locked even when the server gives no wait", async () => {
+  mockFetch({
+    "GET /api/session": { status: 401, json: NOT_LOGGED },
+    "POST /api/session": { status: 429, json: { code: "locked", message: "Locked." } },
+  });
+  renderApp("/");
+  await typePassword("nope");
+  expect(await screen.findByRole("alert")).toHaveTextContent(messages.login.lockedNoWait);
+});
+
+it("says the server cannot be reached when the login meets a network failure", async () => {
+  mockFetch({
+    "GET /api/session": { status: 401, json: NOT_LOGGED },
+    "POST /api/session": () => {
+      throw new TypeError("offline");
+    },
+  });
+  renderApp("/");
+  await typePassword("x");
+  expect(await screen.findByRole("alert")).toHaveTextContent(messages.problems.network);
+});
+
 it("says something went wrong instead of failing silently on a server error", async () => {
   mockFetch({
     "GET /api/session": { status: 401, json: NOT_LOGGED },
@@ -77,14 +99,58 @@ it("lands on the address that was asked for after a good login", async () => {
   expect(screen.getByRole("heading", { name: messages.tabs.others, level: 2 })).toBeInTheDocument();
 });
 
-it("logs out from the frame and returns to the form", async () => {
+it("goes to the Dashboard after a login made at /login", async () => {
+  mockFetch({
+    "GET /api/session": { status: 401, json: NOT_LOGGED },
+    "POST /api/session": { json: SESSION },
+  });
+  const { history } = renderApp("/login");
+  await typePassword("good");
+  expect(
+    await screen.findByRole("heading", { name: messages.tabs.dashboard, level: 2 }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(messages.notFound)).not.toBeInTheDocument();
+  expect(history.at(-1)).toBe("/");
+});
+
+it("logs out from the frame with the token of the login, and returns to the form", async () => {
+  const fetchMock = mockFetch({
+    "GET /api/session": { status: 401, json: NOT_LOGGED },
+    "POST /api/session": { json: SESSION },
+    "DELETE /api/session": { status: 204 },
+  });
+  renderApp("/");
+  await typePassword("good");
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: messages.logout }));
+  expect(await screen.findByLabelText(messages.login.password)).toBeInTheDocument();
+  expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  const logout = fetchMock.calls.find((call) => call.method === "DELETE");
+  expect(logout?.headers.get("X-CSRF-Token")).toBe(SESSION.csrf_token);
+});
+
+it("stays in the frame and says so when the server does not confirm the log out", async () => {
   mockFetch({
     "GET /api/session": { json: SESSION },
-    "DELETE /api/session": { status: 204 },
+    "DELETE /api/session": { status: 500, text: "boom" },
   });
   renderApp("/");
   const user = userEvent.setup();
   await user.click(await screen.findByRole("button", { name: messages.logout }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(messages.logoutFailed);
+  expect(screen.getByRole("navigation")).toBeInTheDocument();
+});
+
+it("swaps the frame for the form when a call answers 401 mid-use", async () => {
+  mockFetch({
+    "GET /api/session": { json: SESSION },
+    "GET /api/tasks": { status: 401, json: NOT_LOGGED },
+  });
+  renderApp("/kanban");
+  await screen.findByRole("navigation");
+  await act(async () => {
+    await api.GET("/api/tasks");
+  });
   expect(await screen.findByLabelText(messages.login.password)).toBeInTheDocument();
   expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
 });
@@ -94,13 +160,9 @@ it("disables the button while the login is pending", async () => {
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  const json = { "content-type": "application/json" };
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    if ((input as Request).method === "GET") {
-      return new Response(JSON.stringify(NOT_LOGGED), { status: 401, headers: json });
-    }
-    await held;
-    return new Response(JSON.stringify(SESSION), { headers: json });
+  mockFetch({
+    "GET /api/session": { status: 401, json: NOT_LOGGED },
+    "POST /api/session": held.then(() => ({ json: SESSION })),
   });
   renderApp("/");
   const user = userEvent.setup();

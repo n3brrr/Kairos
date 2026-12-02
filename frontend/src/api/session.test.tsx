@@ -1,6 +1,9 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { mockFetch } from "../test/mockFetch";
 import { api, setCsrfToken } from "./client";
+import { ApiProblem } from "./problem";
+import { makeQueryClient } from "./queryClient";
 import { SessionProvider, useSession } from "./session";
 
 afterEach(() => {
@@ -14,11 +17,13 @@ function Probe() {
   current = useSession();
   return <p>status:{current.status}</p>;
 }
-function mount() {
+function mount(queryClient = makeQueryClient()) {
   return render(
-    <SessionProvider>
-      <Probe />
-    </SessionProvider>,
+    <QueryClientProvider client={queryClient}>
+      <SessionProvider>
+        <Probe />
+      </SessionProvider>
+    </QueryClientProvider>,
   );
 }
 
@@ -51,6 +56,7 @@ it("logs in with the password, then logs out and forgets the token", async () =>
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": { json: SESSION },
     "DELETE /api/session": { status: 204 },
+    "POST /api/tasks/t1/move": { status: 401, json: NOT_LOGGED },
   });
   mount();
   await screen.findByText("status:anonymous");
@@ -60,6 +66,64 @@ it("logs in with the password, then logs out and forgets the token", async () =>
   await act(() => current.logout());
   expect(await screen.findByText("status:anonymous")).toBeInTheDocument();
   expect(fetchMock.calls[2]?.headers.get("X-CSRF-Token")).toBe("csrf-9");
+  await act(async () => {
+    await api.POST("/api/tasks/{task_id}/move", {
+      params: { path: { task_id: "t1" } },
+      body: { to: "ready" },
+    });
+  });
+  expect(fetchMock.calls[3]?.headers.get("X-CSRF-Token")).toBeNull();
+});
+
+it("takes a 401 on log out as logged out", async () => {
+  mockFetch({
+    "GET /api/session": { json: SESSION },
+    "DELETE /api/session": { status: 401, json: NOT_LOGGED },
+  });
+  mount();
+  await screen.findByText("status:authenticated");
+  await act(() => current.logout());
+  expect(await screen.findByText("status:anonymous")).toBeInTheDocument();
+});
+
+it.each([
+  ["a server error", () => ({ status: 500, text: "boom" })],
+  [
+    "a network failure",
+    () => {
+      throw new TypeError("offline");
+    },
+  ],
+])("stays logged in and says so when log out meets %s", async (_name, reply) => {
+  mockFetch({ "GET /api/session": { json: SESSION }, "DELETE /api/session": reply });
+  mount();
+  await screen.findByText("status:authenticated");
+  await act(async () => {
+    await expect(current.logout()).rejects.toBeInstanceOf(ApiProblem);
+  });
+  expect(screen.getByText("status:authenticated")).toBeInTheDocument();
+});
+
+it("empties the query cache when the session ends, so no stale data shows after the next login", async () => {
+  mockFetch({
+    "GET /api/session": { json: SESSION },
+    "GET /api/tasks": { status: 401, json: NOT_LOGGED },
+    "POST /api/session": { json: SESSION },
+    "DELETE /api/session": { status: 204 },
+  });
+  const queryClient = makeQueryClient();
+  mount(queryClient);
+  await screen.findByText("status:authenticated");
+  queryClient.setQueryData(["tasks"], [{ id: "t1" }]);
+  await act(async () => {
+    await api.GET("/api/tasks");
+  });
+  await screen.findByText("status:anonymous");
+  expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
+  await act(() => current.login("again"));
+  queryClient.setQueryData(["tasks"], [{ id: "t1" }]);
+  await act(() => current.logout());
+  expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
 });
 
 it("returns to anonymous when any later call answers 401", async () => {
@@ -91,9 +155,14 @@ it("keeps a failed login anonymous and rethrows the problem", async () => {
   expect(screen.getByText("status:anonymous")).toBeInTheDocument();
 });
 
-it("never writes to localStorage or sessionStorage", async () => {
-  mockFetch({ "GET /api/session": { json: SESSION } });
+it("never writes to localStorage or sessionStorage after a login", async () => {
+  mockFetch({
+    "GET /api/session": { status: 401, json: NOT_LOGGED },
+    "POST /api/session": { json: SESSION },
+  });
   mount();
+  await screen.findByText("status:anonymous");
+  await act(() => current.login("a-password"));
   await screen.findByText("status:authenticated");
   expect(localStorage.length).toBe(0);
   expect(sessionStorage.length).toBe(0);

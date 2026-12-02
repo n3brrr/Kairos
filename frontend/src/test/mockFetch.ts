@@ -1,4 +1,7 @@
-/** A fake `fetch` for tests: routes are keyed `"METHOD /path"` (the query string is ignored). */
+/**
+ * A fake `fetch` for tests: routes are keyed `"METHOD /path"` (the query string is ignored).
+ * A route may answer later: return a promise to hold the reply until the test releases it.
+ */
 
 export type Reply = {
   status?: number;
@@ -6,7 +9,7 @@ export type Reply = {
   text?: string;
   headers?: Record<string, string>;
 };
-type Route = Reply | ((request: Request) => Reply);
+type Route = Reply | Promise<Reply> | ((request: Request) => Reply | Promise<Reply>);
 
 export type FetchMock = { calls: Request[]; restore(): void };
 
@@ -25,7 +28,7 @@ export function mockFetch(routes: Record<string, Route>): FetchMock {
       unmatched.push(key);
       throw new TypeError(`No mocked route for ${key}`);
     }
-    const reply = typeof route === "function" ? route(request) : route;
+    const reply = await (typeof route === "function" ? route(request) : route);
     const hasJson = reply.json !== undefined;
     const body = hasJson ? JSON.stringify(reply.json) : (reply.text ?? null);
     const status = reply.status ?? 200;

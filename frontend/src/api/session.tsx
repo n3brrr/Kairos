@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   type ReactNode,
@@ -8,25 +9,30 @@ import {
   useState,
 } from "react";
 import { api, onUnauthenticated, setCsrfToken } from "./client";
-import { unwrap } from "./problem";
+import { ApiProblem, unwrap } from "./problem";
 
 export type SessionStatus = "loading" | "anonymous" | "authenticated";
 
 export type Session = {
   status: SessionStatus;
   login(password: string): Promise<void>;
+  /** Resolves once the server ended the session (or it had already ended); otherwise throws. */
   logout(): Promise<void>;
 };
 
 const SessionContext = createContext<Session | null>(null);
 
+/** Needs a `QueryClientProvider` above it: ending the session empties the query cache. */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SessionStatus>("loading");
+  const queryClient = useQueryClient();
 
+  // Nothing of the old session may show after the next login: forget the token and every query.
   const forget = useCallback(() => {
     setCsrfToken(null);
+    queryClient.clear();
     setStatus("anonymous");
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     onUnauthenticated(forget);
@@ -56,9 +62,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     try {
       await unwrap(api.DELETE("/api/session"));
-    } finally {
-      forget();
+    } catch (failure) {
+      // A `401` means the session had already ended. Any other failure leaves the cookie alive,
+      // so the owner stays in and is told: a reload would otherwise log them straight back in.
+      if (!(failure instanceof ApiProblem && failure.status === 401)) throw failure;
     }
+    forget();
   }, [forget]);
 
   const value = useMemo(() => ({ status, login, logout }), [status, login, logout]);

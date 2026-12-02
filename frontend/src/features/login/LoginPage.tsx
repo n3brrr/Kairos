@@ -6,6 +6,7 @@ import { messages } from "../../messages";
 function messageFor(error: unknown): string {
   if (error instanceof ApiProblem) {
     if (error.code === "invalid_credentials") return messages.login.invalid;
+    if (error.code === "network") return messages.problems.network;
     if (error.code === "locked") {
       return error.retryAfter === null
         ? messages.login.lockedNoWait
