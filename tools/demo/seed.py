@@ -46,13 +46,12 @@ def _ok[T](result: T | Rejected) -> T:
 
 
 def seed(data_dir: Path, *, hasher: PasswordHasher | None = None) -> int:
-    """0 done, 1 refused because the folder already holds a database."""
-    database = data_dir / "kairos.db"
-    if database.exists():
-        print(f"{database} already exists: pick an empty scratch folder.", file=sys.stderr)
+    """0 done, 1 refused because the folder is not empty (it may hold real data)."""
+    if data_dir.exists() and any(data_dir.iterdir()):
+        print(f"{data_dir} is not empty: pick a new, empty scratch folder.", file=sys.stderr)
         return 1
     data_dir.mkdir(parents=True, exist_ok=True)
-    engine = make_engine(database)
+    engine = make_engine(data_dir / "kairos.db")
     try:
         upgrade(engine)
         _ok(
@@ -65,6 +64,8 @@ def seed(data_dir: Path, *, hasher: PasswordHasher | None = None) -> int:
         _projects_and_profiles(registry)
         _board(tasks)
         _pending_decisions(registry, tasks)
+    except SystemExit as stopped:
+        raise SystemExit(f"{stopped} {data_dir} is half-seeded: delete it and run again.") from None
     finally:
         engine.dispose()
     return 0

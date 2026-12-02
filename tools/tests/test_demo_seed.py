@@ -10,6 +10,7 @@ from kairos.adapters.db.engine import make_engine
 from kairos.adapters.runtime import system_clock, uuid_ids
 from kairos.domain.actor import Actor, ActorKind
 from kairos.domain.approval import RequestKind
+from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.status import Status
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.repository import OWNER_ID
@@ -94,6 +95,29 @@ def test_a_folder_that_already_holds_a_database_is_refused_and_untouched(seeded:
     before = (seeded / "kairos.db").read_bytes()
     assert seed(seeded, hasher=FAST) == 1
     assert (seeded / "kairos.db").read_bytes() == before
+
+
+def test_a_folder_that_is_not_empty_is_refused_and_untouched(tmp_path: Path):
+    folder = tmp_path / "busy"
+    folder.mkdir()
+    (folder / "notes.txt").write_text("mine", encoding="utf-8")
+    assert seed(folder, hasher=FAST) == 1
+    assert [entry.name for entry in folder.iterdir()] == ["notes.txt"]
+
+
+def test_a_refused_step_says_the_folder_is_half_seeded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    def refuse(*_args: object, **_kwargs: object) -> Rejected:
+        return Rejected(RejectionCode.NOT_PERMITTED, "No.")
+
+    monkeypatch.setattr(RegistryService, "create_project", refuse)
+    folder = tmp_path / "demo"
+    with pytest.raises(SystemExit) as stopped:
+        seed(folder, hasher=FAST)
+    assert "not_permitted" in str(stopped.value)
+    assert str(folder) in str(stopped.value)
+    assert "delete" in str(stopped.value)
 
 
 def test_main_prints_the_password_and_returns_the_exit_code(
