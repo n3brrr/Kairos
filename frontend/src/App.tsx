@@ -1,24 +1,25 @@
-import { useEffect, useState } from "react";
-import { api } from "./api/client";
+import { Route, Switch } from "wouter";
+import { Frame } from "./features/shell/Frame";
+import { NotFound } from "./features/shell/NotFound";
 import { messages } from "./messages";
 
 export function App() {
-  const [version, setVersion] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    api.GET("/api/health").then(({ data }) => {
-      if (active && data) setVersion(data.version);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
-    <main>
-      <h1>{messages.appName}</h1>
-      {version && <p>{messages.serverConnected(version)}</p>}
-    </main>
+    <Frame>
+      <Switch>
+        <Route path="/">
+          <h2>{messages.tabs.dashboard}</h2>
+        </Route>
+        <Route path="/kanban/:projectId?">
+          <h2>{messages.tabs.kanban}</h2>
+        </Route>
+        <Route path="/others">
+          <h2>{messages.tabs.others}</h2>
+        </Route>
+        <Route>
+          <NotFound />
+        </Route>
+      </Switch>
+    </Frame>
   );
 }
