@@ -2,6 +2,7 @@ import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { api, setCsrfToken } from "../../api/client";
 import { messages } from "../../messages";
+import { EMPTY_BOARD } from "../../test/board";
 import { mockFetch } from "../../test/mockFetch";
 import { NOT_LOGGED, renderApp, SESSION } from "../../test/renderApp";
 
@@ -14,7 +15,10 @@ async function typePassword(text: string) {
 }
 
 it("shows only the login form, and asks for no data, while logged out", async () => {
-  const fetchMock = mockFetch({ "GET /api/session": { status: 401, json: NOT_LOGGED } });
+  const fetchMock = mockFetch({
+    ...EMPTY_BOARD,
+    "GET /api/session": { status: 401, json: NOT_LOGGED },
+  });
   renderApp("/kanban");
   expect(await screen.findByLabelText(messages.login.password)).toBeInTheDocument();
   expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
@@ -22,7 +26,7 @@ it("shows only the login form, and asks for no data, while logged out", async ()
 });
 
 it("shows nothing but a loading state until the session is known", () => {
-  mockFetch({ "GET /api/session": { status: 401, json: NOT_LOGGED } });
+  mockFetch({ ...EMPTY_BOARD, "GET /api/session": { status: 401, json: NOT_LOGGED } });
   renderApp("/");
   expect(screen.getByText(messages.loading)).toBeInTheDocument();
   expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
@@ -30,6 +34,7 @@ it("shows nothing but a loading state until the session is known", () => {
 
 it("keeps the form and says why when the password is wrong", async () => {
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": {
       status: 401,
@@ -44,6 +49,7 @@ it("keeps the form and says why when the password is wrong", async () => {
 
 it("shows how long to wait when the account is locked", async () => {
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": {
       status: 429,
@@ -58,6 +64,7 @@ it("shows how long to wait when the account is locked", async () => {
 
 it("says the account is locked even when the server gives no wait", async () => {
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": { status: 429, json: { code: "locked", message: "Locked." } },
   });
@@ -68,6 +75,7 @@ it("says the account is locked even when the server gives no wait", async () => 
 
 it("says the server cannot be reached when the login meets a network failure", async () => {
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": () => {
       throw new TypeError("offline");
@@ -80,6 +88,7 @@ it("says the server cannot be reached when the login meets a network failure", a
 
 it("says something went wrong instead of failing silently on a server error", async () => {
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": { status: 500, text: "boom" },
   });
@@ -90,6 +99,7 @@ it("says something went wrong instead of failing silently on a server error", as
 
 it("lands on the address that was asked for after a good login", async () => {
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": { json: SESSION },
   });
@@ -101,6 +111,7 @@ it("lands on the address that was asked for after a good login", async () => {
 
 it("goes to the Dashboard after a login made at /login", async () => {
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": { json: SESSION },
   });
@@ -115,6 +126,7 @@ it("goes to the Dashboard after a login made at /login", async () => {
 
 it("logs out from the frame with the token of the login, and returns to the form", async () => {
   const fetchMock = mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": { json: SESSION },
     "DELETE /api/session": { status: 204 },
@@ -131,6 +143,7 @@ it("logs out from the frame with the token of the login, and returns to the form
 
 it("stays in the frame and says so when the server does not confirm the log out", async () => {
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { json: SESSION },
     "DELETE /api/session": { status: 500, text: "boom" },
   });
@@ -143,6 +156,7 @@ it("stays in the frame and says so when the server does not confirm the log out"
 
 it("swaps the frame for the form when a call answers 401 mid-use", async () => {
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { json: SESSION },
     "GET /api/tasks": { status: 401, json: NOT_LOGGED },
   });
@@ -161,6 +175,7 @@ it("disables the button while the login is pending", async () => {
     release = resolve;
   });
   mockFetch({
+    ...EMPTY_BOARD,
     "GET /api/session": { status: 401, json: NOT_LOGGED },
     "POST /api/session": held.then(() => ({ json: SESSION })),
   });

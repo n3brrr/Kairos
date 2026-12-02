@@ -1,6 +1,9 @@
 import { Redirect, Route, Switch } from "wouter";
 import { useSession } from "./api/session";
+import { DashboardPreview } from "./features/dashboard/DashboardPreview";
+import { ProjectsPreview } from "./features/kanban/ProjectsPreview";
 import { LoginPage } from "./features/login/LoginPage";
+import { AgentsPreview } from "./features/others/AgentsPreview";
 import { Frame } from "./features/shell/Frame";
 import { NotFound } from "./features/shell/NotFound";
 import { messages } from "./messages";
@@ -13,16 +16,19 @@ export function App() {
     <Frame onLogout={logout}>
       <Switch>
         <Route path="/">
-          <h2>{messages.tabs.dashboard}</h2>
+          <DashboardPreview />
         </Route>
         <Route path="/login">
           <Redirect to="/" replace />
         </Route>
-        <Route path="/kanban/:projectId?">
+        <Route path="/kanban">
+          <ProjectsPreview />
+        </Route>
+        <Route path="/kanban/:projectId">
           <h2>{messages.tabs.kanban}</h2>
         </Route>
         <Route path="/others">
-          <h2>{messages.tabs.others}</h2>
+          <AgentsPreview />
         </Route>
         <Route>
           <NotFound />
