@@ -91,6 +91,12 @@ def _propose_t3(live: str, app: FastAPI) -> None:
     revoke_all(app)  # the tests issue their own tokens
 
 
+def _in_review(app: FastAPI, task_id: str) -> None:
+    make_task(app, task_id, "a1", Status.IN_PROGRESS)
+    moved = app.state.tasks.move_task(OWNER, task_id, Status.IN_REVIEW, override_reason="a setup")
+    assert not isinstance(moved, Rejected), moved
+
+
 def _ready(live: str, app: FastAPI) -> str:
     _setup(app)
     _propose_t3(live, app)
@@ -126,6 +132,36 @@ def test_the_session_triages_a_proposed_task(live: str, app: FastAPI):
     o1 = _ready(live, app)
     moved = _ok(call(live, o1, "orchestrator_triage_task", task_id="t3", to="backlog"))
     assert moved["status"] == "backlog"
+
+
+@pytest.mark.parametrize(
+    ("task_id", "to"),
+    [
+        ("t1", "cancelled"),
+        ("t3", "cancelled"),
+        ("t4", "done"),
+        ("t4", "in_progress"),
+    ],
+)
+def test_triage_cannot_cancel_or_approve_and_writes_nothing(
+    live: str, app: FastAPI, task_id: str, to: str
+):
+    """The one tool that takes a target status must not reach what only the owner decides."""
+    o1 = _ready(live, app)
+    _in_review(app, "t4")
+    before, status = _events(app), _task(app, task_id).status
+    result = call(live, o1, "orchestrator_triage_task", task_id=task_id, to=to)
+    assert result.is_error and _problem(result).code == "not_permitted", (task_id, to)
+    assert _events(app) == before and _task(app, task_id).status is status
+
+
+def test_triage_may_free_a_running_task(live: str, app: FastAPI):
+    o1 = _ready(live, app)
+    make_task(app, "t5", "a1", Status.IN_PROGRESS)
+    freed = _ok(
+        call(live, o1, "orchestrator_triage_task", task_id="t5", to="ready", reason="Re-plan")
+    )
+    assert freed["status"] == "ready" and freed["assignee"] is None
 
 
 def test_the_session_adds_and_removes_a_dependency(live: str, app: FastAPI):

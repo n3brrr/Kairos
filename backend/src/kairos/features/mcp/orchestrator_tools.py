@@ -79,7 +79,9 @@ def register_orchestrator_tools(server: MCPServer, services: Callable[[], McpSer
     def orchestrator_triage_task(
         task_id: Identifier, to: Status, reason: CleanText | None = None
     ) -> TaskResponse:
-        """Triage a proposed task (proposed to backlog, or back). Approving is the owner's."""
+        """Move a task as triage: proposed to backlog, backlog to ready, or a running task back to
+        ready (give the reason; it loses its assignee). Cancelling, approving and every other move
+        are the owner's."""
         decision = services().tasks.move_task(current_actor.get(), task_id, to, reason=reason)
         return _task(decision)
 

@@ -112,6 +112,12 @@ ORCHESTRATOR_TOOLS = [
 ]
 
 
+ORCHESTRATOR_AGENT_TOOLS = [
+    f"mcp__kairos__{name}"
+    for name in ("get_task", "propose_task", "update_task", "add_subtask", "move_subtask")
+]
+
+
 def _tools(name: str) -> list[str]:
     """The `tools` list of an agent file, split on commas that are not inside parentheses."""
     raw = str(_frontmatter(CLAUDE / "agents" / f"{name}.md").get("tools") or "")
@@ -145,7 +151,10 @@ def test_every_subagent_has_an_explicit_allowlist_of_tools():
 
 def test_the_orchestrator_lists_each_orchestrator_tool_and_only_the_known_subagents():
     tools = _tools("orchestrator")
-    assert sorted(t for t in tools if t.startswith("mcp__")) == sorted(ORCHESTRATOR_TOOLS)
+    mcp = [t for t in tools if t.startswith("mcp__")]
+    assert sorted(t for t in mcp if "orchestrator_" in t) == sorted(ORCHESTRATOR_TOOLS)
+    # It splits and prioritises tasks with the agent tools, so it needs them too (design §6.2).
+    assert sorted(t for t in mcp if "orchestrator_" not in t) == sorted(ORCHESTRATOR_AGENT_TOOLS)
     spawn = [t for t in tools if t.startswith("Agent(")]
     assert len(spawn) == 1, tools
     allowed = [a.strip() for a in spawn[0].removeprefix("Agent(").removesuffix(")").split(",")]

@@ -18,7 +18,11 @@ def _listed_orchestrator_tools() -> set[str]:
         if line.startswith("tools:")
     )
     entries = [entry.strip() for entry in tools_line.removeprefix("tools:").split(",")]
-    return {e.removeprefix("mcp__kairos__") for e in entries if e.startswith("mcp__kairos__")}
+    return {
+        e.removeprefix("mcp__kairos__")
+        for e in entries
+        if e.startswith("mcp__kairos__orchestrator_")
+    }
 
 
 def test_the_agent_file_and_the_server_agree_on_the_orchestrator_tools(live: str, app: FastAPI):
