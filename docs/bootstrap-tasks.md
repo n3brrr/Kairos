@@ -158,10 +158,16 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] An independent review with every Important finding fixed test-first, and the owner merges the PR.
 
 ## BOOT-028 — Stage 1 slice 4, PR C: the spike, the orchestrator tools and the harness
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-028-orchestrator-harness` · **Depends on:** BOOT-027
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-028-orchestrator-harness` (PR #32, merged) · **Depends on:** BOOT-027
 - **Criteria:**
   - [x] The spike measured on the installed build (4 `claude -p` runs) and ADR-0008 records what is a boundary and what is a mitigation; the recorded hook payloads are fixtures.
   - [x] The 13 `orchestrator_*` tools (4 reads, 9 writes), refused by the domain to an orchestrator token with `via` and to every agent, never shown to them, and no tool to approve, cancel, delete or resolve.
   - [x] The `guard_orchestrator.py` hook, wired and unit-tested over the recorded payloads, and agent definitions with explicit allowlists, checked by a structural test and tied to the server's tool list.
   - [x] `check: OK`, a Docker run with a real MCP client, and an independent review with every Important finding fixed.
-  - [ ] The owner merges the PR.
+  - [x] The owner merges the PR.
+
+## BOOT-029 — Stage 1 slice 5 design (the owner's UI)
+- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-029-slice-5-design` · **Depends on:** BOOT-028
+- **Criteria:**
+  - [x] Design in `docs/superpowers/specs/` with the three tabs (Dashboard, Kanban, Others), the delivery points, the backend additions and the owner's calls.
+  - [ ] The owner reviews the design and merges the PR.
