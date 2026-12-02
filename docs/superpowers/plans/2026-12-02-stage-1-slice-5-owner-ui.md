@@ -99,6 +99,22 @@ Never the owner's real data. In a new, empty scratch folder `DEMO` (outside the 
 
 ---
 
+# Point 1b: a read-only preview of the data (BOOT-037)
+
+**Ruling (the owner, after seeing point 1):** the empty tabs show nothing of the demo data, so before point 2 each tab shows the data the server already has, read-only ("vista previa real"). It is its own PR, stacked on BOOT-031. Points 2 to 5 replace each preview with the real screen; the data hooks stay.
+
+### Task 4b: The data hooks, the board fixtures and the three previews
+
+**Files:** create `src/api/queries.ts` and `src/api/queries.test.tsx`, `src/test/board.ts` (typed fixtures shaped like the demo seed and the `mockFetch` routes that serve them), `src/features/shell/Loaded.tsx`, `src/features/dashboard/DashboardPreview.tsx`, `src/features/kanban/ProjectsPreview.tsx`, `src/features/others/AgentsPreview.tsx` and a test beside each; modify `src/App.tsx`, `src/messages.ts`, `src/theme.css`, the tests that render a logged-in app (they now serve the board routes), `frontend/e2e/run.mjs`, docs.
+
+**Interfaces — Produces:** `POLL_MS = 5000`; `useProjects()`, `useTasks()`, `useAgents()`, `useApprovals()`, `useProposals()` with query keys `["projects"]`, `["tasks"]`, `["agents"]`, `["approvals"]`, `["proposals"]`: each a `GET` through `unwrap`, polled every `POLL_MS` while the tab is visible and refetched on focus (Task 6 adds `usePolling` and `useMoveTask`; Task 10 reuses the last two). `STATUS_ORDER` (the seven statuses in column order). `Loaded({query, children})`: a loading line until the first answer, a catalog error if there is none, the data otherwise, plus a "could not refresh" line when a later poll fails. The previews: **Dashboard**: "Needs you" (each pending request with the task title, kind, who asked and the reason; each pending proposal with its kind, project and summary; or "Nothing needs you"), tasks per status and the blocked count. **Kanban** (`/kanban`): per project its title, area and status, the count per column and its tasks (title truncated with the full title in `title`, id, priority, status, assignee, "Blocked by …"). **Others**: each agent (id, kind, task types, projects, queue limit). Every preview says it is a read-only preview; every string is in the catalog.
+
+- [ ] **Step 1: Write the failing tests:** each hook asks its route and polls again after `POLL_MS`; each preview renders the fixtures (titles, counts, the blocked task, the long title with its `title` attribute), its empty state and its error; a failed poll after data keeps the data and says it could not refresh.
+- [ ] **Step 2: Run** `pnpm test`. Expected: FAIL. **Step 3: Implement. Step 4: Run** the three commands. **Commit** `feat(ui): preview the board's data in the three tabs (BOOT-037)`.
+- [ ] **Step 5:** add an e2e scenario `preview` (log in, assert seeded content on each tab, screenshots); `python tools/check.py`; the demo; `pnpm e2e`; a focused review; docs; push; PR; demo URL and screenshots. The owner merges after BOOT-031.
+
+---
+
 # Point 2: the Kanban (BOOT-032)
 
 ### Task 5: The stale move (backend)
