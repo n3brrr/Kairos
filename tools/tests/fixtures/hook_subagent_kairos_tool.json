@@ -1,0 +1,20 @@
+{
+  "session_id": "<session>",
+  "transcript_path": "<transcript>",
+  "cwd": "<cwd>",
+  "prompt_id": "<prompt>",
+  "permission_mode": "auto",
+  "agent_id": "<agent-id>",
+  "agent_type": "spike-probe",
+  "effort": {
+    "level": "high"
+  },
+  "hook_event_name": "PreToolUse",
+  "tool_name": "mcp__kairos__get_context",
+  "tool_input": {},
+  "tool_use_id": "<tool-use>",
+  "mcp_server": {
+    "name": "kairos",
+    "source": "project"
+  }
+}
