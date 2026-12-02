@@ -185,4 +185,5 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] API layer (CSRF on writes, `Problem` to `ApiProblem`, `401` handling) and the session, with nothing in browser storage.
   - [x] Login page (wrong password, locked account), guarded routes, logout.
   - [x] `tools/demo/seed.py` and `pnpm e2e` with screenshots; `python tools/check.py` passes.
+  - [x] Independent review (Review Focus 3 and 5): the Important findings and most Minor ones fixed test-first; the rest recorded in `docs/STATUS.md`. The demo runs on port 8001, off the real container.
   - [ ] The owner looks at the demo and merges the PR.

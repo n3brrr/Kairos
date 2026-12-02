@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-02 · **Phase:** stage 1. Slices 1 to 4 and the slice 5 design and plan are in `main`. **Slice 5 point 1 (the shell and login, BOOT-031) is in review.**
+**Last updated:** 2026-12-02 · **Phase:** stage 1. Slices 1 to 4 and the slice 5 design and plan are in `main`. **Slice 5 point 1 (the shell and login, BOOT-031) is reviewed, fixed and in its PR, waiting for the owner.**
 
 ## Where we are
 
@@ -12,9 +12,9 @@
 - **Slice 4 part A is in `main`** (BOOT-026, PR #30; [design](superpowers/specs/2026-12-01-stage-1-slice-4-mcp-agents-tokens-design.md), [plan](superpowers/plans/2026-12-01-stage-1-slice-4-mcp-agents-tokens.md)): `effective_kind` makes a subagent of the orchestrator an agent for every write; `domain/tokens.py`; migration `0004` (`agent_tokens`); `TokenService` (SHA-256 only, the secret is shown once, a revoked token fails on its next request); `python -m kairos.features.agents token issue|revoke|list`; `decide_assign` refuses an orchestrator profile.
 - **Slice 4 part B is in `main`** (BOOT-027, PR #31): `/mcp` (the SDK's Streamable HTTP server, stateless, same process and port) behind `McpAuthMiddleware`: a bearer token on every request turned into an `Actor` by `TokenService.authenticate`; a foreign `Origin` is `403`, no or a bad token `401`, a busy database `503`; every response `no-store`. The 13 agent tools (`get_context`, `list_my_tasks`, `get_task`, `start_task`, `release_task`, `comment_task`, `update_task`, `attach_evidence`, `submit_for_review`, `propose_task`, `request_cancellation`, `add_subtask`, `move_subtask`), thin over the existing use cases; refusals reach the agent as a tool error holding the REST `Problem` JSON. `.mcp.json` and the connect recipe are in `CLAUDE.md`. The tests are in `backend/tests/mcp_server` (a `tests/mcp` package would shadow the SDK).
 - **Slice 4 part C is in `main`** (BOOT-028, PR #32): the spike (ADR-0008, hook payload fixtures), the 13 `orchestrator_*` tools, `tools/hooks/guard_orchestrator.py` and agent definitions with explicit `tools` allowlists. Verified in Docker with a real MCP client (an agent token and a `--via` token were refused an orchestrator write and wrote nothing; the session's token created epics; `history` printed `OK`). An independent review found 0 Critical and 4 Important issues, all fixed; its Minor findings are in "Open risks".
-- **Slice 5 (the owner's UI)** follows the [design](superpowers/specs/2026-12-02-stage-1-slice-5-owner-ui-design.md) and the [plan](superpowers/plans/2026-12-02-stage-1-slice-5-owner-ui.md) (both merged; five points, each its own PR). **Point 1 (BOOT-031, branch `feat/BOOT-031-ui-shell-login`) is built and in review:** dark theme tokens, the message catalog, `wouter` routes, the three-tab frame, the API layer (CSRF header on writes, `Problem` mapped to `ApiProblem`, a `401` returns to the login), the session (`GET/POST/DELETE /api/session`, CSRF token in memory only), the login page (wrong password, locked account with its wait), `tools/demo/seed.py` for demo data and `pnpm e2e` (Playwright). Verified: `python tools/check.py`, and `pnpm e2e` against a demo server. The tabs are empty on purpose; next come BOOT-032 Kanban, BOOT-033 Dashboard, BOOT-034 task panel, BOOT-035 Others.
+- **Slice 5 (the owner's UI)** follows the [design](superpowers/specs/2026-12-02-stage-1-slice-5-owner-ui-design.md) and the [plan](superpowers/plans/2026-12-02-stage-1-slice-5-owner-ui.md) (both merged; five points, each its own PR). **Point 1 (BOOT-031, branch `feat/BOOT-031-ui-shell-login`) is built, reviewed and in its PR:** dark theme tokens, the message catalog, `wouter` routes, the three-tab frame, the API layer (CSRF header on writes, `Problem` mapped to `ApiProblem`, a `401` returns to the login, a write refused for a stale CSRF token is refreshed and retried once), the session (`GET/POST/DELETE /api/session`, CSRF token in memory only, the query cache emptied whenever the session ends, a log out the server did not confirm keeps the owner in and says so), the login page (wrong password, locked account with its wait, `/login` lands on the Dashboard), `tools/demo/seed.py` (refuses any non-empty folder) and `pnpm e2e` (Playwright, strings from the catalog). The demo backend runs on **8001** and `pnpm dev` proxies to `KAIROS_API_TARGET`, so a demo never reaches the real container on 8000. An independent review found 0 Critical, 4 Important and 13 Minor issues; all fixed test-first except the two in "Open risks". Verified on the final state: `python tools/check.py` and `pnpm e2e` against a fresh demo. The tabs are empty on purpose; next come BOOT-032 Kanban, BOOT-033 Dashboard, BOOT-034 task panel, BOOT-035 Others.
 - **Quota:** slice 4 spent 6 `claude -p` runs; nothing more is planned.
-- Nothing is running. Never `docker compose down -v` on the real data volume.
+- A point 1 demo is running for the owner (scratch data, see "Waiting on the owner"); nothing touches the real data volume. Never `docker compose down -v` on it.
 
 ## What the spikes decided (ADR-0005 and ADR-0008)
 
@@ -24,26 +24,29 @@
 
 ## Next (in order)
 
-1. The owner looks at point 1 (demo URL and screenshots), says what to change, and merges its PR.
+1. The owner looks at point 1 (demo URL and screenshots), says what to change, and merges its PR (or asks for changes).
 2. Point 2 (BOOT-032, plan Tasks 5 to 9: the stale-move backend rule, the data hooks, the project list, the board and drag, creating a task) natively from `origin/main` in `Kairos-wt/BOOT-032`; then points 3 to 5, one PR each, each ending with a demo URL and screenshots for the owner.
 3. Slice 6 (dogfood: register the repo's own profiles, wire real sessions, migrate `bootstrap-tasks.md`), one design and plan.
 
 ## Waiting on the owner
 
-- Look at point 1 on the demo server, steer the next points, and merge the BOOT-031 PR (**Squash and merge**).
+- Look at point 1 on the demo (log in with `demo-password-123`), steer the next points, and merge the BOOT-031 PR (**Squash and merge**). Stop the demo processes when done.
+- The main checkout (`D:\FuckEstudios\Idiomas\Kairos`, on `main`) has uncommitted changes from 12:28 that no plan mentions: a `sort=priority` option on `GET /api/tasks` (`features/tasks/api.py`, `queries.py`, `repository.py`). They were left untouched: keep them (on a branch, with a task), or discard them.
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")
 
 Default execution mode is **native**: Claude does the tasks itself with `superpowers:executing-plans`, then one independent reviewer checks the whole branch. Subagent-driven only if the owner asks.
 
-1. Read this file, then `CLAUDE.md`, then the stage 1 design and the current slice's plan in `docs/superpowers/plans/` (slice 4: `2026-12-01-stage-1-slice-4-mcp-agents-tokens.md`; slices 5 and 6 have no plan yet).
+1. Read this file, then `CLAUDE.md`, then the stage 1 design and the current slice's plan in `docs/superpowers/plans/` (slice 5: `2026-12-02-stage-1-slice-5-owner-ui.md`, its "Demo server" section for every demo; slice 6 has no plan yet).
 2. Run `gh pr list` to see what the owner merged. Start every new task from `origin/main` in its own worktree (`git worktree add ../Kairos-wt/<ID> -b <branch> origin/main`). Push with `git push -u origin <branch>`.
 3. Rulings still in force: **pnpm only** for JavaScript/TypeScript, **uv** for Python (prefix `C:\Users\nebur\AppData\Local\Microsoft\WinGet\Links` on PATH when `uv` is not found); dev dependency `httpx2`, not `httpx`; TypeScript stays on 5.x (`openapi-typescript` crashes on 7); use Git Bash for `curl`; the project hooks block `npm`, force-push, `git add .` and `gh pr merge`; a test folder must never be called `http` or `mcp` (it shadows the library).
 4. The stage 0 ledger (git-ignored scratch) is at `D:\FuckEstudios\Idiomas\Kairos-wt\stage0\.superpowers\sdd\2026-11-26-stage-0-foundations\progress.md`; it holds the deferred minor findings.
 5. Update this file when the next block is done.
 
 ## Open risks
+
+- **Deferred from the point 1 review (BOOT-031):** if the first `GET /api/session` fails with a `5xx` or a network error while the cookie is valid, the login form shows with no explanation (the submit then says "Could not log in", or makes a second session); a "server unreachable" state with a retry would change the `Session` interface of the plan, so it waits for a point that needs it. The backend answers `invalid_credentials`, not `locked`, on the very attempt that triggers the lock, so the wait shows from the next attempt (slice 3 behavior). The README still calls the MCP endpoint "planned" in the architecture diagram (a small docs fix of its own).
 
 - **"Never a subagent" is a mitigation, not a boundary (ADR-0008).** By default a subagent shares its session's connection, and the session's token is readable from the subagent's environment, so only a subagent given a `--via` token of its own is refused by the server. The hook and the allowlists stop mistakes and prompt injection. The hook keys on `agent_id`, which Claude Code 2.1.334 sends; the recorded payloads are not a tripwire (nothing re-records them), so repeat the spike after a Claude Code upgrade that changes hooks.
 - **Subagents and the orchestrator, settled in part A:** a subagent of the orchestrator is an agent for every write and reads what its session reads (tasks and the registry); `visible_proposals` still hides the session's pending proposals from its subagent (the safe side).
