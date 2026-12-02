@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { messages } from "../../messages";
-import { boardRoutes, EMPTY_BOARD } from "../../test/board";
+import { APPROVALS, boardRoutes, EMPTY_BOARD } from "../../test/board";
 import { mockFetch } from "../../test/mockFetch";
 import { renderApp, SESSION } from "../../test/renderApp";
 
@@ -34,6 +34,19 @@ it("counts the tasks per status and the blocked ones", async () => {
   expect(within(region).getByText(messages.count(statuses.in_progress, 1))).toBeInTheDocument();
   expect(within(region).getByText(messages.count(statuses.ready, 1))).toBeInTheDocument();
   expect(within(region).getByText(dashboard.blocked(1))).toBeInTheDocument();
+});
+
+it("leaves out the reason line of a request that has none", async () => {
+  const [first] = APPROVALS;
+  if (!first) throw new Error("fixture");
+  mockFetch({
+    "GET /api/session": { json: SESSION },
+    ...boardRoutes({ approvals: [{ ...first, reason: "" }], proposals: [] }),
+  });
+  renderApp("/");
+  const region = await needsYou();
+  const item = (await within(region).findByText(dashboard.request("delivery", "a1"))).closest("li");
+  expect(item?.querySelectorAll("span:empty")).toHaveLength(0);
 });
 
 it("says nothing needs the owner when both queues are empty", async () => {

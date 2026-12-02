@@ -42,7 +42,7 @@ function NeedsYou() {
                       <span className="muted">
                         {dashboard.request(request.kind, request.requested_by)}
                       </span>
-                      <span>{request.reason}</span>
+                      {request.reason && <span>{request.reason}</span>}
                     </li>
                   ))}
                   {pending.map((proposal) => (

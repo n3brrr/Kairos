@@ -17,7 +17,7 @@ from kairos.adapters.db.migrate import upgrade
 from kairos.adapters.runtime import system_clock, uuid_ids
 from kairos.domain.actor import Actor, ActorKind, AgentProfile
 from kairos.domain.decision import Allowed, Rejected
-from kairos.domain.model import Criterion, Priority, Task
+from kairos.domain.model import Criterion, Evidence, EvidenceKind, Priority, Task
 from kairos.domain.registry import Project
 from kairos.domain.status import ProjectStatus, Status
 from kairos.features.auth.hasher import PasswordHasher
@@ -138,6 +138,17 @@ def _board(tasks: TaskService) -> None:
     # Ready.
     _create(tasks, _task("t05", "Show the queue size on every agent card", KAIROS, labels=("ui",)))
     _move(tasks, "t05", Status.READY)
+    # In review: a1 carried it, met its criterion and handed it over (a pending delivery request).
+    # It goes first because an agent has one task in progress at a time.
+    _create(tasks, _task("t08", "Rate-limit the token endpoint", KAIROS, kind="bug"))
+    _move(tasks, "t08", Status.READY)
+    _ok(tasks.assign_task(OWNER_ACTOR, "t08", "a1"))
+    _ok(tasks.move_task(A1, "t08", Status.IN_PROGRESS))
+    output = Evidence(EvidenceKind.COMMAND_OUTPUT, "uv run pytest tests/rest -q: 214 passed", "a1")
+    _ok(tasks.attach_evidence(A1, "t08", "c1", output))
+    summary = "Five requests a minute per token; the sixth answers 429 with Retry-After."
+    _ok(tasks.update_fields(A1, "t08", {"delivery_summary": summary}))
+    _ok(tasks.move_task(A1, "t08", Status.IN_REVIEW))
     # In progress, each carried by an agent.
     _create(
         tasks, _task("t06", "Fix the login redirect loop", KAIROS, kind="bug", priority=Priority.P0)
@@ -149,9 +160,6 @@ def _board(tasks: TaskService) -> None:
     _move(tasks, "t07", Status.READY)
     _ok(tasks.assign_task(OWNER_ACTOR, "t07", "a2"))
     _move(tasks, "t07", Status.IN_PROGRESS)
-    # In review, with a pending delivery request (the owner pushed it past the gates).
-    _create(tasks, _task("t08", "Rate-limit the token endpoint", KAIROS, kind="bug"))
-    _move(tasks, "t08", Status.READY, Status.IN_PROGRESS, Status.IN_REVIEW, override="Demo data.")
     # Done and cancelled.
     _create(tasks, _task("t09", "Set up the Docker volume", KAIROS, kind="chore"))
     _move(tasks, "t09", Status.READY, Status.IN_PROGRESS, Status.IN_REVIEW, override="Demo data.")
