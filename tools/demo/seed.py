@@ -1,0 +1,196 @@
+"""Fill a SCRATCH data folder with a believable board for the owner's UI demos.
+
+    uv run --project backend python tools/demo/seed.py --data-dir PATH
+
+Never point it at real data: it refuses a folder that already holds a database, and it prints the
+demo password. Everything goes through the use cases (the single door), so the event chain stays
+valid. This is a demo helper, not a product command.
+"""
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from kairos.adapters.db.engine import make_engine
+from kairos.adapters.db.migrate import upgrade
+from kairos.adapters.runtime import system_clock, uuid_ids
+from kairos.domain.actor import Actor, ActorKind, AgentProfile
+from kairos.domain.decision import Allowed, Rejected
+from kairos.domain.model import Criterion, Priority, Task
+from kairos.domain.registry import Project
+from kairos.domain.status import ProjectStatus, Status
+from kairos.features.auth.hasher import PasswordHasher
+from kairos.features.auth.service import OWNER_ACTOR, AuthService
+from kairos.features.registry.service import RegistryService
+from kairos.features.tasks.service import TaskService
+
+DEMO_PASSWORD = "demo-password-123"
+
+ORCHESTRATOR = Actor(ActorKind.ORCHESTRATOR, "o1")
+A1 = Actor(ActorKind.AGENT, "a1")
+A2 = Actor(ActorKind.AGENT, "a2")
+KAIROS, LAB = "kairos", "lab"
+TYPES = frozenset({"feature", "bug", "chore", "research"})
+LONG_TITLE = "Investigate why the nightly export of every project's history to the archive " + (
+    "keeps timing out after the migration of the event log, including a careful look at "
+    "the slowest queries, the indexes, and the size of the payloads. " * 2
+)
+
+
+def _ok[T](result: T | Rejected) -> T:
+    """A seed step must work: a refusal is a bug in the seed, so stop loudly."""
+    if isinstance(result, Rejected):
+        raise SystemExit(f"Seed step refused: {result.code}: {result.message}")
+    return result
+
+
+def seed(data_dir: Path, *, hasher: PasswordHasher | None = None) -> int:
+    """0 done, 1 refused because the folder already holds a database."""
+    database = data_dir / "kairos.db"
+    if database.exists():
+        print(f"{database} already exists: pick an empty scratch folder.", file=sys.stderr)
+        return 1
+    data_dir.mkdir(parents=True, exist_ok=True)
+    engine = make_engine(database)
+    try:
+        upgrade(engine)
+        _ok(
+            AuthService(engine, system_clock, uuid_ids, hasher or PasswordHasher()).create_owner(
+                DEMO_PASSWORD
+            )
+        )
+        registry = RegistryService(engine, system_clock, uuid_ids)
+        tasks = TaskService(engine, system_clock, uuid_ids)
+        _projects_and_profiles(registry)
+        _board(tasks)
+        _pending_decisions(registry, tasks)
+    finally:
+        engine.dispose()
+    return 0
+
+
+def _projects_and_profiles(registry: RegistryService) -> None:
+    _ok(registry.create_project(OWNER_ACTOR, Project(KAIROS, "Kairos", "Development")))
+    _ok(registry.create_project(OWNER_ACTOR, Project(LAB, "Lab", "Research")))
+    _ok(registry.change_project_status(OWNER_ACTOR, LAB, ProjectStatus.PAUSED))
+    both = frozenset({KAIROS, LAB})
+    for profile in (
+        AgentProfile("o1", ActorKind.ORCHESTRATOR, TYPES, both, queue_limit=5),
+        AgentProfile("a1", ActorKind.AGENT, TYPES, both, queue_limit=3),
+        AgentProfile("a2", ActorKind.AGENT, frozenset({"bug", "chore"}), frozenset({KAIROS}), 2),
+    ):
+        _ok(registry.register_agent(OWNER_ACTOR, profile))
+
+
+def _task(
+    task_id: str,
+    title: str,
+    project: str,
+    *,
+    criteria: int = 1,
+    kind: str = "feature",
+    priority: Priority = Priority.P2,
+    labels: tuple[str, ...] = (),
+) -> Task:
+    return Task(
+        id=task_id,
+        title=title,
+        type=kind,
+        project_id=project,
+        created_by="",
+        priority=priority,
+        description=f"Demo task {task_id}.",
+        labels=labels,
+        criteria=tuple(
+            Criterion(f"c{n}", f"Criterion {n} of {task_id}") for n in range(1, criteria + 1)
+        ),
+    )
+
+
+def _move(tasks: TaskService, task_id: str, *targets: Status, override: str | None = None) -> None:
+    for target in targets:
+        last = target is targets[-1]
+        _ok(
+            tasks.move_task(
+                OWNER_ACTOR,
+                task_id,
+                target,
+                reason="Demo: set aside." if target is Status.CANCELLED else None,
+                override_reason=override if last else None,
+            )
+        )
+
+
+def _create(tasks: TaskService, draft: Task) -> None:
+    result = _ok(tasks.create_task(OWNER_ACTOR, draft))
+    assert isinstance(result, Allowed)
+
+
+def _board(tasks: TaskService) -> None:
+    # The agent proposes: this task stays in Proposal.
+    _ok(tasks.create_task(A1, _task("t01", "Add a dark-mode toggle to the settings", KAIROS)))
+    # Backlog: one that can go to Ready, one with no criteria (a drag to Ready is refused).
+    _create(tasks, _task("t02", "Export the board as CSV", KAIROS, priority=Priority.P1))
+    _create(tasks, _task("t03", "Write the onboarding guide", KAIROS, criteria=0, kind="chore"))
+    _create(tasks, _task("t04", LONG_TITLE, LAB, criteria=0, kind="research", labels=("long",)))
+    # Ready.
+    _create(tasks, _task("t05", "Show the queue size on every agent card", KAIROS, labels=("ui",)))
+    _move(tasks, "t05", Status.READY)
+    # In progress, each carried by an agent.
+    _create(
+        tasks, _task("t06", "Fix the login redirect loop", KAIROS, kind="bug", priority=Priority.P0)
+    )
+    _move(tasks, "t06", Status.READY)
+    _ok(tasks.assign_task(OWNER_ACTOR, "t06", "a1"))
+    _move(tasks, "t06", Status.IN_PROGRESS)
+    _create(tasks, _task("t07", "Tidy the migration scripts", KAIROS, kind="chore"))
+    _move(tasks, "t07", Status.READY)
+    _ok(tasks.assign_task(OWNER_ACTOR, "t07", "a2"))
+    _move(tasks, "t07", Status.IN_PROGRESS)
+    # In review, with a pending delivery request (the owner pushed it past the gates).
+    _create(tasks, _task("t08", "Rate-limit the token endpoint", KAIROS, kind="bug"))
+    _move(tasks, "t08", Status.READY, Status.IN_PROGRESS, Status.IN_REVIEW, override="Demo data.")
+    # Done and cancelled.
+    _create(tasks, _task("t09", "Set up the Docker volume", KAIROS, kind="chore"))
+    _move(tasks, "t09", Status.READY, Status.IN_PROGRESS, Status.IN_REVIEW, override="Demo data.")
+    _move(tasks, "t09", Status.DONE)
+    _create(tasks, _task("t10", "Try a different icon set", KAIROS, kind="chore"))
+    _move(tasks, "t10", Status.CANCELLED)
+    # Two blocked tasks: they wait for t06.
+    _create(tasks, _task("t11", "Document the session cookie", KAIROS, kind="chore"))
+    _create(tasks, _task("t12", "Add a login e2e test", KAIROS, kind="bug"))
+    for blocked in ("t11", "t12"):
+        _ok(tasks.add_dependency(OWNER_ACTOR, blocked, "t06"))
+    # A little more in the Lab project.
+    _create(tasks, _task("t13", "Compare two spaced-repetition schedulers", LAB, kind="research"))
+    _create(tasks, _task("t14", "Collect the vocabulary list", LAB, kind="research"))
+    _move(tasks, "t14", Status.READY)
+
+
+def _pending_decisions(registry: RegistryService, tasks: TaskService) -> None:
+    # A cancellation request from the agent that carries t06.
+    _ok(tasks.request_cancellation(A1, "t06", "The redirect is already fixed upstream."))
+    # A project proposal from the orchestrator.
+    _ok(
+        registry.propose_open_project(
+            ORCHESTRATOR,
+            Project("sandbox", "Sandbox", "Research"),
+            "A scratch project to try ideas without touching the real boards.",
+            ("docs/superpowers/specs/sandbox.md",),
+        )
+    )
+
+
+def main(argv: Sequence[str] | None = None, *, hasher: PasswordHasher | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Seed a scratch Kairos folder for UI demos.")
+    parser.add_argument("--data-dir", type=Path, required=True, help="an EMPTY scratch folder")
+    args = parser.parse_args(argv)
+    code = seed(args.data_dir, hasher=hasher)
+    if code == 0:
+        print(f"Seeded {args.data_dir}. Log in with the password: {DEMO_PASSWORD}")
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
