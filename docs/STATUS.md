@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-02 · **Phase:** stage 1, slice 4 (MCP, agents and tokens). The design (PR #28), the plan (PR #29), part A (tokens and identity, BOOT-026, PR #30) and part B (`/mcp` and the agent tools, BOOT-027, PR #31) are in `main`. **Part C (the spike, the orchestrator tools and the harness, BOOT-028) is in review**, with one plan step still open: the Docker verification (see "Waiting on the owner").
+**Last updated:** 2026-12-02 · **Phase:** stage 1, slice 4 (MCP, agents and tokens). The design (PR #28), the plan (PR #29), part A (tokens and identity, BOOT-026, PR #30) and part B (`/mcp` and the agent tools, BOOT-027, PR #31) are in `main`. **Part C (the spike, the orchestrator tools and the harness, BOOT-028, PR #32) is in review**, fully verified.
 
 ## Where we are
 
@@ -15,10 +15,11 @@
   - **The spike** (4 `claude -p` runs on Claude Code 2.1.334, haiku, from the trusted main checkout; ADR-0008, fixtures `tools/tests/fixtures/hook_*.json`): hooks run inside subagents and a subagent's call carries `agent_id` and `agent_type` (the session's own calls carry neither; `claude --agent X` adds only `agent_type`); an **agent file** with an inline `mcpServers` entry of a distinct name loads in a trusted folder and the server saw the subagent as `o1 via=reviewer` (the route ADR-0005 left open); a subagent's Bash **can read `KAIROS_TOKEN`** by default; `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` removes it but also breaks the session's own `.mcp.json` header (`401`), so it is not usable; `tools: Agent(a, b)` restricts which subagent types `--agent` may spawn.
   - **The orchestrator tools** (`features/mcp/orchestrator_tools.py`): reads `orchestrator_list_tasks|agents|projects|proposals`; writes `orchestrator_assign_task`, `unassign_task`, `triage_task`, `add_dependency`, `remove_dependency`, `create_epic`, `register_agent`, `propose_project`, `propose_project_status`. No permission lives in a tool: an orchestrator token with `via` and every agent token are refused by the domain (tested row by row, nothing written), `tools/list` hides them from everyone but the session, and there is no tool to approve, cancel, delete or resolve (`orchestrator_triage_task` cannot cancel or approve: tested). A project proposal made over MCP is resolved by the owner over REST (tested).
   - **The harness:** `tools/hooks/guard_orchestrator.py` (keys on `agent_id`; wired in `.claude/settings.json`) and agent definitions: every agent file has an explicit `tools` allowlist, the orchestrator lists its 13 tools, the agent tools it needs to split and prioritise, and `Agent(backend, bugs, frontend, reviewer)`; no agent file carries a token or an `mcpServers` entry (structural tests, and a backend test ties the file to the server's tool list).
-  - `python tools/check.py` printed `check: OK` on the final code, after the review fixes. The Docker verification is the one open step.
+  - `python tools/check.py` printed `check: OK` on the final code, after the review fixes.
+  - **Verified in Docker (2026-12-02, `docker compose -p boot028 up -d --build --wait`, then `down` without `-v`):** with a real MCP client, an agent token and a token issued with `--via reviewer` were each refused `orchestrator_create_epic` with `not_permitted` and wrote nothing; the orchestrator session's token created two epics (the events are attributed to `o1`); `tools/list` showed 13 `orchestrator_*` tools to the session and none to the agent or the `via` token; `get_context` showed `via=None` for the session and `via=reviewer` for the other token; `history` printed `OK: 8 events verified`; idle RAM about 111 MiB, image 279 MB. One scratch volume is left (`boot028_kairos-data`, throwaway data).
   - **The independent review (opus) found 0 Critical and 4 Important issues, all fixed:** the orchestrator's allowlist lacked the agent tools it needs to split and prioritise tasks; its file and `CLAUDE.md` overstated the server layer; ADR-0008 contradicted the build (it said `disallowedTools`, and claimed the fixtures were a tripwire); and nothing pinned that `orchestrator_triage_task` cannot cancel or approve. The Minor findings are in "Open risks".
 - **Quota:** the slice spent 6 `claude -p` runs (2 in part B, 4 in the spike). Nothing more is planned for slice 4.
-- Nothing is running. One scratch Docker volume is left from my verification (a throwaway owner and agent, no real data): `boot027_kairos-data`. The project hook blocks `docker volume rm` on purpose, so the owner removes it: `! docker volume rm boot027_kairos-data`. Never `docker compose down -v` on the real one.
+- Nothing is running. Two scratch Docker volumes are left from my verifications (throwaway owner and agents, no real data): `boot027_kairos-data` and `boot028_kairos-data`. Never `docker compose down -v` on the real one.
 
 ## What the spikes decided (ADR-0005 and ADR-0008)
 
@@ -28,14 +29,12 @@
 
 ## Next (in order)
 
-1. The owner starts Docker Desktop; then I run the plan's Docker verification of part C (`docker compose -p boot028 up -d --build --wait`; with a real MCP client: an agent token cannot assign, an orchestrator token with `via` cannot create an epic, the session's token can; `history` prints `OK`; stop without `-v`), re-run `python tools/check.py` on the final commit and update the PR.
-2. The owner reads and merges the part C PR (**Squash and merge**), or asks for changes. That closes slice 4.
-3. Slice 5 (the minimal UI: owner login, task list, approval queue, agent and token management) and slice 6 (dogfood: register the repo's own profiles, wire real sessions, migrate `bootstrap-tasks.md`), one design and plan each, from `origin/main`.
+1. The owner reads and merges the part C PR (**Squash and merge**), or asks for changes. That closes slice 4.
+2. Slice 5 (the minimal UI: owner login, task list, approval queue, agent and token management) and slice 6 (dogfood: register the repo's own profiles, wire real sessions, migrate `bootstrap-tasks.md`), one design and plan each, from `origin/main`.
 
 ## Waiting on the owner
 
-- **Start Docker Desktop.** The harness denied me starting it, so the Docker verification of part C is not done. It is the only open step of the plan.
-- Merge the part C PR (**Squash and merge**), and remove the scratch volume `boot027_kairos-data` (`! docker volume rm boot027_kairos-data`; the project hook blocks it on purpose).
+- Merge the part C PR (**Squash and merge**), and remove the two scratch volumes: `! docker volume rm boot027_kairos-data boot028_kairos-data` (the project hook blocks it on purpose).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")

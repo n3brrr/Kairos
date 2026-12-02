@@ -163,4 +163,5 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The spike measured on the installed build (4 `claude -p` runs) and ADR-0008 records what is a boundary and what is a mitigation; the recorded hook payloads are fixtures.
   - [x] The 13 `orchestrator_*` tools (4 reads, 9 writes), refused by the domain to an orchestrator token with `via` and to every agent, never shown to them, and no tool to approve, cancel, delete or resolve.
   - [x] The `guard_orchestrator.py` hook, wired and unit-tested over the recorded payloads, and agent definitions with explicit allowlists, checked by a structural test and tied to the server's tool list.
-  - [ ] `check: OK`, a Docker run with a real MCP client, an independent review with every Important finding fixed test-first, and the owner merges the PR.
+  - [x] `check: OK`, a Docker run with a real MCP client, and an independent review with every Important finding fixed.
+  - [ ] The owner merges the PR.
