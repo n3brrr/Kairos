@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-02 · **Phase:** stage 1. Slices 1 to 4 are in `main` (slice 4: tokens PR #30, `/mcp` and the agent tools PR #31, the orchestrator tools and the harness PR #32). **Slice 5 (the owner's UI) has its design in review (BOOT-029)**; no UI code yet.
+**Last updated:** 2026-12-02 · **Phase:** stage 1. Slices 1 to 4 are in `main`. **Slice 5 (the owner's UI): the design is in `main` (BOOT-029, PR #34) and its plan is in review (BOOT-030).** No UI code yet.
 
 ## Where we are
 
@@ -12,7 +12,7 @@
 - **Slice 4 part A is in `main`** (BOOT-026, PR #30; [design](superpowers/specs/2026-12-01-stage-1-slice-4-mcp-agents-tokens-design.md), [plan](superpowers/plans/2026-12-01-stage-1-slice-4-mcp-agents-tokens.md)): `effective_kind` makes a subagent of the orchestrator an agent for every write; `domain/tokens.py`; migration `0004` (`agent_tokens`); `TokenService` (SHA-256 only, the secret is shown once, a revoked token fails on its next request); `python -m kairos.features.agents token issue|revoke|list`; `decide_assign` refuses an orchestrator profile.
 - **Slice 4 part B is in `main`** (BOOT-027, PR #31): `/mcp` (the SDK's Streamable HTTP server, stateless, same process and port) behind `McpAuthMiddleware`: a bearer token on every request turned into an `Actor` by `TokenService.authenticate`; a foreign `Origin` is `403`, no or a bad token `401`, a busy database `503`; every response `no-store`. The 13 agent tools (`get_context`, `list_my_tasks`, `get_task`, `start_task`, `release_task`, `comment_task`, `update_task`, `attach_evidence`, `submit_for_review`, `propose_task`, `request_cancellation`, `add_subtask`, `move_subtask`), thin over the existing use cases; refusals reach the agent as a tool error holding the REST `Problem` JSON. `.mcp.json` and the connect recipe are in `CLAUDE.md`. The tests are in `backend/tests/mcp_server` (a `tests/mcp` package would shadow the SDK).
 - **Slice 4 part C is in `main`** (BOOT-028, PR #32): the spike (ADR-0008, hook payload fixtures), the 13 `orchestrator_*` tools, `tools/hooks/guard_orchestrator.py` and agent definitions with explicit `tools` allowlists. Verified in Docker with a real MCP client (an agent token and a `--via` token were refused an orchestrator write and wrote nothing; the session's token created epics; `history` printed `OK`). An independent review found 0 Critical and 4 Important issues, all fixed; its Minor findings are in "Open risks".
-- **Slice 5 (the owner's UI) is being designed** ([design](superpowers/specs/2026-12-02-stage-1-slice-5-owner-ui-design.md), branch `docs/BOOT-029-slice-5-design`, worktree `Kairos-wt/BOOT-029`). The owner asked for: three tabs (**Dashboard** with decisions, simple statistics and extra cards; **Kanban** with a project list and a per-project board where tasks are edited and moved, saved on drop; **Others** with agents and tokens, to grow into settings), built **a point at a time**, each ending with a demo URL and Playwright screenshots so the owner can steer. My calls to confirm are in §7 of the design (polling instead of SSE, a `409 stale` answer on a stale drag, client-side statistics).
+- **Slice 5 (the owner's UI):** the owner approved the [design](superpowers/specs/2026-12-02-stage-1-slice-5-owner-ui-design.md) (three tabs: **Dashboard**, **Kanban**, **Others**; built a point at a time, each with a demo URL and Playwright screenshots) and its calls (polling instead of SSE, a `409 stale` answer on a stale drag, client-side statistics, tokens issued from the UI too). The [plan](superpowers/plans/2026-12-02-stage-1-slice-5-owner-ui.md) (branch `docs/BOOT-030-slice-5-plan`, worktree `Kairos-wt/BOOT-030`) has five points, each its own PR: BOOT-031 shell and login, BOOT-032 Kanban, BOOT-033 Dashboard, BOOT-034 task panel, BOOT-035 Others (agents and tokens); an optional activity card after them.
 - **Quota:** slice 4 spent 6 `claude -p` runs; nothing more is planned.
 - Nothing is running. Never `docker compose down -v` on the real data volume.
 
@@ -24,13 +24,13 @@
 
 ## Next (in order)
 
-1. The owner reads the slice 5 design (PR for BOOT-029), answers its §7 calls and approves it.
-2. Write the slice 5 plan (`superpowers:writing-plans`), then build it point by point (shell and login, Kanban, Dashboard, task detail, Others), each point its own PR with a demo URL and screenshots.
+1. The owner reads the slice 5 plan (PR for BOOT-030) and merges it, or asks for changes.
+2. Execute point 1 (BOOT-031, plan Tasks 1 to 4) natively from `origin/main` in `Kairos-wt/BOOT-031`, then each next point after the previous is merged. After every point: demo server, URL and screenshots for the owner.
 3. Slice 6 (dogfood: register the repo's own profiles, wire real sessions, migrate `bootstrap-tasks.md`), one design and plan.
 
 ## Waiting on the owner
 
-- Review and merge the slice 5 design PR (**Squash and merge**), and say which of the design's §7 calls to change.
+- Review and merge the slice 5 plan PR (**Squash and merge**), or ask for changes.
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")

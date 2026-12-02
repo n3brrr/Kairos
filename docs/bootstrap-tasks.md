@@ -167,7 +167,13 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner merges the PR.
 
 ## BOOT-029 — Stage 1 slice 5 design (the owner's UI)
-- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-029-slice-5-design` · **Depends on:** BOOT-028
+- **Type:** docs · **Status:** `done` · **Branch:** `docs/BOOT-029-slice-5-design` (PR #34, merged) · **Depends on:** BOOT-028
 - **Criteria:**
   - [x] Design in `docs/superpowers/specs/` with the three tabs (Dashboard, Kanban, Others), the delivery points, the backend additions and the owner's calls.
-  - [ ] The owner reviews the design and merges the PR.
+  - [x] The owner reviews the design and merges the PR.
+
+## BOOT-030 — Stage 1 slice 5 plan (the owner's UI)
+- **Type:** plan · **Status:** `in_review` · **Branch:** `docs/BOOT-030-slice-5-plan` · **Depends on:** BOOT-029
+- **Criteria:**
+  - [x] Plan in `docs/superpowers/plans/` with exact interfaces, tests and review focus, split into five points: BOOT-031 shell and login, BOOT-032 Kanban, BOOT-033 Dashboard, BOOT-034 task panel, BOOT-035 Others (point 6, activity, only if asked).
+  - [ ] The owner reviews the plan and merges the PR.
