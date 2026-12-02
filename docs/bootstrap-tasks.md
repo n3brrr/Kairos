@@ -173,7 +173,17 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner reviews the design and merges the PR.
 
 ## BOOT-030 — Stage 1 slice 5 plan (the owner's UI)
-- **Type:** plan · **Status:** `in_review` · **Branch:** `docs/BOOT-030-slice-5-plan` · **Depends on:** BOOT-029
+- **Type:** plan · **Status:** `done` · **Branch:** `docs/BOOT-030-slice-5-plan` (PR #35, merged) · **Depends on:** BOOT-029
 - **Criteria:**
   - [x] Plan in `docs/superpowers/plans/` with exact interfaces, tests and review focus, split into five points: BOOT-031 shell and login, BOOT-032 Kanban, BOOT-033 Dashboard, BOOT-034 task panel, BOOT-035 Others (point 6, activity, only if asked).
-  - [ ] The owner reviews the plan and merges the PR.
+  - [x] The owner reviews the plan and merges the PR.
+
+## BOOT-031 — Slice 5 point 1: the shell and login
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-031-ui-shell-login` · **Depends on:** BOOT-030
+- **Criteria:**
+  - [x] Dark theme tokens, message catalog, routes and the three-tab frame (Dashboard, Kanban, Others) with tests.
+  - [x] API layer (CSRF on writes, `Problem` to `ApiProblem`, `401` handling) and the session, with nothing in browser storage.
+  - [x] Login page (wrong password, locked account), guarded routes, logout.
+  - [x] `tools/demo/seed.py` and `pnpm e2e` with screenshots; `python tools/check.py` passes.
+  - [x] Independent review (Review Focus 3 and 5): the Important findings and most Minor ones fixed test-first; the rest recorded in `docs/STATUS.md`. The demo runs on port 8001, off the real container.
+  - [ ] The owner looks at the demo and merges the PR.
