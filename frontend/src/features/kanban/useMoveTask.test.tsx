@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { POLL_MS, usePolling, useTasks } from "../../api/queries";
@@ -7,7 +7,10 @@ import { TASKS, type Task } from "../../test/board";
 import { mockFetch, type Reply } from "../../test/mockFetch";
 import { useMoveTask } from "./useMoveTask";
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  onlineManager.setOnline(true);
+});
 
 const MOVE = "POST /api/tasks/t02/move";
 const t02 = TASKS.find((task) => task.id === "t02") as Task;
@@ -217,4 +220,19 @@ it("stops polling while paused and starts again after every pause has ended", as
   act(() => result.current.polling.resume());
   await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
   await waitFor(() => expect(fetchMock.calls.length).toBeGreaterThan(1));
+});
+
+// The server is on this computer: a browser that says it is offline can still reach it.
+it("reads and moves while the browser says it is offline", async () => {
+  onlineManager.setOnline(false);
+  const fetchMock = mockFetch({ "GET /api/tasks": { json: TASKS }, [MOVE]: moved("ready") });
+  const { result } = await mount();
+  let outcome: unknown;
+  act(() => {
+    void result.current.move("t02", "ready").then((value) => {
+      outcome = value;
+    });
+  });
+  await waitFor(() => expect(outcome).toEqual({ ok: true }));
+  expect(await bodies(fetchMock.calls)).toHaveLength(1);
 });

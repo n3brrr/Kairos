@@ -208,6 +208,30 @@ it("keeps a cancelled card quiet: its id, its title and why", async () => {
   expect(quiet.queryByText("ui")).not.toBeInTheDocument();
 });
 
+it("polls again after a new login when the session ended with a move still waiting", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const first = held();
+  const gone: Reply = { status: 401, json: { code: "unauthenticated", message: "Log in." } };
+  const fetchMock = await open({
+    "POST /api/session": { json: SESSION },
+    [MOVE]: first.reply,
+    "POST /api/tasks/t11/move": gone,
+  });
+  await drop("t02", "ready");
+  await drop("t11", "ready");
+  await act(async () => first.release(gone));
+  fireEvent.change(await screen.findByLabelText(messages.login.password), {
+    target: { value: "again" },
+  });
+  await act(async () =>
+    fireEvent.click(screen.getByRole("button", { name: messages.login.submit })),
+  );
+  await screen.findByRole("region", { name: statuses.backlog });
+  const before = reads(fetchMock.calls);
+  await act(() => vi.advanceTimersByTimeAsync(POLL_MS * 2));
+  await waitFor(() => expect(reads(fetchMock.calls)).toBeGreaterThan(before));
+});
+
 describe("a drag", () => {
   it("moves the card before the server answers, saying what the owner saw", async () => {
     const answer = held();
