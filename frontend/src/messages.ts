@@ -140,6 +140,24 @@ export const messages = {
     confirmMove: "Move",
     keep: "Leave it where it is",
     dismiss: "Dismiss",
+    newTask: "New task",
+    newCard: "New",
+    taskTitle: "Title",
+    projectField: "Project",
+    type: "Type",
+    types: {
+      bug: "Bug",
+      feature: "Feature",
+      chore: "Chore",
+      research: "Research",
+      personal: "Personal",
+    },
+    priority: "Priority",
+    description: "Description",
+    create: "Create task",
+    close: "Close",
+    refused: (message: string, fields: readonly string[]) =>
+      fields.length > 0 ? `${message} (${fields.join(", ")})` : message,
     drag: {
       role: "card",
       instructions:

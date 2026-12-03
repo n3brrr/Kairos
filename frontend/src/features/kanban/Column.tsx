@@ -2,6 +2,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { useState } from "react";
 import type { components } from "../../api/schema";
 import { messages } from "../../messages";
+import { Icon } from "../../ui/Icon";
 import { Card } from "./Card";
 
 type Task = components["schemas"]["TaskResponse"];
@@ -14,11 +15,13 @@ export function Column({
   status,
   tasks,
   keep,
+  onNew,
 }: {
   status: Status;
   tasks: Task[];
   /** A card the owner just moved: it is never folded away. */
   keep: string | null;
+  onNew?: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   const [unfolded, setUnfolded] = useState(false);
@@ -49,6 +52,12 @@ export function Column({
       {shown.length < tasks.length && (
         <button type="button" className="btn ghost small" onClick={() => setUnfolded(true)}>
           {messages.kanban.more(tasks.length - shown.length)}
+        </button>
+      )}
+      {onNew && (
+        <button type="button" className="add-card" onClick={onNew}>
+          <Icon name="plus" size={16} />
+          {messages.kanban.newCard}
         </button>
       )}
     </section>

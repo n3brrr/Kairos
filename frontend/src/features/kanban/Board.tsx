@@ -55,7 +55,7 @@ const announcements: Announcements = {
 };
 
 /** The seven columns of a project, and what a drag between them asks of the server. */
-export function Board({ tasks }: { tasks: Task[] }) {
+export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
   const all = useTasks().data ?? tasks;
   const approvals = useApprovals().data;
   const facts = useMemo(
@@ -147,7 +147,14 @@ export function Board({ tasks }: { tasks: Task[] }) {
             status === "cancelled" ? (
               <CancelledColumn key={status} tasks={inColumn(status)} />
             ) : (
-              <Column key={status} status={status} tasks={inColumn(status)} keep={lastMoved} />
+              <Column
+                key={status}
+                status={status}
+                tasks={inColumn(status)}
+                keep={lastMoved}
+                // The owner writes tasks into Backlog; no other column starts one.
+                onNew={status === "backlog" ? onNew : undefined}
+              />
             ),
           )}
         </section>

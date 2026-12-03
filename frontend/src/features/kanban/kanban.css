@@ -273,18 +273,53 @@
   gap: 8px;
 }
 
-.move-form,
-.move-form label {
+.form,
+.form label {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.move-form {
+.form {
   gap: 16px;
 }
 
-.move-form label {
+.form label {
+  flex: 1;
+  min-width: 0;
   font-size: var(--size-control);
   color: var(--text-soft);
+}
+
+.form .field {
+  font-size: var(--size-body);
+  color: var(--text);
+}
+
+.form select option {
+  background: var(--panel);
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.add-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  font-size: var(--size-control);
+  color: var(--text-dim);
+  background: none;
+  border: 1px dashed var(--stroke-strong);
+  border-radius: var(--r-button);
+}
+
+.add-card:hover {
+  color: var(--text);
+  background: var(--fill-2);
 }

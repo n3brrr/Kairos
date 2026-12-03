@@ -19,7 +19,7 @@ export function MoveDialog({
   return (
     <Dialog title={title} onClose={onClose}>
       <form
-        className="move-form"
+        className="form"
         onSubmit={(event) => {
           event.preventDefault();
           if (reason) onConfirm(reason);
