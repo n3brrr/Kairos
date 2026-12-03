@@ -1,7 +1,9 @@
 import { useId } from "react";
 import { useAgents } from "../../api/queries";
 import { messages } from "../../messages";
-import { Loaded, PreviewNote } from "../shell/Loaded";
+import { Avatar } from "../../ui/Avatar";
+import { Loaded } from "../shell/Loaded";
+import { PageHeader } from "../shell/PageHeader";
 
 const { others } = messages;
 
@@ -11,10 +13,14 @@ export function AgentsPreview() {
   const agents = useAgents();
   return (
     <>
-      <h2>{messages.tabs.others}</h2>
-      <PreviewNote />
-      <section aria-labelledby={heading} className="panel">
-        <h3 id={heading}>{others.agents}</h3>
+      <PageHeader
+        crumbs={[{ label: messages.appName }, { label: messages.tabs.others }]}
+        icon="others"
+        title={messages.tabs.others}
+        summary={messages.preview.note}
+      />
+      <section aria-labelledby={heading} className="panel glass">
+        <h2 id={heading}>{others.agents}</h2>
         <Loaded query={agents}>
           {(list) =>
             list.length === 0 ? (
@@ -23,7 +29,10 @@ export function AgentsPreview() {
               <ul className="items">
                 {list.map((agent) => (
                   <li key={agent.id}>
-                    <strong>{agent.id}</strong>
+                    <span className="item-head">
+                      <Avatar id={agent.id} />
+                      <strong>{agent.id}</strong>
+                    </span>
                     <span className="muted">
                       {others.agentMeta(
                         agent.kind,

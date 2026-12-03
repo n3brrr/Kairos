@@ -16,6 +16,9 @@ it("lists every agent with its kind, scope and queue limit", async () => {
   mockFetch({ "GET /api/session": { json: SESSION }, ...boardRoutes() });
   renderApp("/others");
   expect(await screen.findByText("o1")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: messages.tabs.others })).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: "a1" })).toBeInTheDocument();
+  expect(screen.getByText(messages.preview.note)).toBeInTheDocument();
   expect(
     screen.getByText(others.agentMeta("orchestrator", ["bug", "feature"], ["kairos", "lab"], 5)),
   ).toBeInTheDocument();

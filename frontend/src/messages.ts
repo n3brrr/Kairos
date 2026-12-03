@@ -103,8 +103,7 @@ export const messages = {
     noTasks: "No tasks in this project.",
     project: (area: string, status: Schemas["ProjectStatus"]) =>
       `${area} · ${projectStatuses[status]}`,
-    taskMeta: (id: string, priority: string, status: Schemas["Status"], assignee: string | null) =>
-      `${id} · ${priority} · ${statuses[status]} · ${assignee ?? "unassigned"}`,
+    unassigned: "Unassigned",
     blockedBy: (ids: readonly string[]) => `Blocked by ${ids.join(", ")}`,
   },
   others: {

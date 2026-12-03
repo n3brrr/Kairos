@@ -2,7 +2,10 @@ import { openBlockers, statusesOf } from "../../api/blockers";
 import { STATUS_ORDER, useProjects, useTasks } from "../../api/queries";
 import type { components } from "../../api/schema";
 import { messages } from "../../messages";
-import { Loaded, PreviewNote } from "../shell/Loaded";
+import { Avatar, ProjectBadge } from "../../ui/Avatar";
+import { Id, PriorityChip, StatusChip } from "../../ui/chips";
+import { Loaded } from "../shell/Loaded";
+import { PageHeader } from "../shell/PageHeader";
 
 type Project = components["schemas"]["ProjectResponse"];
 type Task = components["schemas"]["TaskResponse"];
@@ -17,8 +20,11 @@ export function ProjectsPreview() {
   const tasks = useTasks();
   return (
     <>
-      <h2>{messages.tabs.kanban}</h2>
-      <PreviewNote />
+      <PageHeader
+        crumbs={[{ label: messages.appName }, { label: messages.tabs.kanban }]}
+        icon="kanban"
+        title={messages.tabs.kanban}
+      />
       <Loaded query={projects}>
         {(list) =>
           list.length === 0 ? (
@@ -59,12 +65,15 @@ function ProjectPreview({
     (a, b) => column(a) - column(b) || a.priority.localeCompare(b.priority),
   );
   return (
-    <section aria-label={project.title} className="panel">
-      <h3>{project.title}</h3>
+    <section aria-label={project.title} className="panel glass">
+      <h2>
+        <ProjectBadge project={project} />
+        {project.title}
+      </h2>
       <p className="muted">{kanban.project(project.area, project.status)}</p>
       <ul className="counts">
         {STATUS_ORDER.map((status) => (
-          <li key={status}>
+          <li key={status} data-status={status}>
             {messages.count(
               messages.statuses[status],
               tasks.filter((task) => task.status === status).length,
@@ -91,8 +100,14 @@ function TaskRow({ task, blockers }: { task: Task; blockers: string[] }) {
       <span className="truncate" title={task.title}>
         {task.title}
       </span>
-      <span className="muted">
-        {kanban.taskMeta(task.id, task.priority, task.status, task.assignee)}
+      <span className="item-meta">
+        <Id value={task.id} />
+        <PriorityChip priority={task.priority} />
+        <StatusChip status={task.status} />
+        <span className="assignee">
+          <Avatar id={task.assignee} />
+          {task.assignee ?? kanban.unassigned}
+        </span>
       </span>
       {blockers.length > 0 && <span className="badge">{kanban.blockedBy(blockers)}</span>}
     </li>

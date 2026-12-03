@@ -24,7 +24,3 @@ export function Loaded<T>({
     </>
   );
 }
-
-export function PreviewNote() {
-  return <p className="muted">{messages.preview.note}</p>;
-}

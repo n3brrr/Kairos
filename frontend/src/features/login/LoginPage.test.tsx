@@ -136,8 +136,10 @@ it("lands on the address that was asked for after a good login", async () => {
   });
   renderApp("/others");
   await typePassword("good");
-  expect(await screen.findByRole("navigation")).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: messages.tabs.others, level: 2 })).toBeInTheDocument();
+  expect(
+    await screen.findByRole("navigation", { name: messages.shell.mainNav }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: messages.tabs.others, level: 1 })).toBeInTheDocument();
 });
 
 it("goes to the Dashboard after a login made at /login", async () => {
@@ -149,7 +151,7 @@ it("goes to the Dashboard after a login made at /login", async () => {
   const { history } = renderApp("/login");
   await typePassword("good");
   expect(
-    await screen.findByRole("heading", { name: messages.tabs.dashboard, level: 2 }),
+    await screen.findByRole("heading", { name: messages.tabs.dashboard, level: 1 }),
   ).toBeInTheDocument();
   expect(screen.queryByText(messages.notFound)).not.toBeInTheDocument();
   expect(history.at(-1)).toBe("/");
@@ -182,7 +184,7 @@ it("stays in the frame and says so when the server does not confirm the log out"
   const user = userEvent.setup();
   await user.click(await screen.findByRole("button", { name: messages.logout }));
   expect(await screen.findByRole("alert")).toHaveTextContent(messages.logoutFailed);
-  expect(screen.getByRole("navigation")).toBeInTheDocument();
+  expect(screen.getByRole("navigation", { name: messages.shell.mainNav })).toBeInTheDocument();
 });
 
 it("swaps the frame for the form when a call answers 401 mid-use", async () => {
@@ -192,7 +194,7 @@ it("swaps the frame for the form when a call answers 401 mid-use", async () => {
     "GET /api/tasks": { status: 401, json: NOT_LOGGED },
   });
   renderApp("/kanban");
-  await screen.findByRole("navigation");
+  await screen.findByRole("navigation", { name: messages.shell.mainNav });
   await act(async () => {
     await api.GET("/api/tasks");
   });
@@ -216,5 +218,7 @@ it("disables the button while the login is pending", async () => {
   await user.click(screen.getByRole("button", { name: messages.login.submit }));
   expect(screen.getByRole("button", { name: messages.login.submit })).toBeDisabled();
   release();
-  expect(await screen.findByRole("navigation")).toBeInTheDocument();
+  expect(
+    await screen.findByRole("navigation", { name: messages.shell.mainNav }),
+  ).toBeInTheDocument();
 });

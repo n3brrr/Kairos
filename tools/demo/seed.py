@@ -18,7 +18,7 @@ from kairos.adapters.runtime import system_clock, uuid_ids
 from kairos.domain.actor import Actor, ActorKind, AgentProfile
 from kairos.domain.decision import Allowed, Rejected
 from kairos.domain.model import Criterion, Evidence, EvidenceKind, Priority, Task
-from kairos.domain.registry import Project
+from kairos.domain.registry import Epic, Project
 from kairos.domain.status import ProjectStatus, Status
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import OWNER_ACTOR, AuthService
@@ -82,6 +82,8 @@ def _projects_and_profiles(registry: RegistryService) -> None:
         AgentProfile("a2", ActorKind.AGENT, frozenset({"bug", "chore"}), frozenset({KAIROS}), 2),
     ):
         _ok(registry.register_agent(OWNER_ACTOR, profile))
+    for epic in (Epic("ui", KAIROS, "Owner UI"), Epic("dogfood", KAIROS, "Dogfood")):
+        _ok(registry.create_epic(OWNER_ACTOR, epic))
 
 
 def _task(
@@ -93,12 +95,14 @@ def _task(
     kind: str = "feature",
     priority: Priority = Priority.P2,
     labels: tuple[str, ...] = (),
+    epic: str | None = None,
 ) -> Task:
     return Task(
         id=task_id,
         title=title,
         type=kind,
         project_id=project,
+        parent_id=epic,
         created_by="",
         priority=priority,
         description=f"Demo task {task_id}.",
@@ -130,17 +134,33 @@ def _create(tasks: TaskService, draft: Task) -> None:
 
 def _board(tasks: TaskService) -> None:
     # The agent proposes: this task stays in Proposal.
-    _ok(tasks.create_task(A1, _task("t01", "Add a dark-mode toggle to the settings", KAIROS)))
+    dark_mode = _task("t01", "Add a dark-mode toggle to the settings", KAIROS, labels=("ui",))
+    _ok(tasks.create_task(A1, dark_mode))
     # Backlog: one that can go to Ready, one with no criteria (a drag to Ready is refused).
-    _create(tasks, _task("t02", "Export the board as CSV", KAIROS, priority=Priority.P1))
-    _create(tasks, _task("t03", "Write the onboarding guide", KAIROS, criteria=0, kind="chore"))
+    export = _task(
+        "t02",
+        "Export the board as CSV",
+        KAIROS,
+        priority=Priority.P1,
+        labels=("ui", "export"),
+        epic="ui",
+    )
+    _create(tasks, export)
+    guide = _task("t03", "Write the onboarding guide", KAIROS, criteria=0, kind="chore", epic="ui")
+    _create(tasks, guide)
     _create(tasks, _task("t04", LONG_TITLE, LAB, criteria=0, kind="research", labels=("long",)))
     # Ready.
-    _create(tasks, _task("t05", "Show the queue size on every agent card", KAIROS, labels=("ui",)))
+    queue = _task(
+        "t05", "Show the queue size on every agent card", KAIROS, labels=("ui",), epic="ui"
+    )
+    _create(tasks, queue)
     _move(tasks, "t05", Status.READY)
     # In review: a1 carried it, met its criterion and handed it over (a pending delivery request).
     # It goes first because an agent has one task in progress at a time.
-    _create(tasks, _task("t08", "Rate-limit the token endpoint", KAIROS, kind="bug"))
+    limit = _task(
+        "t08", "Rate-limit the token endpoint", KAIROS, kind="bug", labels=("security", "api")
+    )
+    _create(tasks, limit)
     _move(tasks, "t08", Status.READY)
     _ok(tasks.assign_task(OWNER_ACTOR, "t08", "a1"))
     _ok(tasks.move_task(A1, "t08", Status.IN_PROGRESS))
@@ -150,25 +170,39 @@ def _board(tasks: TaskService) -> None:
     _ok(tasks.update_fields(A1, "t08", {"delivery_summary": summary}))
     _ok(tasks.move_task(A1, "t08", Status.IN_REVIEW))
     # In progress, each carried by an agent.
-    _create(
-        tasks, _task("t06", "Fix the login redirect loop", KAIROS, kind="bug", priority=Priority.P0)
+    loop = _task(
+        "t06",
+        "Fix the login redirect loop",
+        KAIROS,
+        kind="bug",
+        priority=Priority.P0,
+        labels=("auth",),
     )
+    _create(tasks, loop)
     _move(tasks, "t06", Status.READY)
     _ok(tasks.assign_task(OWNER_ACTOR, "t06", "a1"))
     _move(tasks, "t06", Status.IN_PROGRESS)
-    _create(tasks, _task("t07", "Tidy the migration scripts", KAIROS, kind="chore"))
+    tidy = _task("t07", "Tidy the migration scripts", KAIROS, kind="chore", epic="dogfood")
+    _create(tasks, tidy)
     _move(tasks, "t07", Status.READY)
     _ok(tasks.assign_task(OWNER_ACTOR, "t07", "a2"))
     _move(tasks, "t07", Status.IN_PROGRESS)
     # Done and cancelled.
-    _create(tasks, _task("t09", "Set up the Docker volume", KAIROS, kind="chore"))
+    volume = _task(
+        "t09", "Set up the Docker volume", KAIROS, kind="chore", labels=("docker",), epic="dogfood"
+    )
+    _create(tasks, volume)
     _move(tasks, "t09", Status.READY, Status.IN_PROGRESS, Status.IN_REVIEW, override="Demo data.")
     _move(tasks, "t09", Status.DONE)
     _create(tasks, _task("t10", "Try a different icon set", KAIROS, kind="chore"))
     _move(tasks, "t10", Status.CANCELLED)
     # Two blocked tasks: they wait for t06.
-    _create(tasks, _task("t11", "Document the session cookie", KAIROS, kind="chore"))
-    _create(tasks, _task("t12", "Add a login e2e test", KAIROS, kind="bug"))
+    cookie = _task("t11", "Document the session cookie", KAIROS, kind="chore", epic="ui")
+    _create(tasks, cookie)
+    e2e = _task(
+        "t12", "Add a login e2e test", KAIROS, kind="bug", labels=("auth", "tests"), epic="ui"
+    )
+    _create(tasks, e2e)
     for blocked in ("t11", "t12"):
         _ok(tasks.add_dependency(OWNER_ACTOR, blocked, "t06"))
     # A little more in the Lab project.

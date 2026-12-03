@@ -291,34 +291,82 @@ textarea.field {
 }
 
 .muted {
+  margin: 0;
   color: var(--text-dim);
 }
 
+/* The read-only previews, until each is replaced by its screen. */
 .panel {
-  margin-bottom: calc(var(--gap) * 2);
-  padding: var(--gap) calc(var(--gap) * 2);
-  background: var(--fill-1);
-  border: 1px solid var(--line);
-  border-radius: var(--r-field);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: 18px;
+  border-radius: var(--r-panel);
 }
 
-.panel h3 {
-  margin: 0 0 var(--gap-xs);
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--size-card);
+  font-weight: 600;
 }
 
 .counts {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--gap);
+  gap: 6px 18px;
+  margin: 0;
   padding: 0;
+  font-size: var(--size-control);
   list-style: none;
   color: var(--text-dim);
+}
+
+.counts li[data-status]::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  content: "";
+  background: var(--status-backlog);
+  border-radius: 3px;
+}
+
+.counts li[data-status="proposed"]::before {
+  background: var(--status-proposed);
+}
+
+.counts li[data-status="backlog"]::before {
+  background: var(--status-backlog);
+}
+
+.counts li[data-status="ready"]::before {
+  background: var(--status-ready);
+}
+
+.counts li[data-status="in_progress"]::before {
+  background: var(--status-in_progress);
+}
+
+.counts li[data-status="in_review"]::before {
+  background: var(--status-in_review);
+}
+
+.counts li[data-status="done"]::before {
+  background: var(--status-done);
+}
+
+.counts li[data-status="cancelled"]::before {
+  background: var(--status-cancelled);
 }
 
 .items {
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -326,11 +374,30 @@ textarea.field {
 .items li {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-xs);
+  gap: 6px;
   min-width: 0;
-  padding: var(--gap);
-  background: var(--fill-2);
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+  background: var(--fill-1);
+  border: 1px solid var(--line);
   border-radius: var(--r-field);
+}
+
+.item-head,
+.item-meta,
+.assignee {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-meta {
+  flex-wrap: wrap;
+}
+
+.assignee {
+  font-size: var(--size-small);
+  color: var(--text-dim);
 }
 
 /* One line, cut with an ellipsis; the element's title attribute holds the full text. */
@@ -342,8 +409,10 @@ textarea.field {
 
 .badge {
   align-self: flex-start;
-  padding: var(--pad-tab);
-  border-radius: var(--r-field);
-  background: var(--fill-1);
+  padding: 2px 9px;
+  font-size: var(--size-small);
+  font-weight: 500;
   color: var(--warn);
+  background: var(--status-in_review-tint);
+  border-radius: var(--r-chip);
 }

@@ -15,9 +15,15 @@ it("shows each project with its counts per column and its own tasks", async () =
   expect(within(kairos).getByText(messages.count(statuses.in_progress, 1))).toBeInTheDocument();
   expect(within(kairos).getByText(messages.count(statuses.ready, 0))).toBeInTheDocument();
   expect(within(kairos).getByText("Fix the login redirect loop")).toBeInTheDocument();
-  expect(
-    within(kairos).getByText(kanban.taskMeta("t06", "P0", "in_progress", "a1")),
-  ).toBeInTheDocument();
+  const row = within(kairos).getByText("Fix the login redirect loop").closest("li");
+  if (!row) throw new Error("the task has no row");
+  expect(within(row).getByRole("button", { name: "t06" })).toBeInTheDocument();
+  expect(within(row).getByText("P0")).toHaveAttribute("data-priority", "P0");
+  expect(within(row).getByText(statuses.in_progress)).toHaveAttribute("data-status", "in_progress");
+  expect(within(row).getByRole("img", { name: "a1" })).toBeInTheDocument();
+  const free = within(kairos).getByText("Export the board as CSV").closest("li");
+  expect(free).toHaveTextContent(kanban.unassigned);
+  expect(screen.getByRole("heading", { level: 1, name: messages.tabs.kanban })).toBeInTheDocument();
   expect(within(kairos).queryByText("Collect the vocabulary list")).not.toBeInTheDocument();
 
   const lab = screen.getByRole("region", { name: "Lab" });

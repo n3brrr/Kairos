@@ -23,11 +23,13 @@ async function shot(page, name, { fullPage = false } = {}) {
   await page.screenshot({ path: fileURLToPath(new URL(`${name}.png`, OUT)), fullPage });
 }
 
+const mainNav = (page) => page.getByRole("navigation", { name: messages.shell.mainNav });
+
 async function logIn(page) {
   await page.goto(BASE_URL);
   await page.getByLabel(messages.login.password).fill(PASSWORD);
   await page.getByRole("button", { name: messages.login.submit }).click();
-  await page.getByRole("navigation").waitFor();
+  await mainNav(page).waitFor();
 }
 
 async function visible(locator, what) {
@@ -54,17 +56,17 @@ const scenarios = {
     await shot(page, "02-login-wrong-password");
     await password.fill(PASSWORD);
     await submit.click();
-    const nav = page.getByRole("navigation");
+    const nav = mainNav(page);
     await nav.waitFor();
     for (const tab of Object.values(tabs)) {
       check(await nav.getByRole("link", { name: tab }).isVisible(), `${tab} tab is visible`);
     }
     await shot(page, "03-dashboard");
     await nav.getByRole("link", { name: tabs.kanban }).click();
-    await page.getByRole("heading", { name: tabs.kanban, level: 2 }).waitFor();
+    await page.getByRole("heading", { name: tabs.kanban, level: 1 }).waitFor();
     await shot(page, "04-kanban");
     await nav.getByRole("link", { name: tabs.others }).click();
-    await page.getByRole("heading", { name: tabs.others, level: 2 }).waitFor();
+    await page.getByRole("heading", { name: tabs.others, level: 1 }).waitFor();
     await shot(page, "05-others");
     await page.reload();
     await nav.waitFor();
@@ -76,7 +78,7 @@ const scenarios = {
     await page.goto(`${BASE_URL}/login`);
     await password.fill(PASSWORD);
     await submit.click();
-    await page.getByRole("heading", { name: tabs.dashboard, level: 2 }).waitFor();
+    await page.getByRole("heading", { name: tabs.dashboard, level: 1 }).waitFor();
     check(new URL(page.url()).pathname === "/", "/login goes to the Dashboard after the login");
     await page.getByRole("button", { name: messages.logout }).click();
     await password.waitFor();
@@ -86,6 +88,14 @@ const scenarios = {
   async preview(page) {
     const { tabs, dashboard, kanban, others } = messages;
     await logIn(page);
+    // Point 2: the sidebar says what waits, what each project holds and what each agent is on.
+    const { shell } = messages;
+    await visible(mainNav(page).getByText(shell.pending), "the pending badge");
+    const projects = page.getByRole("region", { name: shell.projects });
+    await visible(projects.getByRole("link", { name: /Kairos/ }), "Kairos in the sidebar");
+    const agents = page.getByRole("region", { name: shell.agents });
+    await visible(agents.getByTitle(shell.activity.working), "an agent at work");
+    await visible(page.getByText(/^Synced \d+ s ago$/), "the sync line");
     const needsYou = page.getByRole("region", { name: dashboard.needsYou });
     await visible(needsYou.getByText("Rate-limit the token endpoint"), "the delivery request");
     await visible(needsYou.getByText(dashboard.request("cancellation", "a1")), "the cancellation");
@@ -97,7 +107,7 @@ const scenarios = {
     await visible(counts.getByText(dashboard.blocked(2)), "two blocked tasks");
     await shot(page, "07-preview-dashboard", { fullPage: true });
 
-    const nav = page.getByRole("navigation");
+    const nav = mainNav(page);
     await nav.getByRole("link", { name: tabs.kanban }).click();
     const kairos = page.getByRole("region", { name: "Kairos" });
     await visible(kairos.getByText("Fix the login redirect loop"), "a task of the Kairos project");
@@ -122,7 +132,7 @@ const browser = await chromium.launch();
 let failed = false;
 try {
   for (const [name, scenario] of Object.entries(scenarios)) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     try {
       await scenario(page);
