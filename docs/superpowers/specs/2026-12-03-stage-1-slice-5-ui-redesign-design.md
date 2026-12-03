@@ -1,6 +1,6 @@
 # Stage 1, Slice 5: the owner's UI, rebuilt on the mockup
 
-**Date:** 2026-12-03 · **Status:** draft, waiting for the owner's approval · **Size:** a project (delivered in points) · **Task:** BOOT-038 · **Amends:** [`2026-12-02-stage-1-slice-5-owner-ui-design.md`](2026-12-02-stage-1-slice-5-owner-ui-design.md) · **Mockup:** [Kairos UI, glass + Notion structure](https://claude.ai/artifact/9wRbhdCXkByuxBH7E6tjgK) (version `1796306659-602d`; boards Dashboard, Kanban, Task page, Others, Login, Foundations)
+**Date:** 2026-12-03 · **Status:** approved by the owner (2026-12-03) · **Size:** a project (delivered in points) · **Task:** BOOT-038 · **Amends:** [`2026-12-02-stage-1-slice-5-owner-ui-design.md`](2026-12-02-stage-1-slice-5-owner-ui-design.md) · **Mockup:** [Kairos UI, glass + Notion structure](https://claude.ai/artifact/9wRbhdCXkByuxBH7E6tjgK) (version `1796306659-602d`; boards Dashboard, Kanban, Task page, Others, Login, Foundations)
 
 Where this document and the 2026-12-02 design disagree, this one wins. Everything the older design says and this one does not change stays in force (session, API layer, polling, stale moves, tokens shown once, anti-goals).
 
