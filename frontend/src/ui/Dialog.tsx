@@ -60,7 +60,7 @@ export function Dialog({
   return createPortal(
     <div className="dialog-backdrop">
       <div
-        className="dialog glass"
+        className="dialog surface"
         ref={panel}
         role="dialog"
         aria-modal="true"

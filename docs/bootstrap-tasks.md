@@ -204,17 +204,23 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner merges the PR.
 
 ## BOOT-038 — Slice 5 on the new mockup: design and plan
-- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-038-ui-redesign-design` · **Depends on:** BOOT-037
+- **Type:** docs · **Status:** `done` · **Branch:** `docs/BOOT-038-ui-redesign-design` · **Depends on:** BOOT-037
 - **Criteria:**
   - [x] Design that amends the 2026-12-02 one and plan for points 2 to 7, approved by the owner.
   - [x] `ROADMAP`, `FEATURES` and the old plan point to them.
-  - [ ] The owner merges the PR.
+  - [x] The owner merges the PR.
 
 ## BOOT-039 — Slice 5 point 2: look and frame
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-039-ui-look-frame` · **Depends on:** BOOT-038
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-039-ui-look-frame` · **Depends on:** BOOT-038
 - **Criteria:**
   - [x] Plan Tasks 1 to 5, test-first; `python tools/check.py` and `pnpm e2e` pass.
   - [x] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [x] The owner looks at the demo and merges the PR.
+
+## BOOT-041 — The owner's flat design
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-041-ui-flat-design` · **Depends on:** BOOT-039
+- **Criteria:**
+  - [x] The six `unslop` proposals and no icon above page titles (spec §9), test-first.
   - [ ] The owner looks at the demo and merges the PR.
 
 ## BOOT-032 — Slice 5 point 3: the board

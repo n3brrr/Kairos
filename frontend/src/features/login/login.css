@@ -3,24 +3,17 @@
   place-items: center;
   min-height: 100vh;
   padding: 24px;
-  background:
-    radial-gradient(700px 520px at 30% 22%, var(--login-glow-violet), transparent 64%),
-    radial-gradient(620px 520px at 74% 82%, var(--login-glow-teal), transparent 62%), var(--ground);
+  background: var(--ground);
 }
 
-/* The one card on the page, a shade brighter and more blurred than a panel. */
+/* The one card on the page. */
 .login-card {
-  --glass-fill: var(--fill-card);
-  --glass-stroke: var(--line-card);
-  --glass-blur: 36px;
-  --glass-shadow: var(--login-card-shadow);
-
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   width: 100%;
   max-width: 380px;
-  padding: 36px 32px 30px;
+  padding: 36px 32px 32px;
   border-radius: var(--r-card);
 }
 
@@ -37,18 +30,17 @@
   place-items: center;
   width: 60px;
   height: 60px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   color: var(--on-accent);
   background: var(--brand-fill);
   border-radius: var(--r-panel);
-  box-shadow: var(--login-tile-shadow);
 }
 
 .login-head h1 {
   margin: 0;
   font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .login-head p {
@@ -75,7 +67,7 @@
 
 .login-card .notice {
   margin: 0;
-  padding: 10px 12px;
+  padding: 12px;
   font-size: var(--size-control);
   color: var(--login-error);
   background: var(--p0-tint);
@@ -96,7 +88,7 @@
   height: 46px;
   font-size: var(--size-card);
   font-weight: 600;
-  border-radius: var(--r-field);
+  border-radius: var(--r-button);
 }
 
 .login-note {
