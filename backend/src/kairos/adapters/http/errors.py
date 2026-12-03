@@ -38,6 +38,7 @@ _STATUS: dict[RejectionCode, int] = {
     RejectionCode.DEPENDENCY_CYCLE: _CONFLICT,
     RejectionCode.NOT_ASSIGNED: _CONFLICT,
     RejectionCode.DUPLICATE_SUBTASK: _CONFLICT,
+    RejectionCode.STALE: _CONFLICT,
 }
 
 

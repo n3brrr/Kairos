@@ -49,6 +49,7 @@ def decide_move_task(
     *,
     reason: str | None = None,
     override_reason: str | None = None,
+    expected: Status | None = None,
 ) -> Decision:
     """`decide_transition`, plus what a move does to the task's pending request and subtasks.
 
@@ -56,7 +57,11 @@ def decide_move_task(
     must not leave the delivery request pending, and approving through it must approve the
     subtasks in review, exactly as `decide_resolve_request` does. A cancelled task closes its
     pending cancellation request. Other moves leave a pending cancellation alone.
+
+    `expected` is the status the mover saw: when the task has left it, nothing else is looked at.
     """
+    if expected is not None and expected is not task.status:
+        return Rejected(RejectionCode.STALE, f"The task is now in {task.status.value}; reload.")
     decision = decide_transition(
         task, actor, target, ctx, reason=reason, override_reason=override_reason
     )

@@ -62,6 +62,14 @@ class RegistryRepository:
             for row in rows.mappings()
         ]
 
+    def list_epics(self, project_id: str | None = None) -> list[Epic]:
+        """Epics in the order they were created, of one project when `project_id` is given."""
+        query = select(items).where(items.c.kind == "epic").order_by(literal_column("items.rowid"))
+        if project_id is not None:
+            query = query.where(items.c.parent_id == project_id)
+        rows = self._conn.execute(query)
+        return [Epic(row["id"], row["parent_id"], row["title"]) for row in rows.mappings()]
+
     def add_proposal(self, proposal: ProjectProposal) -> ProjectProposal:
         """Store a new proposal and return it with its generated `id`."""
         result = self._conn.execute(
