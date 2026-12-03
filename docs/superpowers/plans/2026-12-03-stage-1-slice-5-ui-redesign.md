@@ -36,9 +36,11 @@ The last task of each point ends with these steps, in this order:
 
 1. Extend `tools/demo/seed.py` (test first in `tools/tests/test_demo_seed.py`) with the data the point's screens need, and `frontend/e2e/run.mjs` with the point's scenario at a 1440×900 viewport.
 2. `python tools/check.py` → `check: OK`; fresh demo server; `pnpm e2e` → exit `0`. Compare each screenshot with its mockup board and fix what differs.
-3. One independent review of the branch against the spec and this plan's Review Focus; fixes test-first; the rest into `docs/STATUS.md`.
+3. **Two independent reviews, one after the other** (the owner's change, 2026-12-03), each by a fresh agent. The second starts only when the fixes from the first are committed.
+   1. **Design review with `unslop`.** The agent reads `D:\FuckEstudios\Idiomas\Kairos\.claude\skills\unslop\SKILL.md` and its `references/` (installed locally from `github.com/heydamir/unslop` at `620163e`, CC BY 4.0 by Damir Sokolovsky; excluded from git, not published here), then audits the point's screenshots, the mockup boards and the CSS. It **audits only**: it edits nothing, generates nothing and runs none of the skill's scripts. The mockup is the approved design, so every finding is sorted into one of two lists: *compatible with the mockup and the spec* (fixed, test-first where a test can see it) or *contradicts the mockup or the spec* (nothing changes; the owner gets it with the proposed values and decides).
+   2. **Code review** by the `reviewer` agent, against the spec, this plan's Review Focus and the ledger's rulings; fixes test-first, the rest into `docs/STATUS.md`.
 4. Docs (`docs/STATUS.md`, `docs/bootstrap-tasks.md`, `CLAUDE.md` or `README.md` if they describe what changed), push, PR.
-5. Demo server left running; give the owner the URL and the screenshots. The owner merges.
+5. Demo server left running; give the owner the URL, the screenshots and the design findings that wait for a decision. The owner merges.
 
 ## Review Focus
 
