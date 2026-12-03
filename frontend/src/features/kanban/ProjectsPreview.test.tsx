@@ -42,7 +42,8 @@ it("keeps a very long title on one truncated line with the full text on hover", 
 it("says when there are no projects, and when a project has no tasks", async () => {
   mockFetch({ "GET /api/session": { json: SESSION }, ...boardRoutes({ projects: [] }) });
   const first = renderApp("/kanban");
-  expect(await screen.findByText(kanban.noProjects)).toBeInTheDocument();
+  const page = within(await screen.findByRole("main"));
+  expect(await page.findByText(kanban.noProjects)).toBeInTheDocument();
   first.unmount();
 
   mockFetch({

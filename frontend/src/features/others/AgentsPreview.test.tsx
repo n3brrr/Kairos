@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { POLL_MS } from "../../api/queries";
 import { messages } from "../../messages";
@@ -87,7 +87,8 @@ it("returns to the login when a poll answers 401, and shows no old data after", 
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   await user.type(password, "again");
   await user.click(screen.getByRole("button", { name: messages.login.submit }));
-  expect(await screen.findByText(messages.loading)).toBeInTheDocument();
+  const page = within(await screen.findByRole("main"));
+  expect(await page.findByText(messages.loading)).toBeInTheDocument();
   expect(screen.queryByText("o1")).not.toBeInTheDocument();
   release();
   expect(await screen.findByText("o1")).toBeInTheDocument();

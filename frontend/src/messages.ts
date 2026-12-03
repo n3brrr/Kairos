@@ -56,6 +56,22 @@ export const messages = {
     network: "The server cannot be reached.",
     unexpected: (status: number) => `Unexpected answer from the server (${status}).`,
   },
+  shell: {
+    mainNav: "Main",
+    breadcrumb: "Breadcrumb",
+    owner: (host: string) => `Owner · ${host}`,
+    pending: "waiting for you",
+    projects: "Projects",
+    agents: "Agents",
+    activity: {
+      working: "Working on a task",
+      waiting: "Waiting for your review",
+      idle: "No task in progress",
+    },
+    synced: (seconds: number) =>
+      seconds < 60 ? `Synced ${seconds} s ago` : `Synced ${Math.floor(seconds / 60)} min ago`,
+    stale: "Not synced: this may be out of date",
+  },
   statuses,
   /** A label and how many: "Backlog: 3". */
   count: (label: string, count: number) => `${label}: ${count}`,

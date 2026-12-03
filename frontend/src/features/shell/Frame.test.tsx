@@ -1,50 +1,176 @@
-import { render, screen, within } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
+import { POLL_MS } from "../../api/queries";
+import { makeQueryClient } from "../../api/queryClient";
 import { messages } from "../../messages";
-import { EMPTY_BOARD } from "../../test/board";
+import { APPROVALS, boardRoutes, EMPTY_BOARD, PROPOSALS, task } from "../../test/board";
 import { mockFetch } from "../../test/mockFetch";
 import { renderApp, SESSION } from "../../test/renderApp";
 import { Frame } from "./Frame";
 
-function at(path: string, ui: React.ReactNode) {
+const { shell } = messages;
+const LONG_ID = "0123456789abcdef0123456789abcdef";
+const BOARD = boardRoutes({
+  tasks: [
+    task({ id: LONG_ID, title: "Running", status: "in_progress", assignee: "a1" }),
+    task({ id: "t08", title: "Delivered", status: "in_review", assignee: "a2" }),
+    task({ id: "t04", title: "Research", project_id: "lab" }),
+  ],
+  agents: ["a1", "a2", "a3"].map((id) => ({
+    id,
+    kind: "agent" as const,
+    allowed_task_types: [],
+    allowed_project_ids: [],
+    queue_limit: 3,
+  })),
+});
+
+function frameAt(path: string, onLogout?: () => void | Promise<void>) {
   const { hook } = memoryLocation({ path });
-  return render(<Router hook={hook}>{ui}</Router>);
+  return render(
+    <QueryClientProvider client={makeQueryClient()}>
+      <Router hook={hook}>
+        <Frame onLogout={onLogout}>content</Frame>
+      </Router>
+    </QueryClientProvider>,
+  );
 }
 
-function tab(name: string) {
-  const nav = screen.getByRole("navigation");
-  return within(nav).getByRole("link", { name });
-}
+const mainNav = () => screen.getByRole("navigation", { name: shell.mainNav });
+const tab = (name: string) => within(mainNav()).getByRole("link", { name: new RegExp(`^${name}`) });
+const region = (name: string) => screen.getByRole("region", { name });
 
-it("shows the three tabs with the names of the message catalog", () => {
-  at("/", <Frame>content</Frame>);
+it("shows the brand, the host and the three tabs", async () => {
+  mockFetch(EMPTY_BOARD);
+  frameAt("/");
+  expect(screen.getByText(messages.appName)).toBeInTheDocument();
+  expect(screen.getByText(shell.owner(window.location.hostname))).toBeInTheDocument();
   expect(tab(messages.tabs.dashboard)).toHaveAttribute("href", "/");
   expect(tab(messages.tabs.kanban)).toHaveAttribute("href", "/kanban");
   expect(tab(messages.tabs.others)).toHaveAttribute("href", "/others");
-  expect(screen.getByRole("heading", { name: messages.appName })).toBeInTheDocument();
+  await screen.findByText(messages.kanban.noProjects);
 });
 
-it("marks only the tab of the current page, also on a nested path", () => {
-  at("/kanban/p1", <Frame>content</Frame>);
+it("marks only the tab of the current page, also on a nested path", async () => {
+  mockFetch(EMPTY_BOARD);
+  frameAt("/kanban/p1");
   expect(tab(messages.tabs.kanban)).toHaveAttribute("aria-current", "page");
   expect(tab(messages.tabs.dashboard)).not.toHaveAttribute("aria-current");
   expect(tab(messages.tabs.others)).not.toHaveAttribute("aria-current");
+  await screen.findByText(messages.kanban.noProjects);
 });
 
-it("calls onLogout from the log out button, when there is one", async () => {
-  const onLogout = vi.fn();
-  at("/", <Frame onLogout={onLogout}>content</Frame>);
-  screen.getByRole("button", { name: messages.logout }).click();
+it("counts the pending decisions on the Dashboard tab", async () => {
+  mockFetch(BOARD);
+  frameAt("/");
+  const pending = APPROVALS.length + PROPOSALS.length;
+  await waitFor(() =>
+    expect(tab(messages.tabs.dashboard)).toHaveTextContent(
+      `${messages.tabs.dashboard}${pending} ${shell.pending}`,
+    ),
+  );
+});
+
+it("shows no badge when nothing is pending", async () => {
+  mockFetch(EMPTY_BOARD);
+  frameAt("/");
+  await screen.findByText(messages.kanban.noProjects);
+  expect(tab(messages.tabs.dashboard)).toHaveTextContent(
+    new RegExp(`^${messages.tabs.dashboard}$`),
+  );
+});
+
+it("links each project to its board, with its task count", async () => {
+  mockFetch(BOARD);
+  frameAt("/kanban");
+  const kairos = await within(region(shell.projects)).findByRole("link", { name: /Kairos/ });
+  expect(kairos).toHaveAttribute("href", "/kanban/kairos");
+  await waitFor(() => expect(kairos).toHaveTextContent(/Kairos2$/));
+  expect(within(region(shell.projects)).getByRole("link", { name: /Lab/ })).toHaveTextContent(
+    /Lab1$/,
+  );
+});
+
+it("says what each agent is on", async () => {
+  mockFetch(BOARD);
+  frameAt("/");
+  const agents = region(shell.agents);
+  const working = await within(agents).findByRole("link", { name: /a1/ });
+  await waitFor(() => expect(working).toHaveTextContent("01234567"));
+  expect(working).not.toHaveTextContent(LONG_ID);
+  expect(within(working).getByTitle(shell.activity.working)).toBeInTheDocument();
+  const waiting = within(agents).getByRole("link", { name: /a2/ });
+  expect(waiting).toHaveTextContent("t08");
+  expect(within(waiting).getByTitle(shell.activity.waiting)).toBeInTheDocument();
+  const idle = within(agents).getByRole("link", { name: /a3/ });
+  expect(within(idle).getByTitle(shell.activity.idle)).toBeInTheDocument();
+});
+
+it.each([
+  ["/", [true, true]],
+  ["/kanban", [true, false]],
+  ["/kanban/kairos", [true, false]],
+  ["/kanban/kairos/tasks/t08", [false, false]],
+  ["/others", [false, false]],
+])("shows the lower sections that belong to %s", async (path, [projects, agents]) => {
+  mockFetch(EMPTY_BOARD);
+  frameAt(path);
+  await screen.findByText(/Synced/);
+  expect(screen.queryByRole("region", { name: shell.projects }) !== null).toBe(projects);
+  expect(screen.queryByRole("region", { name: shell.agents }) !== null).toBe(agents);
+});
+
+it("says when there are no projects and no agents", async () => {
+  mockFetch(EMPTY_BOARD);
+  frameAt("/");
+  expect(await screen.findByText(messages.kanban.noProjects)).toBeInTheDocument();
+  expect(await screen.findByText(messages.others.noAgents)).toBeInTheDocument();
+});
+
+it("shows no count while the lists are loading", async () => {
+  const never = new Promise<never>(() => {});
+  mockFetch({ ...BOARD, "GET /api/tasks": never, "GET /api/approvals": never });
+  frameAt("/");
+  const kairos = await within(region(shell.projects)).findByRole("link", { name: /Kairos/ });
+  expect(kairos).toHaveTextContent(/Kairos$/);
+  expect(tab(messages.tabs.dashboard)).toHaveTextContent(
+    new RegExp(`^${messages.tabs.dashboard}$`),
+  );
+});
+
+it("counts the seconds since the last refresh and warns when one fails", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    mockFetch(EMPTY_BOARD);
+    frameAt("/");
+    expect(await screen.findByText(shell.synced(0))).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect(screen.getByText(shell.synced(3))).toBeInTheDocument();
+    mockFetch({ ...EMPTY_BOARD, "GET /api/tasks": { status: 500, text: "boom" } });
+    await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
+    expect(await screen.findByText(shell.stale)).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("logs out, and stays and says so when the server refuses", async () => {
+  mockFetch(EMPTY_BOARD);
+  const user = userEvent.setup();
+  const onLogout = vi.fn().mockRejectedValue(new Error("500"));
+  frameAt("/", onLogout);
+  await user.click(screen.getByRole("button", { name: messages.logout }));
   expect(onLogout).toHaveBeenCalledOnce();
+  expect(await screen.findByRole("alert")).toHaveTextContent(messages.logoutFailed);
 });
 
 it("shows the Dashboard at the root", async () => {
   mockFetch({ ...EMPTY_BOARD, "GET /api/session": { json: SESSION } });
   renderApp("/");
-  expect(
-    await screen.findByRole("heading", { name: messages.tabs.dashboard, level: 2 }),
-  ).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: messages.tabs.dashboard })).toBeInTheDocument();
   expect(tab(messages.tabs.dashboard)).toHaveAttribute("aria-current", "page");
 });
 
