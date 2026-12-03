@@ -32,6 +32,15 @@ it("shows nothing but a loading state until the session is known", () => {
   expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
 });
 
+it("shows the mockup's card: who signs in, and that it is only this computer", async () => {
+  mockFetch({ ...EMPTY_BOARD, "GET /api/session": { status: 401, json: NOT_LOGGED } });
+  renderApp("/");
+  expect(await screen.findByText(messages.login.subtitle)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: messages.appName })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Sign in" })).toBeInTheDocument();
+  expect(screen.getByText(messages.login.onlyHere(window.location.hostname))).toBeInTheDocument();
+});
+
 it("keeps the form and says why when the password is wrong", async () => {
   mockFetch({
     ...EMPTY_BOARD,
@@ -47,19 +56,40 @@ it("keeps the form and says why when the password is wrong", async () => {
   expect(screen.getByLabelText(messages.login.password)).toBeInTheDocument();
 });
 
-it("shows how long to wait when the account is locked", async () => {
-  mockFetch({
-    ...EMPTY_BOARD,
-    "GET /api/session": { status: 401, json: NOT_LOGGED },
-    "POST /api/session": {
-      status: 429,
-      json: { code: "locked", message: "Too many failed attempts." },
-      headers: { "Retry-After": "120" },
-    },
-  });
-  renderApp("/");
-  await typePassword("nope");
-  expect(await screen.findByRole("alert")).toHaveTextContent(messages.login.locked(120));
+it("counts a lock down, with the button off until it ends", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    mockFetch({
+      ...EMPTY_BOARD,
+      "GET /api/session": { status: 401, json: NOT_LOGGED },
+      "POST /api/session": {
+        status: 429,
+        json: { code: "locked", message: "Too many failed attempts." },
+        headers: { "Retry-After": "252" },
+      },
+    });
+    renderApp("/");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await user.type(await screen.findByLabelText(messages.login.password), "nope");
+    const submit = screen.getByRole("button", { name: messages.login.submit });
+    await user.click(submit);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Try again in 4 min 12 s.");
+    expect(submit).toBeDisabled();
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.getByRole("alert")).toHaveTextContent("Try again in 4 min 11 s.");
+    await act(() => vi.advanceTimersByTimeAsync(251_000));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(submit).toBeEnabled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it.each([
+  [45, "Too many attempts. Try again in 45 s."],
+  [60, "Too many attempts. Try again in 1 min 0 s."],
+])("words a wait of %i seconds", (seconds, text) => {
+  expect(messages.login.locked(seconds)).toBe(text);
 });
 
 it("says the account is locked even when the server gives no wait", async () => {
@@ -71,6 +101,7 @@ it("says the account is locked even when the server gives no wait", async () => 
   renderApp("/");
   await typePassword("nope");
   expect(await screen.findByRole("alert")).toHaveTextContent(messages.login.lockedNoWait);
+  expect(screen.getByRole("button", { name: messages.login.submit })).toBeEnabled();
 });
 
 it("says the server cannot be reached when the login meets a network failure", async () => {

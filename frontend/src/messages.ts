@@ -44,11 +44,16 @@ export const messages = {
   loading: "Loading…",
   noValue: "—",
   login: {
+    subtitle: "Sign in as the owner",
     password: "Password",
-    submit: "Log in",
-    invalid: "The password is not correct.",
-    locked: (seconds: number) =>
-      `Too many failed attempts. Try again in ${Math.ceil(seconds / 60)} min.`,
+    submit: "Sign in",
+    invalid: "That password is not right. Try again.",
+    onlyHere: (host: string) => `Only on this computer · ${host}`,
+    locked: (seconds: number) => {
+      const minutes = Math.floor(seconds / 60);
+      const wait = minutes > 0 ? `${minutes} min ${seconds % 60} s` : `${seconds} s`;
+      return `Too many attempts. Try again in ${wait}.`;
+    },
     lockedNoWait: "Too many failed attempts. Try again later.",
     failed: "Could not log in. Try again.",
   },
