@@ -19,8 +19,20 @@ function check(condition, message) {
   if (!condition) throw new Error(`Assertion failed: ${message}`);
 }
 
-async function shot(page, name) {
-  await page.screenshot({ path: fileURLToPath(new URL(`${name}.png`, OUT)) });
+async function shot(page, name, { fullPage = false } = {}) {
+  await page.screenshot({ path: fileURLToPath(new URL(`${name}.png`, OUT)), fullPage });
+}
+
+async function logIn(page) {
+  await page.goto(BASE_URL);
+  await page.getByLabel(messages.login.password).fill(PASSWORD);
+  await page.getByRole("button", { name: messages.login.submit }).click();
+  await page.getByRole("navigation").waitFor();
+}
+
+async function visible(locator, what) {
+  await locator.first().waitFor();
+  check(await locator.first().isVisible(), what);
 }
 
 const scenarios = {
@@ -68,6 +80,41 @@ const scenarios = {
     check(new URL(page.url()).pathname === "/", "/login goes to the Dashboard after the login");
     await page.getByRole("button", { name: messages.logout }).click();
     await password.waitFor();
+  },
+
+  // Point 1b: the read-only preview of the seeded data (tools/demo/seed.py) in each tab.
+  async preview(page) {
+    const { tabs, dashboard, kanban, others } = messages;
+    await logIn(page);
+    const needsYou = page.getByRole("region", { name: dashboard.needsYou });
+    await visible(needsYou.getByText("Rate-limit the token endpoint"), "the delivery request");
+    await visible(needsYou.getByText(dashboard.request("cancellation", "a1")), "the cancellation");
+    await visible(
+      needsYou.getByText(dashboard.proposal("open_project", "sandbox")),
+      "the proposal",
+    );
+    const counts = page.getByRole("region", { name: dashboard.tasksByStatus });
+    await visible(counts.getByText(dashboard.blocked(2)), "two blocked tasks");
+    await shot(page, "07-preview-dashboard", { fullPage: true });
+
+    const nav = page.getByRole("navigation");
+    await nav.getByRole("link", { name: tabs.kanban }).click();
+    const kairos = page.getByRole("region", { name: "Kairos" });
+    await visible(kairos.getByText("Fix the login redirect loop"), "a task of the Kairos project");
+    await visible(kairos.getByText(kanban.blockedBy(["t06"])), "a blocked task");
+    const lab = page.getByRole("region", { name: "Lab" });
+    await visible(lab.getByText(kanban.project("Research", "paused")), "the paused Lab project");
+    await shot(page, "08-preview-kanban", { fullPage: true });
+
+    await nav.getByRole("link", { name: tabs.others }).click();
+    for (const id of ["o1", "a1", "a2"]) {
+      await visible(page.getByText(id, { exact: true }), `agent ${id}`);
+    }
+    await visible(
+      page.getByText(others.agentMeta("agent", ["bug", "chore"], ["kairos"], 2)),
+      "the scope of a2",
+    );
+    await shot(page, "09-preview-others", { fullPage: true });
   },
 };
 

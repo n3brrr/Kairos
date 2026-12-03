@@ -1,7 +1,7 @@
 """`/api/tasks`: list, read, history, create and move. Thin: the domain decides, this translates."""
 
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
@@ -164,9 +164,14 @@ def list_tasks(
     actor: OwnerActor,
     status: Status | None = None,
     assignee: str | None = None,
+    sort: Literal["created", "priority"] = "created",
 ) -> list[TaskResponse]:
+    """`sort=priority` puts P0 first; ties keep creation order."""
     queries: TaskQueries = request.app.state.queries
-    return [task_response(t) for t in queries.list_tasks(actor, status=status, assignee=assignee)]
+    tasks = queries.list_tasks(
+        actor, status=status, assignee=assignee, by_priority=sort == "priority"
+    )
+    return [task_response(t) for t in tasks]
 
 
 @router.get("/{task_id}", operation_id="get_task")

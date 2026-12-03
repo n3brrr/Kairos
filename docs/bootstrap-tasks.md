@@ -179,11 +179,26 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner reviews the plan and merges the PR.
 
 ## BOOT-031 — Slice 5 point 1: the shell and login
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-031-ui-shell-login` · **Depends on:** BOOT-030
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-031-ui-shell-login` (PR #36, merged) · **Depends on:** BOOT-030
 - **Criteria:**
   - [x] Dark theme tokens, message catalog, routes and the three-tab frame (Dashboard, Kanban, Others) with tests.
   - [x] API layer (CSRF on writes, `Problem` to `ApiProblem`, `401` handling) and the session, with nothing in browser storage.
   - [x] Login page (wrong password, locked account), guarded routes, logout.
   - [x] `tools/demo/seed.py` and `pnpm e2e` with screenshots; `python tools/check.py` passes.
   - [x] Independent review (Review Focus 3 and 5): the Important findings and most Minor ones fixed test-first; the rest recorded in `docs/STATUS.md`. The demo runs on port 8001, off the real container.
+  - [x] The owner looks at the demo and merges the PR.
+
+## BOOT-037 — Slice 5 point 1b: a read-only preview of the data
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-037-data-preview` (PR #38) · **Depends on:** BOOT-031
+- **Criteria:**
+  - [x] The data hooks (`useProjects`, `useTasks`, `useAgents`, `useApprovals`, `useProposals`, polled every 5 s while visible) with tests.
+  - [x] Dashboard, Kanban and Others show the server's data read-only, with loading, error, empty and "could not refresh" states; every string in the catalog.
+  - [x] Typed board fixtures for the UI tests; the seed's delivery is made by the agent; an e2e `preview` scenario with screenshots; `python tools/check.py` passes.
   - [ ] The owner looks at the demo and merges the PR.
+
+## BOOT-036 — Sort the task list by priority
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-036-task-priority-sort` (PR #37) · **Depends on:** —
+- **Criteria:**
+  - [x] `GET /api/tasks?sort=priority` puts P0 first and keeps creation order on ties; `sort=created` is the default; another value is `422`; the MCP tools keep the default.
+  - [x] A REST test (red before, green after); `schema.d.ts` regenerated; `python tools/check.py` passes.
+  - [ ] The owner merges the PR.

@@ -57,6 +57,23 @@ def test_the_list_filters_by_status_and_refuses_an_unknown_one(api: Api, task_id
     assert api.get("/api/tasks", status="nonsense").status_code == 422
 
 
+def test_the_list_sorts_by_priority_on_request_and_keeps_creation_order_on_ties(
+    api: Api, project: str
+):
+    for task_id, priority in [("a", "P2"), ("b", "P0"), ("c", "P3"), ("d", "P0"), ("e", "P1")]:
+        created = api.post("/api/tasks", task_body(id=task_id, priority=priority))
+        assert created.status_code == 200, created.text
+
+    def ids(**params: str) -> list[str]:
+        return [task["id"] for task in api.get("/api/tasks", **params).json()]
+
+    assert ids() == ["a", "b", "c", "d", "e"]
+    assert ids(sort="created") == ["a", "b", "c", "d", "e"]
+    assert ids(sort="priority") == ["b", "d", "e", "a", "c"]
+    assert ids(sort="priority", status="backlog") == ["b", "d", "e", "a", "c"]
+    assert api.get("/api/tasks", sort="nonsense").status_code == 422
+
+
 def test_the_history_lists_the_events_without_their_hashes(api: Api, task_id: str):
     api.post(f"/api/tasks/{task_id}/move", {"to": "ready"})
     history = api.get(f"/api/tasks/{task_id}/history")

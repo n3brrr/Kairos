@@ -50,7 +50,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Tasks */
+        /**
+         * List Tasks
+         * @description `sort=priority` puts P0 first; ties keep creation order.
+         */
         get: operations["list_tasks"];
         put?: never;
         /** Create Task */
@@ -791,6 +794,7 @@ export interface operations {
             query?: {
                 status?: components["schemas"]["Status"] | null;
                 assignee?: string | null;
+                sort?: "created" | "priority";
             };
             header?: never;
             path?: never;

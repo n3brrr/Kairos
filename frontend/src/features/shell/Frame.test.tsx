@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import { messages } from "../../messages";
+import { EMPTY_BOARD } from "../../test/board";
 import { mockFetch } from "../../test/mockFetch";
 import { renderApp, SESSION } from "../../test/renderApp";
 import { Frame } from "./Frame";
@@ -39,7 +40,7 @@ it("calls onLogout from the log out button, when there is one", async () => {
 });
 
 it("shows the Dashboard at the root", async () => {
-  mockFetch({ "GET /api/session": { json: SESSION } });
+  mockFetch({ ...EMPTY_BOARD, "GET /api/session": { json: SESSION } });
   renderApp("/");
   expect(
     await screen.findByRole("heading", { name: messages.tabs.dashboard, level: 2 }),
@@ -48,7 +49,7 @@ it("shows the Dashboard at the root", async () => {
 });
 
 it("shows the not-found page for an address nobody serves", async () => {
-  mockFetch({ "GET /api/session": { json: SESSION } });
+  mockFetch({ ...EMPTY_BOARD, "GET /api/session": { json: SESSION } });
   renderApp("/nowhere");
   expect(await screen.findByText(messages.notFound)).toBeInTheDocument();
 });
