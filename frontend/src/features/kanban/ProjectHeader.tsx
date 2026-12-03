@@ -22,7 +22,10 @@ export function ProjectHeader({ project, actions }: { project: Project; actions?
       summary={
         <span className="project-meta">
           <span>
-            {kanban.area} <span className="value">{project.area}</span>
+            {kanban.area}{" "}
+            <span className="value truncate" title={project.area}>
+              {project.area}
+            </span>
           </span>
           <span>
             {kanban.status}{" "}

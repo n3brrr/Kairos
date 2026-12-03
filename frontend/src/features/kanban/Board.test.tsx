@@ -50,7 +50,7 @@ async function open(routes: Routes = {}, tasks: Task[] = TASKS) {
 
 const column = (status: Task["status"]) =>
   within(screen.getByRole("region", { name: statuses[status] }));
-const card = (id: string) => screen.getByRole("article", { name: new RegExp(`^${id} `) });
+const card = (id: string) => screen.getByRole("article", { name: new RegExp(`^${id}`) });
 const bodies = (calls: Request[]) =>
   Promise.all(calls.filter((call) => call.method === "POST").map((call) => call.json()));
 const reads = (calls: Request[]) =>
@@ -170,6 +170,42 @@ it("draws the lock on a blocked card and the warning on a refusal, as the mockup
   await drop("t02", "ready");
   const bar = await screen.findByRole("alert");
   expect(bar.querySelector(".refusal-icon svg")).not.toBeNull();
+});
+
+describe("ids made by the UI", () => {
+  const long = "0123456789abcdef0123456789abcdef";
+  const other = "fedcba9876543210fedcba9876543210";
+
+  it("cuts a long blocker to eight characters, names two and counts the rest", async () => {
+    const blocked = task({ id: long, title: "Waits", blocked_by: [other, "ghost", "third"] });
+    await open({ [`POST /api/tasks/${long}/move`]: refusal(409, "gate_failed", noCriteria) }, [
+      blocked,
+    ]);
+    const badge = within(card("01234567")).getByText(kanban.blockedBy(["fedcba98", "ghost"], 1));
+    expect(badge).toHaveAttribute("title", kanban.blockedBy([other, "ghost", "third"]));
+    expect(kanban.blockedBy(["a", "b"], 1)).toBe("Blocked by a, b +1");
+    await drop(long, "ready");
+    const bar = await screen.findByRole("alert");
+    expect(bar).toHaveTextContent(kanban.wentBack("01234567", "backlog"));
+    fireEvent.click(within(bar).getByRole("button", { name: kanban.moveAnyway }));
+    expect(
+      screen.getByRole("dialog", { name: kanban.overrideTitle("01234567", "ready") }),
+    ).toBeInTheDocument();
+    expect(context().accessibility.announcements?.onDragStart(event(long, null))).toBe(
+      kanban.drag.pickedUp("01234567"),
+    );
+  });
+});
+
+it("keeps a cancelled card quiet: its id, its title and why", async () => {
+  const gone = task({ id: "t10", title: "Gone", status: "cancelled", labels: ["ui"] });
+  await open({ "GET /api/tasks/t10/history": { json: [] } }, [gone]);
+  fireEvent.click(screen.getByRole("button", { name: kanban.cancelledStrip(1) }));
+  const quiet = within(column("cancelled").getByRole("article"));
+  expect(quiet.getByText("Gone")).toBeInTheDocument();
+  expect(quiet.queryByText("P2")).not.toBeInTheDocument();
+  expect(quiet.queryByText(kanban.unassigned)).not.toBeInTheDocument();
+  expect(quiet.queryByText("ui")).not.toBeInTheDocument();
 });
 
 describe("a drag", () => {

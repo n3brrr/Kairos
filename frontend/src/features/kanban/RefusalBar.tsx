@@ -1,5 +1,6 @@
 import type { ApiProblem } from "../../api/problem";
 import type { components } from "../../api/schema";
+import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
 import { Icon } from "../../ui/Icon";
 
@@ -29,7 +30,7 @@ export function RefusalBar({
         <Icon name="alert" size={16} stroke={2.2} />
       </span>
       <div className="refusal-text">
-        <strong>{kanban.wentBack(taskId, status)}</strong>
+        <strong>{kanban.wentBack(shortId(taskId), status)}</strong>
         <span>{problem.code === "stale" ? kanban.changedMeanwhile : problem.message}</span>
         {problem.gates.map((gate) => (
           <span key={gate.code} className="mono refusal-gate">

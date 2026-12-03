@@ -171,6 +171,19 @@ const scenarios = {
     await visible(card("t11").getByText(kanban.blockedBy(["t06"])), "a blocked card");
     await visible(card("t08").getByText(kanban.waitingApproval), "a card waiting for approval");
     await visible(column("done").getByRole("button", { name: kanban.more(2) }), "folded done");
+    // The board fits the window: its scrollbar is on screen and a long column scrolls itself.
+    const fits = await page.evaluate(() => {
+      const board = document.querySelector(".board").getBoundingClientRect();
+      const done = document.querySelector('.column[data-status="done"] .cards');
+      return {
+        under: board.bottom - window.innerHeight,
+        page: document.documentElement.scrollHeight - window.innerHeight,
+        done: done.scrollHeight - done.clientHeight,
+      };
+    });
+    check(fits.under <= 0, `the board ends inside the window (${fits.under} px under it)`);
+    check(fits.page <= 0, `the board page does not scroll down (${fits.page} px)`);
+    check(fits.done > 0, `the done column scrolls its own cards (${fits.done} px)`);
     await shot(page, "14-board");
 
     await page.getByRole("button", { name: kanban.newTask }).click();
@@ -193,7 +206,8 @@ const scenarios = {
     check((await statusOf("t03")) === "backlog", "the refused task stayed in Backlog");
     await shot(page, "16-refusal");
     await refusal.getByRole("button", { name: kanban.moveAnyway }).click();
-    await visible(page.getByRole("dialog", { name: kanban.overrideTitle }), "the override");
+    const override = page.getByRole("dialog", { name: kanban.overrideTitle("t03", "ready") });
+    await visible(override, "the override");
     await shot(page, "17-move-anyway");
     await page.getByRole("button", { name: kanban.keep }).click();
     await refusal.getByRole("button", { name: kanban.dismiss }).click();

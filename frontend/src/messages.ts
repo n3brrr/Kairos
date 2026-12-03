@@ -111,14 +111,15 @@ export const messages = {
   },
   kanban: {
     noProjects: "No projects yet.",
-    noTasks: "No tasks in this project.",
+    overview: (projects: number, tasks: number) =>
+      `${plural(projects, "project")} · ${plural(tasks, "task")}`,
     area: "Area",
     status: "Status",
     projectStatus: (status: Schemas["ProjectStatus"]) => capital(projectStatuses[status]),
     holds: (tasks: number, epics: number | null) =>
       [plural(tasks, "task"), ...(epics === null ? [] : [plural(epics, "epic")])].join(" · "),
     project: (area: string, status: Schemas["ProjectStatus"]) =>
-      `${area} · ${projectStatuses[status]}`,
+      `${area} · ${capital(projectStatuses[status])}`,
     unassigned: "Unassigned",
     board: "Board",
     waitingApproval: "Waiting for your approval",
@@ -134,8 +135,8 @@ export const messages = {
     changedMeanwhile: "It changed while you were moving it. It is shown where it is now.",
     gate: (code: string) => `gate · ${code}`,
     moveAnyway: "Move anyway…",
-    overrideTitle: "Move anyway",
-    reasonTitle: (to: Schemas["Status"]) => `Why move it to ${statuses[to]}?`,
+    overrideTitle: (id: string, to: Schemas["Status"]) => `Move ${id} to ${statuses[to]} anyway`,
+    reasonTitle: (id: string, to: Schemas["Status"]) => `Why move ${id} to ${statuses[to]}?`,
     reason: "Reason",
     confirmMove: "Move",
     keep: "Leave it where it is",
@@ -169,7 +170,8 @@ export const messages = {
       outside: (id: string) => `${id} was dropped outside the columns.`,
       cancelled: (id: string) => `${id} stays where it was.`,
     },
-    blockedBy: (ids: readonly string[]) => `Blocked by ${ids.join(", ")}`,
+    blockedBy: (ids: readonly string[], more = 0) =>
+      `Blocked by ${ids.join(", ")}${more > 0 ? ` +${more}` : ""}`,
   },
   others: {
     agents: "Agents",

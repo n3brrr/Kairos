@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useContext } from "react";
 import { openBlockers } from "../../api/blockers";
 import { criteriaMet } from "../../api/derive";
 import type { components } from "../../api/schema";
+import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
 import { Id, PriorityChip } from "../../ui/chips";
@@ -13,6 +14,9 @@ type Task = components["schemas"]["TaskResponse"];
 type Status = components["schemas"]["Status"];
 
 const { kanban } = messages;
+
+// A card names this many blockers and counts the rest; all of them are in the title.
+const NAMED = 2;
 
 /** What a card reads from the whole board, read once for all of them. */
 export type BoardFacts = {
@@ -42,7 +46,7 @@ export function Card({ task, readOnly = false, note }: Props) {
           setNodeRef(node);
           setActivatorNodeRef(node);
         }}
-        className="card surface"
+        className="card"
         data-status={task.status}
         data-dragging={isDragging}
         aria-label={`${task.id} ${task.title}`}
@@ -60,19 +64,34 @@ export function CardFace({ task, note }: { task: Task; note?: ReactNode }) {
   const { statuses, waiting } = useContext(BoardFactsContext);
   const blockers = openBlockers(task, statuses);
   const { met, total } = criteriaMet(task);
+  const title = (
+    <p className="card-title" title={task.title}>
+      {task.title}
+    </p>
+  );
+  // A cancelled task asks for nothing: its id, what it was and why it went.
+  if (task.status === "cancelled") {
+    return (
+      <>
+        <div className="card-head">
+          <Id value={task.id} />
+        </div>
+        {title}
+        {note}
+      </>
+    );
+  }
   return (
     <>
       <div className="card-head">
         <Id value={task.id} />
         <PriorityChip priority={task.priority} />
       </div>
-      <p className="card-title" title={task.title}>
-        {task.title}
-      </p>
+      {title}
       {blockers.length > 0 && (
-        <span className="badge">
+        <span className="badge" title={kanban.blockedBy(blockers)}>
           <Icon name="lock" size={11} stroke={2.4} />
-          {kanban.blockedBy(blockers)}
+          {kanban.blockedBy(blockers.slice(0, NAMED).map(shortId), blockers.length - NAMED)}
         </span>
       )}
       {waiting.has(task.id) && <span className="badge waiting">{kanban.waitingApproval}</span>}

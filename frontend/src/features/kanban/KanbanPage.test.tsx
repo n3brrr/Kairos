@@ -26,6 +26,12 @@ describe("the list of projects", () => {
     expect(kairos.queryByText("Fix the login redirect loop")).not.toBeInTheDocument();
     expect(page.getByRole("region", { name: "Lab" })).toBeInTheDocument();
     expect(page.getByRole("heading", { level: 1, name: messages.tabs.kanban })).toBeInTheDocument();
+    expect(await page.findByText(kanban.overview(2, 9))).toBeInTheDocument();
+    expect(kairos.getByText(messages.count(statuses.ready, 0))).toHaveAttribute(
+      "data-zero",
+      "true",
+    );
+    expect(kanban.project("Development", "active")).toBe("Development · Active");
   });
 
   it("says when there are no projects", async () => {
@@ -52,7 +58,9 @@ describe("a project's page", () => {
       "href",
       "/kanban",
     );
-    expect(page.getByText("Development")).toBeInTheDocument();
+    const area = page.getByText("Development");
+    expect(area).toHaveClass("truncate");
+    expect(area).toHaveAttribute("title", "Development");
     expect(page.getByText(kanban.projectStatus("active"))).toHaveAttribute("data-status", "active");
     expect(await page.findByText(kanban.holds(7, 1))).toBeInTheDocument();
   });

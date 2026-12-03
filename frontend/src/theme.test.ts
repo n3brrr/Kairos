@@ -175,6 +175,43 @@ describe("the board, as the mockup draws it", () => {
   });
 });
 
+describe("the design audit of the board", () => {
+  it.each([
+    ["card", "#1f2025"],
+    ["card-hover", "#25262b"],
+    ["line-faint", "rgba(255, 255, 255, 0.05)"],
+  ])("--%s is %s", (name, value) => {
+    expect(variable(name)).toBe(value);
+  });
+
+  it.each([
+    [".card", "background", "var(--card)", kanban],
+    [".card:hover", "background", "var(--card-hover)", kanban],
+    [".column", "border", "1px solid var(--line-faint)", kanban],
+    [".frame-main:has(> .board)", "height", "calc(100vh - 32px)", kanban],
+    [".board", "flex", "1 1 auto", kanban],
+    [".column", "max-height", "100%", kanban],
+    [".cards", "overflow-y", "auto", kanban],
+    [".cards", "min-height", "0", kanban],
+    [".column header", "padding", "0 12px", kanban],
+    [".project-meta .value", "max-width", "40ch", kanban],
+    [".refusal strong", "color", "var(--text)", kanban],
+    [".refusal-text > span:not(.refusal-gate)", "color", "var(--text-soft)", kanban],
+    ['.card[data-status="cancelled"] .card-title', "color", "var(--text-dim)", kanban],
+    [".card .avatar", "width", "20px", kanban],
+    [".card-labels li", "padding", "2px 8px", kanban],
+    [".column-count", "font-variant-numeric", "tabular-nums", kanban],
+    [".card-criteria", "font-variant-numeric", "tabular-nums", kanban],
+    [".counts", "font-variant-numeric", "tabular-nums", css],
+    [".side-meta", "font-variant-numeric", "tabular-nums", shell],
+    [".counts li[data-status]::before", "border-radius", "50%", css],
+    ['.counts li[data-zero="true"]', "color", "var(--text-faint)", css],
+    ['.counts li[data-zero="false"]', "color", "var(--text)", css],
+  ])("%s { %s: %s }", (selector, property, value, sheet) => {
+    expect(declarations(sheet, selector)[property]).toBe(value);
+  });
+});
+
 describe("text longer than the page", () => {
   it.each([
     [".crumbs li", "min-width", "0", shell],

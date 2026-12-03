@@ -15,11 +15,15 @@ const { kanban } = messages;
 /** `/kanban`: every project, how many tasks it has in each column, and the way to its board. */
 export function ProjectList() {
   const projects = useProjects();
+  const tasks = useTasks().data;
   return (
     <>
       <PageHeader
         crumbs={[{ label: messages.appName }, { label: messages.tabs.kanban }]}
         title={messages.tabs.kanban}
+        summary={
+          projects.data && tasks ? kanban.overview(projects.data.length, tasks.length) : undefined
+        }
       />
       <Loaded query={projects}>
         {(list) =>
@@ -59,16 +63,18 @@ function ProjectCard({ project, tasks }: { project: Project; tasks: Task[] }) {
         <ProjectBadge project={project} />
         <Link href={projectPath(project.id)}>{project.title}</Link>
       </h2>
-      <p className="muted">{kanban.project(project.area, project.status)}</p>
+      <p className="muted truncate" title={project.area}>
+        {kanban.project(project.area, project.status)}
+      </p>
       <ul className="counts">
-        {STATUS_ORDER.map((status) => (
-          <li key={status} data-status={status}>
-            {messages.count(
-              messages.statuses[status],
-              tasks.filter((task) => task.status === status).length,
-            )}
-          </li>
-        ))}
+        {STATUS_ORDER.map((status) => {
+          const count = tasks.filter((task) => task.status === status).length;
+          return (
+            <li key={status} data-status={status} data-zero={count === 0}>
+              {messages.count(messages.statuses[status], count)}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

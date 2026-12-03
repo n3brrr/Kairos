@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { statusesOf } from "../../api/blockers";
 import { STATUS_ORDER, useApprovals, usePolling, useTasks } from "../../api/queries";
 import type { components } from "../../api/schema";
+import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
 import { CancelledColumn } from "./CancelledColumn";
 import { BoardFactsContext, CardFace } from "./Card";
@@ -43,15 +44,17 @@ type Refusal = Extract<MoveResult, { ok: false }> & {
 const collide: CollisionDetection = (args) =>
   args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args);
 
+const named = (id: string | number) => shortId(String(id));
+
 const announcements: Announcements = {
-  onDragStart: ({ active }) => kanban.drag.pickedUp(String(active.id)),
+  onDragStart: ({ active }) => kanban.drag.pickedUp(named(active.id)),
   onDragOver: ({ active, over }) =>
-    over ? kanban.drag.over(String(active.id), over.id as Status) : undefined,
+    over ? kanban.drag.over(named(active.id), over.id as Status) : undefined,
   onDragEnd: ({ active, over }) =>
     over
-      ? kanban.drag.dropped(String(active.id), over.id as Status)
-      : kanban.drag.outside(String(active.id)),
-  onDragCancel: ({ active }) => kanban.drag.cancelled(String(active.id)),
+      ? kanban.drag.dropped(named(active.id), over.id as Status)
+      : kanban.drag.outside(named(active.id)),
+  onDragCancel: ({ active }) => kanban.drag.cancelled(named(active.id)),
 };
 
 /** The seven columns of a project, and what a drag between them asks of the server. */
@@ -160,7 +163,7 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
         </section>
         <DragOverlay dropAnimation={null}>
           {inTheAir && (
-            <div className="card surface lifted">
+            <div className="card lifted" data-status={inTheAir.status}>
               <CardFace task={inTheAir} />
             </div>
           )}
@@ -179,7 +182,7 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
       )}
       {refusal?.needsReason && (
         <MoveDialog
-          title={kanban.reasonTitle(refusal.to)}
+          title={kanban.reasonTitle(shortId(refusal.taskId), refusal.to)}
           onClose={() => setRefusal(null)}
           onConfirm={(reason) =>
             void send(refusal.taskId, refusal.to, { ...refusal.options, reason })
@@ -188,7 +191,7 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
       )}
       {refusal?.overriding && (
         <MoveDialog
-          title={kanban.overrideTitle}
+          title={kanban.overrideTitle(shortId(refusal.taskId), refusal.to)}
           onClose={() => setRefusal({ ...refusal, overriding: false })}
           onConfirm={(overrideReason) =>
             void send(refusal.taskId, refusal.to, { ...refusal.options, overrideReason })

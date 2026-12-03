@@ -108,6 +108,7 @@
   flex: none;
   font-size: var(--size-small);
   color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
 }
 
 .side-note {
