@@ -224,10 +224,10 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [ ] The owner looks at the demo and merges the PR.
 
 ## BOOT-032 — Slice 5 point 3: the board
-- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-032-ui-board` · **Depends on:** BOOT-039
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-032-ui-board` · **Depends on:** BOOT-041
 - **Criteria:**
-  - [ ] Plan Tasks 6 to 10, test-first; `python tools/check.py` and `pnpm e2e` pass.
-  - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [x] Plan Tasks 6 to 10, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [x] The design audit (`unslop`) and then the code review, with their findings handled.
   - [ ] The owner looks at the demo and merges the PR.
 
 ## BOOT-040 — Slice 5 point 4: views and search
