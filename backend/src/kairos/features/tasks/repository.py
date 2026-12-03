@@ -9,7 +9,19 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import Connection, RowMapping, delete, func, insert, literal_column, select, update
+from sqlalchemy import (
+    ColumnElement,
+    Connection,
+    Integer,
+    RowMapping,
+    case,
+    delete,
+    func,
+    insert,
+    literal_column,
+    select,
+    update,
+)
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from kairos.adapters.db.schema import (
@@ -66,14 +78,27 @@ class TaskRepository:
         return self._load(row) if row is not None else None
 
     def list_tasks(
-        self, *, status: Status | None = None, assignee: str | None = None
+        self,
+        *,
+        status: Status | None = None,
+        assignee: str | None = None,
+        by_priority: bool = False,
     ) -> list[Task]:
         query = select(items.c.id).where(items.c.kind == "task")
         if status is not None:
             query = query.where(items.c.status == status.value)
         if assignee is not None:
             query = query.where(items.c.assignee_id == assignee)
-        ids = self._conn.execute(query.order_by(literal_column("items.rowid"))).scalars().all()
+        # Creation order (rowid) is always the tie-breaker; priority, when asked, goes first.
+        order: list[ColumnElement[int]] = [literal_column("items.rowid", type_=Integer)]
+        if by_priority:
+            rank: ColumnElement[int] = case(
+                {p.value: i for i, p in enumerate(Priority)},
+                value=items.c.priority,
+                else_=len(Priority),
+            )
+            order = [rank, *order]
+        ids = self._conn.execute(query.order_by(*order)).scalars().all()
         tasks = (self.get(task_id) for task_id in ids)
         return [task for task in tasks if task is not None]
 

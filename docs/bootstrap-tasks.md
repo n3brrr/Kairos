@@ -187,3 +187,10 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] `tools/demo/seed.py` and `pnpm e2e` with screenshots; `python tools/check.py` passes.
   - [x] Independent review (Review Focus 3 and 5): the Important findings and most Minor ones fixed test-first; the rest recorded in `docs/STATUS.md`. The demo runs on port 8001, off the real container.
   - [ ] The owner looks at the demo and merges the PR.
+
+## BOOT-036 — Sort the task list by priority
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-036-task-priority-sort` (PR #37) · **Depends on:** —
+- **Criteria:**
+  - [x] `GET /api/tasks?sort=priority` puts P0 first and keeps creation order on ties; `sort=created` is the default; another value is `422`; the MCP tools keep the default.
+  - [x] A REST test (red before, green after); `schema.d.ts` regenerated; `python tools/check.py` passes.
+  - [ ] The owner merges the PR.
