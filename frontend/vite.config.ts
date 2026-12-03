@@ -20,5 +20,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./vitest.setup.ts"],
+    // Without this Vitest empties stylesheets, even when imported with `?raw`.
+    css: true,
   },
 });

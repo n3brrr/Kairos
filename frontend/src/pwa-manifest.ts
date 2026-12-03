@@ -1,6 +1,6 @@
 import type { ManifestOptions } from "vite-plugin-pwa";
 
-const DARK = "#0f1115";
+const DARK = "#0B0C10";
 
 export const manifest: Partial<ManifestOptions> = {
   name: "Kairos",

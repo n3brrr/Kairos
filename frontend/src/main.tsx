@@ -4,6 +4,12 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { makeQueryClient } from "./api/queryClient";
 import { SessionProvider } from "./api/session";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
 import "./theme.css";
 
 const root = document.getElementById("root");
