@@ -96,6 +96,31 @@ def test_the_delivery_was_submitted_by_the_agent_that_carries_the_task(seeded: P
     engine.dispose()
 
 
+def test_the_kairos_project_has_two_epics_with_tasks_under_them(seeded: Path):
+    engine = _engine(seeded)
+    queries = TaskQueries(engine)
+    tasks = queries.list_tasks(OWNER)
+    under = [task for task in tasks if task.parent_id in ("ui", "dogfood")]
+    assert len(under) >= 4
+    assert {task.parent_id for task in under} == {"ui", "dogfood"}
+    assert all(task.project_id == "kairos" for task in under)
+    with engine.connect() as conn:
+        epics = conn.execute(
+            text("SELECT id, parent_id, title FROM items WHERE kind = 'epic'")
+        ).all()
+    assert sorted(tuple(row) for row in epics) == [
+        ("dogfood", "kairos", "Dogfood"),
+        ("ui", "kairos", "Owner UI"),
+    ]
+    engine.dispose()
+
+
+def test_enough_tasks_carry_labels_to_show_them_on_the_cards(seeded: Path):
+    engine = _engine(seeded)
+    assert sum(1 for task in TaskQueries(engine).list_tasks(OWNER) if task.labels) >= 6
+    engine.dispose()
+
+
 def test_the_event_chain_is_intact(seeded: Path):
     engine = _engine(seeded)
     with engine.connect() as conn:

@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-03 · **Phase:** stage 1, slice 5 (the owner's UI). Slices 1 to 4 and slice 5 point 1 (shell and login), the read-only data preview and a priority sort are in `main`. The owner asked for the whole new mockup; its design and plan wait in one docs PR (BOOT-038).
+**Last updated:** 2026-12-03 · **Phase:** stage 1, slice 5 (the owner's UI). Slices 1 to 4 and slice 5 point 1 (shell and login), the read-only data preview and a priority sort are in `main`. The owner's new mockup: its design and plan (BOOT-038, PR #45) and point 2, the look and frame (BOOT-039), wait for the owner.
 
 ## Where we are
 
@@ -13,7 +13,9 @@
 - **Slice 4 part B is in `main`** (BOOT-027, PR #31): `/mcp` (the SDK's Streamable HTTP server, stateless, same process and port) behind `McpAuthMiddleware`: a bearer token on every request turned into an `Actor` by `TokenService.authenticate`; a foreign `Origin` is `403`, no or a bad token `401`, a busy database `503`; every response `no-store`. The 13 agent tools (`get_context`, `list_my_tasks`, `get_task`, `start_task`, `release_task`, `comment_task`, `update_task`, `attach_evidence`, `submit_for_review`, `propose_task`, `request_cancellation`, `add_subtask`, `move_subtask`), thin over the existing use cases; refusals reach the agent as a tool error holding the REST `Problem` JSON. `.mcp.json` and the connect recipe are in `CLAUDE.md`. The tests are in `backend/tests/mcp_server` (a `tests/mcp` package would shadow the SDK).
 - **Slice 4 part C is in `main`** (BOOT-028, PR #32): the spike (ADR-0008, hook payload fixtures), the 13 `orchestrator_*` tools, `tools/hooks/guard_orchestrator.py` and agent definitions with explicit `tools` allowlists. Verified in Docker with a real MCP client (an agent token and a `--via` token were refused an orchestrator write and wrote nothing; the session's token created epics; `history` printed `OK`). An independent review found 0 Critical and 4 Important issues, all fixed; its Minor findings are in "Open risks".
 - **Slice 5 (the owner's UI) in `main`:** point 1 (BOOT-031, PR #36): dark theme tokens, the message catalog, `wouter` routes, the three-tab frame, the API layer (CSRF header on writes, `Problem` mapped to `ApiProblem`, a `401` returns to the login), the session (CSRF token in memory only, the query cache emptied when the session ends), the login page, `tools/demo/seed.py` and `pnpm e2e`. Point 1b (BOOT-037, PR #38): each tab shows the server's data read-only, with the data hooks (`src/api/queries.ts`, polled every 5 s while visible) and typed fixtures (`src/test/board.ts`). BOOT-036 (PR #37): `GET /api/tasks?sort=priority`.
-- **The new mockup (BOOT-038, this PR):** the owner drew the UI and asked for all of it. The [design](superpowers/specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md) (approved) amends the 2026-12-02 one, and the [plan](superpowers/plans/2026-12-03-stage-1-slice-5-ui-redesign.md) (approved) replaces points 2 to 6 of the old plan: **2** look and frame (BOOT-039), **3** board (BOOT-032), **4** views and search (BOOT-040), **5** Dashboard (BOOT-033), **6** task page (BOOT-034), **7** Others (BOOT-035). Each point is its own PR and ends with two reviews, in order: a design audit with the `unslop` skill, then the `reviewer` agent.
+- **The new mockup (BOOT-038, PR #45, open):** the owner drew the UI and asked for all of it. The [design](superpowers/specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md) (approved) amends the 2026-12-02 one, and the [plan](superpowers/plans/2026-12-03-stage-1-slice-5-ui-redesign.md) (approved) replaces points 2 to 6 of the old plan: **2** look and frame (BOOT-039), **3** board (BOOT-032), **4** views and search (BOOT-040), **5** Dashboard (BOOT-033), **6** task page (BOOT-034), **7** Others (BOOT-035). Each point is its own PR and ends with two reviews, in order: a design audit with the `unslop` skill, then the `reviewer` agent.
+- **Point 2 (BOOT-039, its PR is open and stacked on #45):** plan Tasks 1 to 5. The mockup's source in `docs/design/2026-12-03-ui-mockup/`; the theme as variables with self-hosted Inter and JetBrains Mono; shared pieces (`src/ui/`, `src/lib/`, `src/api/derive.ts`); the sidebar frame with breadcrumbs and page headers; the login card with a live lock countdown; the read-only previews restyled, a project's own preview page; epics and labels in the demo seed. `python tools/check.py` and `pnpm e2e` passed on the branch.
+- **Its reviews:** the design audit found 11 things compatible with the mockup (all fixed; the worst: the primary button turned grey under the pointer) and 6 that contradict it (not applied, see "Waiting on the owner"). The code review found 0 Critical and 2 Important issues (a very long project name scrolled the page sideways; some words were outside the message catalog); both and two of its smaller findings are fixed.
 - **`unslop` is installed locally** at `.claude/skills/unslop` in the main checkout (from `github.com/heydamir/unslop` at `620163e`, CC BY 4.0 by Damir Sokolovsky) and listed in `.git/info/exclude`, so it is not published; a fresh clone has to install it again. Its taste conflicts with the mockup (glass, glows, uppercase labels): findings of that kind go to the owner and are not applied.
 - **Quota:** slice 4 spent 6 `claude -p` runs. Each remaining UI point spends two subagent reviews.
 
@@ -25,15 +27,16 @@
 
 ## Next (in order)
 
-1. The owner merges the BOOT-038 docs PR.
-2. Point 2, look and frame (BOOT-039, plan Tasks 1 to 5), natively from `origin/main` in `Kairos-wt/BOOT-039`, ending with the two reviews, a demo URL and screenshots.
-3. Points 3 to 7, one PR each, each after the previous one is merged.
+1. The owner merges PR #45 (BOOT-038); then `origin/main` is merged into the BOOT-039 branch, and the owner merges the point 2 PR.
+2. Point 3, the board (BOOT-032, plan Tasks 6 to 10), natively from `origin/main` in `Kairos-wt/BOOT-032`, ending with the two reviews, a demo URL and screenshots.
+3. Points 4 to 7, one PR each, each after the previous one is merged.
 4. Slice 6 (dogfood: register the repo's own profiles, wire real sessions, migrate `bootstrap-tasks.md`), one design and plan.
 
 ## Waiting on the owner
 
-- Merge the BOOT-038 docs PR (**Squash and merge**).
-- Dependabot PRs #39 to #44 are open with green checks. #39 moves the image from Python 3.13 to 3.15: read it before merging.
+- Merge PR #45 and then the point 2 PR (**Squash and merge**).
+- Decide the design audit's six proposals against the mockup (nothing changed yet): (1) drop the background glows and the glass for solid `#141519` panels; (2) a flat `#0A84FF` brand tile instead of the gradient; (3) lighter headings (page title 36/500 instead of 38/700); (4) sidebar section labels in sentence case instead of uppercase; (5) P2 and P3 in grey and links underlined in white, so colour means urgency; (6) a strict 4 px spacing grid and a 10 px button radius instead of pills.
+- Dependabot PRs #39 to #44 are open. #39 moves the image from Python 3.13 to 3.15: read it before merging. GitHub also reports 2 moderate vulnerabilities on `main`.
 - Merged branches are still on GitHub (for example `feat/BOOT-031-ui-shell-login`, `feat/BOOT-036-task-priority-sort`, `feat/BOOT-037-data-preview`); delete them from their PRs when convenient.
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
@@ -49,7 +52,8 @@ Default execution mode is **native**: Claude does the tasks itself with `superpo
 
 ## Open risks
 
-- **Deferred from the point 1b review (BOOT-037):** a poll that never answers leaves the old data on screen with no hint (only a failed poll says "could not refresh"); the "last updated" hint of design §5.4 comes with the real screens. If the task list fails, "Needs you" shows task ids instead of titles. "Blocked" is computed in the browser from `blocked_by` and the statuses (`src/api/blockers.ts`, mirroring `domain/graph.py`, display only); having the server return the open blockers would keep the rule in one place (a `FEATURES.md` candidate).
+- **Deferred from the point 2 review (BOOT-039):** after a long wait on the login page the lock countdown shows a wrong number for one frame (`useSecondsUntil` in `LoginPage.tsx` keeps a stale "now"). The project and Kanban pages are still temporary previews (replaced by plan Task 8); a 10,000-character name there wraps in full inside its panel.
+- **Deferred from the point 1b review (BOOT-037):** a poll that never answers shows only as a growing "Synced N s ago" in the sidebar. If the task list fails, "Needs you" shows task ids instead of titles. "Blocked" is computed in the browser from `blocked_by` and the statuses (display only, mirroring `domain/graph.py`); having the server return the open blockers would keep the rule in one place (a `FEATURES.md` candidate).
 - **Deferred from the point 1 review (BOOT-031):** if the first `GET /api/session` fails with a `5xx` or a network error while the cookie is valid, the login form shows with no explanation (the submit then says "Could not log in", or makes a second session); a "server unreachable" state with a retry would change the `Session` interface of the plan, so it waits for a point that needs it. The backend answers `invalid_credentials`, not `locked`, on the very attempt that triggers the lock, so the wait shows from the next attempt (slice 3 behavior). The README still calls the MCP endpoint "planned" in the architecture diagram (a small docs fix of its own).
 
 - **"Never a subagent" is a mitigation, not a boundary (ADR-0008).** By default a subagent shares its session's connection, and the session's token is readable from the subagent's environment, so only a subagent given a `--via` token of its own is refused by the server. The hook and the allowlists stop mistakes and prompt injection. The hook keys on `agent_id`, which Claude Code 2.1.334 sends; the recorded payloads are not a tripwire (nothing re-records them), so repeat the spike after a Claude Code upgrade that changes hooks.

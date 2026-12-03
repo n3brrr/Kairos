@@ -42,18 +42,49 @@ export const messages = {
   logoutFailed: "The server did not confirm the log out. Try again.",
   notFound: "This page does not exist.",
   loading: "Loading…",
+  noValue: "—",
   login: {
+    subtitle: "Sign in as the owner",
     password: "Password",
-    submit: "Log in",
-    invalid: "The password is not correct.",
-    locked: (seconds: number) =>
-      `Too many failed attempts. Try again in ${Math.ceil(seconds / 60)} min.`,
+    submit: "Sign in",
+    invalid: "That password is not right. Try again.",
+    onlyHere: (host: string) => `Only on this computer · ${host}`,
+    lockedHead: "Too many attempts.",
+    lockedWait: (seconds: number) => {
+      const minutes = Math.floor(seconds / 60);
+      const wait = minutes > 0 ? `${minutes} min ${seconds % 60} s` : `${seconds} s`;
+      return `Try again in ${wait}.`;
+    },
     lockedNoWait: "Too many failed attempts. Try again later.",
     failed: "Could not log in. Try again.",
   },
   problems: {
     network: "The server cannot be reached.",
     unexpected: (status: number) => `Unexpected answer from the server (${status}).`,
+  },
+  time: {
+    justNow: () => "just now",
+    minutesAgo: (minutes: number) => `${minutes} min ago`,
+    hoursAgo: (hours: number) => `${hours} h ago`,
+    yesterday: () => "yesterday",
+    daysAgo: (days: number) => `${days} days ago`,
+  },
+  shell: {
+    mainNav: "Main",
+    breadcrumb: "Breadcrumb",
+    owner: (host: string) => `Owner · ${host}`,
+    pending: "waiting for you",
+    projects: "Projects",
+    agents: "Agents",
+    activity: {
+      working: "Working on a task",
+      waiting: "Waiting for your review",
+      idle: "No task in progress",
+    },
+    synced: (seconds: number) =>
+      seconds < 60 ? `Synced ${seconds} s ago` : `Synced ${Math.floor(seconds / 60)} min ago`,
+    stale: "Not synced",
+    staleDetail: "The last refresh failed: this may be out of date.",
   },
   statuses,
   /** A label and how many: "Backlog: 3". */
@@ -81,8 +112,7 @@ export const messages = {
     noTasks: "No tasks in this project.",
     project: (area: string, status: Schemas["ProjectStatus"]) =>
       `${area} · ${projectStatuses[status]}`,
-    taskMeta: (id: string, priority: string, status: Schemas["Status"], assignee: string | null) =>
-      `${id} · ${priority} · ${statuses[status]} · ${assignee ?? "unassigned"}`,
+    unassigned: "Unassigned",
     blockedBy: (ids: readonly string[]) => `Blocked by ${ids.join(", ")}`,
   },
   others: {

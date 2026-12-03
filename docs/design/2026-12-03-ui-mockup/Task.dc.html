@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kairos · BOOT-034 Task detail panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0C10}
+a{color:#64D2FF}a:hover{color:#A6E6FF}
+.glass{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);box-shadow:inset 0 1px 0 rgba(255,255,255,0.07),0 24px 60px rgba(0,0,0,0.35);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%)}
+.nav{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:9px;color:rgba(235,235,245,0.72);text-decoration:none;font-size:14px}
+.nav:hover{background:rgba(255,255,255,0.06);color:#F5F5F7}
+.nav.on{background:rgba(255,255,255,0.10);color:#F5F5F7}
+.btn{font:inherit;font-size:13px;font-weight:500;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.08);color:#F5F5F7;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,0.14);color:#F5F5F7}
+.btn.primary{background:#0A84FF;border-color:#0A84FF;color:#FFFFFF}
+.btn.primary:hover{background:#3395FF}
+.btn.ghost{background:transparent;border-color:transparent;color:rgba(235,235,245,0.72)}
+.btn.ghost:hover{background:rgba(255,255,255,0.07);color:#F5F5F7}
+.prop{display:flex;align-items:center;gap:12px;min-height:34px;padding:0 8px;border-radius:8px}
+.prop:hover{background:rgba(255,255,255,0.04)}
+.key{flex:none;width:150px;display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(235,235,245,0.6)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.08);color:rgba(235,235,245,0.85)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; background: radial-gradient(900px 640px at 6% -8%, rgba(94,92,230,0.30), transparent 62%), radial-gradient(760px 620px at 102% 104%, rgba(48,176,199,0.18), transparent 60%), #0B0C10; color: #F5F5F7; font-family: Inter, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.5">
+
+<aside class="glass" style="flex: 1 1 248px; border-radius: 20px; padding: 14px 12px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 2px 6px">
+    <div style="width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(145deg, #5E5CE6, #0A84FF); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(10,132,255,0.35)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7.5V12l3 2"></path></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; line-height: 1.25">
+      <span style="font-weight: 600; font-size: 14px">Kairos</span>
+      <span style="font-size: 12px; color: rgba(235,235,245,0.6)">Owner · 127.0.0.1</span>
+    </div>
+  </div>
+  <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+    <a class="nav" href="Main.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg><span style="flex: 1">Dashboard</span></a>
+    <a class="nav on" href="Board.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4.5" height="16" rx="1.5"></rect><rect x="10" y="4" width="4.5" height="11" rx="1.5"></rect><rect x="16" y="4" width="4.5" height="7" rx="1.5"></rect></svg><span style="flex: 1">Kanban</span></a>
+    <a class="nav" href="Others.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg><span style="flex: 1">Others</span></a>
+  </nav>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(235,235,245,0.55); padding: 0 10px 6px">Kairos</div>
+    <a class="nav" href="Board.dc.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span style="flex: 1">Owner UI · slice 5</span></a>
+    <a class="nav on" href="Task.dc.html" aria-current="page" style="padding-left: 32px"><span style="flex: 1">Task detail panel</span></a>
+    <a class="nav" href="Task.dc.html" style="padding-left: 32px"><span style="flex: 1">Others tab</span></a>
+    <a class="nav" href="Board.dc.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg><span style="flex: 1">Dogfood · slice 6</span></a>
+  </div>
+  <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 2px; border-top: 1px solid rgba(255,255,255,0.08)">
+    <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(235,235,245,0.6)"><span style="width: 7px; height: 7px; border-radius: 50%; background: #30D158; box-shadow: 0 0 0 3px rgba(48,209,88,0.18)"></span>Synced 3 s ago</span>
+    <a class="btn" href="Login.dc.html" style="height: 30px; padding: 0 12px; font-size: 12px">Log out</a>
+  </div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; padding: 6px 12px 40px; box-sizing: border-box">
+  <header style="flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+    <div style="font-size: 13px; color: rgba(235,235,245,0.6); display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><a href="Board.dc.html" style="color: rgba(235,235,245,0.6); text-decoration: none">Kanban</a><span aria-hidden="true">/</span><a href="Board.dc.html" style="color: rgba(235,235,245,0.6); text-decoration: none">Kairos</a><span aria-hidden="true">/</span><span style="color: #F5F5F7; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px">BOOT-034</span></div>
+    <div style="display: flex; gap: 6px">
+      <a class="btn ghost" href="Board.dc.html">Back to board</a>
+      <button class="btn ghost" type="button" aria-label="More actions" style="width: 34px; padding: 0; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg></button>
+    </div>
+  </header>
+
+  <article style="flex: 999 1 520px; min-width: 0; max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
+    <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}">
+      <section class="glass" aria-label="Delivery request" style="border-radius: 18px; padding: 16px 18px; display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; background: rgba(10,132,255,0.10); border-color: rgba(100,170,255,0.25)">
+        <span style="flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(10,132,255,0.22); color: #8CC4FF"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+        <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+          <strong style="font-size: 14px; font-weight: 600">frontend asks you to approve this delivery</strong>
+          <span style="font-size: 13px; color: rgba(235,235,245,0.75)">“All five criteria have evidence; pnpm e2e passes on a fresh demo.” · 18 min ago</span>
+        </div>
+        <div style="flex: none; display: flex; gap: 6px">
+          <button class="btn" type="button" onClick="{{reject}}">Request changes</button>
+          <button class="btn primary" type="button" onClick="{{approve}}">Approve</button>
+        </div>
+      </section>
+    </sc-if>
+    <sc-if value="{{decided}}" hint-placeholder-val="{{ false }}">
+      <section class="glass" role="status" style="border-radius: 18px; padding: 14px 18px; display: flex; gap: 12px; align-items: center; justify-content: space-between">
+        <span style="font-size: 14px">{{decisionText}}</span>
+        <button class="btn ghost" type="button" onClick="{{undo}}" style="height: 30px">Back to the request</button>
+      </section>
+    </sc-if>
+
+    <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 8px">
+      <span style="font-size: 12px; color: rgba(235,235,245,0.58); font-family: 'JetBrains Mono', ui-monospace, monospace">BOOT-034 · Feature</span>
+      <h1 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em">Task detail panel</h1>
+    </div>
+
+    <section aria-label="Properties" style="display: flex; flex-direction: column; gap: 1px; margin: 0 -8px">
+      <div class="prop"><span class="key"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle></svg>Status</span><span class="chip" style="background: {{statusTint}}; color: {{statusColor}}"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{statusColor}}"></span>{{statusLabel}}</span></div>
+      <div class="prop"><span class="key"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V5M6 5h11l-2 4 2 4H6"></path></svg>Priority</span><span class="chip" style="background: rgba(255,159,10,0.16); color: #FFB340">P1</span></div>
+      <div class="prop"><span class="key"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="3.5"></circle><path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path></svg>Assignee</span><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px"><span style="width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 9px; font-weight: 700; background: #5B3A7A">FE</span>frontend</span></div>
+      <div class="prop"><span class="key"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h6l2 2h8v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7.5z"></path></svg>Epic</span><a href="Board.dc.html" style="font-size: 13px; color: #F5F5F7; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.25); text-underline-offset: 3px">Owner UI · slice 5</a></div>
+      <div class="prop"><span class="key"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 12V5h7l9 9-7 7-9-9z"></path><circle cx="8" cy="9" r="1.2"></circle></svg>Labels</span><span style="display: flex; gap: 4px"><span class="chip">ui</span><span class="chip">slice-5</span></span></div>
+      <div class="prop"><span class="key"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Dates</span><span style="font-size: 13px; color: rgba(235,235,245,0.85)">Started 2 Dec · Due 5 Dec</span></div>
+      <div class="prop"><span class="key"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"></path></svg>Blocks</span><a href="Task.dc.html" style="font-size: 13px; color: #F5F5F7; text-decoration: none; display: inline-flex; gap: 8px; align-items: center"><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: rgba(235,235,245,0.6)">BOOT-035</span>Others tab: agents and tokens</a></div>
+    </section>
+
+    <div style="height: 1px; background: rgba(255,255,255,0.08)"></div>
+
+    <p style="margin: 0; font-size: 15px; line-height: 1.65; color: rgba(235,235,245,0.85)">A panel that opens from any card and shows the whole task: its fields (editable by the owner), acceptance criteria with their evidence, subtasks, comments and the immutable history. Every edit goes through the same use cases as MCP.</p>
+
+    <section aria-label="Acceptance criteria" style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Acceptance criteria</h2>
+        <span style="font-size: 13px; color: #30D158">5 of 5 met</span>
+      </div>
+      <sc-for list="{{criteria}}" as="c" hint-placeholder-count="5">
+        <div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06)">
+          <span style="flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #30D158; color: #06210F; margin-top: 1px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 14px">{{c.text}}</span>
+            <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 9px; border-radius: 8px; background: rgba(0,0,0,0.28); color: rgba(235,235,245,0.75); font-family: 'JetBrains Mono', ui-monospace, monospace"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg>{{c.evidence}}</span>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-label="Subtasks" style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Subtasks</h2>
+      <sc-for list="{{subtasks}}" as="s" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 8px; border-radius: 8px; border-bottom: 1px solid rgba(255,255,255,0.05)">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: {{s.color}}"></span>
+          <span style="flex: 1; font-size: 14px">{{s.title}}</span>
+          <span class="chip" style="background: {{s.tint}}; color: {{s.color}}">{{s.status}}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section aria-label="Comments" style="display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Comments</h2>
+      <sc-for list="{{comments}}" as="m" hint-placeholder-count="2">
+        <div style="display: flex; gap: 12px">
+          <span style="flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: {{m.bg}}">{{m.init}}</span>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 13px"><strong style="font-weight: 600">{{m.who}}</strong><span style="color: rgba(235,235,245,0.55)"> · {{m.when}}</span></span>
+            <p style="margin: 0; font-size: 14px; color: rgba(235,235,245,0.85)">{{m.text}}</p>
+          </div>
+        </div>
+      </sc-for>
+      <div class="glass" style="border-radius: 14px; padding: 6px 6px 6px 14px; display: flex; gap: 8px; align-items: center; box-shadow: none">
+        <label for="comment" class="sr">Write a comment</label>
+        <input id="comment" type="text" placeholder="Write a comment…" style="flex: 1; min-width: 0; font: inherit; font-size: 14px; color: #F5F5F7; background: transparent; border: 0; outline: none; height: 34px">
+        <button class="btn primary" type="button" style="height: 32px">Comment</button>
+      </div>
+    </section>
+  </article>
+
+  <aside class="glass" aria-label="History" style="flex: 1 1 280px; min-width: 0; max-width: 360px; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 600">History</h2>
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #30D158"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"></path><path d="m9 12 2 2 4-4"></path></svg>Chain verified</span>
+    </div>
+    <sc-for list="{{history}}" as="h" hint-placeholder-count="6">
+      <div style="display: flex; gap: 12px">
+        <div style="flex: none; display: flex; flex-direction: column; align-items: center; width: 10px">
+          <span style="width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; background: {{h.color}}; box-shadow: 0 0 0 3px rgba(255,255,255,0.05)"></span>
+          <span style="flex: 1; width: 1px; background: rgba(255,255,255,0.10); margin-top: 4px"></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 14px; min-width: 0">
+          <span style="font-size: 13px">{{h.text}}</span>
+          <span style="font-size: 11px; color: rgba(235,235,245,0.55); font-family: 'JetBrains Mono', ui-monospace, monospace">#{{h.seq}} · {{h.hash}} · {{h.when}}</span>
+        </div>
+      </div>
+    </sc-for>
+    <span style="font-size: 12px; color: rgba(235,235,245,0.55)">Append-only. Each event stores the hash of the one before it.</span>
+  </aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { decision: null };
+  }
+  renderVals() {
+    const d = this.state.decision;
+    const status = d === 'approved'
+      ? ['Done', '#30D158', 'rgba(48,209,88,0.16)']
+      : d === 'rejected'
+        ? ['In progress', '#0A84FF', 'rgba(10,132,255,0.18)']
+        : ['In review', '#FFB340', 'rgba(255,159,10,0.16)'];
+    const SUB = {
+      done: ['Done', '#30D158', 'rgba(48,209,88,0.14)'],
+      review: ['In review', '#FFB340', 'rgba(255,159,10,0.14)']
+    };
+    const sub = (title, k) => ({ title, status: SUB[k][0], color: SUB[k][1], tint: SUB[k][2] });
+    const terminal = 'M4 6l5 6-5 6M12 18h8';
+    const link = 'M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1';
+    const text = 'M5 7h14M5 12h14M5 17h9';
+    return {
+      pending: !d,
+      decided: !!d,
+      decisionText: d === 'approved' ? 'Approved. BOOT-034 is Done and BOOT-035 is no longer blocked.' : 'Changes requested. BOOT-034 went back to In progress with your note.',
+      approve: () => this.setState({ decision: 'approved' }),
+      reject: () => this.setState({ decision: 'rejected' }),
+      undo: () => this.setState({ decision: null }),
+      statusLabel: status[0], statusColor: status[1], statusTint: status[2],
+      criteria: [
+        { text: 'Opens from any card and from a direct link', evidence: 'pnpm e2e · task-panel.spec · passed', icon: terminal },
+        { text: 'The owner edits title, description, priority, labels and dates', evidence: 'pnpm test · TaskFields.test.tsx · 9 passed', icon: terminal },
+        { text: 'Criteria show their evidence: text, link or command output', evidence: 'Screenshot: e2e/out/criteria.png', icon: link },
+        { text: 'A refused edit shows the code and the reason in place', evidence: 'pnpm test · TaskPanel.refusal.test.tsx · 4 passed', icon: terminal },
+        { text: 'Every string comes from the message catalog', evidence: 'Reviewed: messages.ts has every panel key', icon: text }
+      ],
+      subtasks: [
+        sub('Fields and editing', 'done'),
+        sub('Criteria and evidence', 'review'),
+        sub('Comments', 'review'),
+        sub('History list', 'review')
+      ],
+      comments: [
+        { who: 'frontend', init: 'FE', bg: '#5B3A7A', when: '20 min ago', text: 'Ready for review. History is read-only and paged by 50 events.' },
+        { who: 'You', init: 'YO', bg: '#5A5A62', when: '2 h ago', text: 'Keep the properties as rows like a document, not a form.' }
+      ],
+      history: [
+        { text: 'frontend moved it to In review', seq: 412, hash: '9f3c…e1', when: '18 min', color: '#FF9F0A' },
+        { text: 'frontend attached evidence to 2 criteria', seq: 409, hash: '41ab…07', when: '24 min', color: '#64D2FF' },
+        { text: 'frontend moved 3 subtasks to In review', seq: 401, hash: 'c27d…9a', when: '1 h', color: '#64D2FF' },
+        { text: 'You commented', seq: 388, hash: '0be4…52', when: '2 h', color: '#8E8E93' },
+        { text: 'frontend started it', seq: 377, hash: '7a10…c3', when: '5 h', color: '#0A84FF' },
+        { text: 'orchestrator assigned it to frontend', seq: 360, hash: 'e95f…1d', when: '6 h', color: '#BF5AF2' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

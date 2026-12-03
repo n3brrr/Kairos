@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kairos · Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0C10}
+a{color:#64D2FF}a:hover{color:#A6E6FF}
+.glass{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);box-shadow:inset 0 1px 0 rgba(255,255,255,0.07),0 24px 60px rgba(0,0,0,0.35);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%)}
+.nav{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:9px;color:rgba(235,235,245,0.72);text-decoration:none;font-size:14px}
+.nav:hover{background:rgba(255,255,255,0.06);color:#F5F5F7}
+.nav.on{background:rgba(255,255,255,0.10);color:#F5F5F7}
+.btn{font:inherit;font-size:13px;font-weight:500;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.08);color:#F5F5F7;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,0.14);color:#F5F5F7}
+.btn.primary{background:#0A84FF;border-color:#0A84FF;color:#FFFFFF}
+.btn.primary:hover{background:#3395FF}
+.seg{font:inherit;font-size:12px;font-weight:500;height:28px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:rgba(235,235,245,0.7);cursor:pointer}
+.seg.on{background:rgba(255,255,255,0.14);color:#F5F5F7}
+.row:hover{background:rgba(255,255,255,0.035)}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; background: radial-gradient(900px 640px at 6% -8%, rgba(94,92,230,0.30), transparent 62%), radial-gradient(760px 620px at 102% 104%, rgba(48,176,199,0.18), transparent 60%), #0B0C10; color: #F5F5F7; font-family: Inter, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<aside class="glass" style="flex: 1 1 248px; border-radius: 20px; padding: 14px 12px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 2px 6px">
+    <div style="width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(145deg, #5E5CE6, #0A84FF); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(10,132,255,0.35)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7.5V12l3 2"></path></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; line-height: 1.25">
+      <span style="font-weight: 600; font-size: 14px">Kairos</span>
+      <span style="font-size: 12px; color: rgba(235,235,245,0.6)">Owner · 127.0.0.1</span>
+    </div>
+  </div>
+  <button class="btn" type="button" style="width: 100%; justify-content: space-between; border-radius: 10px; color: rgba(235,235,245,0.72)">
+    <span style="display: inline-flex; align-items: center; gap: 8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>Search</span>
+    <kbd style="font-family: inherit; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.10)">Ctrl K</kbd>
+  </button>
+  <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+    <a class="nav on" href="Main.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg><span style="flex: 1">Dashboard</span><span style="font-size: 11px; font-weight: 600; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #FF9F0A; color: #1C1300; display: grid; place-items: center">{{pendingCount}}</span></a>
+    <a class="nav" href="Board.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4.5" height="16" rx="1.5"></rect><rect x="10" y="4" width="4.5" height="11" rx="1.5"></rect><rect x="16" y="4" width="4.5" height="7" rx="1.5"></rect></svg><span style="flex: 1">Kanban</span></a>
+    <a class="nav" href="Others.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg><span style="flex: 1">Others</span></a>
+  </nav>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(235,235,245,0.55); padding: 0 10px 6px">Projects</div>
+    <sc-for list="{{projects}}" as="p" hint-placeholder-count="4">
+      <a class="nav" href="Board.dc.html"><span style="width: 18px; height: 18px; border-radius: 6px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #0B0C10; background: {{p.color}}">{{p.letter}}</span><span style="flex: 1">{{p.name}}</span><span style="font-size: 12px; color: rgba(235,235,245,0.55)">{{p.count}}</span></a>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(235,235,245,0.55); padding: 0 10px 6px">Agents</div>
+    <sc-for list="{{agents}}" as="a" hint-placeholder-count="5">
+      <a class="nav" href="Others.dc.html">
+        <span style="position: relative; width: 22px; height: 22px; border-radius: 7px; background: rgba(255,255,255,0.10); display: grid; place-items: center; font-size: 10px; font-weight: 600; color: #F5F5F7">{{a.initials}}<span style="position: absolute; right: -2px; bottom: -2px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid #17181D; background: {{a.dot}}"></span></span>
+        <span style="flex: 1">{{a.name}}</span><span style="font-size: 12px; color: rgba(235,235,245,0.55); font-family: 'JetBrains Mono', ui-monospace, monospace">{{a.task}}</span>
+      </a>
+    </sc-for>
+  </div>
+  <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 2px; border-top: 1px solid rgba(255,255,255,0.08)">
+    <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(235,235,245,0.6)"><span style="width: 7px; height: 7px; border-radius: 50%; background: #30D158; box-shadow: 0 0 0 3px rgba(48,209,88,0.18)"></span>Synced 3 s ago</span>
+    <a class="btn" href="Login.dc.html" style="height: 30px; padding: 0 12px; font-size: 12px">Log out</a>
+  </div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 22px; padding: 6px 12px 40px; box-sizing: border-box">
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+    <div style="font-size: 13px; color: rgba(235,235,245,0.6); display: flex; gap: 8px; align-items: center">Kairos<span aria-hidden="true">/</span><span style="color: #F5F5F7">Dashboard</span></div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <a class="btn" href="Board.dc.html">Open board</a>
+      <button class="btn primary" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New task</button>
+    </div>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 6px; padding-top: 18px">
+    <div class="glass" style="width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; margin-bottom: 10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg>
+    </div>
+    <h1 style="margin: 0; font-size: 38px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em">Dashboard</h1>
+    <p style="margin: 0; font-size: 15px; color: rgba(235,235,245,0.62)">{{pendingCount}} decisions are waiting for you · 2 agents are working · Wednesday, 2 December</p>
+  </section>
+
+  <section aria-label="Statistics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px">
+    <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+      <div class="glass" style="border-radius: 18px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px">
+        <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(235,235,245,0.68)"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{s.color}}"></span>{{s.label}}</span>
+        <span style="font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1">{{s.value}}</span>
+        <span style="font-size: 12px; color: rgba(235,235,245,0.58)">{{s.note}}</span>
+      </div>
+    </sc-for>
+  </section>
+
+  <section class="glass" aria-label="Tasks by status" style="border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 600">Tasks by status</h2>
+      <span style="font-size: 12px; color: rgba(235,235,245,0.58)">30 tasks across 3 active projects</span>
+    </div>
+    <div style="display: flex; gap: 3px; height: 10px; border-radius: 999px; overflow: hidden">
+      <sc-for list="{{statuses}}" as="st" hint-placeholder-count="7"><div style="flex-grow: {{st.count}}; background: {{st.color}}"></div></sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px 18px">
+      <sc-for list="{{statuses}}" as="st" hint-placeholder-count="7">
+        <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: rgba(235,235,245,0.72)"><span style="width: 8px; height: 8px; border-radius: 3px; background: {{st.color}}"></span>{{st.label}}<span style="color: #F5F5F7; font-weight: 600">{{st.count}}</span></span>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <section class="glass" aria-label="Needs you" style="flex: 2 1 520px; min-width: 0; border-radius: 18px; padding: 8px 0 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 18px 12px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px">Needs you<span style="font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: rgba(255,159,10,0.16); color: #FFB340">{{pendingCount}}</span></h2>
+        <div role="group" aria-label="Filter requests" style="display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(0,0,0,0.25)">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button type="button" class="{{f.cls}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for>
+        </div>
+      </div>
+      <sc-for list="{{requests}}" as="r" hint-placeholder-count="4">
+        <article class="row" style="display: flex; gap: 14px; align-items: flex-start; padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.06)">
+          <span style="flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: {{r.tint}}; color: {{r.color}}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg>
+          </span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+              <span style="font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 6px; background: {{r.tint}}; color: {{r.color}}">{{r.kind}}</span>
+              <span style="font-size: 12px; color: rgba(235,235,245,0.58); font-family: 'JetBrains Mono', ui-monospace, monospace">{{r.id}}</span>
+              <a href="Task.dc.html" style="font-size: 14px; font-weight: 600; color: #F5F5F7; text-decoration: none">{{r.title}}</a>
+            </div>
+            <p style="margin: 0; font-size: 13px; color: rgba(235,235,245,0.72)">“{{r.reason}}”</p>
+            <span style="font-size: 12px; color: rgba(235,235,245,0.55)">{{r.meta}}</span>
+          </div>
+          <sc-if value="{{r.open}}" hint-placeholder-val="{{ true }}">
+            <div style="flex: none; display: flex; gap: 6px; align-items: center">
+              <button class="btn" type="button" onClick="{{r.reject}}" style="height: 30px; padding: 0 12px">Reject</button>
+              <button class="btn primary" type="button" onClick="{{r.approve}}" style="height: 30px; padding: 0 12px">Approve</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{r.closed}}" hint-placeholder-val="{{ false }}">
+            <span style="flex: none; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); color: rgba(235,235,245,0.8)">{{r.verdict}}</span>
+          </sc-if>
+        </article>
+      </sc-for>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 28px 18px; text-align: center; color: rgba(235,235,245,0.6); border-top: 1px solid rgba(255,255,255,0.06)">Nothing here. Agents are working.</p>
+      </sc-if>
+    </section>
+
+    <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section class="glass" aria-label="Agent load" style="border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600">Agents</h2>
+        <sc-for list="{{agents}}" as="a" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px">
+              <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{a.dot}}"></span>{{a.name}}</span>
+              <span style="color: rgba(235,235,245,0.6)">{{a.load}}</span>
+            </div>
+            <div style="height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden"><div style="height: 100%; border-radius: 999px; width: {{a.pct}}; background: {{a.bar}}"></div></div>
+          </div>
+        </sc-for>
+      </section>
+      <section class="glass" aria-label="Blocked tasks" style="border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600">Blocked</h2>
+        <sc-for list="{{blocked}}" as="b" hint-placeholder-count="2">
+          <a href="Task.dc.html" style="display: flex; gap: 10px; align-items: flex-start; text-decoration: none; color: #F5F5F7">
+            <span style="flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,159,10,0.14); color: #FFB340"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+            <span style="display: flex; flex-direction: column; gap: 2px; font-size: 13px"><span style="font-weight: 500">{{b.title}}</span><span style="color: rgba(235,235,245,0.58); font-size: 12px">Waits for <span style="font-family: 'JetBrains Mono', ui-monospace, monospace">{{b.by}}</span> · {{b.byStatus}}</span></span>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', decided: {} };
+  }
+  renderVals() {
+    const decided = this.state.decided;
+    const all = [
+      { key: 'r1', type: 'delivery', kind: 'Delivery', id: 'BOOT-034', title: 'Task detail panel', reason: 'All five criteria have evidence; pnpm e2e passes on a fresh demo.', meta: 'frontend · 18 min ago · 5 of 5 criteria met', color: '#64D2FF', tint: 'rgba(100,210,255,0.14)', icon: 'M5 12.5l4.5 4.5L19 7.5' },
+      { key: 'r2', type: 'delivery', kind: 'Delivery', id: 'BOOT-032', title: 'Refuse a stale drag on move', reason: 'expected_status is sent on move; a 409 stale answer returns the current task.', meta: 'backend · 42 min ago · 4 of 4 criteria met', color: '#64D2FF', tint: 'rgba(100,210,255,0.14)', icon: 'M5 12.5l4.5 4.5L19 7.5' },
+      { key: 'r3', type: 'cancel', kind: 'Cancellation', id: 'BOOT-030', title: 'Server push spike', reason: 'Polling covers stage 1; server push moves to stage 2 with the redesign.', meta: 'backend · 2 h ago', color: '#FF6961', tint: 'rgba(255,69,58,0.14)', icon: 'M7 7l10 10M17 7L7 17' },
+      { key: 'r4', type: 'project', kind: 'Project', id: 'PRJ', title: 'Open project “Docs site”', reason: 'A public site generated from docs/, so the showcase reads well outside GitHub.', meta: 'orchestrator · yesterday · 2 files: docs/**, site.config', color: '#D48CFF', tint: 'rgba(191,90,242,0.16)', icon: 'M4 7.5h6l2 2h8v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7.5z' }
+    ];
+    const f = this.state.filter;
+    const requests = all
+      .filter((r) => f === 'all' || r.type === f)
+      .map((r) => ({
+        ...r,
+        open: !decided[r.key],
+        closed: !!decided[r.key],
+        verdict: decided[r.key] || '',
+        approve: () => this.setState({ decided: { ...decided, [r.key]: 'Approved' } }),
+        reject: () => this.setState({ decided: { ...decided, [r.key]: 'Rejected' } })
+      }));
+    const pendingCount = all.filter((r) => !decided[r.key]).length;
+    const filters = [['all', 'All'], ['delivery', 'Deliveries'], ['cancel', 'Cancellations'], ['project', 'Projects']].map(([id, label]) => ({
+      label, cls: f === id ? 'seg on' : 'seg', pick: () => this.setState({ filter: id })
+    }));
+    return {
+      pendingCount,
+      requests,
+      empty: requests.length === 0,
+      filters,
+      stats: [
+        { label: 'In progress', value: '3', note: '3 of 8 agent slots in use', color: '#0A84FF' },
+        { label: 'Waiting for you', value: String(pendingCount), note: 'Deliveries, cancellations and proposals', color: '#FF9F0A' },
+        { label: 'Blocked', value: '2', note: 'By open dependencies', color: '#FF453A' },
+        { label: 'Done', value: '14', note: '3 approved today', color: '#30D158' }
+      ],
+      statuses: [
+        { label: 'Proposal', count: 2, color: '#BF5AF2' },
+        { label: 'Backlog', count: 5, color: '#8E8E93' },
+        { label: 'Ready', count: 3, color: '#64D2FF' },
+        { label: 'In progress', count: 3, color: '#0A84FF' },
+        { label: 'In review', count: 2, color: '#FF9F0A' },
+        { label: 'Done', count: 14, color: '#30D158' },
+        { label: 'Cancelled', count: 1, color: '#48484A' }
+      ],
+      projects: [
+        { name: 'Kairos', letter: 'K', count: 23, color: '#0A84FF' },
+        { name: 'Portfolio site', letter: 'P', count: 4, color: '#30D158' },
+        { name: 'Japanese N4', letter: 'J', count: 3, color: '#FF9F0A' }
+      ],
+      agents: [
+        { name: 'orchestrator', initials: 'OR', task: '', dot: '#8E8E93', load: 'plans only', pct: '0%', bar: '#8E8E93' },
+        { name: 'backend', initials: 'BE', task: 'BOOT-036', dot: '#30D158', load: '2 of 3', pct: '66%', bar: '#0A84FF' },
+        { name: 'frontend', initials: 'FE', task: 'BOOT-034', dot: '#FF9F0A', load: '1 of 2', pct: '50%', bar: '#0A84FF' },
+        { name: 'bugs', initials: 'BU', task: '', dot: '#8E8E93', load: '0 of 2', pct: '0%', bar: '#0A84FF' },
+        { name: 'reviewer', initials: 'RV', task: '', dot: '#8E8E93', load: '0 of 1', pct: '0%', bar: '#0A84FF' }
+      ],
+      blocked: [
+        { title: 'Others tab: agents and tokens', by: 'BOOT-034', byStatus: 'in review' },
+        { title: 'Token routes for the owner', by: 'BOOT-032', byStatus: 'in review' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
