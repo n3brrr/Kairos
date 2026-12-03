@@ -1,0 +1,188 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  font-size: var(--size-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chip.status {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+}
+
+.chip .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.chip.priority {
+  font-weight: 600;
+  border-radius: var(--r-chip);
+}
+
+.chip[data-status="proposed"] {
+  color: var(--status-proposed-text);
+  background: var(--status-proposed-tint);
+}
+
+.chip[data-status="proposed"] .dot {
+  background: var(--status-proposed);
+}
+
+.chip[data-status="backlog"] {
+  color: var(--status-backlog-text);
+  background: var(--status-backlog-tint);
+}
+
+.chip[data-status="backlog"] .dot {
+  background: var(--status-backlog);
+}
+
+.chip[data-status="ready"] {
+  color: var(--status-ready-text);
+  background: var(--status-ready-tint);
+}
+
+.chip[data-status="ready"] .dot {
+  background: var(--status-ready);
+}
+
+.chip[data-status="in_progress"] {
+  color: var(--status-in_progress-text);
+  background: var(--status-in_progress-tint);
+}
+
+.chip[data-status="in_progress"] .dot {
+  background: var(--status-in_progress);
+}
+
+.chip[data-status="in_review"] {
+  color: var(--status-in_review-text);
+  background: var(--status-in_review-tint);
+}
+
+.chip[data-status="in_review"] .dot {
+  background: var(--status-in_review);
+}
+
+.chip[data-status="done"] {
+  color: var(--status-done-text);
+  background: var(--status-done-tint);
+}
+
+.chip[data-status="done"] .dot {
+  background: var(--status-done);
+}
+
+.chip[data-status="cancelled"] {
+  color: var(--status-cancelled-text);
+  background: var(--status-cancelled-tint);
+}
+
+.chip[data-status="cancelled"] .dot {
+  background: var(--status-cancelled);
+}
+
+.chip[data-priority="P0"] {
+  color: var(--p0);
+  background: var(--p0-tint);
+}
+
+.chip[data-priority="P1"] {
+  color: var(--p1);
+  background: var(--p1-tint);
+}
+
+.chip[data-priority="P2"] {
+  color: var(--p2);
+  background: var(--p2-tint);
+}
+
+.chip[data-priority="P3"] {
+  color: var(--p3);
+  background: var(--p3-tint);
+}
+
+/* An id is a button (it copies) that reads as text. */
+.id {
+  padding: 0;
+  color: var(--text-faint);
+  background: none;
+  border: 0;
+}
+
+.id:hover {
+  color: var(--text);
+}
+
+.avatar,
+.project-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.avatar {
+  width: 22px;
+  height: 22px;
+  background: var(--fill-3);
+  border-radius: 7px;
+}
+
+.avatar.none {
+  color: var(--text-faint);
+}
+
+.project-badge {
+  width: 18px;
+  height: 18px;
+  font-weight: 700;
+  color: var(--ground);
+  border-radius: var(--r-chip);
+}
+
+.progress {
+  height: 6px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: var(--r-pill);
+}
+
+.progress > div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--r-pill);
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--scrim);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  width: min(480px, 100%);
+  max-height: 100%;
+  padding: 22px;
+  overflow: auto;
+  border-radius: var(--r-side);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: var(--size-section);
+  font-weight: 600;
+}

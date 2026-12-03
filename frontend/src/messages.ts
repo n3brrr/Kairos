@@ -42,6 +42,7 @@ export const messages = {
   logoutFailed: "The server did not confirm the log out. Try again.",
   notFound: "This page does not exist.",
   loading: "Loading…",
+  noValue: "—",
   login: {
     password: "Password",
     submit: "Log in",

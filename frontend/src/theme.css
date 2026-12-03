@@ -20,6 +20,7 @@
   --stroke-strong: rgba(255, 255, 255, 0.12);
   --field-fill: rgba(0, 0, 0, 0.3);
   --accent-ring: rgba(10, 132, 255, 0.25);
+  --scrim: rgba(0, 0, 0, 0.55);
 
   --text: #f5f5f7;
   --text-dim: rgba(235, 235, 245, 0.62);
@@ -63,6 +64,14 @@
   --p2-tint: rgba(100, 210, 255, 0.13);
   --p3: rgba(235, 235, 245, 0.75);
   --p3-tint: rgba(142, 142, 147, 0.18);
+
+  /* The colors a project's badge or an agent can get. */
+  --palette-1: #0a84ff;
+  --palette-2: #30d158;
+  --palette-3: #ff9f0a;
+  --palette-4: #bf5af2;
+  --palette-5: #64d2ff;
+  --palette-6: #ff6961;
 
   --r-chip: 6px;
   --r-field: 12px;
