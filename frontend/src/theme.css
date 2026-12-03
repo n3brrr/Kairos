@@ -132,3 +132,61 @@ button:disabled {
   padding: calc(var(--gap) * 2);
   color: var(--text-dim);
 }
+
+.muted {
+  color: var(--text-dim);
+}
+
+.panel {
+  margin-bottom: calc(var(--gap) * 2);
+  padding: var(--gap) calc(var(--gap) * 2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.panel h3 {
+  margin: 0 0 var(--gap-xs);
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  padding: 0;
+  list-style: none;
+  color: var(--text-dim);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: 0;
+  list-style: none;
+}
+
+.items li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  min-width: 0;
+  padding: var(--gap);
+  background: var(--surface-2);
+  border-radius: var(--radius);
+}
+
+/* One line, cut with an ellipsis; the element's title attribute holds the full text. */
+.truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  align-self: flex-start;
+  padding: var(--pad-tab);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--warn);
+}

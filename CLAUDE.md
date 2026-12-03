@@ -17,7 +17,7 @@ brainstorming → approved spec → writing-plans → TDD (red/green) → verifi
 
 ## Code status
 
-The pure domain (`backend/src/kairos/domain/`: statuses, gates, permission policy, dependencies, assignment, approval requests; tested with table-driven and property-based tests, run by `uv run pytest -q` in `backend/`), persistence (SQLite, migrations, the hash-chained event log) with the task and registry use cases, the owner account with login (a session cookie, CSRF and attempt limiting; every `/api` route is private unless it is on an allow-list), agent tokens (hashed, revocable, issued by a local command) from which the server builds the `Actor`, a minimal REST surface for the owner (tasks, approvals, projects, epics, agents and project proposals), an MCP endpoint at `/mcp` with the agent tools and the orchestrator tools (bearer token on every request), the Claude Code harness for them (a hook and agent definitions, ADR-0008), a health endpoint, the PWA shell (login, log out and the three-tab frame: Dashboard, Kanban, Others; the tabs fill in over slice 5) and the tooling. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
+The pure domain (`backend/src/kairos/domain/`: statuses, gates, permission policy, dependencies, assignment, approval requests; tested with table-driven and property-based tests, run by `uv run pytest -q` in `backend/`), persistence (SQLite, migrations, the hash-chained event log) with the task and registry use cases, the owner account with login (a session cookie, CSRF and attempt limiting; every `/api` route is private unless it is on an allow-list), agent tokens (hashed, revocable, issued by a local command) from which the server builds the `Actor`, a minimal REST surface for the owner (tasks, approvals, projects, epics, agents and project proposals), an MCP endpoint at `/mcp` with the agent tools and the orchestrator tools (bearer token on every request), the Claude Code harness for them (a hook and agent definitions, ADR-0008), a health endpoint, the PWA shell (login, log out and the three-tab frame: Dashboard, Kanban, Others, each showing a read-only preview of the data until slice 5 builds its screen) and the tooling. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
 
 Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 
@@ -57,7 +57,7 @@ docs/                    ✓  context, status, roadmap, ADRs, specs, plans
 .claude/                 ✓  agents/ · skills/ · rules/ · settings.json
 .mcp.json                ✓  Kairos connected to itself                    (stage 1)
 backend/                 ✓  Python: domain/ (pure) · features/ · adapters/
-frontend/                ✓  React: api/ · features/ (shell, login ✓; kanban, dashboard, task, others)
+frontend/                ✓  React: api/ · features/ (shell, login ✓; dashboard, kanban, others as previews; task)
 tools/                   ✓  repo tooling: check, type generation, hooks   (stage 0)
 Dockerfile · compose.yaml ✓  a single container
 .github/                    CI, Dependabot, PR template                   (stage 0)

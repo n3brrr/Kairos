@@ -1,4 +1,40 @@
 // Message catalog: every UI string lives here so another language can be added later.
+import type { components } from "./api/schema";
+
+type Schemas = components["schemas"];
+
+const statuses: Record<Schemas["Status"], string> = {
+  proposed: "Proposal",
+  backlog: "Backlog",
+  ready: "Ready",
+  in_progress: "In progress",
+  in_review: "In review",
+  done: "Done",
+  cancelled: "Cancelled",
+};
+const projectStatuses: Record<Schemas["ProjectStatus"], string> = {
+  active: "active",
+  queued: "queued",
+  paused: "paused",
+  archived: "archived",
+};
+const requestKinds: Record<Schemas["RequestKind"], string> = {
+  delivery: "Delivery",
+  cancellation: "Cancellation",
+};
+const proposalKinds: Record<Schemas["ProposalKind"], string> = {
+  open_project: "Open project",
+  change_status: "Change status",
+};
+const actorKinds: Record<Schemas["ActorKind"], string> = {
+  owner: "owner",
+  agent: "agent",
+  orchestrator: "orchestrator",
+  system: "system",
+};
+// An empty scope allows nothing (domain/assignment.py), so it reads "none", never "any".
+const list = (items: readonly string[]) => (items.length > 0 ? items.join(", ") : "none");
+
 export const messages = {
   appName: "Kairos",
   tabs: { dashboard: "Dashboard", kanban: "Kanban", others: "Others" },
@@ -18,5 +54,46 @@ export const messages = {
   problems: {
     network: "The server cannot be reached.",
     unexpected: (status: number) => `Unexpected answer from the server (${status}).`,
+  },
+  statuses,
+  /** A label and how many: "Backlog: 3". */
+  count: (label: string, count: number) => `${label}: ${count}`,
+  preview: {
+    note: "Read-only preview of the data on the server. The full screen comes in a later point.",
+    failed: "Could not load the data.",
+    refreshFailed: "Could not refresh: this may be out of date.",
+  },
+  dashboard: {
+    needsYou: "Needs you",
+    nothingNeedsYou: "Nothing needs you.",
+    request: (kind: Schemas["RequestKind"], who: string) =>
+      `${requestKinds[kind]} · asked by ${who}`,
+    proposal: (
+      kind: Schemas["ProposalKind"],
+      project: string,
+      target: Schemas["ProjectStatus"] | null = null,
+    ) => `${proposalKinds[kind]} · ${project}${target ? ` → ${projectStatuses[target]}` : ""}`,
+    tasksByStatus: "Tasks by status",
+    blocked: (count: number) => `Blocked: ${count}`,
+  },
+  kanban: {
+    noProjects: "No projects yet.",
+    noTasks: "No tasks in this project.",
+    project: (area: string, status: Schemas["ProjectStatus"]) =>
+      `${area} · ${projectStatuses[status]}`,
+    taskMeta: (id: string, priority: string, status: Schemas["Status"], assignee: string | null) =>
+      `${id} · ${priority} · ${statuses[status]} · ${assignee ?? "unassigned"}`,
+    blockedBy: (ids: readonly string[]) => `Blocked by ${ids.join(", ")}`,
+  },
+  others: {
+    agents: "Agents",
+    noAgents: "No agents registered.",
+    agentMeta: (
+      kind: Schemas["ActorKind"],
+      types: readonly string[],
+      projects: readonly string[],
+      queueLimit: number,
+    ) =>
+      `${actorKinds[kind]} · types: ${list(types)} · projects: ${list(projects)} · queue: ${queueLimit}`,
   },
 } as const;

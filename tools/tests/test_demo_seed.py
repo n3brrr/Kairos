@@ -83,6 +83,19 @@ def test_there_are_two_pending_requests_and_one_pending_proposal(seeded: Path):
     engine.dispose()
 
 
+def test_the_delivery_was_submitted_by_the_agent_that_carries_the_task(seeded: Path):
+    engine = _engine(seeded)
+    queries = TaskQueries(engine)
+    (delivery,) = [r for r in queries.pending_requests(OWNER) if r.kind is RequestKind.DELIVERY]
+    assert delivery.requested_by == "a1"
+    assert delivery.reason  # the delivery summary the agent wrote
+    task = queries.get_task(OWNER, delivery.task_id)
+    assert not isinstance(task, Rejected)
+    assert task.assignee == "a1" and task.status is Status.IN_REVIEW
+    assert all(criterion.evidence for criterion in task.criteria)
+    engine.dispose()
+
+
 def test_the_event_chain_is_intact(seeded: Path):
     engine = _engine(seeded)
     with engine.connect() as conn:

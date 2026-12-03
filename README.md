@@ -62,7 +62,7 @@ What exists today:
 | Immutable history | An append-only event log where each event stores the hash of the previous one. A command verifies the chain and reports the first broken event. |
 | Owner account | Password login (hashed with Argon2), session cookie, CSRF protection, attempt limiting with a lockout, and a local command to create the account or reset the password. |
 | REST API | Owner-only endpoints for tasks, approvals, projects, epics, agents and project proposals under `/api`. Every `/api` route is private unless it is on an explicit allow-list. |
-| Web app | A dark-theme installable PWA: login (with the lockout's wait), log out, and the three-tab frame (Dashboard, Kanban, Others) that the next points fill in. All UI text lives in a message catalog so another language can be added later. |
+| Web app | A dark-theme installable PWA: login (with the lockout's wait), log out, and the three-tab frame (Dashboard, Kanban, Others). For now each tab shows a read-only preview of the server's data (decisions waiting for the owner, projects and their tasks, agents); the next points replace them with the full screens. All UI text lives in a message catalog so another language can be added later. |
 
 ## Architecture
 
