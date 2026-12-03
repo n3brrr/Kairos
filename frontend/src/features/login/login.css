@@ -41,7 +41,7 @@
   color: var(--on-accent);
   background: var(--brand-fill);
   border-radius: var(--r-panel);
-  box-shadow: var(--brand-shadow);
+  box-shadow: var(--login-tile-shadow);
 }
 
 .login-head h1 {
@@ -65,7 +65,7 @@
 .login-field label {
   font-size: var(--size-control);
   font-weight: 500;
-  color: var(--text-dim);
+  color: var(--text-soft);
 }
 
 .login-field .field {
@@ -77,13 +77,13 @@
   margin: 0;
   padding: 10px 12px;
   font-size: var(--size-control);
-  color: var(--danger);
+  color: var(--login-error);
   background: var(--p0-tint);
   border-radius: 10px;
 }
 
 .login-card .notice[data-tone="warn"] {
-  color: var(--warn);
+  color: var(--login-warn);
   background: var(--status-in_review-tint);
 }
 

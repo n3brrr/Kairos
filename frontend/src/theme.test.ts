@@ -1,4 +1,6 @@
 import indexHtml from "../index.html?raw";
+import login from "./features/login/login.css?raw";
+import shell from "./features/shell/shell.css?raw";
 import main from "./main.tsx?raw";
 import css from "./theme.css?raw";
 
@@ -21,6 +23,10 @@ const VARIABLES = [
   "text",
   "text-dim",
   "text-faint",
+  "text-soft",
+  "accent-hover",
+  "fill-button",
+  "fill-button-hover",
   "accent",
   "accent-strong",
   "link",
@@ -97,6 +103,72 @@ it("loads the theme before any component's stylesheet, so a component can refine
   const theme = main.indexOf('import "./theme.css"');
   expect(theme).toBeGreaterThan(-1);
   expect(theme).toBeLessThan(main.indexOf('from "./App"'));
+});
+
+/** The declarations of the rule written exactly with this selector. */
+function declarations(sheet: string, selector: string): Record<string, string> {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const body = new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(sheet)?.[1] ?? "";
+  return Object.fromEntries(
+    body
+      .split(";")
+      .map((line) => line.split(/:(.*)/s).map((part) => part?.trim() ?? ""))
+      .filter(([name]) => name)
+      .map(([name, value]) => [name, value]),
+  );
+}
+
+describe("the primary button under the pointer", () => {
+  const hover = ".btn.primary:hover:not(:disabled)";
+
+  it("stays filled with the accent, a darker shade of it", () => {
+    expect(declarations(css, hover).background).toBe("var(--accent-hover)");
+    expect(declarations(css, hover).filter).toBeUndefined();
+  });
+
+  it("keeps its white text readable", () => {
+    expect(contrast("#ffffff", variable("accent-hover") ?? "#ffffff")).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("values taken from the mockup", () => {
+  it.each([
+    ["text-soft", "rgba(235, 235, 245, 0.72)"],
+    ["fill-button", "rgba(255, 255, 255, 0.08)"],
+    ["fill-button-hover", "rgba(255, 255, 255, 0.14)"],
+  ])("--%s is %s", (name, value) => {
+    expect(variable(name)).toBe(value);
+  });
+
+  it.each([
+    [".btn", "background", "var(--fill-button)", css],
+    [".btn:hover:not(:disabled)", "background", "var(--fill-button-hover)", css],
+    [".btn.ghost", "color", "var(--text-soft)", css],
+    [".btn.ghost:hover:not(:disabled)", "color", "var(--text)", css],
+    [".btn.ghost:hover:not(:disabled)", "background", "var(--fill-2)", css],
+    [".table th", "font-size", "var(--size-small)", css],
+    [".table th", "font-weight", "500", css],
+    [".table th", "text-transform", undefined, css],
+    [".table tbody tr:hover", "background", "var(--fill-1)", css],
+    [".side-link", "color", "var(--text-soft)", shell],
+    [".brand-text strong", "font-weight", "600", shell],
+    ['.side-foot [role="alert"]', "font-size", "var(--size-small)", shell],
+    [".login-field label", "color", "var(--text-soft)", login],
+    [".login-card .notice", "color", "var(--login-error)", login],
+    ['.login-card .notice[data-tone="warn"]', "color", "var(--login-warn)", login],
+    [".login-tile", "box-shadow", "var(--login-tile-shadow)", login],
+  ])("%s { %s: %s }", (selector, property, value, sheet) => {
+    expect(Object.keys(declarations(sheet, selector))).not.toHaveLength(0);
+    expect(declarations(sheet, selector)[property]).toBe(value);
+  });
+
+  it.each([
+    ["login-error", "#ff8a80"],
+    ["login-warn", "#ffc266"],
+    ["login-tile-shadow", "0 14px 34px rgba(10, 132, 255, 0.4)"],
+  ])("--%s is %s", (name, value) => {
+    expect(variable(name)).toBe(value);
+  });
 });
 
 describe("no third party at runtime", () => {

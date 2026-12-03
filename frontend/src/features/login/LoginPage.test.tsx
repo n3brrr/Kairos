@@ -73,10 +73,14 @@ it("counts a lock down, with the button off until it ends", async () => {
     await user.type(await screen.findByLabelText(messages.login.password), "nope");
     const submit = screen.getByRole("button", { name: messages.login.submit });
     await user.click(submit);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Try again in 4 min 12 s.");
+    // Only the fixed half is announced: a countdown inside the alert would be read every second.
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/^Too many attempts\.$/);
+    const notice = alert.parentElement;
+    expect(notice).toHaveTextContent("Too many attempts. Try again in 4 min 12 s.");
     expect(submit).toBeDisabled();
     await act(() => vi.advanceTimersByTimeAsync(1000));
-    expect(screen.getByRole("alert")).toHaveTextContent("Try again in 4 min 11 s.");
+    expect(notice).toHaveTextContent("Too many attempts. Try again in 4 min 11 s.");
     await act(() => vi.advanceTimersByTimeAsync(251_000));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(submit).toBeEnabled();
@@ -89,7 +93,7 @@ it.each([
   [45, "Too many attempts. Try again in 45 s."],
   [60, "Too many attempts. Try again in 1 min 0 s."],
 ])("words a wait of %i seconds", (seconds, text) => {
-  expect(messages.login.locked(seconds)).toBe(text);
+  expect(`${messages.login.lockedHead} ${messages.login.lockedWait(seconds)}`).toBe(text);
 });
 
 it("says the account is locked even when the server gives no wait", async () => {

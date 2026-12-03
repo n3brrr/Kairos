@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { messages } from "../../messages";
 import { boardRoutes, LONG_TITLE, PROJECTS, task } from "../../test/board";
 import { mockFetch } from "../../test/mockFetch";
@@ -83,4 +83,40 @@ it("says once, not once per project, that the tasks could not be loaded", async 
   renderApp("/kanban");
   expect(await screen.findByRole("alert")).toHaveTextContent(messages.preview.failed);
   expect(screen.getAllByRole("alert")).toHaveLength(1);
+});
+
+it("gives a project's address its own page: the way back, its name and its tasks only", async () => {
+  mockFetch({ "GET /api/session": { json: SESSION }, ...boardRoutes() });
+  renderApp("/kanban/lab");
+  expect(await screen.findByRole("heading", { level: 1, name: "Lab" })).toBeInTheDocument();
+  const crumbs = screen.getByRole("navigation", { name: messages.shell.breadcrumb });
+  expect(within(crumbs).getByRole("link", { name: messages.tabs.kanban })).toHaveAttribute(
+    "href",
+    "/kanban",
+  );
+  const page = within(screen.getByRole("main"));
+  expect(await page.findByText("Collect the vocabulary list")).toBeInTheDocument();
+  expect(page.queryByText("Fix the login redirect loop")).not.toBeInTheDocument();
+});
+
+it("says a project that does not exist is not found, but not while the list loads", async () => {
+  mockFetch({ "GET /api/session": { json: SESSION }, ...boardRoutes() });
+  renderApp("/kanban/ghost");
+  expect(screen.queryByText(messages.notFound)).not.toBeInTheDocument();
+  expect(await screen.findByText(messages.notFound)).toBeInTheDocument();
+});
+
+it("opens a project from the sidebar when its id holds a colon", async () => {
+  const web = { id: "web:ui", title: "Web UI", area: "Development", status: "active" as const };
+  mockFetch({
+    "GET /api/session": { json: SESSION },
+    ...boardRoutes(),
+    "GET /api/projects": { json: [...PROJECTS, web] },
+  });
+  renderApp("/kanban");
+  const sidebar = within(await screen.findByRole("complementary"));
+  const link = await sidebar.findByRole("link", { name: /Web UI/ });
+  fireEvent.click(link);
+  expect(await screen.findByRole("heading", { level: 1, name: "Web UI" })).toBeInTheDocument();
+  expect(link).toHaveAttribute("aria-current", "page");
 });

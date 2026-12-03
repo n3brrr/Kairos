@@ -17,6 +17,10 @@ const TABS: readonly { path: string; label: string; icon: IconName }[] = [
   { path: "/others", label: messages.tabs.others, icon: "others" },
 ];
 
+// An id is URL-safe by the server's rule (letters, digits, `._:-`). Percent-encoding its colon would
+// reach the route as `%3A`, which the router does not turn back.
+const projectPath = (id: string) => `/kanban/${id}`;
+
 function isActive(tabPath: string, location: string): boolean {
   if (tabPath === "/") return location === "/";
   return location === tabPath || location.startsWith(`${tabPath}/`);
@@ -50,7 +54,7 @@ export function Sidebar({ onLogout }: { onLogout?: () => void | Promise<void> })
     <aside className="sidebar glass">
       <div className="brand">
         <span className="brand-tile">
-          <Icon name="brand" />
+          <Icon name="brand" stroke={2.2} />
         </span>
         <span className="brand-text">
           <strong>{messages.appName}</strong>
@@ -114,6 +118,7 @@ function Nothing({ failed, empty }: { failed: boolean; empty: string | false }) 
 function ProjectsSection() {
   const projects = useProjects();
   const tasks = useTasks();
+  const [location] = useLocation();
   return (
     <Section title={shell.projects}>
       {!projects.data?.length ? (
@@ -125,8 +130,9 @@ function ProjectsSection() {
         projects.data.map((project) => (
           <Link
             key={project.id}
-            href={`/kanban/${encodeURIComponent(project.id)}`}
+            href={projectPath(project.id)}
             className="side-link"
+            aria-current={isActive(projectPath(project.id), location) ? "page" : undefined}
           >
             <ProjectBadge project={project} />
             <span className="grow truncate" title={project.title}>
@@ -166,6 +172,8 @@ function AgentsSection() {
                   <span
                     className="activity"
                     data-state={activity.state}
+                    role="img"
+                    aria-label={shell.activity[activity.state]}
                     title={shell.activity[activity.state]}
                   />
                 )}

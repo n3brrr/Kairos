@@ -17,7 +17,11 @@ export function SyncStatus() {
   if (!stale && waiting) return <span className="sync">{messages.loading}</span>;
   const seconds = Math.max(0, Math.floor((now - Math.min(...updated)) / 1000));
   return (
-    <span className="sync" data-stale={stale || undefined}>
+    <span
+      className="sync"
+      data-stale={stale || undefined}
+      title={stale ? messages.shell.staleDetail : undefined}
+    >
       <span className="sync-dot" />
       {stale ? messages.shell.stale : messages.shell.synced(seconds)}
     </span>

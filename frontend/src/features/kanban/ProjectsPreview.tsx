@@ -5,6 +5,7 @@ import { messages } from "../../messages";
 import { Avatar, ProjectBadge } from "../../ui/Avatar";
 import { Id, PriorityChip, StatusChip } from "../../ui/chips";
 import { Loaded } from "../shell/Loaded";
+import { NotFound } from "../shell/NotFound";
 import { PageHeader } from "../shell/PageHeader";
 
 type Project = components["schemas"]["ProjectResponse"];
@@ -14,10 +15,9 @@ type Status = components["schemas"]["Status"];
 const { kanban } = messages;
 const column = (task: Task) => STATUS_ORDER.indexOf(task.status);
 
-/** Read-only until point 2 builds the project list and the board. */
+/** Read-only until point 3 builds the project list and the board. */
 export function ProjectsPreview() {
   const projects = useProjects();
-  const tasks = useTasks();
   return (
     <>
       <PageHeader
@@ -30,24 +30,54 @@ export function ProjectsPreview() {
           list.length === 0 ? (
             <p className="muted">{kanban.noProjects}</p>
           ) : (
-            // One loader for the task list, so a failure is said once, not once per project.
-            <Loaded query={tasks}>
-              {(all) => {
-                const statuses = statusesOf(all);
-                return list.map((project) => (
-                  <ProjectPreview
-                    key={project.id}
-                    project={project}
-                    tasks={all.filter((task) => task.project_id === project.id)}
-                    statuses={statuses}
-                  />
-                ));
-              }}
-            </Loaded>
+            <ProjectPanels projects={list} />
           )
         }
       </Loaded>
     </>
+  );
+}
+
+/** One project's address, read-only until point 3 builds its board. */
+export function ProjectPreviewPage({ projectId }: { projectId: string }) {
+  const projects = useProjects();
+  return (
+    <Loaded query={projects}>
+      {(list) => {
+        const project = list.find((candidate) => candidate.id === projectId);
+        if (!project) return <NotFound />;
+        return (
+          <>
+            <PageHeader
+              crumbs={[{ label: messages.tabs.kanban, href: "/kanban" }, { label: project.title }]}
+              icon="kanban"
+              title={project.title}
+            />
+            <ProjectPanels projects={[project]} />
+          </>
+        );
+      }}
+    </Loaded>
+  );
+}
+
+function ProjectPanels({ projects }: { projects: Project[] }) {
+  const tasks = useTasks();
+  return (
+    // One loader for the task list, so a failure is said once, not once per project.
+    <Loaded query={tasks}>
+      {(all) => {
+        const statuses = statusesOf(all);
+        return projects.map((project) => (
+          <ProjectPreview
+            key={project.id}
+            project={project}
+            tasks={all.filter((task) => task.project_id === project.id)}
+            statuses={statuses}
+          />
+        ));
+      }}
+    </Loaded>
   );
 }
 

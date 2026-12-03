@@ -46,6 +46,11 @@ const scenarios = {
     const submit = page.getByRole("button", { name: login.submit });
     await password.waitFor();
     await shot(page, "01-login");
+    // Under the pointer the primary button stays blue, a shade darker.
+    await submit.hover();
+    await page.waitForTimeout(300);
+    const fill = await submit.evaluate((button) => getComputedStyle(button).backgroundColor);
+    check(fill === "rgb(0, 98, 204)", `the hovered primary button keeps its fill (${fill})`);
     await password.fill("not-the-password");
     await submit.click();
     await page.getByRole("alert").waitFor();
@@ -126,6 +131,18 @@ const scenarios = {
     );
     await shot(page, "09-preview-others", { fullPage: true });
   },
+  // A project in the sidebar opens its own page and is marked as the one open.
+  async project(page) {
+    await logIn(page);
+    const projects = page.getByRole("region", { name: messages.shell.projects });
+    const link = projects.getByRole("link", { name: /Kairos/ });
+    await link.click();
+    await page.getByRole("heading", { name: "Kairos", level: 1 }).waitFor();
+    check((await link.getAttribute("aria-current")) === "page", "the open project is marked");
+    await visible(page.getByText("Fix the login redirect loop"), "its tasks");
+    await shot(page, "11-project");
+  },
+
   // The layout holds from 1024 to 1920 px: no page scrolls sideways.
   async widths(page) {
     await logIn(page);

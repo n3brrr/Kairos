@@ -133,6 +133,11 @@ describe("Dialog", () => {
   });
 });
 
+it("draws an icon as thick as asked", () => {
+  const { container } = render(<Icon name="brand" stroke={2.2} />);
+  expect(container.querySelector("svg")).toHaveAttribute("stroke-width", "2.2");
+});
+
 it("draws an icon that screen readers skip", () => {
   const { container } = render(<Icon name="search" />);
   expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");

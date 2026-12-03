@@ -49,10 +49,11 @@ export const messages = {
     submit: "Sign in",
     invalid: "That password is not right. Try again.",
     onlyHere: (host: string) => `Only on this computer · ${host}`,
-    locked: (seconds: number) => {
+    lockedHead: "Too many attempts.",
+    lockedWait: (seconds: number) => {
       const minutes = Math.floor(seconds / 60);
       const wait = minutes > 0 ? `${minutes} min ${seconds % 60} s` : `${seconds} s`;
-      return `Too many attempts. Try again in ${wait}.`;
+      return `Try again in ${wait}.`;
     },
     lockedNoWait: "Too many failed attempts. Try again later.",
     failed: "Could not log in. Try again.",
@@ -75,7 +76,8 @@ export const messages = {
     },
     synced: (seconds: number) =>
       seconds < 60 ? `Synced ${seconds} s ago` : `Synced ${Math.floor(seconds / 60)} min ago`,
-    stale: "Not synced: this may be out of date",
+    stale: "Not synced",
+    staleDetail: "The last refresh failed: this may be out of date.",
   },
   statuses,
   /** A label and how many: "Backlog: 3". */

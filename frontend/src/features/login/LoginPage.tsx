@@ -65,7 +65,7 @@ export function LoginPage() {
       <form onSubmit={submit} className="login-card glass">
         <div className="login-head">
           <span className="login-tile">
-            <Icon name="brand" size={30} />
+            <Icon name="brand" size={30} stroke={2} />
           </span>
           <h1>{messages.appName}</h1>
           <p>{text.subtitle}</p>
@@ -83,8 +83,9 @@ export function LoginPage() {
           />
         </div>
         {locked && (
-          <p role="alert" className="notice" data-tone="warn">
-            {text.locked(wait)}
+          // The alert is the part that never changes; the countdown beside it is not re-announced.
+          <p className="notice" data-tone="warn">
+            <span role="alert">{text.lockedHead}</span> {text.lockedWait(wait)}
           </p>
         )}
         {error && (

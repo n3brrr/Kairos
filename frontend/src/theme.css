@@ -15,11 +15,16 @@
   --line-card: rgba(255, 255, 255, 0.1);
   --login-glow-violet: rgba(94, 92, 230, 0.38);
   --login-glow-teal: rgba(48, 176, 199, 0.24);
+  --login-error: #ff8a80;
+  --login-warn: #ffc266;
+  --login-tile-shadow: 0 14px 34px rgba(10, 132, 255, 0.4);
   --solid-panel: #17181d;
 
   --fill-1: rgba(255, 255, 255, 0.03);
   --fill-2: rgba(255, 255, 255, 0.07);
   --fill-3: rgba(255, 255, 255, 0.1);
+  --fill-button: rgba(255, 255, 255, 0.08);
+  --fill-button-hover: rgba(255, 255, 255, 0.14);
   --line: rgba(255, 255, 255, 0.08);
   --stroke-strong: rgba(255, 255, 255, 0.12);
   --field-fill: rgba(0, 0, 0, 0.3);
@@ -32,9 +37,11 @@
   --text: #f5f5f7;
   --text-dim: rgba(235, 235, 245, 0.62);
   --text-faint: rgba(235, 235, 245, 0.55);
+  --text-soft: rgba(235, 235, 245, 0.72);
   --accent: #0a84ff;
   /* The primary button's fill: white text on --accent is below 4.5:1. */
   --accent-strong: #0071e3;
+  --accent-hover: #0062cc;
   --on-accent: #ffffff;
   --link: #64d2ff;
   --danger: #ff6961;
@@ -183,13 +190,13 @@ button:disabled {
   white-space: nowrap;
   text-decoration: none;
   color: var(--text);
-  background: var(--fill-2);
+  background: var(--fill-button);
   border: 1px solid var(--stroke-strong);
   border-radius: var(--r-pill);
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--fill-3);
+  background: var(--fill-button-hover);
 }
 
 .btn.small {
@@ -205,13 +212,19 @@ button:disabled {
 }
 
 .btn.primary:hover:not(:disabled) {
-  filter: brightness(1.08);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .btn.ghost {
-  color: var(--text-dim);
+  color: var(--text-soft);
   background: transparent;
   border-color: transparent;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--fill-2);
 }
 
 .btn.danger {
@@ -253,12 +266,14 @@ textarea.field {
 
 .table th {
   padding: 8px 12px;
-  font-size: var(--size-label);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: var(--size-small);
+  font-weight: 500;
   text-align: left;
   color: var(--text-faint);
+}
+
+.table tbody tr:hover {
+  background: var(--fill-1);
 }
 
 .table td {

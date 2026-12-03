@@ -94,6 +94,17 @@ it("links each project to its board, with its task count", async () => {
   );
 });
 
+it("marks the project whose page is open", async () => {
+  mockFetch(BOARD);
+  frameAt("/kanban/kairos");
+  const links = region(shell.projects);
+  expect(await within(links).findByRole("link", { name: /Kairos/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(within(links).getByRole("link", { name: /Lab/ })).not.toHaveAttribute("aria-current");
+});
+
 it("says what each agent is on", async () => {
   mockFetch(BOARD);
   frameAt("/");
@@ -101,7 +112,7 @@ it("says what each agent is on", async () => {
   const working = await within(agents).findByRole("link", { name: /a1/ });
   await waitFor(() => expect(working).toHaveTextContent("01234567"));
   expect(working).not.toHaveTextContent(LONG_ID);
-  expect(within(working).getByTitle(shell.activity.working)).toBeInTheDocument();
+  expect(within(working).getByRole("img", { name: shell.activity.working })).toBeInTheDocument();
   const waiting = within(agents).getByRole("link", { name: /a2/ });
   expect(waiting).toHaveTextContent("t08");
   expect(within(waiting).getByTitle(shell.activity.waiting)).toBeInTheDocument();
@@ -151,7 +162,7 @@ it("counts the seconds since the last refresh and warns when one fails", async (
     expect(screen.getByText(shell.synced(3))).toBeInTheDocument();
     mockFetch({ ...EMPTY_BOARD, "GET /api/tasks": { status: 500, text: "boom" } });
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
-    expect(await screen.findByText(shell.stale)).toBeInTheDocument();
+    expect(await screen.findByText(shell.stale)).toHaveAttribute("title", shell.staleDetail);
   } finally {
     vi.useRealTimers();
   }
