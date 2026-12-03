@@ -114,10 +114,9 @@ const scenarios = {
 
     const nav = mainNav(page);
     await nav.getByRole("link", { name: tabs.kanban }).click();
-    const kairos = page.getByRole("region", { name: "Kairos" });
-    await visible(kairos.getByText("Fix the login redirect loop"), "a task of the Kairos project");
-    await visible(kairos.getByText(kanban.blockedBy(["t06"])), "a blocked task");
-    const lab = page.getByRole("region", { name: "Lab" });
+    const kairos = page.getByRole("main").getByRole("region", { name: "Kairos" });
+    await visible(kairos.getByText(messages.count(messages.statuses.done, 12)), "its done count");
+    const lab = page.getByRole("main").getByRole("region", { name: "Lab" });
     await visible(lab.getByText(kanban.project("Research", "paused")), "the paused Lab project");
     await shot(page, "08-preview-kanban", { fullPage: true });
 
@@ -141,6 +140,78 @@ const scenarios = {
     check((await link.getAttribute("aria-current")) === "page", "the open project is marked");
     await visible(page.getByText("Fix the login redirect loop"), "its tasks");
     await shot(page, "11-project");
+  },
+
+  // Point 3: the board, a new task, drags with a real mouse and keyboard, and a refusal.
+  async board(page) {
+    const { kanban, statuses } = messages;
+    await logIn(page);
+    await page.goto(`${BASE_URL}/kanban/kairos`);
+    const column = (status) => page.getByRole("region", { name: statuses[status], exact: true });
+    const card = (id) => page.getByRole("article", { name: new RegExp(`^${id} `) });
+    const statusOf = async (id) =>
+      (await (await page.request.get(`${BASE_URL}/api/tasks/${id}`)).json()).status;
+    const settles = async (id, status) => {
+      for (let tries = 0; tries < 20; tries += 1) {
+        if ((await statusOf(id)) === status) return;
+        await page.waitForTimeout(200);
+      }
+      check(false, `${id} is ${status} on the server (it is ${await statusOf(id)})`);
+    };
+    const drag = async (id, status) => {
+      const from = await card(id).locator(".card-title").boundingBox();
+      const to = await column(status).boundingBox();
+      await page.mouse.move(from.x + 20, from.y + from.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(to.x + to.width / 2, to.y + 60, { steps: 12 });
+      await page.mouse.up();
+    };
+
+    await visible(page.getByRole("region", { name: kanban.board }), "the board");
+    await visible(card("t11").getByText(kanban.blockedBy(["t06"])), "a blocked card");
+    await visible(card("t08").getByText(kanban.waitingApproval), "a card waiting for approval");
+    await visible(column("done").getByRole("button", { name: kanban.more(2) }), "folded done");
+    await shot(page, "14-board");
+
+    await page.getByRole("button", { name: kanban.newTask }).click();
+    const form = page.getByRole("dialog", { name: kanban.newTask });
+    await form.getByLabel(kanban.taskTitle).fill("Write the release notes");
+    await shot(page, "15-new-task");
+    await form.getByRole("button", { name: kanban.create }).click();
+    await form.waitFor({ state: "detached" });
+    await visible(column("backlog").getByText("Write the release notes"), "the new card");
+
+    await drag("t02", "ready");
+    await visible(column("ready").getByText("Export the board as CSV"), "the card moved");
+    await settles("t02", "ready");
+
+    await drag("t03", "ready");
+    const refusal = page.getByRole("alert");
+    await visible(refusal.getByText(kanban.wentBack("t03", "backlog")), "the refusal");
+    await visible(refusal.getByText(kanban.gate("no_criteria")), "the gate that failed");
+    await visible(column("backlog").getByText("Write the onboarding guide"), "the card is back");
+    check((await statusOf("t03")) === "backlog", "the refused task stayed in Backlog");
+    await shot(page, "16-refusal");
+    await refusal.getByRole("button", { name: kanban.moveAnyway }).click();
+    await visible(page.getByRole("dialog", { name: kanban.overrideTitle }), "the override");
+    await shot(page, "17-move-anyway");
+    await page.getByRole("button", { name: kanban.keep }).click();
+    await refusal.getByRole("button", { name: kanban.dismiss }).click();
+
+    // By keyboard: Space picks the card up, one arrow is one column, Space puts it down.
+    await card("t01").focus();
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(200);
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(200);
+    await page.keyboard.press("Space");
+    await settles("t01", "backlog");
+
+    await page.getByRole("button", { name: kanban.cancelledStrip(1) }).click();
+    const why = page.getByText(kanban.cancelledBy(kanban.you, "The UI keeps one icon set."));
+    await why.scrollIntoViewIfNeeded();
+    await visible(why, "who cancelled and why");
+    await shot(page, "18-cancelled");
   },
 
   // The lock notice, with the server's refusal played by the browser: one colour from end to end.
@@ -189,7 +260,8 @@ const scenarios = {
     await logIn(page);
     for (const width of [1024, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const [name, path] of Object.entries({ dashboard: "/", kanban: "/kanban" })) {
+      const pages = { dashboard: "/", kanban: "/kanban", board: "/kanban/kairos" };
+      for (const [name, path] of Object.entries(pages)) {
         await page.goto(`${BASE_URL}${path}`);
         await visible(page.getByText(/^Synced \d+ s ago$/), "the lists have arrived");
         const overflow = await page.evaluate(
