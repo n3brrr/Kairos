@@ -13,3 +13,278 @@
 .project-meta .value[data-status="active"] {
   color: var(--ok);
 }
+
+/* The columns scroll sideways inside the page; the page itself does not. */
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 100%;
+  padding-bottom: 8px;
+  overflow-x: auto;
+}
+
+.column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 264px;
+  padding: 8px;
+  background: var(--fill-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+}
+
+.column[data-over="true"] {
+  border-color: var(--accent);
+}
+
+.column header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 4px;
+}
+
+.column h2 {
+  margin: 0;
+  font-size: var(--size-control);
+  font-weight: 500;
+}
+
+.column-count {
+  margin-right: auto;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.column[data-status="proposed"] .dot {
+  background: var(--status-proposed);
+}
+
+.column[data-status="backlog"] .dot {
+  background: var(--status-backlog);
+}
+
+.column[data-status="ready"] .dot {
+  background: var(--status-ready);
+}
+
+.column[data-status="in_progress"] .dot {
+  background: var(--status-in_progress);
+}
+
+.column[data-status="in_review"] .dot {
+  background: var(--status-in_review);
+}
+
+.column[data-status="done"] .dot {
+  background: var(--status-done);
+}
+
+.column[data-status="cancelled"] .dot {
+  background: var(--status-cancelled);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--r-field);
+  cursor: grab;
+}
+
+.card:hover {
+  border-color: var(--stroke-strong);
+}
+
+.card[data-dragging="true"] {
+  opacity: 0.4;
+}
+
+.card.lifted {
+  border-color: var(--accent);
+  cursor: grabbing;
+}
+
+.card-head,
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.card[data-status="cancelled"] .card-title {
+  text-decoration: line-through;
+}
+
+.card .badge {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.card .badge.waiting {
+  color: var(--status-ready-text);
+  background: var(--status-ready-tint);
+}
+
+.card-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-labels li {
+  padding: 0 8px;
+  font-size: var(--size-label);
+  overflow-wrap: anywhere;
+  color: var(--text-soft);
+  background: var(--fill-2);
+  border-radius: var(--r-chip);
+}
+
+.card-foot .assignee {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card-criteria {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--size-label);
+  color: var(--text-faint);
+}
+
+.card-criteria .progress {
+  width: 32px;
+}
+
+.card-criteria[data-complete="true"] .progress > div {
+  background: var(--ok);
+}
+
+.card-note {
+  margin: 0;
+  font-size: var(--size-small);
+  overflow-wrap: anywhere;
+  color: var(--text-dim);
+}
+
+.column.strip {
+  width: 48px;
+  padding: 0;
+}
+
+.strip-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 224px;
+  padding: 16px 0;
+  font-size: var(--size-control);
+  font-weight: 500;
+  color: var(--text-soft);
+  background: none;
+  border: 0;
+  border-radius: var(--r-panel);
+}
+
+.strip-label {
+  writing-mode: vertical-rl;
+}
+
+/* A refusal floats at the foot of the page until it is answered. */
+.refusal {
+  position: sticky;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-self: center;
+  gap: 16px;
+  width: min(640px, 100%);
+  padding: 16px;
+  border-color: var(--stroke-strong);
+  border-radius: var(--r-panel);
+}
+
+.refusal[role="alert"] {
+  color: var(--text);
+}
+
+.refusal strong {
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.refusal-text {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.refusal-gate {
+  color: var(--text-faint);
+}
+
+.refusal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.move-form,
+.move-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.move-form {
+  gap: 16px;
+}
+
+.move-form label {
+  font-size: var(--size-control);
+  color: var(--text-soft);
+}

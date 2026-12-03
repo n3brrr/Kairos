@@ -120,6 +120,37 @@ export const messages = {
     project: (area: string, status: Schemas["ProjectStatus"]) =>
       `${area} · ${projectStatuses[status]}`,
     unassigned: "Unassigned",
+    board: "Board",
+    waitingApproval: "Waiting for your approval",
+    criteria: (met: number, total: number) => `Criteria met: ${met} of ${total}`,
+    more: (count: number) => `${count} more`,
+    cancelledStrip: (count: number) => `${statuses.cancelled} · ${count}`,
+    collapse: "Collapse",
+    you: "you",
+    cancelledBy: (who: string, reason: string | null) =>
+      `Cancelled by ${who}${reason ? ` · ${reason}` : ""}`,
+    historyFailed: "Could not read why it was cancelled.",
+    wentBack: (id: string, status: Schemas["Status"]) => `${id} went back to ${statuses[status]}`,
+    changedMeanwhile: "It changed while you were moving it. It is shown where it is now.",
+    gate: (code: string) => `gate · ${code}`,
+    moveAnyway: "Move anyway…",
+    overrideTitle: "Move anyway",
+    reasonTitle: (to: Schemas["Status"]) => `Why move it to ${statuses[to]}?`,
+    reason: "Reason",
+    confirmMove: "Move",
+    keep: "Leave it where it is",
+    dismiss: "Dismiss",
+    drag: {
+      role: "card",
+      instructions:
+        "To move a card, press Space, choose a column with the left and right arrows, then press Space again. Escape leaves it where it was.",
+      pickedUp: (id: string) => `Picked up ${id}.`,
+      over: (id: string, status: Schemas["Status"]) => `${id} is over ${statuses[status]}.`,
+      dropped: (id: string, status: Schemas["Status"]) =>
+        `${id} was dropped on ${statuses[status]}.`,
+      outside: (id: string) => `${id} was dropped outside the columns.`,
+      cancelled: (id: string) => `${id} stays where it was.`,
+    },
     blockedBy: (ids: readonly string[]) => `Blocked by ${ids.join(", ")}`,
   },
   others: {

@@ -81,6 +81,24 @@ it("returns the card and the gates when a gate fails, offering the override", as
   await waitFor(() => expect(status()).toBe("backlog"));
 });
 
+it("does not offer to override a gate nobody may override", async () => {
+  const gates = [{ code: "agent_busy", message: "Busy." }];
+  mockFetch({ "GET /api/tasks": { json: TASKS }, [MOVE]: refusal(409, "gate_failed", gates) });
+  const { result } = await mount();
+  const outcome = await act(() => result.current.move("t02", "in_progress"));
+  expect(outcome).toMatchObject({ ok: false, canOverride: false });
+});
+
+it("says the status the caller saw, even when the list has changed since", async () => {
+  const fetchMock = mockFetch({ "GET /api/tasks": { json: TASKS }, [MOVE]: refusal(409, "stale") });
+  const { result, status } = await mount();
+  // The list says "backlog"; the owner was looking at "proposed" and drops on "backlog".
+  const outcome = await act(() => result.current.move("t02", "backlog", { expected: "proposed" }));
+  expect(outcome.ok === false && outcome.problem.code).toBe("stale");
+  expect(await bodies(fetchMock.calls)).toEqual([{ to: "backlog", expected_status: "proposed" }]);
+  await waitFor(() => expect(status()).toBe("backlog"));
+});
+
 it("asks for a reason when the server does", async () => {
   mockFetch({ "GET /api/tasks": { json: TASKS }, [MOVE]: refusal(422, "reason_required") });
   const { result, status } = await mount();

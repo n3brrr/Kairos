@@ -9,12 +9,17 @@ import type { components } from "../../api/schema";
 type Task = components["schemas"]["TaskResponse"];
 type Status = components["schemas"]["Status"];
 
-export type MoveOptions = { reason?: string; overrideReason?: string };
+export type MoveOptions = {
+  reason?: string;
+  overrideReason?: string;
+  /** The status the owner was looking at, when it may differ from the list's by now. */
+  expected?: Status;
+};
 export type MoveResult =
   | { ok: true }
   | { ok: false; problem: ApiProblem; canOverride: boolean; needsReason: boolean };
 
-type Move = MoveOptions & { taskId: string; to: Status; from: Status | undefined };
+type Move = MoveOptions & { taskId: string; to: Status };
 
 const TASKS = ["tasks"] as const;
 
@@ -41,11 +46,11 @@ export function useMoveTask() {
   // One move at a time reaches the server, in the order they were made.
   const { mutateAsync } = useMutation({
     scope: { id: "move-task" },
-    mutationFn: ({ taskId, to, from, reason, overrideReason }: Move) =>
+    mutationFn: ({ taskId, to, expected, reason, overrideReason }: Move) =>
       unwrap(
         api.POST("/api/tasks/{task_id}/move", {
           params: { path: { task_id: taskId } },
-          body: { to, expected_status: from, reason, override_reason: overrideReason },
+          body: { to, expected_status: expected, reason, override_reason: overrideReason },
         }),
       ),
   });
@@ -56,12 +61,13 @@ export function useMoveTask() {
       await client.cancelQueries({ queryKey: TASKS });
       // Nothing may be awaited between reading the status and writing the new one.
       const from = client.getQueryData<Task[]>(TASKS)?.find((task) => task.id === taskId)?.status;
-      if (from === to) return { ok: true };
+      const expected = options.expected ?? from;
+      if (from === to && expected === from) return { ok: true };
       const isNewest = nextMove(client, taskId);
       replace(client, taskId, (task) => ({ ...task, status: to }));
       pause();
       try {
-        const saved = await mutateAsync({ taskId, to, from, ...options });
+        const saved = await mutateAsync({ ...options, taskId, to, expected });
         await client.cancelQueries({ queryKey: TASKS });
         if (isNewest()) replace(client, taskId, () => saved);
         void client.invalidateQueries({ queryKey: ["approvals"] });
@@ -75,7 +81,10 @@ export function useMoveTask() {
         return {
           ok: false,
           problem: failure,
-          canOverride: failure.code === "gate_failed",
+          // An agent's one task at a time is not the owner's to override (domain/policy.py).
+          canOverride:
+            failure.code === "gate_failed" &&
+            failure.gates.every((gate) => gate.code !== "agent_busy"),
           needsReason: failure.code === "reason_required",
         };
       } finally {

@@ -110,3 +110,13 @@ export function useEpics() {
     ...usePolled(),
   });
 }
+
+/** One task's events. Not polled: it is read when something on screen asks for it. */
+export function useHistory(taskId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["history", taskId],
+    queryFn: () =>
+      unwrap(api.GET("/api/tasks/{task_id}/history", { params: { path: { task_id: taskId } } })),
+    enabled,
+  });
+}
