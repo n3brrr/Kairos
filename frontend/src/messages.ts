@@ -32,6 +32,8 @@ const actorKinds: Record<Schemas["ActorKind"], string> = {
   orchestrator: "orchestrator",
   system: "system",
 };
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 // An empty scope allows nothing (domain/assignment.py), so it reads "none", never "any".
 const list = (items: readonly string[]) => (items.length > 0 ? items.join(", ") : "none");
 
@@ -110,6 +112,11 @@ export const messages = {
   kanban: {
     noProjects: "No projects yet.",
     noTasks: "No tasks in this project.",
+    area: "Area",
+    status: "Status",
+    projectStatus: (status: Schemas["ProjectStatus"]) => capital(projectStatuses[status]),
+    holds: (tasks: number, epics: number | null) =>
+      [plural(tasks, "task"), ...(epics === null ? [] : [plural(epics, "epic")])].join(" · "),
     project: (area: string, status: Schemas["ProjectStatus"]) =>
       `${area} · ${projectStatuses[status]}`,
     unassigned: "Unassigned",

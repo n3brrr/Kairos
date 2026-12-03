@@ -1,4 +1,5 @@
 import indexHtml from "../index.html?raw";
+import kanban from "./features/kanban/kanban.css?raw";
 import login from "./features/login/login.css?raw";
 import shell from "./features/shell/shell.css?raw";
 import main from "./main.tsx?raw";
@@ -150,7 +151,7 @@ describe("values taken from the mockup", () => {
 });
 
 describe("colours and radii live in the theme", () => {
-  const sheets = { "shell.css": shell, "login.css": login, "ui.css": ui };
+  const sheets = { "shell.css": shell, "login.css": login, "ui.css": ui, "kanban.css": kanban };
 
   it.each(Object.entries(sheets))("%s writes no colour of its own", (_, sheet) => {
     expect(sheet.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
@@ -178,7 +179,13 @@ describe("text longer than the page", () => {
 });
 
 describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
-  const sheets = { "theme.css": css, "shell.css": shell, "login.css": login, "ui.css": ui };
+  const sheets = {
+    "theme.css": css,
+    "shell.css": shell,
+    "login.css": login,
+    "ui.css": ui,
+    "kanban.css": kanban,
+  };
 
   it.each(Object.entries(sheets))("%s draws no gradient, blur or glow", (_, sheet) => {
     expect(sheet).not.toMatch(/gradient\(|backdrop-filter|--glow|--glass/);

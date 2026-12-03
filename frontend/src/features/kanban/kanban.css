@@ -1,0 +1,15 @@
+/* The project's facts, under its name. */
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: var(--size-control);
+}
+
+.project-meta .value {
+  color: var(--text);
+}
+
+.project-meta .value[data-status="active"] {
+  color: var(--ok);
+}
