@@ -189,16 +189,65 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner looks at the demo and merges the PR.
 
 ## BOOT-037 — Slice 5 point 1b: a read-only preview of the data
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-037-data-preview` (PR #38) · **Depends on:** BOOT-031
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-037-data-preview` (PR #38, merged) · **Depends on:** BOOT-031
 - **Criteria:**
   - [x] The data hooks (`useProjects`, `useTasks`, `useAgents`, `useApprovals`, `useProposals`, polled every 5 s while visible) with tests.
   - [x] Dashboard, Kanban and Others show the server's data read-only, with loading, error, empty and "could not refresh" states; every string in the catalog.
   - [x] Typed board fixtures for the UI tests; the seed's delivery is made by the agent; an e2e `preview` scenario with screenshots; `python tools/check.py` passes.
-  - [ ] The owner looks at the demo and merges the PR.
+  - [x] The owner looks at the demo and merges the PR.
 
 ## BOOT-036 — Sort the task list by priority
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-036-task-priority-sort` (PR #37) · **Depends on:** —
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-036-task-priority-sort` (PR #37, merged) · **Depends on:** —
 - **Criteria:**
   - [x] `GET /api/tasks?sort=priority` puts P0 first and keeps creation order on ties; `sort=created` is the default; another value is `422`; the MCP tools keep the default.
   - [x] A REST test (red before, green after); `schema.d.ts` regenerated; `python tools/check.py` passes.
+  - [x] The owner merges the PR.
+
+## BOOT-038 — Slice 5 on the new mockup: design and plan
+- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-038-ui-redesign-design` · **Depends on:** BOOT-037
+- **Criteria:**
+  - [x] Design that amends the 2026-12-02 one and plan for points 2 to 7, approved by the owner.
+  - [x] `ROADMAP`, `FEATURES` and the old plan point to them.
   - [ ] The owner merges the PR.
+
+## BOOT-039 — Slice 5 point 2: look and frame
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-039-ui-look-frame` · **Depends on:** BOOT-038
+- **Criteria:**
+  - [x] Plan Tasks 1 to 5, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [x] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [ ] The owner looks at the demo and merges the PR.
+
+## BOOT-032 — Slice 5 point 3: the board
+- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-032-ui-board` · **Depends on:** BOOT-039
+- **Criteria:**
+  - [ ] Plan Tasks 6 to 10, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [ ] The owner looks at the demo and merges the PR.
+
+## BOOT-040 — Slice 5 point 4: views and search
+- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-040-ui-views-search` · **Depends on:** BOOT-032
+- **Criteria:**
+  - [ ] Plan Tasks 11 to 13, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [ ] The owner looks at the demo and merges the PR.
+
+## BOOT-033 — Slice 5 point 5: the Dashboard
+- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-033-ui-dashboard` · **Depends on:** BOOT-040
+- **Criteria:**
+  - [ ] Plan Tasks 14 to 16, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [ ] The owner looks at the demo and merges the PR.
+
+## BOOT-034 — Slice 5 point 6: the task page
+- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-034-ui-task-page` · **Depends on:** BOOT-033
+- **Criteria:**
+  - [ ] Plan Tasks 17 to 19, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [ ] The owner looks at the demo and merges the PR.
+
+## BOOT-035 — Slice 5 point 7: Others
+- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-035-ui-others` · **Depends on:** BOOT-034
+- **Criteria:**
+  - [ ] Plan Tasks 20 to 22, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [ ] The owner looks at the demo and merges the PR.

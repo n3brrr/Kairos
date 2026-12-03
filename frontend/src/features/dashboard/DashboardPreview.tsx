@@ -2,7 +2,9 @@ import { useId } from "react";
 import { openBlockers, statusesOf } from "../../api/blockers";
 import { STATUS_ORDER, useApprovals, useProposals, useTasks } from "../../api/queries";
 import { messages } from "../../messages";
-import { Loaded, PreviewNote } from "../shell/Loaded";
+import { Id } from "../../ui/chips";
+import { Loaded } from "../shell/Loaded";
+import { PageHeader } from "../shell/PageHeader";
 
 const { dashboard } = messages;
 
@@ -10,8 +12,11 @@ const { dashboard } = messages;
 export function DashboardPreview() {
   return (
     <>
-      <h2>{messages.tabs.dashboard}</h2>
-      <PreviewNote />
+      <PageHeader
+        crumbs={[{ label: messages.appName }, { label: messages.tabs.dashboard }]}
+        icon="dashboard"
+        title={messages.tabs.dashboard}
+      />
       <NeedsYou />
       <StatusCounts />
     </>
@@ -29,8 +34,8 @@ function NeedsYou() {
   // Each list loads (or fails) on its own; "nothing" only when both answered and both are empty.
   const nothing = approvals.data?.length === 0 && proposals.data?.length === 0;
   return (
-    <section aria-labelledby={heading} className="panel">
-      <h3 id={heading}>{dashboard.needsYou}</h3>
+    <section aria-labelledby={heading} className="panel glass">
+      <h2 id={heading}>{dashboard.needsYou}</h2>
       {nothing ? (
         <p className="muted">{dashboard.nothingNeedsYou}</p>
       ) : (
@@ -41,7 +46,10 @@ function NeedsYou() {
                 <ul className="items">
                   {requests.map((request) => (
                     <li key={`${request.task_id}:${request.kind}`}>
-                      <strong>{titleOf(request.task_id)}</strong>
+                      <span className="item-head">
+                        <Id value={request.task_id} />
+                        <strong>{titleOf(request.task_id)}</strong>
+                      </span>
                       <span className="muted">
                         {dashboard.request(request.kind, request.requested_by)}
                       </span>
@@ -83,8 +91,8 @@ function StatusCounts() {
   const heading = useId();
   const tasks = useTasks();
   return (
-    <section aria-labelledby={heading} className="panel">
-      <h3 id={heading}>{dashboard.tasksByStatus}</h3>
+    <section aria-labelledby={heading} className="panel glass">
+      <h2 id={heading}>{dashboard.tasksByStatus}</h2>
       <Loaded query={tasks}>
         {(all) => {
           const statuses = statusesOf(all);
@@ -92,7 +100,7 @@ function StatusCounts() {
           return (
             <ul className="counts">
               {STATUS_ORDER.map((status) => (
-                <li key={status}>
+                <li key={status} data-status={status}>
                   {messages.count(
                     messages.statuses[status],
                     all.filter((task) => task.status === status).length,

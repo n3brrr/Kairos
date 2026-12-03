@@ -3,6 +3,8 @@ import { manifest, navigateFallbackDenylist } from "./pwa-manifest";
 it("declares an installable desktop manifest", () => {
   expect(manifest.display).toBe("standalone");
   expect(manifest.start_url).toBe("/");
+  expect(manifest.theme_color).toBe("#0B0C10");
+  expect(manifest.background_color).toBe("#0B0C10");
   expect(manifest.icons?.map((i) => i.sizes)).toEqual(
     expect.arrayContaining(["192x192", "512x512"]),
   );

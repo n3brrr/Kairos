@@ -23,7 +23,10 @@ it("lists the requests and proposals that wait for the owner", async () => {
     within(region).getByText(dashboard.proposal("open_project", "sandbox")),
   ).toBeInTheDocument();
   expect(within(region).getByText("A scratch project to try ideas.")).toBeInTheDocument();
-  expect(screen.getByText(messages.preview.note)).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { level: 1, name: messages.tabs.dashboard }),
+  ).toBeInTheDocument();
+  expect(within(region).getByRole("button", { name: "t08" })).toHaveAttribute("title", "t08");
 });
 
 it("counts the tasks per status and the blocked ones", async () => {

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kairos · Others · Agents and tokens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0C10}
+a{color:#64D2FF}a:hover{color:#A6E6FF}
+.glass{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);box-shadow:inset 0 1px 0 rgba(255,255,255,0.07),0 24px 60px rgba(0,0,0,0.35);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%)}
+.nav{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:9px;color:rgba(235,235,245,0.72);text-decoration:none;font-size:14px}
+.nav:hover{background:rgba(255,255,255,0.06);color:#F5F5F7}
+.nav.on{background:rgba(255,255,255,0.10);color:#F5F5F7}
+.btn{font:inherit;font-size:13px;font-weight:500;height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.08);color:#F5F5F7;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,0.14);color:#F5F5F7}
+.btn.primary{background:#0A84FF;border-color:#0A84FF;color:#FFFFFF}
+.btn.primary:hover{background:#3395FF}
+.btn.ghost{background:transparent;border-color:transparent;color:rgba(235,235,245,0.72)}
+.btn.ghost:hover{background:rgba(255,255,255,0.07);color:#F5F5F7}
+.tr{display:grid;align-items:center;column-gap:14px;padding:0 16px;min-height:46px;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;white-space:nowrap}
+.tr:hover{background:rgba(255,255,255,0.03)}
+.th{min-height:38px;font-size:12px;font-weight:500;color:rgba(235,235,245,0.58);border-bottom-color:rgba(255,255,255,0.08)}
+.th:hover{background:transparent}
+.ag{grid-template-columns:minmax(160px,1.4fr) 120px minmax(150px,1.3fr) minmax(150px,1.3fr) 130px 100px;min-width:900px}
+.tk{grid-template-columns:110px minmax(110px,1fr) minmax(90px,1fr) 90px 110px 100px 90px;min-width:820px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.08);color:rgba(235,235,245,0.85)}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; background: radial-gradient(900px 640px at 6% -8%, rgba(94,92,230,0.30), transparent 62%), radial-gradient(760px 620px at 102% 104%, rgba(48,176,199,0.18), transparent 60%), #0B0C10; color: #F5F5F7; font-family: Inter, -apple-system, 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<aside class="glass" style="flex: 1 1 248px; border-radius: 20px; padding: 14px 12px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 2px 6px">
+    <div style="width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(145deg, #5E5CE6, #0A84FF); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(10,132,255,0.35)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7.5V12l3 2"></path></svg>
+    </div>
+    <div style="display: flex; flex-direction: column; line-height: 1.25">
+      <span style="font-weight: 600; font-size: 14px">Kairos</span>
+      <span style="font-size: 12px; color: rgba(235,235,245,0.6)">Owner · 127.0.0.1</span>
+    </div>
+  </div>
+  <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 2px">
+    <a class="nav" href="Main.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg><span style="flex: 1">Dashboard</span><span style="font-size: 11px; font-weight: 600; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #FF9F0A; color: #1C1300; display: grid; place-items: center">4</span></a>
+    <a class="nav" href="Board.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4.5" height="16" rx="1.5"></rect><rect x="10" y="4" width="4.5" height="11" rx="1.5"></rect><rect x="16" y="4" width="4.5" height="7" rx="1.5"></rect></svg><span style="flex: 1">Kanban</span></a>
+    <a class="nav on" href="Others.dc.html" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg><span style="flex: 1">Others</span></a>
+  </nav>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(235,235,245,0.55); padding: 0 10px 6px">Others</div>
+    <a class="nav on" href="Others.dc.html"><span style="flex: 1">Agents and tokens</span></a>
+    <a class="nav" href="Others.dc.html"><span style="flex: 1">Settings</span><span style="font-size: 11px; color: rgba(235,235,245,0.55)">Later</span></a>
+  </div>
+  <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 2px; border-top: 1px solid rgba(255,255,255,0.08)">
+    <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(235,235,245,0.6)"><span style="width: 7px; height: 7px; border-radius: 50%; background: #30D158; box-shadow: 0 0 0 3px rgba(48,209,88,0.18)"></span>Synced 3 s ago</span>
+    <a class="btn" href="Login.dc.html" style="height: 30px; padding: 0 12px; font-size: 12px">Log out</a>
+  </div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 22px; padding: 6px 12px 40px; box-sizing: border-box">
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+    <div style="font-size: 13px; color: rgba(235,235,245,0.6); display: flex; gap: 8px; align-items: center">Others<span aria-hidden="true">/</span><span style="color: #F5F5F7">Agents and tokens</span></div>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 6px; padding-top: 18px">
+    <div class="glass" style="width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; margin-bottom: 10px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F5F5F7" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 6.5a3 3 0 0 1 0 5.5M18 19a5 5 0 0 0-2.5-4.3"></path></svg>
+    </div>
+    <h1 style="margin: 0; font-size: 38px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em">Agents and tokens</h1>
+    <p style="margin: 0; font-size: 15px; color: rgba(235,235,245,0.62)">Who may work in Kairos, and the keys their Claude Code sessions use to connect.</p>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Agents</h2>
+      <button class="btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Register agent</button>
+    </div>
+    <div class="glass" style="border-radius: 18px; overflow-x: auto">
+      <div class="tr th ag"><span>Agent</span><span>Kind</span><span>Task types</span><span>Projects</span><span>Queue</span><span>Active tokens</span></div>
+      <sc-for list="{{agents}}" as="a" hint-placeholder-count="5">
+        <div class="tr ag">
+          <span style="display: inline-flex; align-items: center; gap: 10px"><span style="width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 10px; font-weight: 700; background: {{a.bg}}">{{a.init}}</span><span style="font-weight: 500">{{a.name}}</span></span>
+          <span><span class="chip" style="background: {{a.kindTint}}; color: {{a.kindColor}}">{{a.kind}}</span></span>
+          <span style="color: rgba(235,235,245,0.8); overflow: hidden; text-overflow: ellipsis">{{a.types}}</span>
+          <span style="color: rgba(235,235,245,0.8); overflow: hidden; text-overflow: ellipsis">{{a.projects}}</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 48px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.10); overflow: hidden"><span style="display: block; height: 100%; width: {{a.pct}}; background: #0A84FF"></span></span><span style="color: rgba(235,235,245,0.7)">{{a.queue}}</span></span>
+          <span style="color: rgba(235,235,245,0.8)">{{a.tokens}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Tokens</h2>
+      <button class="btn primary" type="button" onClick="{{issue}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l8-8M16 7l3 3"></path></svg>Issue token</button>
+    </div>
+
+    <sc-if value="{{showSecret}}" hint-placeholder-val="{{ true }}">
+      <div class="glass" role="dialog" aria-label="New token" style="border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; background: rgba(48,209,88,0.07); border-color: rgba(48,209,88,0.28)">
+        <div style="display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <strong style="font-size: 15px; font-weight: 600">Token issued for bugs</strong>
+            <span style="font-size: 13px; color: rgba(235,235,245,0.75)">Copy it now. Kairos keeps only its hash, so it cannot be shown again.</span>
+          </div>
+          <button class="btn ghost" type="button" onClick="{{closeSecret}}" style="height: 30px">Done</button>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+          <code class="mono" style="flex: 1 1 360px; min-width: 0; overflow-x: auto; font-size: 13px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.08); color: #F5F5F7; white-space: nowrap">[NEW TOKEN SECRET — SHOWN ONCE]</code>
+          <button class="btn" type="button" onClick="{{copy}}">{{copyLabel}}</button>
+        </div>
+        <span style="font-size: 12px; color: rgba(235,235,245,0.6)">Start Claude Code with <span class="mono">KAIROS_TOKEN</span> set to it, then check <span class="mono">claude mcp list</span>.</span>
+      </div>
+    </sc-if>
+
+    <div class="glass" style="border-radius: 18px; overflow-x: auto">
+      <div class="tr th tk"><span>Handle</span><span>Agent</span><span>Via</span><span>Created</span><span>Last used</span><span>State</span><span></span></div>
+      <sc-for list="{{tokens}}" as="t" hint-placeholder-count="6">
+        <div class="tr tk" style="opacity: {{t.opacity}}">
+          <span class="mono" style="font-size: 12px">{{t.handle}}</span>
+          <span>{{t.agent}}</span>
+          <span style="color: rgba(235,235,245,0.7)">{{t.via}}</span>
+          <span style="color: rgba(235,235,245,0.7)">{{t.created}}</span>
+          <span style="color: rgba(235,235,245,0.7)">{{t.used}}</span>
+          <span><span class="chip" style="background: {{t.tint}}; color: {{t.color}}">{{t.state}}</span></span>
+          <span style="text-align: right"><sc-if value="{{t.active}}" hint-placeholder-val="{{ true }}"><button class="btn ghost" type="button" onClick="{{t.revoke}}" aria-label="Revoke {{t.handle}}" style="height: 30px; color: #FF6961">Revoke</button></sc-if></span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { secret: true, copied: false, revoked: { tok_a2Lf: true } };
+  }
+  renderVals() {
+    const revoked = this.state.revoked;
+    const agent = (name, init, bg, kind, types, projects, used, limit, tokens) => ({
+      name, init, bg, kind, types, projects, tokens,
+      kindTint: kind === 'Orchestrator' ? 'rgba(191,90,242,0.16)' : 'rgba(255,255,255,0.08)',
+      kindColor: kind === 'Orchestrator' ? '#D48CFF' : 'rgba(235,235,245,0.85)',
+      queue: limit ? used + ' of ' + limit : 'none',
+      pct: limit ? Math.round((used / limit) * 100) + '%' : '0%'
+    });
+    const token = (handle, agentName, via, created, used) => {
+      const off = !!revoked[handle];
+      return {
+        handle, agent: agentName, via: via || '—', created, used,
+        active: !off, opacity: off ? 0.55 : 1,
+        state: off ? 'Revoked' : 'Active',
+        tint: off ? 'rgba(255,255,255,0.06)' : 'rgba(48,209,88,0.14)',
+        color: off ? 'rgba(235,235,245,0.7)' : '#30D158',
+        revoke: () => this.setState({ revoked: { ...revoked, [handle]: true } })
+      };
+    };
+    return {
+      showSecret: this.state.secret,
+      issue: () => this.setState({ secret: true, copied: false }),
+      closeSecret: () => this.setState({ secret: false }),
+      copy: () => this.setState({ copied: true }),
+      copyLabel: this.state.copied ? 'Copied' : 'Copy',
+      agents: [
+        agent('orchestrator', 'OR', '#3A5A4A', 'Orchestrator', 'all', 'Kairos', 0, 0, '1'),
+        agent('backend', 'BE', '#2C4A7A', 'Agent', 'feature, bug, chore', 'Kairos', 2, 3, '2'),
+        agent('frontend', 'FE', '#5B3A7A', 'Agent', 'feature, bug', 'Kairos, Portfolio site', 1, 2, '1'),
+        agent('bugs', 'BU', '#7A3A3A', 'Agent', 'bug', 'Kairos', 0, 2, '1'),
+        agent('reviewer', 'RV', '#4A4A2C', 'Agent', 'research', 'Kairos', 0, 1, '0')
+      ],
+      tokens: [
+        token('tok_3mVa', 'bugs', '', 'Today', 'Never'),
+        token('tok_7Hq2', 'backend', '', '28 Nov', '2 min ago'),
+        token('tok_Qe8r', 'backend', 'explorer', '1 Dec', '3 h ago'),
+        token('tok_K91d', 'frontend', '', '28 Nov', '18 min ago'),
+        token('tok_p0Zx', 'orchestrator', '', '29 Nov', '1 h ago'),
+        token('tok_a2Lf', 'frontend', '', '26 Nov', '27 Nov')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

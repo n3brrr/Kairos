@@ -1,0 +1,20 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-02T23:45:52Z"},
+  "title": "Kairos UI — glass + Notion structure",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1180, "title": "Dashboard", "expand": "fill", "is_interactive": true},
+    "Board.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 1000, "title": "Kanban · project board", "expand": "fill", "is_interactive": true},
+    "Task.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 1320, "title": "Task page", "expand": "fill", "is_interactive": true},
+    "Others.dc.html": {"x": 0, "y": 1440, "w": 1440, "h": 1100, "title": "Others · agents and tokens", "expand": "fill", "is_interactive": true},
+    "Login.dc.html": {"x": 1520, "y": 1440, "w": 1440, "h": 900, "title": "Login", "expand": "fill", "is_interactive": true},
+    "Foundations.dc.html": {"x": 3040, "y": 1440, "w": 1440, "h": 1000, "title": "Foundations · tokens and components"}
+  },
+  "order": ["Main.dc.html", "Board.dc.html", "Task.dc.html", "Others.dc.html", "Login.dc.html", "Foundations.dc.html"],
+  "notes": {
+    "title": {"x": 0, "y": -300, "text": "Kairos — calm glass, Notion structure", "kind": "title1", "maxW": 4480}
+  },
+  "designSystems": []
+}

@@ -1,5 +1,7 @@
 # Stage 1, Slice 5: the owner's UI Implementation Plan
 
+> **Points 2 to 6 are replaced** by [`2026-12-03-stage-1-slice-5-ui-redesign.md`](2026-12-03-stage-1-slice-5-ui-redesign.md). Only point 1 (and 1b) of this file still describes what was built.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans (native is the owner's default) or superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** The owner logs in and, from three tabs (Dashboard, Kanban, Others), sees the board, decides what the agents ask, moves and edits tasks (saved on drop), and manages agents and tokens, built one point at a time with a demo URL and screenshots after each.

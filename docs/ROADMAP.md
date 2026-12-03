@@ -29,14 +29,15 @@ Cut into six slices, each with its own plan: pure domain → persistence and his
 - Minimal UI: owner login, simple task list, **approval queue**, agent and token management.
 - Migrate `bootstrap-tasks.md` into Kairos.
 
+**Slice 5 (the owner's UI) was widened on 2026-12-03:** it is rebuilt on the owner's mockup, which brings the visual look, the table and by-agent views, filters, search, a full dashboard and a task page forward from stage 2 ([design](superpowers/specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md), [plan](superpowers/plans/2026-12-03-stage-1-slice-5-ui-redesign.md)).
+
 **Milestone:** the agents use Kairos to track Kairos's own tasks.
 
 ## Stage 2: Board and dashboard — ⬜
 
-- Filterable kanban (project, type, status, agent) with progress %.
+- Filtering by subtask status and progress % (the other board filters moved to slice 5).
 - Views for hierarchy, dependencies and semantic dates (the model already exists since stage 1).
-- Dashboard (see spec §10) and live updates (SSE).
-- "Mythological but simple" look (designed with mockups before implementing it).
+- Dashboard items of spec §10 that the mockup leaves out (progress per project, overdue, recent activity) and live updates (SSE).
 
 ## Stage 3: Automations — ⬜
 
