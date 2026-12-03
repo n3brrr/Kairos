@@ -164,3 +164,20 @@ Component tree, CSS file layout, icon drawing (inline SVG, as in the mockup), th
 ## 8. Documents that change with the plan
 
 `docs/ROADMAP.md` (the look and these views move from stage 2 to stage 1), `docs/FEATURES.md` (IDEA-03 search and IDEA-04 Ctrl K partly taken), the slice 5 plan (rewritten from point 2 on), `docs/STATUS.md` and `docs/bootstrap-tasks.md`. The product design's "mythological but simple" look (§10) is replaced by this mockup.
+
+## 9. Amendment: the owner's flat design (2026-12-03, BOOT-041)
+
+After seeing point 2, the owner took all six proposals of the `unslop` design audit and asked to remove the icon above page titles. Where this section and the mockup or §5.1 differ, **this section wins**.
+
+| Topic | Now |
+|---|---|
+| Surfaces | Plain ground `#0B0C10`, no background glows. No glass: panels, sidebar, dialogs and the login card are solid `#141519` with a 1 px `rgba(255,255,255,.08)` hairline, no blur, no shadow. |
+| Brand tile | Flat `#0A84FF`, no gradient and no glow. The same for any later tile that the mockup draws with the gradient. |
+| Headings | Page title 36/500 with -0.01em; login title 26/500; card and dialog headings weight 500. |
+| Sidebar labels | Sentence case, 12/500, no letter spacing, 8 px below. |
+| Color | Only P0 and P1 are colored; P2 and P3 share one neutral grey. Links are `#F5F5F7`, underlined (navigation rows and breadcrumbs are not underlined). |
+| Spacing and buttons | Gaps, paddings and margins sit on a 4 px grid (1 and 2 px hairlines aside). Buttons have a 10 px radius instead of a pill. |
+| Page header | No icon above the title, on any page. |
+
+`frontend/src/theme.test.ts` pins these. Board sizes in the mockup stay the guide for layout; a difference of a few pixels that comes from the 4 px grid is expected.
+

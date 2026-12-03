@@ -9,14 +9,7 @@ const STATUSES = ["proposed", "backlog", "ready", "in_progress", "in_review", "d
 
 const VARIABLES = [
   "ground",
-  "glow-violet",
-  "glow-teal",
-  "glass-fill",
-  "glass-stroke",
-  "glass-light",
-  "glass-shadow",
-  "glass-blur",
-  "solid-panel",
+  "panel",
   "fill-1",
   "fill-2",
   "fill-3",
@@ -40,6 +33,7 @@ const VARIABLES = [
     `status-${status}-tint`,
   ]),
   ...[0, 1, 2, 3].flatMap((n) => [`p${n}`, `p${n}-tint`]),
+  "r-button",
   "r-chip",
   "r-field",
   "r-panel",
@@ -65,18 +59,6 @@ const contrast = (a: string, b: string): number => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-/** The body of the first block that starts with `opening`, braces balanced. */
-function block(opening: string): string {
-  const start = css.indexOf(opening);
-  if (start < 0) return "";
-  let depth = 0;
-  for (let at = css.indexOf("{", start); at < css.length; at++) {
-    if (css[at] === "{") depth++;
-    if (css[at] === "}" && --depth === 0) return css.slice(start, at + 1);
-  }
-  return "";
-}
-
 describe("theme", () => {
   it.each(VARIABLES)("defines --%s", (name) => {
     expect(variable(name)).toBeTruthy();
@@ -90,13 +72,6 @@ describe("theme", () => {
 
   it("keeps white text on the primary button readable", () => {
     expect(contrast("#ffffff", variable("accent-strong") ?? "#ffffff")).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each([
-    "@media (prefers-reduced-transparency: reduce)",
-    "@supports not (backdrop-filter: blur(1px))",
-  ])("makes the glass solid under %s", (opening) => {
-    expect(block(opening)).toMatch(/\.glass\s*\{[^}]*background:\s*var\(--solid-panel\)/);
   });
 });
 
@@ -157,7 +132,6 @@ describe("values taken from the mockup", () => {
     [".login-field label", "color", "var(--text-soft)", login],
     [".login-card .notice", "color", "var(--login-error)", login],
     ['.login-card .notice[data-tone="warn"]', "color", "var(--login-warn)", login],
-    [".login-tile", "box-shadow", "var(--login-tile-shadow)", login],
   ])("%s { %s: %s }", (selector, property, value, sheet) => {
     expect(Object.keys(declarations(sheet, selector))).not.toHaveLength(0);
     expect(declarations(sheet, selector)[property]).toBe(value);
@@ -170,7 +144,6 @@ describe("values taken from the mockup", () => {
   it.each([
     ["login-error", "#ff8a80"],
     ["login-warn", "#ffc266"],
-    ["login-tile-shadow", "0 14px 34px rgba(10, 132, 255, 0.4)"],
   ])("--%s is %s", (name, value) => {
     expect(variable(name)).toBe(value);
   });
@@ -201,6 +174,71 @@ describe("text longer than the page", () => {
     [".muted", "overflow-wrap", "anywhere", css],
   ])("%s { %s: %s }", (selector, property, value, sheet) => {
     expect(declarations(sheet, selector)[property]).toBe(value);
+  });
+});
+
+describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
+  const sheets = { "theme.css": css, "shell.css": shell, "login.css": login, "ui.css": ui };
+
+  it.each(Object.entries(sheets))("%s draws no gradient, blur or glow", (_, sheet) => {
+    expect(sheet).not.toMatch(/gradient\(|backdrop-filter|--glow|--glass/);
+  });
+
+  it.each([
+    ["panel", "#141519"],
+    ["line", "rgba(255, 255, 255, 0.08)"],
+    ["brand-fill", "var(--accent)"],
+    ["link", "#f5f5f7"],
+    ["size-title", "36px"],
+    ["r-button", "10px"],
+  ])("--%s is %s", (name, value) => {
+    expect(variable(name)).toBe(value);
+  });
+
+  it.each([
+    ["body", "background", "var(--ground)", css],
+    [".surface", "background", "var(--panel)", css],
+    [".surface", "border", "1px solid var(--line)", css],
+    [".surface", "box-shadow", undefined, css],
+    [".login", "background", "var(--ground)", login],
+    [".login-tile", "box-shadow", undefined, login],
+    [".brand-tile", "box-shadow", undefined, shell],
+    [".page-title h1", "font-weight", "500", shell],
+    [".page-title h1", "letter-spacing", "-0.01em", shell],
+    [".login-head h1", "font-weight", "500", login],
+    [".panel h2", "font-weight", "500", css],
+    [".dialog h2", "font-weight", "500", ui],
+    [".side-label", "font-size", "var(--size-small)", shell],
+    [".side-label", "font-weight", "500", shell],
+    [".side-label", "text-transform", undefined, shell],
+    [".side-label", "letter-spacing", undefined, shell],
+    [".sidebar", "gap", "24px", shell],
+    [".side-label", "padding", "0 12px 8px", shell],
+    ["a", "color", "var(--link)", css],
+    ["a", "text-decoration", "underline", css],
+    [".btn", "border-radius", "var(--r-button)", css],
+    [".login-submit", "border-radius", "var(--r-button)", login],
+  ])("%s { %s: %s }", (selector, property, value, sheet) => {
+    expect(Object.keys(declarations(sheet, selector))).not.toHaveLength(0);
+    expect(declarations(sheet, selector)[property]).toBe(value);
+  });
+
+  it("keeps colour for the urgent priorities: P2 and P3 are the same grey", () => {
+    expect(variable("p2")).toBe(variable("p3"));
+    expect(variable("p2-tint")).toBe(variable("p3-tint"));
+    expect(variable("p0")).not.toBe(variable("p3"));
+    expect(variable("p1")).not.toBe(variable("p3"));
+  });
+
+  it.each(Object.entries(sheets))("%s spaces on a 4 px grid (hairlines aside)", (_, sheet) => {
+    const spacing = /^\s*(?:gap|row-gap|column-gap|padding|margin)(?:-[a-z]+)*:\s*([^;]+);/gm;
+    const off = [...sheet.matchAll(spacing)].filter((match) =>
+      [...(match[1] ?? "").matchAll(/(\d+(?:\.\d+)?)px/g)].some((px) => {
+        const size = Number(px[1]);
+        return size > 2 && size % 4 !== 0;
+      }),
+    );
+    expect(off.map((match) => match[0].trim())).toEqual([]);
   });
 });
 

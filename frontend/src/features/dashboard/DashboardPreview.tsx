@@ -14,7 +14,6 @@ export function DashboardPreview() {
     <>
       <PageHeader
         crumbs={[{ label: messages.appName }, { label: messages.tabs.dashboard }]}
-        icon="dashboard"
         title={messages.tabs.dashboard}
       />
       <NeedsYou />
@@ -34,7 +33,7 @@ function NeedsYou() {
   // Each list loads (or fails) on its own; "nothing" only when both answered and both are empty.
   const nothing = approvals.data?.length === 0 && proposals.data?.length === 0;
   return (
-    <section aria-labelledby={heading} className="panel glass">
+    <section aria-labelledby={heading} className="panel surface">
       <h2 id={heading}>{dashboard.needsYou}</h2>
       {nothing ? (
         <p className="muted">{dashboard.nothingNeedsYou}</p>
@@ -91,7 +90,7 @@ function StatusCounts() {
   const heading = useId();
   const tasks = useTasks();
   return (
-    <section aria-labelledby={heading} className="panel glass">
+    <section aria-labelledby={heading} className="panel surface">
       <h2 id={heading}>{dashboard.tasksByStatus}</h2>
       <Loaded query={tasks}>
         {(all) => {

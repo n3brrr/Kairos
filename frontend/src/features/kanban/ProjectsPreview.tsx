@@ -22,7 +22,6 @@ export function ProjectsPreview() {
     <>
       <PageHeader
         crumbs={[{ label: messages.appName }, { label: messages.tabs.kanban }]}
-        icon="kanban"
         title={messages.tabs.kanban}
       />
       <Loaded query={projects}>
@@ -50,7 +49,6 @@ export function ProjectPreviewPage({ projectId }: { projectId: string }) {
           <>
             <PageHeader
               crumbs={[{ label: messages.tabs.kanban, href: "/kanban" }, { label: project.title }]}
-              icon="kanban"
               title={project.title}
             />
             <ProjectPanels projects={[project]} />
@@ -95,7 +93,7 @@ function ProjectPreview({
     (a, b) => column(a) - column(b) || a.priority.localeCompare(b.priority),
   );
   return (
-    <section aria-label={project.title} className="panel glass">
+    <section aria-label={project.title} className="panel surface">
       <h2>
         <ProjectBadge project={project} />
         {project.title}

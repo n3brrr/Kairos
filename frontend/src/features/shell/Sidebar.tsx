@@ -51,7 +51,7 @@ export function Sidebar({ onLogout }: { onLogout?: () => void | Promise<void> })
   }
 
   return (
-    <aside className="sidebar glass">
+    <aside className="sidebar surface">
       <div className="brand">
         <span className="brand-tile">
           <Icon name="brand" stroke={2.2} />

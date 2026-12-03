@@ -12,10 +12,10 @@
   display: flex;
   flex: 0 0 248px;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
   align-self: flex-start;
   height: calc(100vh - 32px);
-  padding: 14px 12px;
+  padding: 16px 12px;
   overflow-y: auto;
   border-radius: var(--r-side);
 }
@@ -24,16 +24,16 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
   min-width: 0;
-  padding: 6px 12px 40px;
+  padding: 8px 12px 40px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 2px 6px;
+  gap: 12px;
+  padding: 2px 8px;
 }
 
 .brand-tile {
@@ -45,7 +45,6 @@
   color: var(--on-accent);
   background: var(--brand-fill);
   border-radius: var(--r-tile);
-  box-shadow: var(--brand-shadow);
 }
 
 .brand-text {
@@ -72,11 +71,9 @@
 
 .side-label {
   margin: 0;
-  padding: 0 10px 6px;
-  font-size: var(--size-label);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  padding: 0 12px 8px;
+  font-size: var(--size-small);
+  font-weight: 500;
   color: var(--text-faint);
 }
 
@@ -84,9 +81,9 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   height: 34px;
-  padding: 0 10px;
+  padding: 0 12px;
   text-decoration: none;
   color: var(--text-soft);
   border-radius: var(--r-nav);
@@ -115,7 +112,7 @@
 
 .side-note {
   margin: 0;
-  padding: 0 10px;
+  padding: 0 12px;
   font-size: var(--size-small);
   color: var(--text-faint);
 }
@@ -125,7 +122,7 @@
   place-items: center;
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
+  padding: 0 4px;
   font-size: var(--size-label);
   font-weight: 600;
   color: var(--badge-text);
@@ -154,7 +151,7 @@
   width: 8px;
   height: 8px;
   background: var(--status-backlog);
-  border: 2px solid var(--solid-panel);
+  border: 2px solid var(--panel);
   border-radius: 50%;
   box-sizing: content-box;
 }
@@ -172,7 +169,7 @@
   flex-direction: column;
   gap: 8px;
   margin-top: auto;
-  padding: 10px 6px 2px;
+  padding: 12px 8px 2px;
   border-top: 1px solid var(--line);
 }
 
@@ -278,27 +275,18 @@
 .page-title {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 18px;
-}
-
-.page-icon {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 10px;
-  border-radius: var(--r-icon);
+  gap: 8px;
+  padding-top: 16px;
 }
 
 .page-title h1 {
   margin: 0;
   font-size: var(--size-title);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.1;
   display: -webkit-box;
   overflow: hidden;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;

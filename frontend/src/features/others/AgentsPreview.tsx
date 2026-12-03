@@ -15,11 +15,10 @@ export function AgentsPreview() {
     <>
       <PageHeader
         crumbs={[{ label: messages.appName }, { label: messages.tabs.others }]}
-        icon="others"
         title={messages.tabs.others}
         summary={messages.preview.note}
       />
-      <section aria-labelledby={heading} className="panel glass">
+      <section aria-labelledby={heading} className="panel surface">
         <h2 id={heading}>{others.agents}</h2>
         <Loaded query={agents}>
           {(list) =>

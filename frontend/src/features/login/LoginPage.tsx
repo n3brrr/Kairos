@@ -62,7 +62,7 @@ export function LoginPage() {
   const locked = wait > 0;
   return (
     <main className="login">
-      <form onSubmit={submit} className="login-card glass">
+      <form onSubmit={submit} className="login-card surface">
         <div className="login-head">
           <span className="login-tile">
             <Icon name="brand" size={30} stroke={2} />
