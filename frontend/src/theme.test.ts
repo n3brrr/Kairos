@@ -3,6 +3,7 @@ import login from "./features/login/login.css?raw";
 import shell from "./features/shell/shell.css?raw";
 import main from "./main.tsx?raw";
 import css from "./theme.css?raw";
+import ui from "./ui/ui.css?raw";
 
 const STATUSES = ["proposed", "backlog", "ready", "in_progress", "in_review", "done", "cancelled"];
 
@@ -162,12 +163,44 @@ describe("values taken from the mockup", () => {
     expect(declarations(sheet, selector)[property]).toBe(value);
   });
 
+  it("paints the whole lock notice in one colour", () => {
+    expect(declarations(login, '.login-card .notice [role="alert"]').color).toBe("inherit");
+  });
+
   it.each([
     ["login-error", "#ff8a80"],
     ["login-warn", "#ffc266"],
     ["login-tile-shadow", "0 14px 34px rgba(10, 132, 255, 0.4)"],
   ])("--%s is %s", (name, value) => {
     expect(variable(name)).toBe(value);
+  });
+});
+
+describe("colours and radii live in the theme", () => {
+  const sheets = { "shell.css": shell, "login.css": login, "ui.css": ui };
+
+  it.each(Object.entries(sheets))("%s writes no colour of its own", (_, sheet) => {
+    expect(sheet.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
+  });
+
+  it.each(Object.entries(sheets))("%s takes every radius from a variable", (_, sheet) => {
+    const radii = [...sheet.matchAll(/border-radius:\s*([^;]+);/g)].map((match) => match[1] ?? "");
+    expect(radii.filter((value) => value !== "50%" && !value.startsWith("var(--r-"))).toEqual([]);
+  });
+});
+
+describe("text longer than the page", () => {
+  it.each([
+    [".crumbs li", "min-width", "0", shell],
+    [".crumbs li > *", "overflow", "hidden", shell],
+    [".crumbs li > *", "text-overflow", "ellipsis", shell],
+    [".page-bar nav", "min-width", "0", shell],
+    [".page-title h1", "-webkit-line-clamp", "3", shell],
+    [".page-title p", "overflow-wrap", "anywhere", shell],
+    [".panel h2", "overflow-wrap", "anywhere", css],
+    [".muted", "overflow-wrap", "anywhere", css],
+  ])("%s { %s: %s }", (selector, property, value, sheet) => {
+    expect(declarations(sheet, selector)[property]).toBe(value);
   });
 });
 

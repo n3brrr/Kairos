@@ -13,7 +13,7 @@
   --glass-fill: var(--fill-card);
   --glass-stroke: var(--line-card);
   --glass-blur: 36px;
-  --glass-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
+  --glass-shadow: var(--login-card-shadow);
 
   display: flex;
   flex-direction: column;
@@ -21,7 +21,7 @@
   width: 100%;
   max-width: 380px;
   padding: 36px 32px 30px;
-  border-radius: 26px;
+  border-radius: var(--r-card);
 }
 
 .login-head {
@@ -79,12 +79,17 @@
   font-size: var(--size-control);
   color: var(--login-error);
   background: var(--p0-tint);
-  border-radius: 10px;
+  border-radius: var(--r-notice);
 }
 
 .login-card .notice[data-tone="warn"] {
   color: var(--login-warn);
   background: var(--status-in_review-tint);
+}
+
+/* The announced half of the lock notice keeps the notice's colour. */
+.login-card .notice [role="alert"] {
+  color: inherit;
 }
 
 .login-submit {

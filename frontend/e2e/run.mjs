@@ -143,6 +143,47 @@ const scenarios = {
     await shot(page, "11-project");
   },
 
+  // The lock notice, with the server's refusal played by the browser: one colour from end to end.
+  async lock(page) {
+    await page.route("**/api/session", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({
+            status: 429,
+            headers: { "Retry-After": "252" },
+            contentType: "application/problem+json",
+            body: JSON.stringify({ code: "locked", message: "Locked." }),
+          })
+        : route.continue(),
+    );
+    await page.goto(BASE_URL);
+    await page.getByLabel(messages.login.password).fill("anything");
+    await page.getByRole("button", { name: messages.login.submit }).click();
+    const head = page.getByRole("alert");
+    await head.waitFor();
+    const colour = (element) => getComputedStyle(element).color;
+    const [first, rest] = [await head.evaluate(colour), await head.locator("..").evaluate(colour)];
+    check(first === rest, `the lock notice is one colour (${first} and ${rest})`);
+    await shot(page, "12-login-locked");
+  },
+
+  // A name far longer than the page, as an agent may propose one: nothing scrolls sideways.
+  async longNames(page) {
+    const long = "x".repeat(10_000);
+    await page.route("**/api/projects", (route) =>
+      route.fulfill({ json: [{ id: "kairos", title: long, area: long, status: "active" }] }),
+    );
+    await logIn(page);
+    for (const path of ["/kanban", "/kanban/kairos"]) {
+      await page.goto(`${BASE_URL}${path}`);
+      await visible(page.getByRole("main").getByText(long), "the long name");
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      check(overflow <= 0, `${path} with a long name does not scroll sideways (${overflow} px)`);
+    }
+    await shot(page, "13-long-name");
+  },
+
   // The layout holds from 1024 to 1920 px: no page scrolls sideways.
   async widths(page) {
     await logIn(page);

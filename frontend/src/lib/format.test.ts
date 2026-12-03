@@ -1,3 +1,4 @@
+import { messages } from "../messages";
 import { formatDay, longDate, shortId, timeAgo } from "./format";
 
 describe("shortId", () => {
@@ -39,4 +40,19 @@ it("formats a stored date as day and month", () => {
 
 it("formats the long date of the Dashboard", () => {
   expect(longDate(new Date(2026, 11, 3, 12))).toBe("Thursday, 3 December");
+});
+
+it.each([
+  ["justNow", 30],
+  ["minutesAgo", 18 * 60],
+  ["hoursAgo", 2 * 3600],
+  ["yesterday", 30 * 3600],
+  ["daysAgo", 3 * 86400],
+] as const)("takes the words of %s from the message catalog", (key, seconds) => {
+  const now = new Date("2026-12-03T12:00:00Z");
+  const spy = vi.spyOn(messages.time, key).mockReturnValue("from the catalog");
+  expect(timeAgo(new Date(now.getTime() - seconds * 1000).toISOString(), now)).toBe(
+    "from the catalog",
+  );
+  spy.mockRestore();
 });

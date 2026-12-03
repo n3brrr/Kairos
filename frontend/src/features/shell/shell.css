@@ -44,7 +44,7 @@
   height: 30px;
   color: var(--on-accent);
   background: var(--brand-fill);
-  border-radius: 9px;
+  border-radius: var(--r-tile);
   box-shadow: var(--brand-shadow);
 }
 
@@ -130,7 +130,7 @@
   font-weight: 600;
   color: var(--badge-text);
   background: var(--status-in_review);
-  border-radius: 9px;
+  border-radius: var(--r-pill);
 }
 
 .side-agent {
@@ -144,7 +144,7 @@
   font-weight: 600;
   color: var(--text);
   background: var(--fill-3);
-  border-radius: 7px;
+  border-radius: var(--r-avatar);
 }
 
 .activity {
@@ -222,6 +222,10 @@
   min-height: 34px;
 }
 
+.page-bar nav {
+  min-width: 0;
+}
+
 .crumbs {
   display: flex;
   flex-wrap: wrap;
@@ -231,6 +235,20 @@
   font-size: var(--size-control);
   list-style: none;
   color: var(--text-dim);
+}
+
+.crumbs li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A name longer than the page is cut here; the title attribute holds all of it. */
+.crumbs li > * {
+  overflow: hidden;
+  max-width: 60ch;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .crumbs li + li::before {
@@ -270,7 +288,7 @@
   width: 52px;
   height: 52px;
   margin-bottom: 10px;
-  border-radius: 15px;
+  border-radius: var(--r-icon);
 }
 
 .page-title h1 {
@@ -278,12 +296,17 @@
   font-size: var(--size-title);
   font-weight: 700;
   line-height: 1.1;
+  display: -webkit-box;
+  overflow: hidden;
   letter-spacing: -0.025em;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .page-title p {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: var(--size-card);
   color: var(--text-dim);
 }

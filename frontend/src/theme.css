@@ -18,6 +18,7 @@
   --login-error: #ff8a80;
   --login-warn: #ffc266;
   --login-tile-shadow: 0 14px 34px rgba(10, 132, 255, 0.4);
+  --login-card-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
   --solid-panel: #17181d;
 
   --fill-1: rgba(255, 255, 255, 0.03);
@@ -88,10 +89,15 @@
   --palette-6: #ff6961;
 
   --r-chip: 6px;
+  --r-avatar: 7px;
   --r-nav: 9px;
+  --r-tile: 9px;
+  --r-notice: 10px;
+  --r-icon: 15px;
   --r-field: 12px;
   --r-panel: 18px;
   --r-side: 20px;
+  --r-card: 26px;
   --r-pill: 999px;
 
   --font: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
@@ -307,6 +313,7 @@ textarea.field {
 
 .muted {
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--text-dim);
 }
 
@@ -326,6 +333,7 @@ textarea.field {
   margin: 0;
   font-size: var(--size-card);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .counts {

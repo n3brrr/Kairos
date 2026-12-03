@@ -62,6 +62,13 @@ export const messages = {
     network: "The server cannot be reached.",
     unexpected: (status: number) => `Unexpected answer from the server (${status}).`,
   },
+  time: {
+    justNow: () => "just now",
+    minutesAgo: (minutes: number) => `${minutes} min ago`,
+    hoursAgo: (hours: number) => `${hours} h ago`,
+    yesterday: () => "yesterday",
+    daysAgo: (days: number) => `${days} days ago`,
+  },
   shell: {
     mainNav: "Main",
     breadcrumb: "Breadcrumb",

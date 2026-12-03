@@ -28,9 +28,14 @@ export function PageHeader({
               // biome-ignore lint/suspicious/noArrayIndexKey: a path never reorders.
               <li key={index}>
                 {crumb.href ? (
-                  <Link href={crumb.href}>{crumb.label}</Link>
+                  <Link href={crumb.href} title={crumb.label}>
+                    {crumb.label}
+                  </Link>
                 ) : (
-                  <span aria-current={index === crumbs.length - 1 ? "page" : undefined}>
+                  <span
+                    title={crumb.label}
+                    aria-current={index === crumbs.length - 1 ? "page" : undefined}
+                  >
                     {crumb.label}
                   </span>
                 )}
@@ -44,7 +49,7 @@ export function PageHeader({
         <span className="page-icon glass">
           <Icon name={icon} size={24} />
         </span>
-        <h1>{title}</h1>
+        <h1 title={title}>{title}</h1>
         {summary && <p>{summary}</p>}
       </header>
     </>

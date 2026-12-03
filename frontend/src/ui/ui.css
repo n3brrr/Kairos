@@ -132,7 +132,7 @@
   width: 22px;
   height: 22px;
   background: var(--fill-3);
-  border-radius: 7px;
+  border-radius: var(--r-avatar);
 }
 
 .avatar.none {
