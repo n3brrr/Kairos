@@ -126,6 +126,22 @@ const scenarios = {
     );
     await shot(page, "09-preview-others", { fullPage: true });
   },
+  // The layout holds from 1024 to 1920 px: no page scrolls sideways.
+  async widths(page) {
+    await logIn(page);
+    for (const width of [1024, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [name, path] of Object.entries({ dashboard: "/", kanban: "/kanban" })) {
+        await page.goto(`${BASE_URL}${path}`);
+        await visible(page.getByText(/^Synced \d+ s ago$/), "the lists have arrived");
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        check(overflow <= 0, `${path} at ${width} px does not scroll sideways (${overflow} px)`);
+        await shot(page, `10-width-${width}-${name}`);
+      }
+    }
+  },
 };
 
 const browser = await chromium.launch();

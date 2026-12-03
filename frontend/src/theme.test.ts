@@ -1,4 +1,5 @@
 import indexHtml from "../index.html?raw";
+import main from "./main.tsx?raw";
 import css from "./theme.css?raw";
 
 const STATUSES = ["proposed", "backlog", "ready", "in_progress", "in_review", "done", "cancelled"];
@@ -90,6 +91,12 @@ describe("theme", () => {
   ])("makes the glass solid under %s", (opening) => {
     expect(block(opening)).toMatch(/\.glass\s*\{[^}]*background:\s*var\(--solid-panel\)/);
   });
+});
+
+it("loads the theme before any component's stylesheet, so a component can refine it", () => {
+  const theme = main.indexOf('import "./theme.css"');
+  expect(theme).toBeGreaterThan(-1);
+  expect(theme).toBeLessThan(main.indexOf('from "./App"'));
 });
 
 describe("no third party at runtime", () => {
