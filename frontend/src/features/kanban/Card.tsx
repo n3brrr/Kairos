@@ -6,6 +6,7 @@ import type { components } from "../../api/schema";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
 import { Id, PriorityChip } from "../../ui/chips";
+import { Icon } from "../../ui/Icon";
 import { Progress } from "../../ui/Progress";
 
 type Task = components["schemas"]["TaskResponse"];
@@ -68,7 +69,12 @@ export function CardFace({ task, note }: { task: Task; note?: ReactNode }) {
       <p className="card-title" title={task.title}>
         {task.title}
       </p>
-      {blockers.length > 0 && <span className="badge">{kanban.blockedBy(blockers)}</span>}
+      {blockers.length > 0 && (
+        <span className="badge">
+          <Icon name="lock" size={11} stroke={2.4} />
+          {kanban.blockedBy(blockers)}
+        </span>
+      )}
       {waiting.has(task.id) && <span className="badge waiting">{kanban.waitingApproval}</span>}
       {task.labels.length > 0 && (
         <ul className="card-labels">

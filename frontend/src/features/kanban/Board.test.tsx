@@ -163,6 +163,15 @@ describe("the columns", () => {
   });
 });
 
+it("draws the lock on a blocked card and the warning on a refusal, as the mockup does", async () => {
+  await open({ "POST /api/tasks/t02/move": refusal(409, "gate_failed", noCriteria) });
+  const blocked = within(card("t11")).getByText(kanban.blockedBy(["t06"]));
+  expect(blocked.querySelector("svg")).not.toBeNull();
+  await drop("t02", "ready");
+  const bar = await screen.findByRole("alert");
+  expect(bar.querySelector(".refusal-icon svg")).not.toBeNull();
+});
+
 describe("a drag", () => {
   it("moves the card before the server answers, saying what the owner saw", async () => {
     const answer = held();

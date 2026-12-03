@@ -1,6 +1,7 @@
 import type { ApiProblem } from "../../api/problem";
 import type { components } from "../../api/schema";
 import { messages } from "../../messages";
+import { Icon } from "../../ui/Icon";
 
 type Status = components["schemas"]["Status"];
 
@@ -24,6 +25,9 @@ export function RefusalBar({
 }) {
   return (
     <div role="alert" className="refusal surface">
+      <span className="refusal-icon">
+        <Icon name="alert" size={16} stroke={2.2} />
+      </span>
       <div className="refusal-text">
         <strong>{kanban.wentBack(taskId, status)}</strong>
         <span>{problem.code === "stale" ? kanban.changedMeanwhile : problem.message}</span>

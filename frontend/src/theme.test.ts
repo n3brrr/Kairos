@@ -163,6 +163,18 @@ describe("colours and radii live in the theme", () => {
   });
 });
 
+describe("the board, as the mockup draws it", () => {
+  it.each([
+    [".card .badge", "border-radius", "var(--r-pill)"],
+    [".card .badge", "align-items", "center"],
+    [".refusal-icon", "color", "var(--danger)"],
+    [".refusal-icon", "background", "var(--p0-tint)"],
+    [".refusal-icon", "border-radius", "var(--r-tile)"],
+  ])("%s { %s: %s }", (selector, property, value) => {
+    expect(declarations(kanban, selector)[property]).toBe(value);
+  });
+});
+
 describe("text longer than the page", () => {
   it.each([
     [".crumbs li", "min-width", "0", shell],
