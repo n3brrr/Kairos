@@ -14,10 +14,13 @@ import { ApprovalItem } from "./ApprovalItem";
 import { Block } from "./Block";
 import { ConfirmCancel } from "./ConfirmCancel";
 import { type Decision, decisions } from "./decisions";
+import { headId } from "./headId";
 import { ProposalItem } from "./ProposalItem";
 import { RejectNote } from "./RejectNote";
 import { requestAnchor, type Target } from "./reveal";
 import { useActions } from "./useActions";
+import { useHeldOrder } from "./useHeldOrder";
+import { useLanding } from "./useLanding";
 import { Verdict } from "./Verdict";
 
 const { dashboard } = messages;
@@ -52,45 +55,88 @@ export function NeedsYou({ target }: { target: Target | null }) {
   const resolveProposal = useResolveProposal();
   const [asking, setAsking] = useState<{ what: "cancel" | "reject"; on: Decision } | null>(null);
 
+  // By request, so that a refused or reopened rejection still has its words.
+  const drafts = useRef(new Map<string, string>());
+  const [said, setSaid] = useState("");
+  const land = useLanding("needs");
+
   const live = decisions(approvals.data ?? [], proposals.data ?? [], tasks.data ?? []);
   const present = new Set(live.map((one) => one.key));
-  const every = actions.withRefused(live);
+  const held = useHeldOrder(actions.withRefused(live), asking !== null);
+  const every = held.items;
+  // A task cannot be approved blind: what it holds up and what it delivered are in that list.
+  const unread = (one: Decision) => one.kind !== "project" && tasks.data === undefined;
 
-  function resolve(one: Decision, approve: boolean, note?: string) {
+  async function resolve(one: Decision, approve: boolean, note?: string) {
     const body = note === undefined ? { approve } : { approve, note };
-    void actions.run(one, approve ? words.act.notApproved : words.act.notRejected, () =>
-      one.kind === "project"
-        ? resolveProposal(one.proposal.id, body)
-        : resolveApproval(one.subject, body),
+    const at = found.findIndex((other) => other.key === one.key);
+    setSaid("");
+    const taken = await actions.run(
+      one,
+      every.findIndex((other) => other.key === one.key),
+      approve ? words.act.notApproved : words.act.notRejected,
+      () =>
+        one.kind === "project"
+          ? resolveProposal(one.proposal.id, body)
+          : resolveApproval(one.subject, body),
     );
+    if (!taken) return;
+    drafts.current.delete(one.key);
+    setSaid((approve ? words.act.approved : words.act.rejected)(shortId(one.subject)));
+    land(at);
   }
 
-  const buttons = (one: Decision) => (
-    <Verdict
-      failure={actions.failure(one.key)}
-      gone={!present.has(one.key)}
-      onDismiss={() => actions.dismiss(one.key)}
-    >
-      <button
-        type="button"
-        className="btn small"
-        disabled={actions.busy(one.key)}
-        onClick={() => setAsking({ what: "reject", on: one })}
+  const buttons = (one: Decision) => {
+    const busy = actions.busy(one.key);
+    const blind = unread(one);
+    // `aria-disabled`, not `disabled`: the focus stays on the button while the server answers.
+    return (
+      <Verdict
+        failure={actions.failure(one.key)}
+        gone={!present.has(one.key)}
+        onDismiss={() => {
+          actions.dismiss(one.key);
+          land(found.findIndex((other) => other.key === one.key));
+        }}
       >
-        {words.act.reject}
-      </button>
-      <button
-        type="button"
-        className="btn small primary"
-        disabled={actions.busy(one.key)}
-        onClick={() =>
-          one.kind === "cancellation" ? setAsking({ what: "cancel", on: one }) : resolve(one, true)
-        }
-      >
-        {one.kind === "cancellation" ? words.act.approveCancel : words.act.approve}
-      </button>
-    </Verdict>
-  );
+        <button
+          type="button"
+          className="btn small"
+          aria-disabled={busy || undefined}
+          aria-describedby={headId(one.key)}
+          onClick={() => !busy && setAsking({ what: "reject", on: one })}
+        >
+          {words.act.reject}
+        </button>
+        <button
+          type="button"
+          className="btn small primary"
+          aria-disabled={busy || blind || undefined}
+          aria-describedby={headId(one.key)}
+          onClick={() => {
+            if (busy || blind) return;
+            if (one.kind === "cancellation") setAsking({ what: "cancel", on: one });
+            else void resolve(one, true);
+          }}
+        >
+          {one.kind === "cancellation" ? words.act.approveCancel : words.act.approve}
+        </button>
+      </Verdict>
+    );
+  };
+
+  const unreadNote = (one: Decision) =>
+    unread(one) ? (
+      <p className="req-unread">
+        {tasks.isError ? words.unread : words.reading}
+        {tasks.isError && (
+          <button type="button" className="btn small" onClick={() => void tasks.refetch()}>
+            {dashboard.retry}
+          </button>
+        )}
+      </p>
+    ) : undefined;
+
   const found = every.filter((one) => filter === "all" || one.kind === filter);
   const shown = all ? found : found.slice(0, SHOWN);
   const first = (taskId: string) =>
@@ -113,12 +159,16 @@ export function NeedsYou({ target }: { target: Target | null }) {
     const id = one.kind === "project" ? one.subject : one.task?.project_id;
     return projects.data?.find((project) => project.id === id);
   };
+  const listFor = (kind: Filter) => (kind === "project" ? proposals : approvals);
   // "Nothing" only when both lists answered and both are empty.
   const nothing =
     approvals.data?.length === 0 && proposals.data?.length === 0 && every.length === 0;
 
   return (
     <>
+      <p role="status" className="sr-only">
+        {said}
+      </p>
       <Block
         id="needs"
         title={dashboard.needsYou}
@@ -148,10 +198,10 @@ export function NeedsYou({ target }: { target: Target | null }) {
                   </button>
                 ))}
               </div>
-              {filter !== "all" && found.length === 0 && (
+              {filter !== "all" && found.length === 0 && listFor(filter).data !== undefined && (
                 <p className="muted">{words.noneOf[filter]}</p>
               )}
-              <div className="reqs">
+              <div className="reqs" {...held.holds}>
                 {shown.map((one) =>
                   one.kind === "project" ? (
                     <ProposalItem
@@ -170,13 +220,21 @@ export function NeedsYou({ target }: { target: Target | null }) {
                       }
                       project={projectOf(one)}
                       actions={buttons(one)}
+                      unread={unreadNote(one)}
                       {...opening(one.key)}
                     />
                   ),
                 )}
               </div>
               {found.length > shown.length && (
-                <button type="button" className="btn small" onClick={() => setAll(true)}>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => {
+                    setAll(true);
+                    land(SHOWN);
+                  }}
+                >
                   {dashboard.more(found.length - shown.length)}
                 </button>
               )}
@@ -191,7 +249,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
           holds={asking.on.holds}
           onClose={() => setAsking(null)}
           onConfirm={() => {
-            resolve(asking.on, true);
+            void resolve(asking.on, true);
             setAsking(null);
           }}
         />
@@ -199,9 +257,11 @@ export function NeedsYou({ target }: { target: Target | null }) {
       {asking?.what === "reject" && (
         <RejectNote
           title={words.act.rejectTitle[asking.on.kind](shortId(asking.on.subject))}
+          initial={drafts.current.get(asking.on.key)}
           onCancel={() => setAsking(null)}
           onConfirm={(note) => {
-            resolve(asking.on, false, note);
+            drafts.current.set(asking.on.key, note);
+            void resolve(asking.on, false, note);
             setAsking(null);
           }}
         />

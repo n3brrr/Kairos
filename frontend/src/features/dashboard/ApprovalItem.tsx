@@ -4,6 +4,7 @@ import { criteriaMet } from "../../api/derive";
 import type { components } from "../../api/schema";
 import { duration, shortId, timeAgo } from "../../lib/format";
 import { taskPath } from "../../lib/paths";
+import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
 import { PriorityChip } from "../../ui/chips";
 import type { TaskDecision } from "./decisions";
@@ -19,24 +20,28 @@ export function ApprovalItem({
   anchor,
   project,
   actions,
+  unread,
   ...opening
 }: {
   decision: TaskDecision;
   anchor?: string;
   project?: components["schemas"]["ProjectResponse"];
   actions: ReactNode;
+  /** Why the task is not here, when the task list has not been read. */
+  unread?: ReactNode;
 } & Opening) {
   const { request, task, holds, kind } = decision;
   const criteria = task && criteriaMet(task);
   const proven = task?.criteria.find((criterion) => criterion.evidence.length > 0);
   const evidence = proven?.evidence[0];
-  const now = new Date();
+  const now = useNow();
   return (
     <Item
       {...opening}
+      itemKey={decision.key}
       actions={actions}
       id={anchor}
-      details={() => <RequestDetails decision={decision} />}
+      details={() => <RequestDetails decision={decision} unread={unread !== undefined} />}
       head={
         <>
           <span className="chip kind">{words.kinds[kind]}</span>
@@ -77,12 +82,13 @@ export function ApprovalItem({
         </>
       }
       impact={
-        holds.length > 0 && (
+        unread ??
+        (holds.length > 0 && (
           <p className="req-holds">
             {words.holds(together.format(holds.map((held) => shortId(held.id))))}
             {kind === "cancellation" && ` ${words.unblocks}`}
           </p>
-        )
+        ))
       }
     />
   );

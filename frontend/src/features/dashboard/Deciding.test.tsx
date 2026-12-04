@@ -74,9 +74,9 @@ it("approves a delivery at once, and only once on a double click", async () => {
   const fetched = open({ "POST /api/approvals/t08/resolve": held });
   const button = (await item("Rate limit")).getByRole("button", { name: act.approve });
   await user.dblClick(button);
-  expect(button).toBeDisabled();
+  expect(button).toHaveAttribute("aria-disabled", "true");
   release(ok);
-  await waitFor(() => expect(button).toBeEnabled());
+  await waitFor(() => expect(button).not.toHaveAttribute("aria-disabled", "true"));
   expect(posts(fetched)).toHaveLength(1);
   expect(await posts(fetched)[0]?.json()).toEqual({ approve: true });
 });

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { components } from "../../api/schema";
 import { shortId, timeAgo } from "../../lib/format";
+import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
 import type { ProjectDecision } from "./decisions";
 import { Item, type Opening } from "./Item";
@@ -20,10 +21,12 @@ export function ProposalItem({
   actions: ReactNode;
 } & Opening) {
   const { proposal } = decision;
+  const now = useNow();
   const name = proposal.title ?? project?.title ?? shortId(proposal.project_id);
   return (
     <Item
       {...opening}
+      itemKey={decision.key}
       actions={actions}
       details={() => <RequestDetails decision={decision} project={project} />}
       head={
@@ -39,7 +42,7 @@ export function ProposalItem({
       }
       meta={[
         proposal.requested_by,
-        decision.at && timeAgo(decision.at, new Date()),
+        decision.at && timeAgo(decision.at, now),
         words.files(proposal.files.length),
         proposal.area ?? project?.area,
       ]}

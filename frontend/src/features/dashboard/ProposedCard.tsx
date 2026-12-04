@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "wouter";
 import { api } from "../../api/client";
 import { unwrap } from "../../api/problem";
@@ -9,9 +9,12 @@ import { taskPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { PriorityChip, StatusChip } from "../../ui/chips";
 import { Block } from "./Block";
+import { headId } from "./headId";
 import { RejectNote } from "./RejectNote";
 import { ShortId } from "./TaskLine";
 import { useActions } from "./useActions";
+import { useHeldOrder } from "./useHeldOrder";
+import { useLanding } from "./useLanding";
 import { Verdict } from "./Verdict";
 
 type Schemas = components["schemas"];
@@ -36,10 +39,30 @@ export function ProposedCard() {
     .filter((task) => task.status === "proposed")
     .map((task) => ({ key: task.id, task }));
   const present = new Set(live.map((idea) => idea.key));
-  const every = actions.withRefused(live);
+  const drafts = useRef(new Map<string, string>());
+  const [all, setAll] = useState(false);
+  const [said, setSaid] = useState("");
+  const land = useLanding("proposed");
+  const held = useHeldOrder(actions.withRefused(live), discarding !== null);
+  const every = held.items;
+  const shown = all ? every : every.slice(0, SHOWN);
+
+  async function decide(idea: Idea, to: "backlog" | "cancelled", reason?: string) {
+    const at = every.findIndex((other) => other.key === idea.key);
+    const body = { to, expected_status: "proposed" as const, ...(reason ? { reason } : {}) };
+    setSaid("");
+    const refusal = to === "backlog" ? words.notAccepted : words.notDiscarded;
+    if (!(await actions.run(idea, at, refusal, () => move(idea.key, body)))) return;
+    drafts.current.delete(idea.key);
+    setSaid((to === "backlog" ? words.accepted : words.discarded)(shortId(idea.key)));
+    land(at);
+  }
 
   return (
     <>
+      <p role="status" className="sr-only">
+        {said}
+      </p>
       <Block
         id="proposed"
         title={words.title}
@@ -52,14 +75,19 @@ export function ProposedCard() {
             <p className="muted">{words.none}</p>
           ) : (
             <>
-              <div className="reqs">
-                {every.slice(0, SHOWN).map((idea) => {
+              <div className="reqs" {...held.holds}>
+                {shown.map((idea) => {
                   const { task } = idea;
                   const project = projects.find((one) => one.id === task.project_id);
                   const busy = actions.busy(idea.key);
                   return (
-                    <article key={idea.key} className="req">
-                      <div className="req-head">
+                    <article
+                      key={idea.key}
+                      className="req"
+                      tabIndex={-1}
+                      aria-labelledby={headId(idea.key)}
+                    >
+                      <div id={headId(idea.key)} className="req-head">
                         <StatusChip status="proposed" />
                         <PriorityChip priority={task.priority} />
                         <ShortId value={task.id} />
@@ -78,25 +106,26 @@ export function ProposedCard() {
                         <Verdict
                           failure={actions.failure(idea.key)}
                           gone={!present.has(idea.key)}
-                          onDismiss={() => actions.dismiss(idea.key)}
+                          onDismiss={() => {
+                            actions.dismiss(idea.key);
+                            land(every.findIndex((other) => other.key === idea.key));
+                          }}
                         >
                           <button
                             type="button"
                             className="btn small ghost"
-                            disabled={busy}
-                            onClick={() => setDiscarding(idea)}
+                            aria-disabled={busy || undefined}
+                            aria-describedby={headId(idea.key)}
+                            onClick={() => !busy && setDiscarding(idea)}
                           >
                             {words.discard}
                           </button>
                           <button
                             type="button"
                             className="btn small"
-                            disabled={busy}
-                            onClick={() =>
-                              void actions.run(idea, words.notAccepted, () =>
-                                move(task.id, { to: "backlog", expected_status: "proposed" }),
-                              )
-                            }
+                            aria-disabled={busy || undefined}
+                            aria-describedby={headId(idea.key)}
+                            onClick={() => !busy && void decide(idea, "backlog")}
                           >
                             {words.accept}
                           </button>
@@ -106,8 +135,17 @@ export function ProposedCard() {
                   );
                 })}
               </div>
-              {every.length > SHOWN && (
-                <p className="more">{dashboard.more(every.length - SHOWN)}</p>
+              {every.length > shown.length && (
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => {
+                    setAll(true);
+                    land(SHOWN);
+                  }}
+                >
+                  {dashboard.more(every.length - shown.length)}
+                </button>
               )}
             </>
           )
@@ -119,11 +157,11 @@ export function ProposedCard() {
           confirm={words.discard}
           label={words.reason}
           placeholder=""
+          initial={drafts.current.get(discarding.key)}
           onCancel={() => setDiscarding(null)}
           onConfirm={(reason) => {
-            void actions.run(discarding, words.notDiscarded, () =>
-              move(discarding.task.id, { to: "cancelled", expected_status: "proposed", reason }),
-            );
+            drafts.current.set(discarding.key, reason);
+            void decide(discarding, "cancelled", reason);
             setDiscarding(null);
           }}
         />

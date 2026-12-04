@@ -1,6 +1,7 @@
 import { type ReactNode, useId } from "react";
 import { messages } from "../../messages";
 import { Icon } from "../../ui/Icon";
+import { headId } from "./headId";
 
 const words = messages.dashboard.needs.details;
 
@@ -10,6 +11,7 @@ export type Opening = { open: boolean; onToggle: () => void };
 /** One request: its head, what was said and shown, and who asked. */
 export function Item({
   id,
+  itemKey,
   head,
   preview,
   impact,
@@ -20,6 +22,7 @@ export function Item({
   onToggle,
 }: {
   id?: string;
+  itemKey: string;
   head: ReactNode;
   /** The short quote and one piece of evidence: the full text replaces them. */
   preview: ReactNode;
@@ -31,8 +34,10 @@ export function Item({
   const panel = useId();
   return (
     // Focusable from a script only: a side card sends the reader here.
-    <article id={id} className="req" tabIndex={-1}>
-      <div className="req-head">{head}</div>
+    <article id={id} className="req" tabIndex={-1} aria-labelledby={headId(itemKey)}>
+      <div id={headId(itemKey)} className="req-head">
+        {head}
+      </div>
       {!open && preview}
       {impact}
       <button

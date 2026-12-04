@@ -470,7 +470,10 @@ a.stat-body:hover {
   overflow-wrap: anywhere;
 }
 
-.req-holds,
+.req-holds {
+  color: var(--text-soft);
+}
+
 .req-meta {
   color: var(--text-faint);
 }
@@ -573,5 +576,28 @@ a.stat-body:hover {
   flex-basis: 100%;
   order: -1;
   font-size: var(--size-control);
+  color: var(--danger);
+}
+
+/* A jump from a side card is a scripted focus: it has to show where it landed. */
+.req:focus {
+  background: var(--fill-2);
+}
+
+.chip.need:hover {
+  text-decoration: underline;
+}
+
+.req-unread {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--size-control);
+  color: var(--text-soft);
+}
+
+#needs .block-count {
   color: var(--status-in_review-text);
+  background: var(--status-in_review-tint);
 }

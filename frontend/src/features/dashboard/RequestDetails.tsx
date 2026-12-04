@@ -55,8 +55,11 @@ function Criteria({ task }: { task: Task | undefined }) {
 export function RequestDetails({
   decision,
   project,
+  unread = false,
 }: {
   decision: Decision;
+  /** The task list has not been read: only what the request itself says can be shown. */
+  unread?: boolean;
   project?: Schemas["ProjectResponse"];
 }) {
   if (decision.kind === "project") {
@@ -86,6 +89,13 @@ export function RequestDetails({
     );
   }
   const { task, request, holds } = decision;
+  if (unread) {
+    return (
+      <Part title={decision.kind === "cancellation" ? words.why : words.summary}>
+        <Text value={request.reason} />
+      </Part>
+    );
+  }
   const description = (
     <Part title={words.description}>
       <Text value={task?.description} />

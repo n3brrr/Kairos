@@ -7,6 +7,7 @@ const words = messages.dashboard.needs.act;
 /** Asks for the words a refusal needs; a blank one is not sent. */
 export function RejectNote({
   title,
+  initial = "",
   confirm = words.reject,
   label = words.why,
   placeholder = words.whyHint,
@@ -14,13 +15,15 @@ export function RejectNote({
   onCancel,
 }: {
   title: string;
+  /** What was typed the last time, when that rejection did not happen. */
+  initial?: string | undefined;
   confirm?: string;
   label?: string;
   placeholder?: string;
   onConfirm: (note: string) => void;
   onCancel: () => void;
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initial);
   const note = text.trim();
   return (
     <Dialog title={title} onClose={onCancel}>

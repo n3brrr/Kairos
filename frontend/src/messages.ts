@@ -141,6 +141,8 @@ export const messages = {
       },
       kinds: { ...requestKinds, project: "Project" },
       jump: "Needs you",
+      unread: "The task could not be read.",
+      reading: "Reading the task…",
       quote: (text: string) => `“${text}”`,
       openProject: (title: string) => `Open project “${title}”`,
       changeProject: (title: string, status: Schemas["ProjectStatus"]) =>
@@ -172,6 +174,8 @@ export const messages = {
         },
         notApproved: (message: string) => `Not approved: ${message}`,
         notRejected: (message: string) => `Not rejected: ${message}`,
+        approved: (id: string) => `Approved ${id}`,
+        rejected: (id: string) => `Rejected ${id}`,
       },
       details: {
         show: "Show everything",
@@ -212,6 +216,8 @@ export const messages = {
       criteria: (count: number) => `${count} ${count === 1 ? "criterion" : "criteria"}`,
       notAccepted: (message: string) => `Not accepted: ${message}`,
       notDiscarded: (message: string) => `Not discarded: ${message}`,
+      accepted: (id: string) => `Accepted ${id} to the backlog`,
+      discarded: (id: string) => `Discarded ${id}`,
     },
     activity: {
       title: "Recent activity",

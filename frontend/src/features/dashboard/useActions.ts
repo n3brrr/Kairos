@@ -2,11 +2,11 @@ import { useRef, useState } from "react";
 import { ApiProblem } from "../../api/problem";
 import { useRefreshDecided } from "../../api/queries";
 
-export type Failure<T> = { item: T; text: string };
+export type Failure<T> = { item: T; text: string; at: number };
 
 /**
- * The decisions taken in one list: one at a time per item, and a refused one stays with the
- * server's words, even after the refreshed list no longer has it.
+ * The decisions taken in one list: one at a time per item, and a refused one stays where it was
+ * with the server's words, even after the refreshed list no longer has it.
  */
 export function useActions<T extends { key: string }>() {
   const refresh = useRefreshDecided();
@@ -22,18 +22,26 @@ export function useActions<T extends { key: string }>() {
       return next;
     });
 
-  async function run(item: T, refusal: (message: string) => string, send: () => Promise<unknown>) {
-    if (sending.current.has(item.key)) return;
+  /** True when the server took it. `at` is where the item stands in its list. */
+  async function run(
+    item: T,
+    at: number,
+    refusal: (message: string) => string,
+    send: () => Promise<unknown>,
+  ): Promise<boolean> {
+    if (sending.current.has(item.key)) return false;
     sending.current.add(item.key);
     setBusy(new Set(sending.current));
     dismiss(item.key);
     try {
       await send();
+      return true;
     } catch (failure) {
       if (!(failure instanceof ApiProblem)) throw failure;
       const gates = failure.gates.map((gate) => ` ${gate.message}`).join("");
       const text = refusal(`${failure.message}${gates}`);
-      setFailures((last) => new Map(last).set(item.key, { item, text }));
+      setFailures((last) => new Map(last).set(item.key, { item, text, at }));
+      return false;
     } finally {
       // Free again only when the lists say what happened.
       await refresh();
@@ -42,11 +50,13 @@ export function useActions<T extends { key: string }>() {
     }
   }
 
-  /** The list as it is, with the refused items it no longer has put back in front. */
+  /** The list as it is, with each refused item it no longer has back in its place. */
   function withRefused(items: readonly T[]): T[] {
     const present = new Set(items.map((item) => item.key));
+    const all = [...items];
     const gone = [...failures.values()].filter(({ item }) => !present.has(item.key));
-    return [...gone.map(({ item }) => item), ...items];
+    for (const { item, at } of gone.sort((a, b) => a.at - b.at)) all.splice(at, 0, item);
+    return all;
   }
 
   return {
