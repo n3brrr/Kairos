@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kairos · Dashboard (proposal)</title>
+<title>Kairos · Dashboard (revised proposal)</title>
 <style>
 :root{
   color-scheme:dark;
@@ -173,13 +173,59 @@ tbody tr:hover{background:var(--fill-1)}
 .req-head .name{font-weight:500;min-width:0;overflow-wrap:anywhere}
 .foot-note{font-size:12px;color:var(--faint)}
 
-@media (max-width:1439px){
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+
+/* revision: keyboard, hover, contrast, length */
+:focus-visible{outline:2px solid #6cb6ff;outline-offset:2px}
+.btn:hover{background:var(--fill-3)} .btn.primary:hover{background:var(--accent)}
+.side-link:hover{background:var(--fill-2)}
+.rows li:hover,.req:hover,.feed li:hover,.epic:hover,.group .line:hover,.tree ul li:hover{background:var(--fill-1)}
+a:hover{text-decoration-thickness:2px}
+a.stat{text-decoration:none;color:inherit}
+a.stat:hover{background:#1a1b20;border-color:var(--stroke-strong)}
+a.stat .label::after{content:"↓";margin-left:auto;color:var(--faint)}
+.slots i{height:8px;background:transparent;border:1px solid #6b6c74}
+.slots i.on{background:var(--accent);border-color:var(--accent)}
+.stat .slots{max-width:120px;margin-top:2px}
+main{gap:16px}
+.title{padding-top:0}
+.stats{gap:12px}
+.stat{padding:12px 16px}
+.act,.lower,.col{gap:16px}
+.card-head{padding:12px 20px 8px}
+.req{padding:12px 20px}
+.bar{height:8px}
+.by-status{gap:12px;padding-bottom:16px}
+.chip.need{color:var(--review-text);background:var(--review-tint);border-radius:6px;text-decoration:none}
+.req.target{scroll-margin-top:16px}
+.req.target:target{box-shadow:inset 2px 0 0 var(--review)}
+.agents td,.agents th{padding-left:6px;padding-right:6px}
+.agents th:first-child,.agents td:first-child{padding-left:20px}
+.agents th:last-child,.agents td:last-child{padding-right:20px}
+
+/* revision: states shown next to the page, not part of it */
+.states{display:flex;flex-direction:column;gap:16px;margin-top:32px;padding-top:24px;border-top:1px dashed var(--stroke-strong)}
+.states>h2{font-size:20px;font-weight:500}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.state{display:flex;flex-direction:column;gap:8px;min-width:0}
+.state>h3{font-size:12px;font-weight:500;color:var(--soft)}
+.body{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:4px 20px 16px;font-size:13px}
+.ghostline{height:12px;width:100%;background:var(--fill-2);border-radius:4px}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;font-size:13px;color:var(--review-text);background:var(--review-tint);border-radius:10px}
+.sync.stale{color:var(--review-text)} .sync.stale i{background:var(--review);box-shadow:0 0 0 3px var(--review-tint)}
+.error{color:var(--p0);font-size:13px}
+.dialog{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:18px}
+.dialog h4{margin:0;font-size:15px;font-weight:500}
+.dialog .req-actions{margin-left:0;justify-content:flex-end}
+textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px;color:var(--text);background:var(--fill-1);border:1px solid var(--stroke-strong);border-radius:10px;resize:vertical}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.focus{outline:2px solid #6cb6ff;outline-offset:2px}
+
 @media (max-width:1279px){
   .act,.lower{grid-template-columns:minmax(0,1fr)}
   .act>.col.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   .act>.col.side>.wide{grid-column:1/-1}
+  .gallery{grid-template-columns:minmax(0,1fr)}
+  .stat{padding:12px}
 }
 </style>
 </head>
@@ -203,9 +249,9 @@ tbody tr:hover{background:var(--fill-1)}
   </section>
   <section class="side-list">
     <h2 class="side-label">Agents</h2>
-    <a class="side-link" href="#"><span class="avatar">O1<span class="activity"></span></span><span class="grow">o1</span></a>
-    <a class="side-link" href="#"><span class="avatar">A1<span class="activity working"></span></span><span class="grow">a1</span><span class="side-meta mono">t06</span></a>
-    <a class="side-link" href="#"><span class="avatar">A2<span class="activity working"></span></span><span class="grow">a2</span><span class="side-meta mono">t07</span></a>
+    <a class="side-link" href="#" title="o1: no task" aria-label="o1, no task"><span class="avatar">O1<span class="activity"></span></span><span class="grow">o1</span></a>
+    <a class="side-link" href="#" title="a1: working on t06" aria-label="a1, working on t06"><span class="avatar">A1<span class="activity working"></span></span><span class="grow">a1</span><span class="side-meta mono">t06</span></a>
+    <a class="side-link" href="#" title="a2: working on t07" aria-label="a2, working on t07"><span class="avatar">A2<span class="activity working"></span></span><span class="grow">a2</span><span class="side-meta mono">t07</span></a>
   </section>
   <div class="side-foot"><span class="sync"><i></i>Synced 3 s ago</span><button class="btn small" type="button">Log out</button></div>
 </aside>
@@ -225,21 +271,22 @@ tbody tr:hover{background:var(--fill-1)}
 
   <!-- 1. Statistics -->
   <section class="stats" aria-label="Statistics">
-    <div class="stat surface">
+    <a class="stat surface" href="#needs">
       <span class="label"><span class="sw k-review"></span>Waiting for you</span>
       <span class="value">3</span>
-      <span class="foot">1 delivery · 1 cancellation · 1 project</span>
-    </div>
-    <div class="stat surface">
+      <span class="foot">1 delivery · 1 cancellation · 1 project · oldest 18 min</span>
+    </a>
+    <a class="stat surface" href="#blocked">
       <span class="label">Blocked</span>
       <span class="value">2</span>
-      <span class="foot">By open dependencies</span>
-    </div>
-    <div class="stat surface">
+      <span class="foot">t06 holds up 2</span>
+    </a>
+    <a class="stat surface" href="#agents">
       <span class="label"><span class="sw k-progress"></span>In progress</span>
       <span class="value">2</span>
+      <span class="slots" role="img" aria-label="2 of 5 agent slots in use"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
       <span class="foot">2 of 5 agent slots in use</span>
-    </div>
+    </a>
     <div class="stat surface">
       <span class="label"><span class="sw k-done"></span>Done</span>
       <span class="value">1</span>
@@ -250,17 +297,17 @@ tbody tr:hover{background:var(--fill-1)}
   <div class="act">
     <div class="col">
       <!-- 2. Needs you -->
-      <section class="card surface" aria-label="Needs you">
+      <section class="card surface" id="needs" aria-label="Needs you">
         <div class="card-head">
           <h2>Needs you <span class="count waiting">3</span></h2>
           <div class="seg" role="group" aria-label="Filter requests"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Deliveries</button><button type="button" aria-pressed="false">Cancellations</button><button type="button" aria-pressed="false">Projects</button></div>
         </div>
 
-        <article class="req">
+        <article class="req target" id="req-t06">
           <div class="req-head"><span class="chip kind">Cancellation</span><span class="chip prio p0">P0</span><span class="id">t06</span><a href="#">Fix the login redirect loop</a></div>
           <p class="quote">“The redirect is already fixed upstream.”</p>
           <p class="impact"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Holds up <span class="mono">t11</span> and <span class="mono">t12</span>. A cancelled task no longer blocks them.</span></p>
-          <div class="req-foot"><span class="meta">a1 · 12 min ago · 0 of 1 criteria met · Kairos</span><div class="req-actions"><button class="btn small" type="button">Reject</button><button class="btn small primary" type="button">Approve cancellation</button></div></div>
+          <div class="req-foot"><span class="meta">a1 · 12 min ago · in progress for 17 min · 0 of 1 criteria met · Kairos</span><div class="req-actions"><button class="btn small" type="button">Reject</button><button class="btn small primary" type="button">Approve cancellation</button></div></div>
         </article>
 
         <article class="req">
@@ -281,73 +328,11 @@ tbody tr:hover{background:var(--fill-1)}
         </article>
       </section>
 
-      <!-- 3. Proposed tasks -->
-      <section class="card surface" aria-label="Proposed tasks">
-        <div class="card-head"><h2>Proposed tasks <span class="count">1</span></h2><span class="note">Agent ideas, not yet on the backlog</span></div>
-        <article class="req">
-          <div class="req-head"><span class="chip status s-proposed">Proposal</span><span class="chip prio">P2</span><span class="id">t01</span><a href="#">Add a dark-mode toggle to the settings</a></div>
-          <div class="req-foot"><span class="meta">a1 · 1 criterion · Kairos</span><div class="req-actions"><button class="btn small ghost" type="button">Discard</button><button class="btn small" type="button">Accept to backlog</button></div></div>
-        </article>
-      </section>
-    </div>
-
-    <div class="col side">
-      <!-- 4. Urgent -->
-      <section class="card surface" aria-label="Urgent open tasks">
-        <div class="card-head"><h2>Urgent <span class="count">2</span></h2><span class="note">P0, P1 and due dates</span></div>
-        <ul class="rows">
-          <li>
-            <div class="line"><span class="chip prio p0">P0</span><span class="id">t06</span><a class="truncate" href="#" title="Fix the login redirect loop">Fix the login redirect loop</a></div>
-            <div class="line"><span class="chip status s-progress">In progress</span><span class="sub truncate">a1 · asks to cancel</span></div>
-          </li>
-          <li>
-            <div class="line"><span class="chip prio p1">P1</span><span class="id">t02</span><a class="truncate" href="#" title="Export the board as CSV">Export the board as CSV</a></div>
-            <div class="line"><span class="chip status s-backlog">Backlog</span><span class="sub truncate">Unassigned · Owner UI</span></div>
-          </li>
-        </ul>
-        <div class="group">
-          <h3><span>Overdue or due within 7 days</span><span>0</span></h3>
-          <p class="sub">No open task is due within 7 days.</p>
-        </div>
-      </section>
-
-      <!-- 5. Blocked -->
-      <section class="card surface" aria-label="Blocked tasks">
-        <div class="card-head"><h2>Blocked <span class="count">2</span></h2><span class="note">Grouped by blocker</span></div>
-        <div class="tree">
-          <div class="root">
-            <div class="line"><span class="id">t06</span><a class="truncate" href="#" title="Fix the login redirect loop">Fix the login redirect loop</a></div>
-            <div class="line" style="margin-top:4px"><span class="chip status s-progress">In progress</span><span class="sub">holds up 2</span></div>
-          </div>
-          <ul>
-            <li><span class="id">t11</span><a class="truncate" href="#" title="Document the session cookie">Document the session cookie</a></li>
-            <li><span class="id">t12</span><a class="truncate" href="#" title="Add a login e2e test">Add a login e2e test</a></li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- 6. Not with an agent yet -->
-      <section class="card surface wide" aria-label="Not with an agent yet">
-        <div class="card-head"><h2>Not with an agent yet</h2><span class="note">No criteria, or no agent</span></div>
-        <div class="group">
-          <h3><span>No acceptance criteria</span><span>2</span></h3>
-          <div class="line"><span class="id">t03</span><a class="truncate" href="#" title="Write the onboarding guide">Write the onboarding guide</a></div>
-          <div class="line"><span class="id">t04</span><a class="truncate" href="#" title="Investigate why the nightly export of every project's history to the archive keeps timing out after the migration of the event log">Investigate why the nightly export of every project's history to the archive keeps timing out after the migration of the event log</a></div>
-        </div>
-        <div class="group">
-          <h3><span>Ready, with no agent</span><span>2</span></h3>
-          <div class="line"><span class="id">t05</span><a class="truncate" href="#" title="Show the queue size on every agent card">Show the queue size on every agent card</a></div>
-          <div class="line"><span class="id">t14</span><a class="truncate grow" href="#" title="Collect the vocabulary list">Collect the vocabulary list</a><span class="sub" style="flex:none">Lab is paused</span></div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <!-- 7. Agents -->
-  <section class="card surface agents" aria-label="Agents">
+  <!-- Agents -->
+  <section class="card surface agents" id="agents" aria-label="Agents">
     <div class="card-head"><h2>Agents</h2></div>
     <table>
-      <colgroup><col style="width:20%"><col style="width:38%"><col style="width:16%"><col style="width:14%"><col style="width:12%"></colgroup>
+      <colgroup><col style="width:24%"><col style="width:33%"><col style="width:17%"><col style="width:14%"><col style="width:12%"></colgroup>
       <thead><tr><th>Agent</th><th>Working on</th><th>In progress for</th><th>Slots</th><th>In review</th></tr></thead>
       <tbody>
         <tr>
@@ -374,6 +359,68 @@ tbody tr:hover{background:var(--fill-1)}
       </tbody>
     </table>
   </section>
+
+      <!-- 3. Proposed tasks -->
+      <section class="card surface" aria-label="Proposed tasks">
+        <div class="card-head"><h2>Proposed tasks <span class="count">1</span></h2><span class="note">Agent ideas, not yet on the backlog</span></div>
+        <article class="req">
+          <div class="req-head"><span class="chip status s-proposed">Proposal</span><span class="chip prio">P2</span><span class="id">t01</span><a href="#">Add a dark-mode toggle to the settings</a></div>
+          <div class="req-foot"><span class="meta">a1 · 1 criterion · Kairos</span><div class="req-actions"><button class="btn small ghost" type="button">Discard</button><button class="btn small" type="button">Accept to backlog</button></div></div>
+        </article>
+      </section>
+    </div>
+
+    <div class="col side">
+      <!-- 4. Urgent -->
+      <section class="card surface" aria-label="Urgent open tasks">
+        <div class="card-head"><h2>Urgent <span class="count">2</span></h2><span class="note">P0, P1 and due dates</span></div>
+        <ul class="rows">
+          <li>
+            <div class="line"><span class="chip prio p0">P0</span><span class="id">t06</span><a class="truncate" href="#" title="Fix the login redirect loop">Fix the login redirect loop</a></div>
+            <div class="line"><span class="chip status s-progress">In progress</span><span class="sub truncate grow">a1</span><a class="chip need" href="#req-t06">Needs you ↑</a></div>
+          </li>
+          <li>
+            <div class="line"><span class="chip prio p1">P1</span><span class="id">t02</span><a class="truncate" href="#" title="Export the board as CSV">Export the board as CSV</a></div>
+            <div class="line"><span class="chip status s-backlog">Backlog</span><span class="sub truncate">Unassigned · Owner UI</span></div>
+          </li>
+        </ul>
+        <div class="group">
+          <h3><span>Overdue or due within 7 days</span><span>0</span></h3>
+          <p class="sub">No open task is due within 7 days.</p>
+        </div>
+      </section>
+
+      <!-- 5. Blocked -->
+      <section class="card surface" id="blocked" aria-label="Blocked tasks">
+        <div class="card-head"><h2>Blocked <span class="count">2</span></h2><span class="note">Grouped by blocker</span></div>
+        <div class="tree">
+          <div class="root">
+            <div class="line"><span class="id">t06</span><a class="truncate" href="#" title="Fix the login redirect loop">Fix the login redirect loop</a></div>
+            <div class="line" style="margin-top:4px"><span class="chip status s-progress">In progress</span><span class="sub grow">holds up 2</span><a class="chip need" href="#req-t06">Needs you ↑</a></div>
+          </div>
+          <ul>
+            <li><span class="id">t11</span><a class="truncate" href="#" title="Document the session cookie">Document the session cookie</a></li>
+            <li><span class="id">t12</span><a class="truncate" href="#" title="Add a login e2e test">Add a login e2e test</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 6. Not with an agent yet -->
+      <section class="card surface wide" aria-label="Not with an agent yet">
+        <div class="card-head"><h2>Not with an agent yet</h2><span class="note">No criteria, or no agent</span></div>
+        <div class="group">
+          <h3><span>No acceptance criteria</span><span>2</span></h3>
+          <div class="line"><span class="id">t03</span><a class="truncate" href="#" title="Write the onboarding guide">Write the onboarding guide</a></div>
+          <div class="line"><span class="id">t04</span><a class="truncate" href="#" title="Investigate why the nightly export of every project's history to the archive keeps timing out after the migration of the event log">Investigate why the nightly export of every project's history to the archive keeps timing out after the migration of the event log</a></div>
+        </div>
+        <div class="group">
+          <h3><span>Ready, with no agent</span><span>2</span></h3>
+          <div class="line"><span class="id">t05</span><a class="truncate" href="#" title="Show the queue size on every agent card">Show the queue size on every agent card</a></div>
+          <div class="line"><span class="id">t14</span><a class="truncate grow" href="#" title="Collect the vocabulary list">Collect the vocabulary list</a><span class="sub" style="flex:none">Lab is paused</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
 
 <!-- 8. Tasks by status -->
   <section class="card surface" aria-label="Tasks by status">
@@ -419,7 +466,28 @@ tbody tr:hover{background:var(--fill-1)}
     </section>
   </div>
 
-  <p class="foot-note">Proposal mock on the demo seed. Ages and durations are sample values.</p>
+  <section class="states" aria-label="States">
+    <h2>States (shown here for review, not part of the page)</h2>
+    <div class="gallery">
+      <div class="state"><h3>A block while loading</h3>
+        <div class="card surface" aria-busy="true"><div class="card-head"><h2>Blocked</h2></div><div class="body"><span class="ghostline"></span><span class="ghostline" style="width:70%"></span><span class="ghostline" style="width:45%"></span></div></div></div>
+      <div class="state"><h3>A block that could not load</h3>
+        <div class="card surface"><div class="card-head"><h2>Epics</h2></div><div class="body"><p class="dim">Could not load the epics.</p><button class="btn small" type="button">Retry</button></div></div></div>
+      <div class="state"><h3>A refresh failed: old data stays, and says so</h3>
+        <p class="banner"><span>Not refreshed since 14:32. What you see may be out of date.</span><button class="btn small" type="button">Retry</button></p>
+        <p><span class="sync stale"><i></i>Last synced 4 min ago</span></p></div>
+      <div class="state"><h3>A decision that failed stays in place</h3>
+        <article class="card surface"><div class="req" style="border:0"><div class="req-head"><span class="chip kind">Delivery</span><span class="id">t08</span><a href="#">Rate-limit the token endpoint</a></div><p class="error" role="alert">Not approved: this request is no longer pending. The list was read again.</p><div class="req-foot"><span class="meta">a1 · 18 min ago</span><div class="req-actions"><button class="btn small" type="button">Reject</button><button class="btn small primary focus" type="button">Approve</button></div></div></div></article></div>
+      <div class="state"><h3>Approve cancellation asks first</h3>
+        <div class="dialog surface" role="dialog" aria-label="Cancel t06"><h4>Cancel t06 “Fix the login redirect loop”?</h4><p class="quote">t11 and t12 will no longer be blocked by it.</p><div class="req-actions"><button class="btn small focus" type="button">Keep the task</button><button class="btn small primary" type="button">Approve cancellation</button></div></div></div>
+      <div class="state"><h3>Reject needs a note</h3>
+        <div class="dialog surface"><h4>Reject the cancellation of t06</h4><textarea aria-label="Why" placeholder="Why? The agent reads this."></textarea><div class="req-actions"><button class="btn small ghost" type="button">Back</button><button class="btn small primary" type="button" disabled>Reject</button></div></div></div>
+      <div class="state"><h3>A filter with nothing</h3>
+        <div class="card surface"><div class="card-head"><h2>Needs you</h2><div class="seg"><button type="button" aria-pressed="false">All</button><button type="button" aria-pressed="true">Projects</button></div></div><div class="body"><p class="dim">No projects waiting.</p></div></div></div>
+    </div>
+  </section>
+
+  <p class="foot-note">Revised mock (2026-12-04) on the demo seed. Ages, times and durations are sample values.</p>
 </main>
 </div>
 <style>/* embedded fonts, latin subset */
