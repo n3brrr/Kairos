@@ -95,6 +95,10 @@ function ProjectPage({ project }: { project: Project }) {
               </p>
             );
           }
+          // The board's empty columns say it themselves; the other two views would be blank.
+          if (own.length === 0 && state.view !== "board") {
+            return <p className="muted">{messages.kanban.noTasks}</p>;
+          }
           if (state.view === "table") {
             return (
               <TableView
@@ -106,9 +110,11 @@ function ProjectPage({ project }: { project: Project }) {
           }
           if (state.view === "agents") {
             const cancelled = state.filter.status.includes("cancelled");
-            return (
-              <AgentsView tasks={matching.filter((t) => cancelled || t.status !== "cancelled")} />
-            );
+            const carried = matching.filter((t) => cancelled || t.status !== "cancelled");
+            if (carried.length === 0) {
+              return <p className="muted">{messages.kanban.onlyCancelled}</p>;
+            }
+            return <AgentsView tasks={carried} />;
           }
           return <Board tasks={matching} onNew={newTask} />;
         }}

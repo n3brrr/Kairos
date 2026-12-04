@@ -249,17 +249,17 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner merges the PR.
 
 ## BOOT-045 — Design the richer Dashboard
-- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-045-dashboard-design` · **Depends on:** BOOT-032
+- **Type:** docs · **Status:** `done` · **Branch:** `docs/BOOT-045-dashboard-design` · **Depends on:** BOOT-032
 - **Criteria:**
   - [x] The owner approves the amendment.
   - [x] The plan's point 5 is rewritten to match.
-  - [ ] The owner merges the PR.
+  - [x] The owner merges the PR.
 
 ## BOOT-040 — Slice 5 point 4: views and search
-- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-040-ui-views-search` · **Depends on:** BOOT-032
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-040-ui-views-search` · **Depends on:** BOOT-032
 - **Criteria:**
-  - [ ] Plan Tasks 11 to 13, test-first; `python tools/check.py` and `pnpm e2e` pass.
-  - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [x] Plan Tasks 11 to 13, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [x] The design audit (`unslop`) and then the code review, with their findings handled.
   - [ ] The owner looks at the demo and merges the PR.
 
 ## BOOT-033 — Slice 5 point 5a: the Dashboard, reading

@@ -35,7 +35,11 @@ function options(
     case "type":
       return found(
         tasks.map((task) => task.type),
-        (value) => kanban.types[value as keyof typeof kanban.types] ?? value,
+        (value) =>
+          // A value from the address may be any word, `__proto__` included.
+          Object.hasOwn(kanban.types, value)
+            ? kanban.types[value as keyof typeof kanban.types]
+            : value,
       );
     case "label":
       return found(

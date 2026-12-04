@@ -62,6 +62,17 @@ describe("the search palette", () => {
     expect(box()).toHaveClass("field");
   });
 
+  it("stays shut over another dialog, so a draft is not lost", async () => {
+    open();
+    await ready();
+    fireEvent.click(screen.getByRole("link", { name: "Kairos" }));
+    const { kanban } = messages;
+    fireEvent.click(await screen.findByRole("button", { name: kanban.newTask }));
+    expect(key()).toBe(false);
+    expect(screen.queryByRole("dialog", { name: words.title })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: kanban.newTask })).toBeInTheDocument();
+  });
+
   it("says when nothing matches, and asks the server for nothing while typing", async () => {
     const { fetched } = open();
     await ready();
@@ -77,6 +88,7 @@ describe("the search palette", () => {
     open();
     await ready();
     key();
+    expect(screen.getByRole("dialog", { name: words.title })).toBeInTheDocument();
     const gone = { status: 401, json: NOT_LOGGED };
     mockFetch(Object.fromEntries(Object.keys(boardRoutes()).map((route) => [route, gone])));
     await act(async () => {

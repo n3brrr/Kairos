@@ -25,7 +25,7 @@ export function AgentsView({ tasks }: { tasks: readonly Task[] }) {
           const carried = tasks.filter((task) => (task.assignee ?? null) === id);
           const name = id ?? messages.kanban.unassigned;
           return (
-            <section key={name} className="column" aria-label={name}>
+            <section key={id ?? ""} className="column" aria-label={name}>
               <header>
                 <Avatar id={id} />
                 <h2 className="truncate" title={name}>
