@@ -182,6 +182,7 @@ tbody tr:hover{background:var(--fill-1)}
 a:hover{text-decoration-thickness:2px}
 a.stat{text-decoration:none;color:inherit}
 a.stat:hover{background:#1a1b20;border-color:var(--stroke-strong)}
+a.stat[href="agents.html"] .label::after{content:"→" !important}
 a.stat .label::after{content:"↓";margin-left:auto;color:var(--faint)}
 .slots i{height:8px;background:transparent;border:1px solid #6b6c74}
 .slots i.on{background:var(--accent);border-color:var(--accent)}
@@ -238,8 +239,9 @@ textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px
     <span class="brand-text"><strong>Kairos</strong><span>Owner · localhost</span></span>
   </div>
   <nav class="side-list" aria-label="Main">
-    <a class="side-link" aria-current="page" href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span class="grow">Dashboard</span><span class="nav-badge">3</span></a>
+    <a class="side-link" aria-current="page" href="dashboard.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span class="grow">Dashboard</span><span class="nav-badge">3</span></a>
     <a class="side-link" href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="4.5" height="16" rx="1.5"/><rect x="10" y="4" width="4.5" height="11" rx="1.5"/><rect x="16" y="4" width="4.5" height="7" rx="1.5"/></svg><span class="grow">Kanban</span></a>
+    <a class="side-link" href="agents.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span class="grow">Agents</span></a>
     <a class="side-link" href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="grow">Others</span></a>
   </nav>
   <section class="side-list">
@@ -266,7 +268,6 @@ textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px
   </div>
   <header class="title">
     <h1>Dashboard</h1>
-    <p>3 decisions are waiting for you · 2 agents are working · Thursday, 3 December</p>
   </header>
 
   <!-- 1. Statistics -->
@@ -281,7 +282,7 @@ textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px
       <span class="value">2</span>
       <span class="foot">t06 holds up 2</span>
     </a>
-    <a class="stat surface" href="#agents">
+    <a class="stat surface" href="agents.html">
       <span class="label"><span class="sw k-progress"></span>In progress</span>
       <span class="value">2</span>
       <span class="slots" role="img" aria-label="2 of 5 agent slots in use"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
@@ -328,36 +329,21 @@ textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px
         </article>
       </section>
 
-  <!-- Agents -->
-  <section class="card surface agents" id="agents" aria-label="Agents">
-    <div class="card-head"><h2>Agents</h2></div>
-    <table>
-      <colgroup><col style="width:24%"><col style="width:33%"><col style="width:17%"><col style="width:14%"><col style="width:12%"></colgroup>
-      <thead><tr><th>Agent</th><th>Working on</th><th>In progress for</th><th>Slots</th><th>In review</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><div class="who"><span class="avatar">A1<span class="activity working"></span></span><div><span>a1</span><span class="sub">agent</span></div></div></td>
-          <td><div class="line"><span class="id">t06</span><a class="truncate" href="#" title="Fix the login redirect loop">Fix the login redirect loop</a></div></td>
-          <td>17 min</td>
-          <td><div class="slots" role="img" aria-label="1 of 3 slots in use" style="max-width:72px"><i class="on"></i><i></i><i></i></div><span class="sub">1 of 3</span></td>
-          <td><span class="mono">t08</span></td>
-        </tr>
-        <tr>
-          <td><div class="who"><span class="avatar">A2<span class="activity working"></span></span><div><span>a2</span><span class="sub">agent</span></div></div></td>
-          <td><div class="line"><span class="id">t07</span><a class="truncate" href="#" title="Tidy the migration scripts">Tidy the migration scripts</a></div></td>
-          <td>17 min</td>
-          <td><div class="slots" role="img" aria-label="1 of 2 slots in use" style="max-width:48px"><i class="on"></i><i></i></div><span class="sub">1 of 2</span></td>
-          <td><span class="faint">—</span></td>
-        </tr>
-        <tr>
-          <td><div class="who"><span class="avatar">O1<span class="activity"></span></span><div><span>o1</span><span class="sub">orchestrator</span></div></div></td>
-          <td><span class="dim">Plans and assigns; carries no task</span></td>
-          <td><span class="faint">—</span></td>
-          <td><span class="faint">plans only</span></td>
-          <td><span class="faint">—</span></td>
-        </tr>
-      </tbody>
-    </table>
+        <!-- 8. Tasks by status -->
+  <section class="card surface" aria-label="Tasks by status">
+    <div class="card-head"><h2>Tasks by status</h2><span class="note">14 tasks · 1 active project</span></div>
+    <div class="by-status">
+      <div class="bar" role="img" aria-label="Tasks by status, counted in the list below"><i class="k-proposed" style="flex:1" title="Proposal: 1"></i><i class="k-backlog" style="flex:6" title="Backlog: 6"></i><i class="k-ready" style="flex:2" title="Ready: 2"></i><i class="k-progress" style="flex:2" title="In progress: 2"></i><i class="k-review" style="flex:1" title="In review: 1"></i><i class="k-done" style="flex:1" title="Done: 1"></i><i class="k-cancelled" style="flex:1" title="Cancelled: 1"></i></div>
+      <ul class="legend">
+        <li><span class="sw k-proposed"></span>Proposal<b>1</b></li>
+        <li><span class="sw k-backlog"></span>Backlog<b>6</b></li>
+        <li><span class="sw k-ready"></span>Ready<b>2</b></li>
+        <li><span class="sw k-progress"></span>In progress<b>2</b></li>
+        <li><span class="sw k-review"></span>In review<b>1</b></li>
+        <li><span class="sw k-done"></span>Done<b>1</b></li>
+        <li><span class="sw k-cancelled"></span>Cancelled<b>1</b></li>
+      </ul>
+    </div>
   </section>
 
       <!-- 3. Proposed tasks -->
@@ -421,23 +407,6 @@ textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px
       </section>
     </div>
   </div>
-
-<!-- 8. Tasks by status -->
-  <section class="card surface" aria-label="Tasks by status">
-    <div class="card-head"><h2>Tasks by status</h2><span class="note">14 tasks · 1 active project</span></div>
-    <div class="by-status">
-      <div class="bar" role="img" aria-label="Tasks by status, counted in the list below"><i class="k-proposed" style="flex:1" title="Proposal: 1"></i><i class="k-backlog" style="flex:6" title="Backlog: 6"></i><i class="k-ready" style="flex:2" title="Ready: 2"></i><i class="k-progress" style="flex:2" title="In progress: 2"></i><i class="k-review" style="flex:1" title="In review: 1"></i><i class="k-done" style="flex:1" title="Done: 1"></i><i class="k-cancelled" style="flex:1" title="Cancelled: 1"></i></div>
-      <ul class="legend">
-        <li><span class="sw k-proposed"></span>Proposal<b>1</b></li>
-        <li><span class="sw k-backlog"></span>Backlog<b>6</b></li>
-        <li><span class="sw k-ready"></span>Ready<b>2</b></li>
-        <li><span class="sw k-progress"></span>In progress<b>2</b></li>
-        <li><span class="sw k-review"></span>In review<b>1</b></li>
-        <li><span class="sw k-done"></span>Done<b>1</b></li>
-        <li><span class="sw k-cancelled"></span>Cancelled<b>1</b></li>
-      </ul>
-    </div>
-  </section>
 
   <div class="lower">
     <!-- 9. Recent activity -->

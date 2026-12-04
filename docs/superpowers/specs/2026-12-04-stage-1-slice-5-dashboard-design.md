@@ -1,6 +1,6 @@
 # Stage 1, Slice 5: the richer Dashboard
 
-**Date:** 2026-12-04 · **Status:** awaiting the owner's approval · **Size:** a small change to an approved design · **Task:** BOOT-045 · **Amends:** [`2026-12-03-stage-1-slice-5-ui-redesign-design.md`](2026-12-03-stage-1-slice-5-ui-redesign-design.md) §5.3, §5.8, §5.9 and §6 · **Mock:** [`docs/design/2026-12-04-dashboard/dashboard.html`](../../design/2026-12-04-dashboard/dashboard.html) (static, demo data)
+**Date:** 2026-12-04 · **Status:** awaiting the owner's approval · **Size:** a small change to an approved design · **Task:** BOOT-045 · **Amends:** [`2026-12-03-stage-1-slice-5-ui-redesign-design.md`](2026-12-03-stage-1-slice-5-ui-redesign-design.md) §5.2, §5.3, §5.8, §5.9 and §6 · **Mock:** [`dashboard.html`](../../design/2026-12-04-dashboard/dashboard.html) and [`agents.html`](../../design/2026-12-04-dashboard/agents.html) (static, demo data)
 
 Where this document and the amended one differ, this one wins. The flat design (§9 there) still applies.
 
@@ -8,7 +8,7 @@ Where this document and the amended one differ, this one wins. The flat design (
 
 The planned Dashboard shows too little to decide from. The owner asked for a much richer one, reviewed the proposal and chose **scope A**: fix what the proposal does badly (repetition, undrawn states, page length, keyboard use and contrast), bring "Recent activity" back, show how long work has sat in its status, and keep one status bar.
 
-**Goals:** the first screen answers "what do I decide, what is stuck, who is on what"; the owner can tell whether the data is trustworthy.
+**Goals:** the first screen answers "what do I decide, what is stuck, how the work is spread"; the owner can tell whether the data is trustworthy.
 
 **Non-goals:** the global filter and the other extras (§7); a mobile layout or anything under 1024 px; new domain rules or migrations.
 
@@ -20,7 +20,7 @@ How to deliver point 5, which this makes about twice as large:
 
 | Approach | Trade-off | |
 |---|---|---|
-| **A. Two PRs:** 5a reads (figures, agents, side cards, activity, epics, status bar, their states), then 5b decisions (Needs you, proposed tasks, confirmations, action failures) | Two review rounds instead of one; each PR is reviewable and the owner steers after 5a. | **Proposed** |
+| **A. Two PRs:** 5a reads (figures, the Agents tab, side cards, activity, epics, status bar, their states), then 5b decisions (Needs you, proposed tasks, confirmations, action failures) | Two review rounds instead of one; each PR is reviewable and the owner steers after 5a. | **Proposed** |
 | B. One PR | One round of reviews; a very large diff, and nothing to look at until all of it is done. | |
 | C. Fixes after the planned point 5 | Ships sooner; the same cards are built and then rebuilt. | |
 
@@ -28,19 +28,18 @@ How to deliver point 5, which this makes about twice as large:
 
 At 1440 px, top to bottom:
 
-1. Header: title, "<n> decisions are waiting for you · <k> agents are working · <date>", **Open board**, **New task**.
+1. Header: title, **Open board**, **New task**. No summary line under the title (owner).
 2. Four statistics in one row, also at 1024 px: Waiting for you, Blocked, In progress, Done.
-3. Two columns. Left: **Needs you**, **Agents**, **Proposed tasks**. Right: **Urgent**, **Blocked**, **Not with an agent yet**.
-4. **Tasks by status**: one thin bar with its legend, over all projects.
-5. Two columns: **Recent activity**, **Epics**.
+3. Two columns. Left: **Needs you**, **Tasks by status** (one thin bar with its legend, over all projects), **Proposed tasks**. Right: **Urgent**, **Blocked**, **Not with an agent yet**.
+4. Two columns: **Recent activity**, **Epics**.
 
-Agents moves up from the full-width row of the mock into the left column, so it is near the first screen. Spacing tightens to keep the page short.
+**Agents has a tab of its own** (owner): the sidebar tabs become Dashboard, Kanban, **Agents**, Others. The page `/agents` holds the agents table. *(My call)* Agent profiles' tokens stay in Others, as planned for point 7; the sidebar's list of agents stays.
 
 | Block | Content | Empty | Limit |
 |---|---|---|---|
 | Needs you | Deliveries, cancellations and project proposals; filter All / Deliveries / Cancellations / Projects. Kind, priority, id, title, quoted reason or summary, who, how long ago, criteria met, one piece of evidence or the files, "Holds up <ids>". Ordered by tasks held up, then priority, then oldest request. | "Nothing here. Agents are working." Under a filter: "No <kind> waiting." | five, then "N more" |
 | Proposed tasks | Tasks in `proposed`: **Accept to backlog**, **Discard** (confirms). Not counted in "Waiting for you" or the badge. | "No proposed tasks." | three |
-| Agents | Working on, in progress for, slots meter with "<used> of <limit>", in review. The orchestrator reads "plans only". | "No agents registered." | all |
+| Agents (its own tab) | Working on, in progress for, slots meter with "<used> of <limit>", in review. The orchestrator reads "plans only". | "No agents registered." | all |
 | Urgent | Open P0 and P1; then overdue or due within 7 days. | "No open P0 or P1." / "No open task is due within 7 days." | five each |
 | Blocked | Grouped by blocker, with the tasks that wait for it. | "Nothing is blocked." | three blockers, four tasks each |
 | Not with an agent yet | No acceptance criteria; `ready` with no assignee. | "None." | three each |
@@ -55,9 +54,9 @@ Agents moves up from the full-width row of the mock into the left column, so it 
 | 1 | States | Each block loads, fails and recovers on its own: a placeholder while loading; "Could not load" with **Retry** when there is nothing to show. When a refresh fails, the old data stays, a line under the header says since when it is stale, and the sidebar foot turns to the warning color. A failed decision shows its message inside the item, which stays, and refetches. |
 | 2 | Cancellations | The button reads **Approve cancellation** and asks for confirmation, naming the task and what it holds up. **Approve** of a delivery or a project still acts at once. **Reject** opens the note field, required by the domain. |
 | 3 | Repetition | A task that is in Needs you carries a "Needs you" chip in Urgent and Blocked, which moves the focus to its item; its second line there drops what the item already says. It is marked, not hidden, so counts stay true. |
-| 4 | Statistics | Waiting for you (count by kind, "oldest <age>"), Blocked ("<id> holds up <n>", the largest) and In progress (slot meter) jump to their block. Done has no target and does not look clickable. |
+| 4 | Statistics | Waiting for you (count by kind, "oldest <age>"), Blocked ("<id> holds up <n>", the largest) jump to their block; In progress (slot meter) opens the Agents tab. Done has no target and does not look clickable. |
 | 5 | Keyboard and contrast | One visible focus ring on every control; hover on every clickable row; empty slots at 3:1 or better against the panel; an agent's state in the sidebar also in words (accessible name and tooltip). |
-| 6 | Length | Four statistics in a row from 1024 px, a thinner status bar, Agents higher. |
+| 6 | Length | Four statistics in a row from 1024 px, a thinner status bar, Agents on its own tab. |
 
 ## 5. Time in the current status
 
