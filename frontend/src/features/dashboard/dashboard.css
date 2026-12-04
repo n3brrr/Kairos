@@ -391,3 +391,213 @@ a.stat-body:hover {
   flex: none;
   margin-left: auto;
 }
+
+/* Needs you. */
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.seg button {
+  padding: 4px 12px;
+  font: inherit;
+  font-size: var(--size-small);
+  color: var(--text-soft);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-button);
+}
+
+.seg button:hover {
+  background: var(--fill-2);
+}
+
+.seg button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--fill-3);
+}
+
+.reqs {
+  display: flex;
+  flex-direction: column;
+}
+
+.req {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 8px;
+  margin: 0 -8px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 16px;
+}
+
+.req p {
+  margin: 0;
+}
+
+.req-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.req-title {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.chip.kind,
+.chip.need {
+  background: var(--fill-3);
+  border-radius: var(--r-chip);
+}
+
+.chip.need {
+  color: var(--status-in_review-text);
+  text-decoration: none;
+  background: var(--status-in_review-tint);
+}
+
+.req-quote,
+.req-holds {
+  font-size: var(--size-control);
+  overflow-wrap: anywhere;
+}
+
+.req-holds {
+  color: var(--text-soft);
+}
+
+.req-meta {
+  color: var(--text-faint);
+}
+
+.req-meta {
+  font-size: var(--size-small);
+}
+
+.req-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: var(--size-small);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--fill-1);
+  border-radius: var(--r-button);
+}
+
+.req-evidence .sub {
+  color: var(--text-faint);
+}
+
+.req-toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px 8px;
+  margin-left: -8px;
+  font: inherit;
+  font-size: var(--size-small);
+  color: var(--text-soft);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--r-button);
+}
+
+.req-toggle:hover {
+  color: var(--text);
+  background: var(--fill-2);
+}
+
+.req-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.req-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  font-size: var(--size-control);
+  overflow-wrap: anywhere;
+}
+
+.req-details .part,
+.req-details .crit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.req-details h3 {
+  margin: 0;
+  font-size: var(--size-small);
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.req-details ul {
+  padding-left: 16px;
+  margin: 0;
+}
+
+.req-details .written {
+  white-space: pre-wrap;
+}
+
+.req-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.req-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* The refusal takes a line of its own, above the buttons. */
+.req-failure {
+  flex-basis: 100%;
+  order: -1;
+  font-size: var(--size-control);
+  color: var(--danger);
+}
+
+/* A jump from a side card is a scripted focus: it has to show where it landed. */
+.req:focus {
+  background: var(--fill-2);
+}
+
+.chip.need:hover {
+  text-decoration: underline;
+}
+
+.req-unread {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--size-control);
+  color: var(--text-soft);
+}
+
+#needs .block-count {
+  color: var(--status-in_review-text);
+  background: var(--status-in_review-tint);
+}

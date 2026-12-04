@@ -1,6 +1,6 @@
 /** The board's lists, read through the API layer and polled while the tab is visible. */
 import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { api } from "./client";
 import { unwrap } from "./problem";
 import type { components } from "./schema";
@@ -133,4 +133,43 @@ export function useHistory(taskId: string, enabled: boolean) {
       unwrap(api.GET("/api/tasks/{task_id}/history", { params: { path: { task_id: taskId } } })),
     enabled,
   });
+}
+
+/** The owner's decision on a task's pending request. The server decides what it allows. */
+export function useResolveApproval() {
+  return useCallback(
+    (taskId: string, body: components["schemas"]["ResolveRequest"]) =>
+      unwrap(
+        api.POST("/api/approvals/{task_id}/resolve", {
+          params: { path: { task_id: taskId } },
+          body,
+        }),
+      ),
+    [],
+  );
+}
+
+export function useResolveProposal() {
+  return useCallback(
+    (proposalId: number, body: components["schemas"]["ResolveRequest"]) =>
+      unwrap(
+        api.POST("/api/proposals/{proposal_id}/resolve", {
+          params: { path: { proposal_id: proposalId } },
+          body,
+        }),
+      ),
+    [],
+  );
+}
+
+// Everything a decision can change on screen.
+const DECIDED = ["approvals", "proposals", "tasks", "projects", "events"];
+
+/** Read again what a decision may have changed, whether the server took it or not. */
+export function useRefreshDecided() {
+  const client = useQueryClient();
+  return useCallback(
+    () => Promise.all(DECIDED.map((key) => client.invalidateQueries({ queryKey: [key] }))),
+    [client],
+  );
 }

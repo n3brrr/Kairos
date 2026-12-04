@@ -117,11 +117,8 @@ const scenarios = {
     await visible(page.getByText(/^Synced \d+ s ago$/), "the sync line");
     const needsYou = page.getByRole("region", { name: dashboard.needsYou });
     await visible(needsYou.getByText("Rate-limit the token endpoint"), "the delivery request");
-    await visible(needsYou.getByText(dashboard.request("cancellation", "a1")), "the cancellation");
-    await visible(
-      needsYou.getByText(dashboard.proposal("open_project", "sandbox")),
-      "the proposal",
-    );
+    await visible(needsYou.getByText(/Holds up t11 and t12/), "the cancellation");
+    await visible(needsYou.getByText(dashboard.needs.openProject("Sandbox")), "the proposal");
     await shot(page, "07-preview-dashboard", { fullPage: true });
 
     const nav = mainNav(page);
@@ -317,6 +314,61 @@ const scenarios = {
     await page.getByRole("heading", { name: tabs.agents, level: 1 }).waitFor();
     await visible(card(agentsPage.profiles).getByText(agentsPage.plans), "the orchestrator");
     await shot(page, "26-agents");
+  },
+
+  // Point 5b: read a delivery in full and approve it, reject a cancellation, open a project and
+  // take on an idea. Runs after `board`, which needs these requests untouched.
+  async decide(page) {
+    const { dashboard } = messages;
+    const { needs, proposed, stats } = dashboard;
+    await logIn(page);
+    const { statusOf, settles } = server(page);
+    const card = (name) => page.getByRole("region", { name, exact: true });
+    const list = card(dashboard.needsYou);
+    const item = (text) => list.getByRole("article").filter({ hasText: text });
+    const delivery = item("Rate-limit the token endpoint");
+    await delivery.getByRole("button", { name: needs.details.show }).click();
+    await visible(delivery.getByRole("heading", { name: needs.details.criteria }), "in full");
+    await shot(page, "27-request-open", { fullPage: true });
+    const cancel = item("Fix the login redirect loop");
+    await cancel.getByRole("button", { name: needs.act.approveCancel }).click();
+    const sure = page.getByRole("dialog");
+    await visible(sure.getByRole("button", { name: needs.act.keep }), "asked twice");
+    await shot(page, "28-confirm-cancel");
+    await sure.getByRole("button", { name: needs.act.keep }).click();
+    await cancel.getByRole("button", { name: needs.act.reject, exact: true }).click();
+    const note = page.getByRole("dialog", { name: needs.act.rejectTitle.cancellation("t06") });
+    await note.getByRole("textbox").fill("The loop still happens on a fresh profile.");
+    await note.getByRole("button", { name: needs.act.reject, exact: true }).click();
+    await cancel.waitFor({ state: "detached" });
+    check((await statusOf("t06")) === "in_progress", "the task goes on");
+
+    // Right after a decision the list ignores Approve for a moment: no reader is this quick.
+    await page.waitForTimeout(600);
+    await delivery
+      .getByRole("button", { name: needs.act.approve, exact: true })
+      .dblclick({ delay: 150 });
+    await delivery.waitFor({ state: "detached" });
+    await settles("t08", "done");
+    const done = page.getByRole("group", { name: stats.done, exact: true });
+    await visible(done.getByText(stats.approvedToday("13")), "approved today counts it");
+
+    // The project slid up under the pointer, and the second click of the pair did not approve it.
+    await page.waitForTimeout(1500);
+    const project = item(needs.openProject("Sandbox"));
+    await project.getByRole("button", { name: needs.act.approve, exact: true }).click();
+    await project.waitFor({ state: "detached" });
+    await visible(list.getByText(needs.none), "nothing waits");
+    const projects = page.getByRole("region", { name: messages.shell.projects });
+    await visible(projects.getByRole("link", { name: /Sandbox/ }), "the project exists");
+
+    const ideas = card(proposed.title);
+    const idea = ideas.getByRole("article").filter({ hasText: "Warn before a token expires" });
+    await page.waitForTimeout(600);
+    await idea.getByRole("button", { name: proposed.accept }).click();
+    await idea.waitFor({ state: "detached" });
+    await settles("t26", "backlog");
+    await shot(page, "29-decided", { fullPage: true });
   },
 
   // The lock notice, with the server's refusal played by the browser: one colour from end to end.
