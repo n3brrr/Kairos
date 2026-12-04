@@ -23,6 +23,17 @@ export function NeedsYou({ target }: { target: Target | null }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [all, setAll] = useState(false);
   const handled = useRef(0);
+  // By request, not by place: a poll that reorders the list leaves each one as it was.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const opening = (key: string) => ({
+    open: opened.has(key),
+    onToggle: () =>
+      setOpened((last) => {
+        const next = new Set(last);
+        if (!next.delete(key)) next.add(key);
+        return next;
+      }),
+  });
 
   const every = decisions(approvals.data ?? [], proposals.data ?? [], tasks.data ?? []);
   const found = every.filter((one) => filter === "all" || one.kind === filter);
@@ -86,7 +97,12 @@ export function NeedsYou({ target }: { target: Target | null }) {
             <div className="reqs">
               {shown.map((one) =>
                 one.kind === "project" ? (
-                  <ProposalItem key={one.key} decision={one} project={projectOf(one)} />
+                  <ProposalItem
+                    key={one.key}
+                    decision={one}
+                    project={projectOf(one)}
+                    {...opening(one.key)}
+                  />
                 ) : (
                   <ApprovalItem
                     key={one.key}
@@ -95,6 +111,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
                       first(one.subject)?.key === one.key ? requestAnchor(one.subject) : undefined
                     }
                     project={projectOf(one)}
+                    {...opening(one.key)}
                   />
                 ),
               )}

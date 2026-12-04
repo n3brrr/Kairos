@@ -22,6 +22,13 @@ const requestKinds: Record<Schemas["RequestKind"], string> = {
   delivery: "Delivery",
   cancellation: "Cancellation",
 };
+const subtaskStatuses: Record<Schemas["SubtaskStatus"], string> = {
+  todo: "To do",
+  in_progress: "In progress",
+  in_review: "In review",
+  done: "Done",
+  cancelled: "Cancelled",
+};
 const actorKinds: Record<Schemas["ActorKind"], string> = {
   owner: "owner",
   agent: "agent",
@@ -146,6 +153,32 @@ export const messages = {
         `${statuses[status].toLowerCase()} for ${span}`,
       criteria: (met: number, total: number) => `${met} of ${total} criteria met`,
       files: (count: number) => plural(count, "file"),
+      details: {
+        show: "Show everything",
+        hide: "Hide",
+        none: "None.",
+        summary: "Delivery summary",
+        criteria: "Acceptance criteria and evidence",
+        met: "Met",
+        notMet: "Not met",
+        noEvidence: "No evidence attached.",
+        from: (kind: string, who: string) => `${kind.replaceAll("_", " ")} · ${who}`,
+        description: "Task description",
+        subtasks: "Subtasks",
+        subtaskStatus: subtaskStatuses,
+        notes: "Working notes",
+        why: "Why the agent wants to cancel",
+        changes: "What changes if you approve",
+        cancels: (id: string, waiting: number) => {
+          if (waiting === 0) return `${id} moves to Cancelled. No task waits for it.`;
+          return `${id} moves to Cancelled. ${waiting === 1 ? "This stops" : "These stop"} waiting for it:`;
+        },
+        wants: "What the agent wants to do",
+        opens: (title: string, area: string) => `Open the project “${title}” in ${area}.`,
+        sets: (title: string, status: Schemas["ProjectStatus"]) =>
+          `Set the project “${title}” to ${projectStatuses[status]}.`,
+        files: "Files",
+      },
     },
     tasksByStatus: "Tasks by status",
     activity: {

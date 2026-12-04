@@ -2,7 +2,8 @@ import type { components } from "../../api/schema";
 import { shortId, timeAgo } from "../../lib/format";
 import { messages } from "../../messages";
 import type { ProjectDecision } from "./decisions";
-import { Item } from "./Item";
+import { Item, type Opening } from "./Item";
+import { RequestDetails } from "./RequestDetails";
 import { ShortId } from "./TaskLine";
 
 const words = messages.dashboard.needs;
@@ -10,14 +11,17 @@ const words = messages.dashboard.needs;
 export function ProposalItem({
   decision,
   project,
+  ...opening
 }: {
   decision: ProjectDecision;
   project?: components["schemas"]["ProjectResponse"];
-}) {
+} & Opening) {
   const { proposal } = decision;
   const name = proposal.title ?? project?.title ?? shortId(proposal.project_id);
   return (
     <Item
+      {...opening}
+      details={() => <RequestDetails decision={decision} project={project} />}
       head={
         <>
           <span className="chip kind">{words.kinds.project}</span>
@@ -35,15 +39,18 @@ export function ProposalItem({
         words.files(proposal.files.length),
         proposal.area ?? project?.area,
       ]}
-    >
-      <p className="req-quote clamp" title={proposal.summary}>
-        {words.quote(proposal.summary)}
-      </p>
-      {proposal.files.length > 0 && (
-        <div className="req-evidence">
-          <span className="mono clamp">{proposal.files.join("\n")}</span>
-        </div>
-      )}
-    </Item>
+      preview={
+        <>
+          <p className="req-quote clamp" title={proposal.summary}>
+            {words.quote(proposal.summary)}
+          </p>
+          {proposal.files.length > 0 && (
+            <div className="req-evidence preview">
+              <span className="mono clamp">{proposal.files.join("\n")}</span>
+            </div>
+          )}
+        </>
+      }
+    />
   );
 }
