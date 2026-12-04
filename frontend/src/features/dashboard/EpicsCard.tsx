@@ -22,8 +22,10 @@ export function EpicsCard() {
     );
     const done = children.filter((task) => task.status === "done").length;
     const byStatus = STATUS_ORDER.filter((status) => status !== "done").flatMap((status) => {
-      const count = children.filter((task) => task.status === status).length;
-      return count > 0 ? [`${count} ${messages.statuses[status].toLowerCase()}`] : [];
+      const here = children.filter((task) => task.status === status);
+      const stuck = here.filter((task) => task.blocked_by.length > 0).length;
+      const text = `${here.length} ${messages.statuses[status].toLowerCase()}`;
+      return here.length > 0 ? [stuck > 0 ? text + words.blocked(stuck) : text] : [];
     });
     const project = projects.find((candidate) => candidate.id === epic.project_id);
     return {

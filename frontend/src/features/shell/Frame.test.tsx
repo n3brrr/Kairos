@@ -171,7 +171,8 @@ it("counts the seconds since the last refresh and warns when one fails", async (
     expect(screen.getByText(shell.synced(3))).toBeInTheDocument();
     mockFetch({ ...EMPTY_BOARD, "GET /api/tasks": { status: 500, text: "boom" } });
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
-    expect(await screen.findByText(shell.stale)).toHaveAttribute("title", shell.staleDetail);
+    // The age stays on screen: it is stale, not never read.
+    expect(await screen.findByText(/^Last synced/)).toHaveAttribute("title", shell.staleDetail);
   } finally {
     vi.useRealTimers();
   }

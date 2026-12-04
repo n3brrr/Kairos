@@ -53,7 +53,15 @@
   color: var(--text-faint);
 }
 
-.agents-table .slots,
+/* Every slot is as wide as any other, so two meters can be compared. */
+.agents-table .slots {
+  max-width: 100%;
+}
+
+.agents-table .slots i {
+  flex: 0 1 22px;
+}
+
 .agents-table .progress {
   width: 96px;
   max-width: 100%;

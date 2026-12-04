@@ -53,6 +53,15 @@ a.stat-body:hover {
   color: var(--text-soft);
 }
 
+.stat-go {
+  margin-left: auto;
+  color: var(--text-faint);
+}
+
+.stat-foot .whole {
+  display: inline-block;
+}
+
 .stat-value {
   font-size: 32px;
   font-weight: 500;
@@ -257,7 +266,10 @@ a.stat-body:hover {
   gap: 4px;
   min-width: 0;
   padding: 8px;
-  border-radius: var(--r-button);
+}
+
+.block .rows li + li {
+  border-top: 1px solid var(--line);
 }
 
 .block .rows li:hover {
@@ -351,4 +363,31 @@ a.stat-body:hover {
 
 .line.spread {
   justify-content: space-between;
+}
+
+/* The rows hang 8 px outside the card's text edge, so their words line up with its headings. */
+.block .rows {
+  margin: 0 -8px;
+}
+
+.blocker-root {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  margin: 0 -8px;
+  border-radius: var(--r-button);
+}
+
+.blocker-root:hover {
+  background: var(--fill-1);
+}
+
+.blocker .waiting .rows {
+  margin: 0;
+}
+
+.line .due {
+  flex: none;
+  margin-left: auto;
 }

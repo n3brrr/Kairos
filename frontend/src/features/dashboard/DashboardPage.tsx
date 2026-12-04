@@ -7,6 +7,7 @@ import { PageHeader } from "../shell/PageHeader";
 import { ActivityCard } from "./ActivityCard";
 import { BlockedCard } from "./BlockedCard";
 import { EpicsCard } from "./EpicsCard";
+import { useDashboardLists } from "./lists";
 import { NeedsYouPreview } from "./NeedsYouPreview";
 import { StaleBanner } from "./StaleBanner";
 import { Stats } from "./Stats";
@@ -18,6 +19,7 @@ import "./dashboard.css";
 const { dashboard, kanban } = messages;
 
 export function DashboardPage() {
+  const lists = useDashboardLists();
   const [creating, setCreating] = useState(false);
   return (
     <>
@@ -36,7 +38,7 @@ export function DashboardPage() {
           </>
         }
       />
-      <StaleBanner />
+      <StaleBanner lists={lists} />
       <Stats />
       <div className="dash-columns">
         <div className="dash-column">

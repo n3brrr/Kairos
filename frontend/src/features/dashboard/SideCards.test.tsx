@@ -80,7 +80,7 @@ it("lists a task once: an urgent one carries its due day and stays out of the du
   const card = within(await region(dashboard.urgent.title));
   const row = (await card.findByRole("link", { name: "Export" })).closest("li");
   expect(card.getAllByRole("link", { name: "Export" })).toHaveLength(1);
-  expect(row).toHaveTextContent(dashboard.urgent.due("5 Jan"));
+  expect(row).toHaveTextContent(dashboard.urgent.overdue("5 Jan"));
   expect(card.getByText(dashboard.urgent.noOtherDue)).toBeInTheDocument();
 });
 

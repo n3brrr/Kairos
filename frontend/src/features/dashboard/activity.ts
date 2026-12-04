@@ -40,7 +40,26 @@ function counts(event: Event, task: Task | undefined): boolean {
 function sentence(event: Event): string[] {
   const who = event.actor_id;
   const { payload } = event;
+  const named = (value: unknown) => shortId(String(value));
   switch (event.type) {
+    case "item_created":
+      return payload.kind === "epic" ? words.createdEpic(who) : words.created(who);
+    case "assigned":
+      return words.assigned(who, named(payload.agent));
+    case "unassigned":
+      return words.unassigned(who, named(payload.agent));
+    case "comment_added":
+      return words.commented(who);
+    case "dependency_added":
+      return words.waits(who, named(payload.blocker));
+    case "dependency_removed":
+      return words.stopsWaiting(who, named(payload.blocker));
+    case "subtask_added":
+      return words.subtaskAdded(who);
+    case "subtask_status_changed":
+      return words.subtaskMoved(who);
+    case "agent_registered":
+      return words.registered(who);
     case "gate_overridden":
       return words.overrode(list(payload.gates).length);
     case "status_changed": {
@@ -83,7 +102,8 @@ export function activityRows(events: readonly Event[], tasks: readonly Task[]): 
         entity: event.entity_id,
         taskId: task ? task.id : null,
         detail: [
-          task?.title,
+          task?.title ??
+            (typeof event.payload.title === "string" ? event.payload.title : undefined),
           overridden && list(event.payload.gates).join(", "),
           overridden && event.reason && `“${event.reason}”`,
         ]

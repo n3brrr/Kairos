@@ -35,10 +35,10 @@ describe("recent activity", () => {
       "a1 wrote the delivery summary of t08",
     ],
     [{ type: "fields_updated", payload: { fields: ["title"] } }, "a1 edited t08"],
-    [{ type: "comment_added" }, "a1: comment added on t08"],
+    [{ type: "project_status_changed" }, "a1: project status changed on t08"],
     [
       { type: "agent_registered", actor_kind: "orchestrator", entity_id: "zz" },
-      "a1: agent registered on zz",
+      "a1 registered the agent zz",
     ],
   ] as const)("words %j", (fields, text) => {
     expect(texts([event(fields as Partial<Event> & Pick<Event, "type">)])).toEqual([text]);

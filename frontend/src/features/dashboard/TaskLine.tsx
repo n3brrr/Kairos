@@ -1,18 +1,25 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
 import type { components } from "../../api/schema";
+import { shortId } from "../../lib/format";
 import { taskPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { Id } from "../../ui/chips";
 
 type Task = components["schemas"]["TaskResponse"];
 
+/** A whole id is read, not copied: only a cut one earns the copy button. */
+export function ShortId({ value }: { value: string }) {
+  if (shortId(value) !== value) return <Id value={value} />;
+  return <span className="id mono">{value}</span>;
+}
+
 /** A task on one line of a side card: its id and its title, which leads to it. */
 export function TaskLine({ task, children }: { task: Task; children?: ReactNode }) {
   return (
     <div className="line">
       {children}
-      <Id value={task.id} />
+      <ShortId value={task.id} />
       <Link className="truncate" href={taskPath(task)} title={task.title}>
         {task.title}
       </Link>

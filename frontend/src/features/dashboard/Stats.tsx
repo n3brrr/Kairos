@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Link } from "wouter";
 import { blockedTasks, blockerGroups, pendingCount, slots } from "../../api/derive";
 import { useAgents, useApprovals, useProposals, useTasks } from "../../api/queries";
@@ -34,6 +34,12 @@ function Stat({
       <span className="stat-label">
         {status && <span className="sw" data-status={status} />}
         {name}
+        {ready && href && (
+          // Down to a block of this page, or across to another one.
+          <span className="stat-go" aria-hidden="true">
+            {href.startsWith("#") ? "↓" : "→"}
+          </span>
+        )}
       </span>
       {ready && children()}
       {!ready && failed.length === 0 && <span className="placeholder" aria-busy="true" />}
@@ -94,7 +100,16 @@ export function Stats() {
           return (
             <>
               <Value>{pendingCount(requests, pending)}</Value>
-              <Foot>{parts.join(" · ") || words.nothingWaiting}</Foot>
+              <Foot>
+                {parts.length === 0 && words.nothingWaiting}
+                {parts.map((part, at) => (
+                  // A line breaks between two parts, never inside one.
+                  <Fragment key={String(part)}>
+                    {at > 0 && " · "}
+                    <span className="whole">{part}</span>
+                  </Fragment>
+                ))}
+              </Foot>
             </>
           );
         }}

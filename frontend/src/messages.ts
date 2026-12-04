@@ -96,6 +96,10 @@ export const messages = {
     synced: (seconds: number) =>
       seconds < 60 ? `Synced ${seconds} s ago` : `Synced ${Math.floor(seconds / 60)} min ago`,
     stale: "Not synced",
+    lastSynced: (seconds: number) =>
+      seconds < 60
+        ? `Last synced ${seconds} s ago`
+        : `Last synced ${Math.floor(seconds / 60)} min ago`,
     staleDetail: "The last refresh failed: this may be out of date.",
   },
   search: {
@@ -146,6 +150,19 @@ export const messages = {
       evidence: (who: string) => [`${who} attached evidence to `, ""],
       summary: (who: string) => [`${who} wrote the delivery summary of `, ""],
       edited: (who: string) => [`${who} edited `, ""],
+      created: (who: string) => [`${who} created `, ""],
+      createdEpic: (who: string) => [`${who} created the epic `, ""],
+      assigned: (who: string, agent: string) => [`${who} assigned `, ` to ${agent}`],
+      unassigned: (who: string, agent: string) => [`${who} unassigned `, ` from ${agent}`],
+      commented: (who: string) => [`${who} commented on `, ""],
+      waits: (who: string, blocker: string) => [`${who} made `, ` wait for ${blocker}`],
+      stopsWaiting: (who: string, blocker: string) => [
+        `${who} stopped `,
+        ` waiting for ${blocker}`,
+      ],
+      subtaskAdded: (who: string) => [`${who} added a subtask to `, ""],
+      subtaskMoved: (who: string) => [`${who} moved a subtask of `, ""],
+      registered: (who: string) => [`${who} registered the agent `, ""],
       other: (who: string, type: string) => [`${who}: ${type.replaceAll("_", " ")} on `, ""],
     },
     epics: {
@@ -153,6 +170,7 @@ export const messages = {
       none: "No epics.",
       allDone: "Every epic is finished.",
       done: (done: number, total: number) => `${done} of ${total} done`,
+      blocked: (count: number) => `, ${count} of them blocked`,
     },
     more: (count: number) => `${count} more`,
     urgent: {
@@ -162,6 +180,8 @@ export const messages = {
       dueTitle: "Overdue or due within 7 days",
       noneDue: "No open task is due within 7 days.",
       noOtherDue: "No other open task is due within 7 days.",
+      alsoDue: "Also overdue or due within 7 days",
+      overdue: (day: string) => `overdue since ${day}`,
       due: (day: string) => `due ${day}`,
     },
     blockedCard: {
@@ -181,7 +201,7 @@ export const messages = {
     },
     openBoard: "Open board",
     retry: "Retry",
-    couldNotLoad: (title: string) => `Could not load ${title.toLowerCase()}.`,
+    couldNotLoad: (title: string) => `Could not load: ${title}.`,
     staleSince: (time: string) => `Not refreshed since ${time}. What you see may be out of date.`,
     statusSummary: (tasks: number, projects: number) =>
       `${tasks} ${tasks === 1 ? "task" : "tasks"} · ${projects} active ${projects === 1 ? "project" : "projects"}`,
