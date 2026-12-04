@@ -224,28 +224,35 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner looks at the demo and merges the PR.
 
 ## BOOT-032 — Slice 5 point 3: the board
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-032-ui-board` · **Depends on:** BOOT-041
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-032-ui-board` · **Depends on:** BOOT-041
 - **Criteria:**
   - [x] Plan Tasks 6 to 10, test-first; `python tools/check.py` and `pnpm e2e` pass.
   - [x] The design audit (`unslop`) and then the code review, with their findings handled.
-  - [ ] The owner looks at the demo and merges the PR.
+  - [x] The owner looks at the demo and merges the PR.
 
 ## BOOT-042 — The SVG icon
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-042-svg-icon` · **Depends on:** nothing
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-042-svg-icon` · **Depends on:** nothing
 - **Criteria:**
   - [x] `python tools/check.py` passes (PR #51).
-  - [ ] The owner merges the PR.
+  - [x] The owner merges the PR.
 
 ## BOOT-043 — The five minor Dependabot updates
-- **Type:** build · **Status:** `in_review` · **Branch:** `build/BOOT-043-dependencies` · **Depends on:** nothing
+- **Type:** build · **Status:** `done` · **Branch:** `build/BOOT-043-dependencies` · **Depends on:** nothing
 - **Criteria:**
   - [x] `python tools/check.py` passes (PR #49).
-  - [ ] The owner merges the PR.
+  - [x] The owner merges the PR.
 
 ## BOOT-044 — Python 3.15
-- **Type:** build · **Status:** `in_review` · **Branch:** `build/BOOT-044-python-315` · **Depends on:** nothing
+- **Type:** build · **Status:** `done` · **Branch:** `build/BOOT-044-python-315` · **Depends on:** nothing
 - **Criteria:**
   - [x] `python tools/check.py` passes on 3.15; the image starts on data seeded by 3.13 (PR #50).
+  - [x] The owner merges the PR.
+
+## BOOT-045 — Design the richer Dashboard
+- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-045-dashboard-design` · **Depends on:** BOOT-032
+- **Criteria:**
+  - [x] The owner approves the amendment.
+  - [x] The plan's point 5 is rewritten to match.
   - [ ] The owner merges the PR.
 
 ## BOOT-040 — Slice 5 point 4: views and search
@@ -255,15 +262,22 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
   - [ ] The owner looks at the demo and merges the PR.
 
-## BOOT-033 — Slice 5 point 5: the Dashboard
+## BOOT-033 — Slice 5 point 5a: the Dashboard, reading
 - **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-033-ui-dashboard` · **Depends on:** BOOT-040
 - **Criteria:**
-  - [ ] Plan Tasks 14 to 16, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [ ] Plan Tasks 14 to 15d, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [ ] The owner looks at the demo and merges the PR.
+
+## BOOT-046 — Slice 5 point 5b: the Dashboard, deciding
+- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-046-ui-decisions` · **Depends on:** BOOT-033
+- **Criteria:**
+  - [ ] Plan Tasks 16 to 16c, test-first; `python tools/check.py` and `pnpm e2e` pass.
   - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
   - [ ] The owner looks at the demo and merges the PR.
 
 ## BOOT-034 — Slice 5 point 6: the task page
-- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-034-ui-task-page` · **Depends on:** BOOT-033
+- **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-034-ui-task-page` · **Depends on:** BOOT-046
 - **Criteria:**
   - [ ] Plan Tasks 17 to 19, test-first; `python tools/check.py` and `pnpm e2e` pass.
   - [ ] The design audit (`unslop`) and then the code review, with their findings handled.

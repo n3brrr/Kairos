@@ -8,11 +8,11 @@
 
 **Tech Stack:** React 19, Vite, TypeScript 5.x, `@tanstack/react-query`, `wouter`, `@dnd-kit/core`, `@fontsource/inter`, `@fontsource/jetbrains-mono`, plain CSS, Vitest and Testing Library, Playwright; FastAPI and Pydantic.
 
-**Spec:** [`../specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md`](../specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md), which amends [`../specs/2026-12-02-stage-1-slice-5-owner-ui-design.md`](../specs/2026-12-02-stage-1-slice-5-owner-ui-design.md). Executors read both. This plan replaces points 2 to 6 of [`2026-12-02-stage-1-slice-5-owner-ui.md`](2026-12-02-stage-1-slice-5-owner-ui.md).
+**Spec:** [`../specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md`](../specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md), which amends [`../specs/2026-12-02-stage-1-slice-5-owner-ui-design.md`](../specs/2026-12-02-stage-1-slice-5-owner-ui-design.md). Executors read both. Point 5 also follows [`../specs/2026-12-04-stage-1-slice-5-dashboard-design.md`](../specs/2026-12-04-stage-1-slice-5-dashboard-design.md). This plan replaces points 2 to 6 of [`2026-12-02-stage-1-slice-5-owner-ui.md`](2026-12-02-stage-1-slice-5-owner-ui.md).
 
 ## Global Constraints
 
-- Points in order, each its own PR from `origin/main` in its own worktree after the previous one is merged: **2** look and frame (BOOT-039, Tasks 1 to 5), **3** board (BOOT-032, Tasks 6 to 10), **4** views and search (BOOT-040, Tasks 11 to 13), **5** Dashboard (BOOT-033, Tasks 14 to 16), **6** task page (BOOT-034, Tasks 17 to 19), **7** Others (BOOT-035, Tasks 20 to 22).
+- Points in order, each its own PR from `origin/main` in its own worktree after the previous one is merged: **2** look and frame (BOOT-039, Tasks 1 to 5), **3** board (BOOT-032, Tasks 6 to 10), **4** views and search (BOOT-040, Tasks 11 to 13), **5a** Dashboard, reading (BOOT-033, Tasks 14 to 15d), **5b** Dashboard, deciding (BOOT-046, Tasks 16 to 16c), **6** task page (BOOT-034, Tasks 17 to 19), **7** Others (BOOT-035, Tasks 20 to 22).
 - **Every point ends the same way** ("Closing a point" below). A change the owner asks for after a demo is a `Ruling:` in the ledger and an edit of this plan in that PR.
 - Each screen matches its board in `docs/design/2026-12-03-ui-mockup/` at **1440 px**; the layout must not break between **1024 and 1920 px**. Read the board's source for sizes and spacing; its sample data is never hardcoded.
 - Foundations, as amended by the owner (spec §9, BOOT-041; it overrides the mockup where they differ): ground `#0B0C10`, no glows; surfaces solid `#141519` with a 1 px `rgba(255,255,255,.08)` hairline, no blur or shadow (class `.surface`); text `#F5F5F7`, dim `rgba(235,235,245,.62)`; accent `#0A84FF`, flat brand tile; **primary button fill `#0071E3`**; links `#F5F5F7` underlined; only P0 and P1 are colored; radii chip 6, button 10, field 12, panel 18, sidebar 20; spacing on a 4 px grid; page title 36/500, section 20/600, card 15/500, body 14, sidebar label 12/500 sentence case. `PageHeader` has **no `icon`** (this replaces the interface of Task 3 wherever a later task mentions it).
@@ -44,7 +44,7 @@ The last task of each point ends with these steps, in this order:
 
 ## Review Focus
 
-1. **The screen and the server disagree for a moment:** a poll answer older than a drop must not undo it; two drops in a row both apply; a double click on Approve sends one decision. (Tasks 7, 16.)
+1. **The screen and the server disagree for a moment:** a poll answer older than a drop must not undo it; two drops in a row both apply; a double click on Approve sends one decision. (Tasks 7, 16c.)
 2. **Text an agent wrote:** link evidence such as `javascript:alert(1)` shows as text, never as a link; HTML in a title, reason or comment shows literally. (Tasks 18, 19.)
 3. **An agent changes the task while the owner edits it:** the open draft is not overwritten, saving sends only the edited field, other fields show the new values. (Task 19.)
 4. **Real data is not mockup data:** 32-character ids, a 10,000-character title, 500 tasks, an unknown assignee, blocker or epic id, a project with no tasks: no crash, no page-wide horizontal scroll, an empty state where empty. (Tasks 3, 9, 12, 13.)
@@ -53,7 +53,7 @@ The last task of each point ends with these steps, in this order:
 ## File Structure
 
 - `frontend/src/theme.css` (variables and base styles); `src/ui/` (`chips.tsx`, `Avatar.tsx`, `Progress.tsx`, `Dialog.tsx`, `Icon.tsx`, `ui.css`); `src/lib/` (`format.ts`, `identity.ts`, `paths.ts`, `boardView.ts`); `src/api/` (`queries.ts`, `derive.ts`).
-- `src/features/{shell,login,kanban,search,dashboard,task,others}/`: components, their `.css` and tests side by side. The three `*Preview.tsx` files are deleted by the point that replaces each.
+- `src/features/{shell,login,kanban,search,dashboard,agents,task,others}/`: components, their `.css` and tests side by side. The three `*Preview.tsx` files are deleted by the point that replaces each.
 - Backend: `domain/decision.py`, `domain/approval.py`, `features/tasks/{api,service,queries}.py`, `features/approvals/api.py`, `features/registry/{api,queries,repository}.py`, new `features/history/{api,queries}.py`, new `features/tokens/api.py`, `adapters/http/errors.py`, `main.py`.
 - `docs/design/2026-12-03-ui-mockup/`: the mockup's source, as reference.
 
@@ -211,39 +211,102 @@ Branch `docs/BOOT-038-ui-redesign-design` (worktree `../Kairos-wt/BOOT-038`) alr
 
 ---
 
-# Point 5: the Dashboard (BOOT-033)
+# Point 5: the Dashboard, in two PRs (5a BOOT-033, 5b BOOT-046)
 
-### Task 14: Request times and the event read (backend)
+Specs: [the Dashboard amendment](../specs/2026-12-04-stage-1-slice-5-dashboard-design.md) (wins where they differ) and the redesign spec. Visual reference: `docs/design/2026-12-04-dashboard/dashboard.html` and `agents.html` (their "States" gallery is a reference, not part of the page). Its sample data is never hardcoded. Each of 5a and 5b ends with "Closing a point"; screenshots at 1440 and 1024 px.
 
-**Files:** create `features/history/{api,queries}.py`, `tests/rest/test_history_api.py`; modify `features/history/log.py`, `features/tasks/{api,queries}.py`, `features/approvals/api.py`, `features/registry/{api,queries}.py`, `main.py`; tests of approvals and proposals; regenerate types.
+## 5a: reading (BOOT-033)
+
+### Task 14: Request times, status times and the event read (backend)
+
+**Files:** create `features/history/{api,queries}.py`, `tests/rest/test_history_api.py`, `tests/rest/test_status_since.py`; modify `features/history/log.py`, `features/tasks/{api,queries}.py`, `features/approvals/api.py`, `features/registry/{api,queries}.py`, `main.py`; tests of approvals and proposals; regenerate types.
 
 **Interfaces — Produces:**
 - `EventResponse` and `event_response(record)` move to `features/history/api.py`; `tasks/api.py` imports them (shape unchanged).
 - `log.recent_events(conn, *, type: EventType | None, since: datetime | None, limit: int) -> list[EventRecord]` newest first; `log.latest_times(conn, type: EventType, entity_ids: Sequence[str]) -> dict[str, datetime]`.
 - `HistoryQueries(engine).recent(actor, *, type, since, limit)`: `[]` for anyone but the owner. `GET /api/events?type=&since=&limit=` (`since`: `AwareDatetime`, compared in UTC; `limit` 1..200, default 100) → `list[EventResponse]`, `operation_id="list_events"`.
-- `ApprovalResponse.requested_at` and `ProposalResponse.requested_at`: `datetime | None = None`, from the latest `approval_requested` event of the task and the latest `project_proposed` event of the project; the list routes fill it (MCP callers of `proposal_response` keep `None`).
+- `ApprovalResponse.requested_at` and `ProposalResponse.requested_at`: `datetime | None = None`, from the latest `approval_requested` event of the task and the latest `project_proposed` event of the project; the list routes fill it (MCP callers keep `None`).
+- `TaskResponse.status_since: datetime | None = None`; `task_response(task, status_since: datetime | None = None)`. `TaskQueries.status_times(actor, task_ids: Sequence[str]) -> dict[str, datetime]`: the latest `status_changed`, else the task's `item_created` (only the one whose payload has `status`: projects and epics record `item_created` too, and may share the id). `GET /api/tasks` and `GET /api/tasks/{id}` fill it; every other answer leaves `None`.
 
-- [ ] **Step 1: Write the failing tests:** a pending delivery and a cancellation carry the injected clock's time; a second request after a rejection carries the newer time; proposals likewise; events newest first, filtered by `type` and by `since` (inclusive, given in another offset); a naive `since`, `limit` 0 or 201 and an unknown type are `422`; anonymous `401`; the body holds no password or token.
-- [ ] **Step 2: Run** `uv run pytest tests/rest -q` → FAIL. **Step 3: Implement. Step 4: Run** the full backend commands and regenerate the types. **Commit** `feat(history): give request times and the event read (BOOT-033)`.
+- [ ] **Step 1: Write the failing tests** with the injected clock: a pending delivery and a cancellation carry its time; a second request after a rejection carries the newer one; proposals likewise; `status_since` is the creation time, then the first move's, then the second's; a comment or an edit does not change it; a project and an epic with the task's id do not change it; the MCP `get_task` answers `status_since: null`; events newest first, filtered by `type` and by `since` (inclusive, given in another offset); a naive `since`, `limit` 0 or 201 and an unknown type are `422`; anonymous `401`; the body holds no password or token.
+- [ ] **Step 2: Run** `uv run pytest tests/rest tests/mcp_server -q` → FAIL. **Step 3: Implement. Step 4: Run** the full backend commands and `uv run --project backend python tools/gen_api_types.py` (repo root). **Commit** `feat(history): give request and status times and the event read (BOOT-033)`.
 
-### Task 15: Statistics, status bar, agents and blocked
+### Task 15: Block states, statistics and the status bar
 
-**Files:** create `features/dashboard/{DashboardPage,Stats,StatusBar,AgentsCard,BlockedCard}.tsx`, `dashboard.css`, tests; modify `queries.ts` (`useEvents({type, since})`, polled), `derive.ts`, `messages.ts`.
+**Files:** create `features/dashboard/{DashboardPage,Block,StaleBanner,Stats,StatusBar,NeedsYouPreview}.tsx`, `dashboard.css`, tests; delete `DashboardPreview.*`; modify `api/queries.ts` (`useEvents`), `api/derive.ts`, `lib/format.ts`, `ui/ui.css`, `theme.css`, `App.tsx`, `messages.ts`.
 
-**Interfaces — Produces:** header actions **Open board** (`/kanban`) and **New task** (`NewTaskDialog` without project). Subtitle "<n> decisions are waiting for you · <k> agents are working · <longDate>" (working: agents with a task in progress; singular forms in the catalog). Stats: **In progress** (count; "<used> of <slots> agent slots in use" over profiles of kind `agent`, `used` = Σ `queueUsed`); **Waiting for you** (`pendingCount`; "Deliveries, cancellations and proposals"); **Blocked** (`blockedTasks`; "By open dependencies"); **Done** (count; "<m> approved today" = `approval_resolved` events since local midnight with `payload.approved === true` and `payload.kind === "delivery"`; 200 events read "200+"; no data, no note). Bar "Tasks by status": "<n> tasks · <p> active projects". Agents card: "<used> of <limit>"; orchestrator "plans only". Blocked card: title, "Waits for <id> · <status>" ("unknown" for an unknown blocker).
+**Interfaces — Produces:**
+- `<Block id title note? queries children>`: the card every Dashboard block uses. No data yet: a placeholder with `aria-busy`; no data and an error: "Could not load <title, lower case>." and **Retry** (refetches the failed queries); data and an error: keeps the data.
+- `<StaleBanner/>`: when any Dashboard list has data and its last refresh failed: "Not refreshed since <HH:mm>. What you see may be out of date." and **Retry**. The sidebar foot already turns to the warning color.
+- `useEvents({ type?, since?, limit? })`, polled, query key `["events", …]`.
+- `derive.ts`: `slots(profiles, tasks): { used: number; total: number }` (kind `agent`, `used` = Σ `queueUsed`); `blockerGroups(tasks): { blocker: string; task: Task | undefined; waiting: Task[] }[]` (open blockers only, most waiting first, then id).
+- `format.ts`: `duration(fromIso: string, now: Date): string` ("17 min", "3 h", "2 d").
+- Header: crumbs, title, **Open board** (`/kanban`) and **New task** (`NewTaskDialog` without project). **No subtitle.**
+- Stats, in order, one row from 1024 px: **Waiting for you** (`pendingCount`; "1 delivery · 1 cancellation · 1 project · oldest <timeAgo>", zero kinds omitted, no age without `requested_at`; link to `#needs`); **Blocked** ("<id> holds up <n>" for the first group, "Nothing is blocked" at zero; link to `#blocked`); **In progress** (slot meter, "<used> of <total> agent slots in use"; link to `/agents`); **Done** ("<m> approved today" = `approval_resolved` since local midnight with `payload.approved === true` and `payload.kind === "delivery"`; 200 events read "200+"; events failed: no note; **not a link**).
+- `StatusBar`: "Tasks by status", "<n> tasks · <p> active projects", an 8 px bar and the legend; "0 tasks" and no division by zero.
+- Layout: left column `NeedsYouPreview` (`id="needs"`, today's read-only list, replaced in Task 16) and `StatusBar`; right column empty until Task 15c.
+- Global: one `:focus-visible` ring (2 px `--focus`, offset 2) for every control; hover fill on clickable rows; empty slots with a border of at least 3:1 against `--panel`.
 
-- [ ] **Step 1: Write the failing tests** with fixed data and a fixed clock: every number and text above, all zeros without division by zero, the events failure hiding only the note, an empty blocked card.
-- [ ] **Step 2: Run** → FAIL. **Step 3: Implement. Step 4: Run** → green. **Commit** `feat(ui): add the Dashboard figures (BOOT-033)`.
+- [ ] **Step 1: Write the failing tests** with fixed data and a fixed clock: every text above; all zeros; the events failure hides only the note; `Block` in its four states and Retry calling `refetch`; the banner only with stale data; no `<p>` summary under the title; Done has no link; `theme.test.ts` pins the focus ring and computes the slot border's contrast ≥ 3.
+- [ ] **Step 2: Run** `pnpm test` → FAIL. **Step 3: Implement. Step 4: Run** → green. **Commit** `feat(ui): add the Dashboard figures and block states (BOOT-033)`.
 
-### Task 16: Needs you, and close point 5
+### Task 15b: The Agents tab
 
-**Files:** create `features/dashboard/{NeedsYou,ApprovalItem,ProposalItem,RejectNote}.tsx` and tests; delete `DashboardPreview.*`; modify `queries.ts`, `App.tsx`, `messages.ts`.
+**Files:** create `features/agents/{AgentsPage,AgentWork}.tsx`, `agents.css`, tests; modify `App.tsx` (route `/agents`), `features/shell/Sidebar.tsx`, `ui/Icon.tsx`, `lib/paths.ts` (`agentsPath = "/agents"`), `messages.ts`.
 
-**Interfaces — Produces:** `useResolveApproval()` and `useResolveProposal()` (refetch approvals, proposals, tasks, projects, events). One list ordered by `requested_at`, newest first; filter All / Deliveries / Cancellations / Projects. Item: kind chip, `Id`, title (link `taskPath`), the reason or summary quoted, "<who> · <timeAgo>", plus "<met> of <total> criteria met" for a delivery and the files for a project. **Approve** sends at once; **Reject** opens `RejectNote`, whose confirm is disabled until the note is not blank. `<RejectNote onConfirm(note) onCancel/>` is reused by Task 18. Empty: "Nothing here. Agents are working."
+**Interfaces — Produces:** sidebar tabs **Dashboard, Kanban, Agents, Others**; the sidebar's agent rows link to `/agents` and carry "<id>, working on <task> | waiting for review of <task> | no task" as accessible name and tooltip; the Projects and Agents lists show on `/agents` as on `/`. `/agents`: crumbs, title "Agents" with no subtitle, a card "Profiles" with columns Agent (id and kind), Working on (id and title link, else "—"), In progress for (`duration(status_since)`, blank without it), Slots (meter and "<used> of <limit>"; more than eight: a continuous meter), In review (ids). Orchestrator: "Plans and assigns; carries no task", "plans only". Empty: "No agents registered." No token or registration controls here (point 7, in Others).
 
-- [ ] **Step 1: Write the failing tests:** items and filters; approve sends `{approve: true}` once even on a double click; reject sends the note; `409 request_not_pending` shows the message and refetches; `gate_failed` (open subtasks) shows the gate; a request for a task not in the list shows its id; a missing `requested_at` omits the age.
+- [ ] **Step 1: Write the failing tests:** tab order and active tab; each column from fixtures; the orchestrator row; no `status_since` gives no duration; limit 12 draws the continuous meter; empty; a 32-character task id is shortened; the sidebar's accessible names.
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement. Step 4: Run** → green. **Commit** `feat(ui): give agents a tab of their own (BOOT-033)`.
+
+### Task 15c: Urgent, Blocked and Not with an agent yet
+
+**Files:** create `features/dashboard/{UrgentCard,BlockedCard,UnstartedCard}.tsx` and tests; modify `api/derive.ts`, `DashboardPage.tsx`, `messages.ts`.
+
+**Interfaces — Produces:** `urgentTasks(tasks)`: open (not done or cancelled) P0 then P1; `dueSoon(tasks, today: Date)`: open with `due_date` ≤ today + 7, overdue first; `unstarted(tasks): { noCriteria: Task[]; readyUnassigned: Task[] }` (open only). **Urgent**: priority chip, id, title, status chip, assignee or "Unassigned", epic title when `useEpics` has it; five per group; "No open P0 or P1." / "No open task is due within 7 days." **Blocked** (`id="blocked"`): `blockerGroups`, three groups of four, "holds up <n>", unknown blocker "unknown". **Not with an agent yet**: three per group, "None.", "<project> is paused" when it is. Beyond a limit: "<n> more" (text, not a control).
+
+- [ ] **Step 1: Write the failing tests:** selection and order of the three functions (a done P0 excluded, due exactly in 7 days included, in 8 excluded); limits and "more" counts; empty texts; unknown blocker and epic ids; epics failing leaves the rows without epic names.
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement. Step 4: Run** → green. **Commit** `feat(ui): add the urgent, blocked and unstarted cards (BOOT-033)`.
+
+### Task 15d: Recent activity, Epics, and close 5a
+
+**Files:** create `features/dashboard/{ActivityCard,EpicsCard}.tsx`, `activity.ts` and tests; modify `DashboardPage.tsx`, `messages.ts`, `tools/demo/seed.py` and its test, `e2e/run.mjs`.
+
+**Interfaces — Produces:** `activityRows(events, tasks): ActivityRow[]` (`{ seq, at, who, text, taskId, detail }`), newest first, at most five, from `useEvents({ limit: 100 })`: events of actor kind `agent` or `orchestrator`, plus `gate_overridden` ("You overrode <n> gates on <id>", detail: title, gate codes, reason). Skipped: `approval_requested`, `project_proposed`, and `item_created` of a task still `proposed`. Wording: `status_changed` to `in_review` "<who> sent <id> to review", to `in_progress` "<who> started <id>", else "<who> moved <id> to <status>"; `evidence_attached` "<who> attached evidence to <id>"; `fields_updated` with `delivery_summary` "<who> wrote the delivery summary of <id>", else "<who> edited <id>"; any other type "<who>: <type with spaces> on <id>". Empty: "No agent activity in the last 100 events." `EpicsCard`: title, "<done> of <non-cancelled children> done" (children by `parent_id`), project and counts by status; five unfinished then "<n> more"; "No epics."
+
+- [ ] **Step 1: Write the failing tests:** each wording, each skip, the order and the cap; an event on an unknown id; epic counts (cancelled excluded, a finished epic hidden); both empties; events failing shows that block's error and leaves the page.
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement. Step 4: Run** → green.
-- [ ] **Step 5:** "Closing a point". e2e: approve the seeded delivery and assert `done` and the "approved today" note; reject the cancellation with a note; approve the proposal and assert the project exists.
+- [ ] **Step 5:** "Closing a point". e2e: the figures match the seed; open the Agents tab from **In progress**; with the API stopped for one poll the banner shows and the data stays. **Commit** `feat(ui): add recent activity and epics (BOOT-033)`.
+
+## 5b: deciding (BOOT-046)
+
+### Task 16: Needs you
+
+**Files:** create `features/dashboard/{NeedsYou,ApprovalItem,ProposalItem}.tsx`, `decisions.ts` and tests; delete `NeedsYouPreview.tsx`; modify `queries.ts`, `UrgentCard.tsx`, `BlockedCard.tsx`, `DashboardPage.tsx`, `messages.ts`.
+
+**Interfaces — Produces:** `decisions(approvals, proposals, tasks): Decision[]` ordered by tasks held up (open tasks it blocks) descending, then priority (P0 first; projects after tasks), then oldest `requested_at` (missing last). Filter All / Deliveries / Cancellations / Projects; filtered empty "No <deliveries|cancellations|projects> waiting."; empty "Nothing here. Agents are working." Five, then a **<n> more** button that shows the rest. Item (`id="req-<task id>"`): kind chip, priority, id, title link, quoted reason or delivery summary (three lines), one evidence or the files, "Holds up <ids>." (cancellation adds "A cancelled task no longer blocks them."), "<who> · <timeAgo> · <met> of <total> criteria met · <project>", and on a cancellation "<status> for <duration(status_since)>". Urgent and Blocked show a **Needs you ↑** link on a task with a pending request: it sets the filter to All, shows it past the limit, scrolls and focuses it; their second line drops "asks to cancel".
+
+- [ ] **Step 1: Write the failing tests:** the order with ties; filters and both empties; a request for a task not in the list shows its id; missing `requested_at` omits the age; the link reveals and focuses a filtered-out and a sixth item; agent text with HTML shows literally and `javascript:` evidence is not a link.
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement. Step 4: Run** → green. **Commit** `feat(ui): add the decisions list (BOOT-046)`.
+
+### Task 16b: Show everything
+
+**Files:** create `features/dashboard/RequestDetails.tsx` and test; modify `ApprovalItem.tsx`, `ProposalItem.tsx`, `messages.ts`.
+
+**Interfaces — Produces:** `<RequestDetails decision/>` under a button **Show everything** / **Hide** with a down arrow and `aria-expanded`; open items are kept in state by key, so a poll does not close them; while open the quote and evidence preview are not rendered; **Approve** and **Reject** stay below. Sections (empty reads "None."): delivery: Delivery summary; Acceptance criteria and evidence (Met / Not met, every evidence with kind and author); Task description; Subtasks (title, status); Working notes. Cancellation: Why the agent wants to cancel; What changes if you approve (ids and titles that stop waiting); Task description; Acceptance criteria and evidence; Working notes. Project: What the agent wants to do (open "<title>" in <area>, or the new status; the whole summary); Files. All text pre-wrapped, never a link or markup. No code diff.
+
+- [ ] **Step 1: Write the failing tests:** each kind's sections; several open at once; keyboard Enter toggles; a refetch with new data keeps it open and shows the new text; a 10,000-character summary and `<img onerror>` evidence show as text; a task not in the list shows the reason and "None." elsewhere.
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement. Step 4: Run** → green. **Commit** `feat(ui): expand a request in place (BOOT-046)`.
+
+### Task 16c: Deciding, proposed tasks, and close 5b
+
+**Files:** create `features/dashboard/{RejectNote,ConfirmCancel,ProposedCard}.tsx` and tests; modify `queries.ts`, `ApprovalItem.tsx`, `ProposalItem.tsx`, `DashboardPage.tsx`, `messages.ts`, `e2e/run.mjs`.
+
+**Interfaces — Produces:** `useResolveApproval()` and `useResolveProposal()` (refetch approvals, proposals, tasks, projects, events). **Approve** of a delivery or project sends at once, once. **Approve cancellation** opens a `Dialog` "Cancel <id> “<title>”?", naming what stops waiting; focus starts on **Keep the task**. **Reject** opens `<RejectNote onConfirm(note) onCancel/>` (reused by Task 18), confirm disabled while blank. A refusal shows inside the item (`role="alert"`), which stays, and refetches. `ProposedCard`, in the left column under `StatusBar`: tasks `proposed`, three then "<n> more"; **Accept to backlog** moves with `expected_status: "proposed"`; **Discard** confirms, then moves to `cancelled` with a reason asked in the dialog; "No proposed tasks."; not counted in "Waiting for you" or the badge.
+
+- [ ] **Step 1: Write the failing tests:** approve sends `{approve: true}` once on a double click; a dismissed confirmation sends nothing, a confirmed one once; reject sends the note; `409 request_not_pending` and `gate_failed` show their message in the item; a failed network call leaves the item and its open details; accept and discard bodies; a stale proposed task shows the refusal; a `401` with a dialog open leaves only the login.
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement. Step 4: Run** → green.
+- [ ] **Step 5:** "Closing a point". e2e: expand the seeded delivery and approve it (assert `done` and the "approved today" note); reject the cancellation with a note; approve the proposal (the project exists); accept the proposed task. **Commit** `feat(ui): decide from the Dashboard (BOOT-046)`.
 
 ---
 

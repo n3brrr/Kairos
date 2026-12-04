@@ -36,6 +36,13 @@ Value and cost scale: `L` (low), `M` (medium), `H` (high).
 | IDEA-16 | Own identity per subagent (token with permissions bounded by the parent agent's) | M | M | after the spike | proposed, depends on ADR-0005 |
 | IDEA-17 | Readable task ids (`KAI-n`) from a stored sequence per project (needs a migration) | M | M | 2 | proposed |
 | IDEA-18 | The owner as an assignee (a domain change) | M | M | 2 | proposed |
+| IDEA-19 | Dashboard filter by project, epic or agent | H | M | 2 | postponed: after the slice 5 Dashboard |
+| IDEA-20 | Expandable review in "Needs you": every criterion and its evidence without opening the task | H | M | 2 | accepted: in the slice 5 Dashboard |
+| IDEA-21 | Each agent's next queued task, next to its current one | M | L | 2 | postponed: after the slice 5 Dashboard |
+| IDEA-22 | "Since your last visit" in recent activity, and the pending count in the tab title | M | M | 2 | postponed: after the slice 5 Dashboard |
+| IDEA-23 | Batch triage of proposed tasks | M | M | 2 | postponed: after the slice 5 Dashboard |
+| IDEA-24 | The full dependency chain of a blocked task | M | M | 2 | postponed: after the slice 5 Dashboard |
+| IDEA-25 | Throughput, cycle time and cumulative flow (needs an aggregate route) | M | H | 3 | postponed: the event read caps at 200 |
 
 ## Pass log
 
@@ -44,3 +51,4 @@ Value and cost scale: `L` (low), `M` (medium), `H` (high).
 | 2026-11-26 | Claude | Initial pass: IDEA-01 to IDEA-14, from the brainstorming requirements. |
 | 2026-11-26 | Claude | IDEA-15 and IDEA-16, from the answers about custom fields and subagents. |
 | 2026-12-03 | Claude | IDEA-17 and IDEA-18, from the differences between the owner's mockup and the product. |
+| 2026-12-04 | Owner and Claude | IDEA-19 to IDEA-25, the extras of the Dashboard review left out of slice 5. Its shortcuts proposal is already IDEA-04 and IDEA-05. |
