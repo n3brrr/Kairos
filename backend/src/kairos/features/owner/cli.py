@@ -65,7 +65,7 @@ def main(
             return 1
         try:
             password = _ask_twice(prompt)
-        except (EOFError, KeyboardInterrupt):
+        except EOFError, KeyboardInterrupt:
             print("Cancelled.", file=sys.stderr)
             return 1
         if password is None:
