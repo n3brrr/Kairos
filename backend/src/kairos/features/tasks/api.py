@@ -9,11 +9,10 @@ from pydantic import BaseModel
 from kairos.adapters.http.edges import CleanText, Drafts, FreeText, Identifier, Labels, Strict
 from kairos.adapters.http.errors import PROBLEM_RESPONSES, or_refuse
 from kairos.adapters.runtime import NewId
-from kairos.domain.events import EventType
 from kairos.domain.model import Criterion, Priority, Subtask, Task
 from kairos.domain.status import Status, SubtaskStatus
 from kairos.features.auth.guard import OwnerActor
-from kairos.features.history.log import EventRecord
+from kairos.features.history.api import EventResponse, event_response
 from kairos.features.tasks.queries import TaskQueries
 from kairos.features.tasks.service import TaskService
 
@@ -58,10 +57,13 @@ class TaskResponse(BaseModel):
     assignee: str | None
     delivery_summary: str
     working_notes: str
+    status_since: datetime | None = None
+    """When it entered its status. Only the owner's task reads fill it."""
 
 
-def task_response(task: Task) -> TaskResponse:
+def task_response(task: Task, status_since: datetime | None = None) -> TaskResponse:
     return TaskResponse(
+        status_since=status_since,
         id=task.id,
         title=task.title,
         type=task.type,
@@ -91,36 +93,6 @@ def task_response(task: Task) -> TaskResponse:
         assignee=task.assignee,
         delivery_summary=task.delivery_summary,
         working_notes=task.working_notes,
-    )
-
-
-class EventResponse(BaseModel):
-    """One event of the history. The hash chain is verified with the local command, not shown."""
-
-    seq: int
-    id: str
-    at: datetime
-    actor_kind: str
-    actor_id: str
-    via: str | None
-    entity_id: str
-    type: EventType
-    payload: dict[str, object]
-    reason: str | None
-
-
-def _event_response(record: EventRecord) -> EventResponse:
-    return EventResponse(
-        seq=record.seq,
-        id=record.id,
-        at=record.at,
-        actor_kind=record.actor_kind.value,
-        actor_id=record.actor_id,
-        via=record.via,
-        entity_id=record.entity_id,
-        type=record.type,
-        payload=dict(record.payload),
-        reason=record.reason,
     )
 
 
@@ -173,19 +145,21 @@ def list_tasks(
     tasks = queries.list_tasks(
         actor, status=status, assignee=assignee, by_priority=sort == "priority"
     )
-    return [task_response(t) for t in tasks]
+    since = queries.status_times(actor, [t.id for t in tasks])
+    return [task_response(t, since.get(t.id)) for t in tasks]
 
 
 @router.get("/{task_id}", operation_id="get_task")
 def get_task(task_id: str, request: Request, actor: OwnerActor) -> TaskResponse:
     queries: TaskQueries = request.app.state.queries
-    return task_response(or_refuse(queries.get_task(actor, task_id)))
+    task = or_refuse(queries.get_task(actor, task_id))
+    return task_response(task, queries.status_times(actor, [task.id]).get(task.id))
 
 
 @router.get("/{task_id}/history", operation_id="get_task_history")
 def get_task_history(task_id: str, request: Request, actor: OwnerActor) -> list[EventResponse]:
     queries: TaskQueries = request.app.state.queries
-    return [_event_response(r) for r in or_refuse(queries.task_history(actor, task_id))]
+    return [event_response(r) for r in or_refuse(queries.task_history(actor, task_id))]
 
 
 def task_draft(body: CreateTaskRequest, created_by: str, new_id: NewId) -> Task:

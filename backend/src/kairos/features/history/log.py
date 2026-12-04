@@ -113,6 +113,40 @@ def list_events(
     return [row_to_record(row) for row in rows.mappings()]
 
 
+def recent_events(
+    conn: Connection, *, type: EventType | None, since: datetime | None, limit: int
+) -> list[EventRecord]:
+    """The newest events first, optionally of one type and not older than `since`."""
+    query = select(events_table)
+    if type is not None:
+        query = query.where(events_table.c.type == type.value)
+    if since is not None:
+        # Stored as UTC ISO text, which sorts like the time it names.
+        query = query.where(events_table.c.at >= since.astimezone(UTC).isoformat())
+    rows = conn.execute(query.order_by(events_table.c.seq.desc()).limit(limit))
+    return [row_to_record(row) for row in rows.mappings()]
+
+
+def latest_times(
+    conn: Connection,
+    type: EventType,
+    entity_ids: Sequence[str],
+    *,
+    payload_key: str | None = None,
+) -> dict[str, datetime]:
+    """When each entity last recorded an event of `type`; with `payload_key`, one that has it."""
+    query = (
+        select(events_table.c.entity_id, events_table.c.at, events_table.c.payload)
+        .where(events_table.c.type == type.value, events_table.c.entity_id.in_(entity_ids))
+        .order_by(events_table.c.seq)
+    )
+    return {
+        cast(str, row.entity_id): datetime.fromisoformat(cast(str, row.at))
+        for row in conn.execute(query)
+        if payload_key is None or payload_key in json.loads(cast(str, row.payload))
+    }
+
+
 def row_to_record(row: RowMapping) -> EventRecord:
     return EventRecord(
         seq=cast(int, row["seq"]),

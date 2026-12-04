@@ -6,7 +6,9 @@ from .conftest import Api
 def test_a_delivery_waits_in_the_queue_with_who_asked_and_why(api: Api, task_in_review: str):
     queue = api.get("/api/approvals")
     assert queue.status_code == 200
-    assert queue.json() == [
+    [request] = queue.json()
+    assert request.pop("requested_at")
+    assert [request] == [
         {
             "task_id": task_in_review,
             "kind": "delivery",
@@ -45,6 +47,7 @@ def test_rejecting_with_a_note_sends_the_task_back_to_ready(api: Api, task_in_re
         "reason": "",
         "state": "rejected",
         "note": "Add tests.",
+        "requested_at": None,
     }
 
 
