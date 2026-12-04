@@ -11,6 +11,7 @@ export type Project = Schemas["ProjectResponse"];
 export type Agent = Schemas["AgentResponse"];
 export type Approval = Schemas["ApprovalResponse"];
 export type Proposal = Schemas["ProposalResponse"];
+export type Epic = Schemas["EpicResponse"];
 
 export const LONG_TITLE =
   `Investigate why the nightly export ${"keeps timing out ".repeat(40)}`.trim();
@@ -42,6 +43,8 @@ export const PROJECTS: Project[] = [
   { id: "kairos", title: "Kairos", area: "Development", status: "active" },
   { id: "lab", title: "Lab", area: "Research", status: "paused" },
 ];
+
+export const EPICS: Epic[] = [{ id: "ui", project_id: "kairos", title: "Owner UI" }];
 
 export const TASKS: Task[] = [
   task({ id: "t01", title: "Add a dark-mode toggle", status: "proposed", created_by: "a1" }),
@@ -122,6 +125,7 @@ export function boardRoutes(
     agents?: Agent[];
     approvals?: Approval[];
     proposals?: Proposal[];
+    epics?: Epic[];
   } = {},
 ): Record<string, Reply> {
   return {
@@ -130,6 +134,7 @@ export function boardRoutes(
     "GET /api/agents": { json: board.agents ?? AGENTS },
     "GET /api/approvals": { json: board.approvals ?? APPROVALS },
     "GET /api/proposals": { json: board.proposals ?? PROPOSALS },
+    "GET /api/epics": { json: board.epics ?? EPICS },
   };
 }
 
@@ -139,4 +144,5 @@ export const EMPTY_BOARD = boardRoutes({
   agents: [],
   approvals: [],
   proposals: [],
+  epics: [],
 });

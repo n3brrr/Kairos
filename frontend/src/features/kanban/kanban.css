@@ -1,0 +1,390 @@
+/* The project's facts, under its name. */
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: var(--size-control);
+}
+
+.project-meta > span {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.project-meta .value {
+  display: inline-block;
+  max-width: 40ch;
+  vertical-align: bottom;
+  color: var(--text);
+}
+
+.project-meta .value[data-status="active"] {
+  color: var(--ok);
+}
+
+/* A board page is as tall as the window: the board's sideways scrollbar stays in reach and each
+   column scrolls its own cards. */
+.frame-main:has(> .board) {
+  height: calc(100vh - 32px);
+  padding-bottom: 16px;
+}
+
+.board {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 240px;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 100%;
+  padding-bottom: 8px;
+  overflow-x: auto;
+}
+
+.column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 264px;
+  max-height: 100%;
+  padding: 8px;
+  background: var(--fill-1);
+  border: 1px solid var(--line-faint);
+  border-radius: var(--r-panel);
+}
+
+.column[data-over="true"] {
+  border-color: var(--accent);
+}
+
+.column header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 12px;
+}
+
+.column h2 {
+  margin: 0;
+  font-size: var(--size-control);
+  font-weight: 500;
+}
+
+.column-count {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.column[data-status="proposed"] .dot {
+  background: var(--status-proposed);
+}
+
+.column[data-status="backlog"] .dot {
+  background: var(--status-backlog);
+}
+
+.column[data-status="ready"] .dot {
+  background: var(--status-ready);
+}
+
+.column[data-status="in_progress"] .dot {
+  background: var(--status-in_progress);
+}
+
+.column[data-status="in_review"] .dot {
+  background: var(--status-in_review);
+}
+
+.column[data-status="done"] .dot {
+  background: var(--status-done);
+}
+
+.column[data-status="cancelled"] .dot {
+  background: var(--status-cancelled);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  /* Room for a card's focus ring inside the scroll. */
+  margin: -2px;
+  padding: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-field);
+  cursor: grab;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover {
+  background: var(--card-hover);
+  border-color: var(--stroke-strong);
+}
+
+.card[data-dragging="true"] {
+  opacity: 0.4;
+}
+
+.card.lifted {
+  border-color: var(--accent);
+  cursor: grabbing;
+}
+
+.card-head,
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.card[data-status="cancelled"] .card-title {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+.card .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: var(--r-pill);
+}
+
+.card .badge svg {
+  flex: none;
+}
+
+.card .badge.waiting {
+  color: var(--status-ready-text);
+  background: var(--status-ready-tint);
+}
+
+.card-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-labels li,
+.card .chip,
+.card .badge {
+  line-height: 16px;
+}
+
+.card .avatar {
+  width: 20px;
+  height: 20px;
+}
+
+.card-labels li {
+  padding: 2px 8px;
+  font-size: var(--size-label);
+  overflow-wrap: anywhere;
+  color: var(--text-soft);
+  background: var(--fill-2);
+  border-radius: var(--r-chip);
+}
+
+.card-foot .assignee {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.card-criteria {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--size-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+}
+
+.card-criteria .progress {
+  width: 32px;
+}
+
+.card-criteria[data-complete="true"] .progress > div {
+  background: var(--ok);
+}
+
+.card-note {
+  margin: 0;
+  font-size: var(--size-small);
+  overflow-wrap: anywhere;
+  color: var(--text-dim);
+}
+
+.column.strip {
+  width: 48px;
+  padding: 0;
+}
+
+.strip-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 224px;
+  padding: 16px 0;
+  font-size: var(--size-control);
+  font-weight: 500;
+  color: var(--text-soft);
+  background: none;
+  border: 0;
+  border-radius: var(--r-panel);
+}
+
+.strip-label {
+  writing-mode: vertical-rl;
+}
+
+/* A refusal floats at the foot of the page until it is answered. */
+.refusal {
+  position: sticky;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-self: center;
+  gap: 16px;
+  width: min(640px, 100%);
+  padding: 16px;
+  border-color: var(--stroke-strong);
+  border-radius: var(--r-panel);
+}
+
+.refusal[role="alert"] {
+  color: var(--text);
+}
+
+.refusal-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--danger);
+  background: var(--p0-tint);
+  border-radius: var(--r-tile);
+}
+
+.refusal strong {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.refusal-text > span:not(.refusal-gate) {
+  font-size: var(--size-control);
+  color: var(--text-soft);
+}
+
+.refusal-text {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.refusal-gate {
+  color: var(--text-faint);
+}
+
+.refusal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.form,
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form {
+  gap: 16px;
+}
+
+.form label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--size-control);
+  color: var(--text-soft);
+}
+
+.form .field {
+  font-size: var(--size-body);
+  color: var(--text);
+}
+
+.form select option {
+  background: var(--panel);
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.add-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  font-size: var(--size-control);
+  color: var(--text-dim);
+  background: none;
+  border: 1px dashed var(--stroke-strong);
+  border-radius: var(--r-button);
+}
+
+.add-card:hover {
+  color: var(--text);
+  background: var(--fill-2);
+}
