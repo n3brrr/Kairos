@@ -471,6 +471,15 @@
   color: var(--text-soft);
 }
 
+.sort-menu select {
+  padding: 4px 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-button);
+}
+
 .updated {
   font-size: var(--size-small);
   color: var(--text-faint);

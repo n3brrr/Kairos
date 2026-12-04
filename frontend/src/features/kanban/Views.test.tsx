@@ -55,6 +55,15 @@ describe("the toolbar", () => {
     expect(button).toHaveFocus();
   });
 
+  it("keeps the focus in the filter after Clear, so Escape still closes it", async () => {
+    open("/kanban/kairos?priority=P0");
+    const page = await main();
+    const button = await page.findByRole("button", { name: kanban.filter.button(1) });
+    fireEvent.click(button);
+    fireEvent.click(page.getByRole("button", { name: kanban.filter.clear }));
+    expect(button).toHaveFocus();
+  });
+
   it("reads view, filter and sort back from the address", async () => {
     open("/kanban/kairos?priority=P0&priority=P1&sort=priority");
     const page = await main();

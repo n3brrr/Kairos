@@ -228,6 +228,51 @@ const scenarios = {
     await shot(page, "18-cancelled");
   },
 
+  // Point 4: filters, the table, by agent, a filtered drop and the search.
+  async views(page) {
+    const { kanban, statuses, search } = messages;
+    await logIn(page);
+    await page.goto(`${BASE_URL}/kanban/kairos`);
+    const card = (id) => page.getByRole("article", { name: new RegExp(`^${id} `) });
+    await card("t06").waitFor();
+    await page.getByRole("button", { name: kanban.filter.button(0) }).click();
+    await page.getByRole("checkbox", { name: "P1", exact: true }).check();
+    await card("t06").waitFor({ state: "detached" });
+    await shot(page, "19-filtered");
+    await page.keyboard.press("Escape");
+    // A drop on the filtered board still reaches the server.
+    await card("t02").focus();
+    for (const key of ["Space", "ArrowLeft", "Space"]) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(200);
+    }
+    await page
+      .getByRole("region", { name: statuses.backlog, exact: true })
+      .getByText("Export the board as CSV")
+      .waitFor();
+    const views = page.getByRole("navigation", { name: kanban.views.label });
+    await views.getByRole("link", { name: kanban.views.table }).click();
+    await page.getByRole("table").waitFor();
+    check(page.url().includes("priority=P1"), "the table keeps the filter");
+    await page.reload();
+    await page.getByRole("table").waitFor();
+    check(page.url().includes("view=table"), "a reload keeps the view");
+    check((await page.getByRole("row").count()) === 2, "the filtered table has one task");
+    await page.getByRole("button", { name: kanban.filter.button(1) }).click();
+    await page.getByRole("button", { name: kanban.filter.clear }).click();
+    await page.keyboard.press("Escape");
+    await shot(page, "20-table");
+    await views.getByRole("link", { name: kanban.views.agents }).click();
+    await page.getByRole("region", { name: "a1", exact: true }).waitFor();
+    await shot(page, "21-by-agent");
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox", { name: search.field }).fill("session cookie");
+    await shot(page, "22-search");
+    await page.keyboard.press("Enter");
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    check(page.url().endsWith("/kanban/kairos"), "the found task's board is open");
+  },
+
   // The lock notice, with the server's refusal played by the browser: one colour from end to end.
   async lock(page) {
     await page.route("**/api/session", (route) =>

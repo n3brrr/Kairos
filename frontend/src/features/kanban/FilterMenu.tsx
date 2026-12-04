@@ -130,7 +130,15 @@ export function FilterMenu({
             <span>{words.blocked}</span>
           </label>
           {count > 0 && (
-            <button type="button" className="btn ghost small" onClick={() => onChange(NO_FILTER)}>
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() => {
+                // This button leaves with the filter: the focus must not leave the menu with it.
+                button.current?.focus();
+                onChange(NO_FILTER);
+              }}
+            >
               {words.clear}
             </button>
           )}
