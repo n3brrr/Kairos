@@ -32,6 +32,8 @@ const actorKinds: Record<Schemas["ActorKind"], string> = {
   orchestrator: "orchestrator",
   system: "system",
 };
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 // An empty scope allows nothing (domain/assignment.py), so it reads "none", never "any".
 const list = (items: readonly string[]) => (items.length > 0 ? items.join(", ") : "none");
 
@@ -109,11 +111,67 @@ export const messages = {
   },
   kanban: {
     noProjects: "No projects yet.",
-    noTasks: "No tasks in this project.",
+    overview: (projects: number, tasks: number) =>
+      `${plural(projects, "project")} · ${plural(tasks, "task")}`,
+    area: "Area",
+    status: "Status",
+    projectStatus: (status: Schemas["ProjectStatus"]) => capital(projectStatuses[status]),
+    holds: (tasks: number, epics: number | null) =>
+      [plural(tasks, "task"), ...(epics === null ? [] : [plural(epics, "epic")])].join(" · "),
     project: (area: string, status: Schemas["ProjectStatus"]) =>
-      `${area} · ${projectStatuses[status]}`,
+      `${area} · ${capital(projectStatuses[status])}`,
     unassigned: "Unassigned",
-    blockedBy: (ids: readonly string[]) => `Blocked by ${ids.join(", ")}`,
+    board: "Board",
+    waitingApproval: "Waiting for your approval",
+    criteria: (met: number, total: number) => `Criteria met: ${met} of ${total}`,
+    more: (count: number) => `${count} more`,
+    cancelledStrip: (count: number) => `${statuses.cancelled} · ${count}`,
+    collapse: "Collapse",
+    you: "you",
+    cancelledBy: (who: string, reason: string | null) =>
+      `Cancelled by ${who}${reason ? ` · ${reason}` : ""}`,
+    historyFailed: "Could not read why it was cancelled.",
+    wentBack: (id: string, status: Schemas["Status"]) => `${id} went back to ${statuses[status]}`,
+    changedMeanwhile: "It changed while you were moving it. It is shown where it is now.",
+    gate: (code: string) => `gate · ${code}`,
+    moveAnyway: "Move anyway…",
+    overrideTitle: (id: string, to: Schemas["Status"]) => `Move ${id} to ${statuses[to]} anyway`,
+    reasonTitle: (id: string, to: Schemas["Status"]) => `Why move ${id} to ${statuses[to]}?`,
+    reason: "Reason",
+    confirmMove: "Move",
+    keep: "Leave it where it is",
+    dismiss: "Dismiss",
+    newTask: "New task",
+    newCard: "New",
+    taskTitle: "Title",
+    projectField: "Project",
+    type: "Type",
+    types: {
+      bug: "Bug",
+      feature: "Feature",
+      chore: "Chore",
+      research: "Research",
+      personal: "Personal",
+    },
+    priority: "Priority",
+    description: "Description",
+    create: "Create task",
+    close: "Close",
+    refused: (message: string, fields: readonly string[]) =>
+      fields.length > 0 ? `${message} (${fields.join(", ")})` : message,
+    drag: {
+      role: "card",
+      instructions:
+        "To move a card, press Space, choose a column with the left and right arrows, then press Space again. Escape leaves it where it was.",
+      pickedUp: (id: string) => `Picked up ${id}.`,
+      over: (id: string, status: Schemas["Status"]) => `${id} is over ${statuses[status]}.`,
+      dropped: (id: string, status: Schemas["Status"]) =>
+        `${id} was dropped on ${statuses[status]}.`,
+      outside: (id: string) => `${id} was dropped outside the columns.`,
+      cancelled: (id: string) => `${id} stays where it was.`,
+    },
+    blockedBy: (ids: readonly string[], more = 0) =>
+      `Blocked by ${ids.join(", ")}${more > 0 ? ` +${more}` : ""}`,
   },
   others: {
     agents: "Agents",

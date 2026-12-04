@@ -111,6 +111,7 @@ class TaskService:
         *,
         reason: str | None = None,
         override_reason: str | None = None,
+        expected: Status | None = None,
     ) -> Decision:
         with UnitOfWork(self._engine) as uow:
             task = self._load(uow, actor, task_id)
@@ -119,7 +120,14 @@ class TaskService:
             ctx = self._gate_context(uow, task, actor)
             pending = uow.tasks.get_pending_request(task_id)
             decision = decide_move_task(
-                task, actor, target, ctx, pending, reason=reason, override_reason=override_reason
+                task,
+                actor,
+                target,
+                ctx,
+                pending,
+                reason=reason,
+                override_reason=override_reason,
+                expected=expected,
             )
             return self._finish(uow, decision)
 

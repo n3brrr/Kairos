@@ -154,6 +154,14 @@ def change_project_status(
     return project_response(or_refuse(decision).item)
 
 
+@router.get("/epics", operation_id="list_epics")
+def list_epics(
+    request: Request, actor: OwnerActor, project_id: str | None = None
+) -> list[EpicResponse]:
+    queries: RegistryQueries = request.app.state.registry_queries
+    return [epic_response(e) for e in queries.list_epics(actor, project_id)]
+
+
 @router.post("/epics", operation_id="create_epic")
 def create_epic(body: CreateEpicRequest, request: Request, actor: OwnerActor) -> EpicResponse:
     service: RegistryService = request.app.state.registry

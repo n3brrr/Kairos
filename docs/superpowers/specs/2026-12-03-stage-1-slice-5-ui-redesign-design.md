@@ -178,6 +178,8 @@ After seeing point 2, the owner took all six proposals of the `unslop` design au
 | Color | Only P0 and P1 are colored; P2 and P3 share one neutral grey. Links are `#F5F5F7`, underlined (navigation rows and breadcrumbs are not underlined). |
 | Spacing and buttons | Gaps, paddings and margins sit on a 4 px grid (1 and 2 px hairlines aside). Buttons have a 10 px radius instead of a pill. |
 | Page header | No icon above the title, on any page. |
+| Board cards | A card is `#1F2025` (`#25262B` under the pointer) inside its column, as the mockup steps them; it is not a solid `#141519` panel. |
+| Board height | The board fits the window: its sideways scrollbar stays on screen and each column scrolls its own cards, with no scrollbar drawn (owner, 2026-12-04). |
 
 `frontend/src/theme.test.ts` pins these. Board sizes in the mockup stay the guide for layout; a difference of a few pixels that comes from the 4 px grid is expected.
 

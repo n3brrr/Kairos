@@ -7,7 +7,7 @@ stored profile) and applies it. A profile holds no secret: tokens are not part o
 from sqlalchemy import Engine
 
 from kairos.domain.actor import Actor, ActorKind, AgentProfile
-from kairos.domain.registry import Project
+from kairos.domain.registry import Epic, Project
 from kairos.domain.visibility import can_view_profile, can_view_project
 from kairos.features.registry.repository import RegistryRepository
 
@@ -23,6 +23,13 @@ class RegistryQueries:
             registry = RegistryRepository(conn)
             own = _own_profile(registry, actor)
             return [p for p in registry.list_projects() if can_view_project(actor, p.id, own)]
+
+    def list_epics(self, actor: Actor, project_id: str | None = None) -> list[Epic]:
+        with self._engine.connect() as conn:
+            registry = RegistryRepository(conn)
+            own = _own_profile(registry, actor)
+            epics = registry.list_epics(project_id)
+            return [e for e in epics if can_view_project(actor, e.project_id, own)]
 
     def list_agents(self, actor: Actor) -> list[AgentProfile]:
         with self._engine.connect() as conn:
