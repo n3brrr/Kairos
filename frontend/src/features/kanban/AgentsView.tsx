@@ -1,6 +1,7 @@
 import { useAgents, useTasks } from "../../api/queries";
 import type { components } from "../../api/schema";
 import { messages } from "../../messages";
+import { Avatar } from "../../ui/Avatar";
 import { BoardFactsContext, Card, useBoardFacts } from "./Card";
 import "./kanban.css";
 
@@ -26,6 +27,7 @@ export function AgentsView({ tasks }: { tasks: readonly Task[] }) {
           return (
             <section key={name} className="column" aria-label={name}>
               <header>
+                <Avatar id={id} />
                 <h2 className="truncate" title={name}>
                   {name}
                 </h2>
@@ -33,7 +35,7 @@ export function AgentsView({ tasks }: { tasks: readonly Task[] }) {
               </header>
               <ul className="cards">
                 {carried.map((task) => (
-                  <Card key={task.id} task={task} readOnly />
+                  <Card key={task.id} task={task} readOnly byAgent />
                 ))}
               </ul>
             </section>

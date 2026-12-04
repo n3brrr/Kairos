@@ -36,7 +36,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title={words.title} onClose={onClose}>
       <input
-        className="search-field"
+        className="field"
         role="combobox"
         aria-label={words.field}
         aria-controls={list}
@@ -74,7 +74,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
             onMouseMove={() => setAt(index)}
           >
             <span className="search-kind">{words.kinds[result.kind]}</span>
-            <span className="mono">{shortId(result.id)}</span>
+            <span className="mono">{result.kind === "agent" ? "" : shortId(result.id)}</span>
             <span className="truncate" title={result.title}>
               {result.title}
             </span>

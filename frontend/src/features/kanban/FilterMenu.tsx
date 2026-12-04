@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { STATUS_ORDER } from "../../api/queries";
 import type { components } from "../../api/schema";
 import { activeFields, type Filter, NO_FILTER } from "../../lib/boardView";
@@ -67,6 +67,17 @@ export function FilterMenu({
   const button = useRef<HTMLButtonElement>(null);
   const panel = useId();
   const count = activeFields(filter);
+  const menu = useRef<HTMLDivElement>(null);
+
+  // A press on empty ground moves no focus, so the blur below does not see it.
+  useEffect(() => {
+    if (!open) return;
+    function onPress(event: PointerEvent) {
+      if (!menu.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPress);
+    return () => document.removeEventListener("pointerdown", onPress);
+  }, [open]);
 
   function toggle(field: ListField, value: string) {
     const chosen: readonly string[] = filter[field];
@@ -77,6 +88,7 @@ export function FilterMenu({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape from anywhere inside closes it.
     <div
+      ref={menu}
       className="menu"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !open) return;
@@ -95,6 +107,7 @@ export function FilterMenu({
         className="btn ghost small"
         aria-expanded={open}
         aria-controls={panel}
+        data-active={count > 0}
         onClick={() => setOpen(!open)}
       >
         {words.button(count)}

@@ -51,6 +51,17 @@ describe("the search palette", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("writes an agent's id once", async () => {
+    open();
+    await ready();
+    await screen.findByText(messages.kanban.overview(2, 9));
+    key();
+    type("a1");
+    const agent = screen.getByRole("option", { name: new RegExp(`^${words.kinds.agent}`) });
+    expect(agent.textContent).toBe(`${words.kinds.agent}a1`);
+    expect(box()).toHaveClass("field");
+  });
+
   it("says when nothing matches, and asks the server for nothing while typing", async () => {
     const { fetched } = open();
     await ready();

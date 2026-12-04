@@ -395,23 +395,27 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 
 .view-tabs {
   display: flex;
   gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-button);
+  margin-right: auto;
 }
 
 .view-tabs a {
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
   font-size: var(--size-control);
   font-weight: 500;
   color: var(--text-soft);
   text-decoration: none;
-  border-radius: var(--r-chip);
+  border-radius: var(--r-nav);
 }
 
 .view-tabs a:hover,
@@ -424,17 +428,23 @@
   position: relative;
 }
 
+.menu > .btn[data-active="true"] {
+  color: var(--text);
+  background: var(--fill-3);
+}
+
 .menu-panel {
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  right: 0;
   z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 240px;
-  max-height: 60vh;
-  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px;
+  width: 480px;
+  max-height: calc(100vh - 256px);
+  padding: 16px;
   overflow-y: auto;
   border-radius: var(--r-field);
 }
@@ -459,8 +469,19 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 24px;
   font-size: var(--size-control);
   overflow-wrap: anywhere;
+}
+
+.menu-panel input {
+  accent-color: var(--accent);
+}
+
+/* "Blocked only" and Clear are no field: they take a row of their own. */
+.menu-panel > label,
+.menu-panel > .btn {
+  grid-column: 1 / -1;
 }
 
 .sort-menu {
@@ -472,17 +493,26 @@
 }
 
 .sort-menu select {
-  padding: 4px 8px;
+  height: 30px;
+  padding: 0 8px;
   font: inherit;
   color: var(--text);
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: var(--r-button);
+}
+
+.sort-menu select:hover {
+  border-color: var(--stroke-strong);
 }
 
 .updated {
   font-size: var(--size-small);
   color: var(--text-faint);
+}
+
+.panel:has(> .table-wrap) {
+  padding: 8px 12px;
 }
 
 .table-wrap {
@@ -491,7 +521,7 @@
 
 .task-table {
   width: 100%;
-  min-width: 800px;
+  min-width: 660px;
   border-collapse: collapse;
   font-size: var(--size-control);
   text-align: left;
@@ -499,7 +529,7 @@
 
 .task-table th,
 .task-table td {
-  padding: 8px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
@@ -514,20 +544,34 @@
   font-size: var(--size-small);
   font-weight: 500;
   color: var(--text-faint);
+  white-space: nowrap;
   background: none;
   border: 0;
 }
 
+/* The arrow's room is kept, so no column moves when the sort does. */
+.task-table th button::after {
+  content: "" / "";
+  display: inline-block;
+  width: 12px;
+}
+
 .task-table th[aria-sort="ascending"] button::after {
-  content: " ↑" / "";
+  content: "↑" / "";
 }
 
 .task-table th[aria-sort="descending"] button::after {
-  content: " ↓" / "";
+  content: "↓" / "";
+}
+
+.task-table td:not(.cell-title, :has(.card-labels)) {
+  white-space: nowrap;
 }
 
 .task-table .cell-title {
-  max-width: 360px;
+  width: 100%;
+  min-width: 200px;
+  max-width: 0;
 }
 
 .task-table .cell-title a {
@@ -537,6 +581,33 @@
   text-overflow: ellipsis;
 }
 
+.task-table .cell-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+.task-table .cell-none {
+  color: var(--text-faint);
+}
+
 .task-table tbody tr:hover {
   background: var(--fill-1);
+}
+
+.card[data-readonly] {
+  cursor: default;
+}
+
+.card-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* A label is read whole; one that is too long ends in dots. */
+.task-table .card-labels li {
+  max-width: 160px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
