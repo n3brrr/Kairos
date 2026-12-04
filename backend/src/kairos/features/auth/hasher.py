@@ -42,7 +42,7 @@ class PasswordHasher:
     def _matches(self, stored: str, password: str) -> bool:
         try:
             return self._argon2.verify(stored, password)
-        except (VerifyMismatchError, InvalidHashError, VerificationError):
+        except VerifyMismatchError, InvalidHashError, VerificationError:
             return False
 
     def needs_rehash(self, stored: str) -> bool:

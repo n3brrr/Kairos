@@ -8,7 +8,7 @@
 
 Kairos runs locally in Docker. Tasks move through explicit statuses, every transition passes the same gates, and agents can only *request* approval: the human decides. Every change lands in an append-only, hash-chained history.
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -105,7 +105,7 @@ The app is served at <http://localhost:8000>, bound to `127.0.0.1` only. Data li
 
 ### Develop locally
 
-Requirements: Python 3.13 or newer with [uv](https://docs.astral.sh/uv/), Node.js 24 with [pnpm](https://pnpm.io/) (the version is pinned in `frontend/package.json`).
+Requirements: Python 3.15 or newer (`uv` downloads it) with [uv](https://docs.astral.sh/uv/), Node.js 24 with [pnpm](https://pnpm.io/) (the version is pinned in `frontend/package.json`).
 
 ```bash
 # Backend
