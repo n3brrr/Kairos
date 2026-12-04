@@ -316,6 +316,54 @@ const scenarios = {
     await shot(page, "26-agents");
   },
 
+  // Point 5b: read a delivery in full and approve it, reject a cancellation, open a project and
+  // take on an idea. Runs after `board`, which needs these requests untouched.
+  async decide(page) {
+    const { dashboard } = messages;
+    const { needs, proposed, stats } = dashboard;
+    await logIn(page);
+    const { statusOf, settles } = server(page);
+    const card = (name) => page.getByRole("region", { name, exact: true });
+    const list = card(dashboard.needsYou);
+    const item = (text) => list.getByRole("article").filter({ hasText: text });
+    const delivery = item("Rate-limit the token endpoint");
+    await delivery.getByRole("button", { name: needs.details.show }).click();
+    await visible(delivery.getByRole("heading", { name: needs.details.criteria }), "in full");
+    await shot(page, "27-request-open", { fullPage: true });
+    await delivery.getByRole("button", { name: needs.act.approve, exact: true }).click();
+    await delivery.waitFor({ state: "detached" });
+    await settles("t08", "done");
+    const done = page.getByRole("group", { name: stats.done, exact: true });
+    await visible(done.getByText(stats.approvedToday("13")), "approved today counts it");
+
+    const cancel = item("Fix the login redirect loop");
+    await cancel.getByRole("button", { name: needs.act.approveCancel }).click();
+    const sure = page.getByRole("dialog");
+    await visible(sure.getByRole("button", { name: needs.act.keep }), "asked twice");
+    await shot(page, "28-confirm-cancel");
+    await sure.getByRole("button", { name: needs.act.keep }).click();
+    await cancel.getByRole("button", { name: needs.act.reject, exact: true }).click();
+    const note = page.getByRole("dialog", { name: needs.act.rejectTitle.cancellation("t06") });
+    await note.getByRole("textbox").fill("The loop still happens on a fresh profile.");
+    await note.getByRole("button", { name: needs.act.reject, exact: true }).click();
+    await cancel.waitFor({ state: "detached" });
+    check((await statusOf("t06")) === "in_progress", "the task goes on");
+
+    const project = item(needs.openProject("Sandbox"));
+    await project.getByRole("button", { name: needs.act.approve, exact: true }).click();
+    await project.waitFor({ state: "detached" });
+    await visible(list.getByText(needs.none), "nothing waits");
+    const projects = page.getByRole("region", { name: messages.shell.projects });
+    await visible(projects.getByRole("link", { name: /Sandbox/ }), "the project exists");
+
+    const ideas = card(proposed.title);
+    const idea = ideas.getByRole("article").filter({ hasText: "Warn before a token expires" });
+    await idea.getByRole("button", { name: proposed.accept }).click();
+    await idea.waitFor({ state: "detached" });
+    await settles("t26", "backlog");
+    await shot(page, "29-decided", { fullPage: true });
+  },
+
   // The lock notice, with the server's refusal played by the browser: one colour from end to end.
   async lock(page) {
     await page.route("**/api/session", (route) =>

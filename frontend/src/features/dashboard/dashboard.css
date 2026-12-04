@@ -553,3 +553,25 @@ a.stat-body:hover {
 .req-details .written {
   white-space: pre-wrap;
 }
+
+.req-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.req-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* The refusal takes a line of its own, above the buttons. */
+.req-failure {
+  flex-basis: 100%;
+  order: -1;
+  font-size: var(--size-control);
+  color: var(--status-in_review-text);
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { components } from "../../api/schema";
 import { shortId, timeAgo } from "../../lib/format";
 import { messages } from "../../messages";
@@ -11,16 +12,19 @@ const words = messages.dashboard.needs;
 export function ProposalItem({
   decision,
   project,
+  actions,
   ...opening
 }: {
   decision: ProjectDecision;
   project?: components["schemas"]["ProjectResponse"];
+  actions: ReactNode;
 } & Opening) {
   const { proposal } = decision;
   const name = proposal.title ?? project?.title ?? shortId(proposal.project_id);
   return (
     <Item
       {...opening}
+      actions={actions}
       details={() => <RequestDetails decision={decision} project={project} />}
       head={
         <>

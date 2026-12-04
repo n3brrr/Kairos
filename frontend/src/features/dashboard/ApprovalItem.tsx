@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { criteriaMet } from "../../api/derive";
 import type { components } from "../../api/schema";
@@ -17,11 +18,13 @@ export function ApprovalItem({
   decision,
   anchor,
   project,
+  actions,
   ...opening
 }: {
   decision: TaskDecision;
   anchor?: string;
   project?: components["schemas"]["ProjectResponse"];
+  actions: ReactNode;
 } & Opening) {
   const { request, task, holds, kind } = decision;
   const criteria = task && criteriaMet(task);
@@ -31,6 +34,7 @@ export function ApprovalItem({
   return (
     <Item
       {...opening}
+      actions={actions}
       id={anchor}
       details={() => <RequestDetails decision={decision} />}
       head={

@@ -9,6 +9,7 @@ import { BlockedCard } from "./BlockedCard";
 import { EpicsCard } from "./EpicsCard";
 import { useDashboardLists } from "./lists";
 import { NeedsYou } from "./NeedsYou";
+import { ProposedCard } from "./ProposedCard";
 import { RevealContext, type Target } from "./reveal";
 import { StaleBanner } from "./StaleBanner";
 import { Stats } from "./Stats";
@@ -50,6 +51,7 @@ export function DashboardPage() {
         <div className="dash-column">
           <NeedsYou target={target} />
           <StatusBar />
+          <ProposedCard />
         </div>
         <div className="dash-column">
           <UrgentCard />

@@ -15,6 +15,7 @@ export function Item({
   impact,
   details,
   meta,
+  actions,
   open,
   onToggle,
 }: {
@@ -25,6 +26,7 @@ export function Item({
   impact?: ReactNode;
   details: () => ReactNode;
   meta: readonly (string | false | null | undefined)[];
+  actions: ReactNode;
 } & Opening) {
   const panel = useId();
   return (
@@ -50,6 +52,7 @@ export function Item({
       )}
       <div className="req-foot">
         <span className="req-meta">{meta.filter(Boolean).join(" · ")}</span>
+        {actions}
       </div>
     </article>
   );
