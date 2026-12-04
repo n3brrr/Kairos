@@ -174,5 +174,5 @@ def _existing_file(root: Path, relative: str) -> Path | None:
     try:
         candidate = (root / relative).resolve()
         return candidate if candidate.is_relative_to(root) and candidate.is_file() else None
-    except (OSError, ValueError):  # for example a NUL byte, which POSIX refuses to resolve
+    except OSError, ValueError:  # for example a NUL byte, which POSIX refuses to resolve
         return None

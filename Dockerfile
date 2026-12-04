@@ -11,7 +11,7 @@ COPY frontend/ ./
 RUN pnpm build
 
 # Stage 2: install the backend dependencies. uv lives only here, never in the runtime image.
-FROM python:3.13-slim AS backend
+FROM python:3.15-slim AS backend
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
 ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=0
 WORKDIR /app/backend
@@ -20,7 +20,7 @@ COPY backend/src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 # Stage 3: Python runtime. No Node, no uv, no build tools in the final image.
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1     PYTHONUNBUFFERED=1     PATH="/app/backend/.venv/bin:$PATH"     KAIROS_DATA_DIR=/data     KAIROS_STATIC_DIR=/app/static
 WORKDIR /app/backend
 COPY --from=backend /app/backend/.venv ./.venv
