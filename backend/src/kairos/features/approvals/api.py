@@ -1,5 +1,7 @@
 """`/api/approvals`: the queue of delivery and cancellation requests, and the owner's decision."""
 
+from datetime import datetime
+
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
@@ -21,10 +23,15 @@ class ApprovalResponse(BaseModel):
     reason: str
     state: RequestState
     note: str | None
+    requested_at: datetime | None = None
+    """When it was asked. Only the queue fills it."""
 
 
-def approval_response(request: ApprovalRequest) -> ApprovalResponse:
+def approval_response(
+    request: ApprovalRequest, requested_at: datetime | None = None
+) -> ApprovalResponse:
     return ApprovalResponse(
+        requested_at=requested_at,
         task_id=request.task_id,
         kind=request.kind,
         requested_by=request.requested_by,
@@ -49,7 +56,9 @@ class Resolution(BaseModel):
 @router.get("", operation_id="list_approvals")
 def list_approvals(request: Request, actor: OwnerActor) -> list[ApprovalResponse]:
     queries: TaskQueries = request.app.state.queries
-    return [approval_response(r) for r in queries.pending_requests(actor)]
+    pending = queries.pending_requests(actor)
+    asked = queries.request_times(actor, [r.task_id for r in pending])
+    return [approval_response(r, asked.get(r.task_id)) for r in pending]
 
 
 @router.post("/{task_id}/resolve", operation_id="resolve_approval")

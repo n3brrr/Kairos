@@ -1,5 +1,6 @@
 """Projects, epics, agent profiles and project proposals, as the owner."""
 
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Path, Request
@@ -102,9 +103,13 @@ class ProposalResponse(BaseModel):
     target_status: ProjectStatus | None
     state: ProposalState
     note: str | None
+    requested_at: datetime | None = None
+    """When it was proposed. Only the owner's list fills it."""
 
 
-def proposal_response(proposal: ProjectProposal) -> ProposalResponse:
+def proposal_response(
+    proposal: ProjectProposal, requested_at: datetime | None = None
+) -> ProposalResponse:
     assert proposal.id is not None  # a stored proposal always has one
     return ProposalResponse(
         id=proposal.id,
@@ -119,6 +124,7 @@ def proposal_response(proposal: ProjectProposal) -> ProposalResponse:
         target_status=proposal.target_status,
         state=proposal.state,
         note=proposal.note,
+        requested_at=requested_at,
     )
 
 
@@ -193,7 +199,10 @@ def register_agent(
 @router.get("/proposals", operation_id="list_proposals")
 def list_proposals(request: Request, actor: OwnerActor) -> list[ProposalResponse]:
     service: RegistryService = request.app.state.registry
-    return [proposal_response(p) for p in service.pending_project_proposals(actor)]
+    queries: RegistryQueries = request.app.state.registry_queries
+    pending = service.pending_project_proposals(actor)
+    asked = queries.proposal_times(actor, [p.project_id for p in pending])
+    return [proposal_response(p, asked.get(p.project_id)) for p in pending]
 
 
 @router.post("/proposals/{proposal_id}/resolve", operation_id="resolve_proposal")

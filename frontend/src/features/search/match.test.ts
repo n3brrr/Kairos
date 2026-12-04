@@ -27,7 +27,7 @@ describe("search", () => {
       kind: "agent",
       id: "a1",
       title: "a1",
-      href: "/others",
+      href: "/agents",
     });
   });
 

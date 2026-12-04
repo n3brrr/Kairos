@@ -1,0 +1,68 @@
+.agents-wrap {
+  overflow-x: auto;
+}
+
+.agents-table {
+  min-width: 640px;
+  table-layout: fixed;
+  font-size: var(--size-control);
+}
+
+.agents-table th:nth-child(1) {
+  width: 24%;
+}
+
+.agents-table th:nth-child(2) {
+  width: 33%;
+}
+
+.agents-table th:nth-child(3) {
+  width: 17%;
+}
+
+.agents-table th:nth-child(4) {
+  width: 14%;
+}
+
+.agents-table td {
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.agents-table .who,
+.agents-table .working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.agents-table .who > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.agents-table .sub {
+  display: block;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.agents-table .none {
+  color: var(--text-faint);
+}
+
+/* Every slot is as wide as any other, so two meters can be compared. */
+.agents-table .slots {
+  max-width: 100%;
+}
+
+.agents-table .slots i {
+  flex: 0 1 22px;
+}
+
+.agents-table .progress {
+  width: 96px;
+  max-width: 100%;
+}

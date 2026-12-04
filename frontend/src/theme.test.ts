@@ -1,4 +1,6 @@
 import indexHtml from "../index.html?raw";
+import agents from "./features/agents/agents.css?raw";
+import dashboard from "./features/dashboard/dashboard.css?raw";
 import kanban from "./features/kanban/kanban.css?raw";
 import login from "./features/login/login.css?raw";
 import search from "./features/search/search.css?raw";
@@ -158,6 +160,8 @@ describe("colours and radii live in the theme", () => {
     "ui.css": ui,
     "kanban.css": kanban,
     "search.css": search,
+    "dashboard.css": dashboard,
+    "agents.css": agents,
   };
 
   it.each(Object.entries(sheets))("%s writes no colour of its own", (_, sheet) => {
@@ -335,5 +339,21 @@ describe("no third party at runtime", () => {
       .filter(([, text]) => text.includes(host))
       .map(([path]) => path);
     expect(asking).toEqual([]);
+  });
+});
+
+describe("keyboard and contrast", () => {
+  it("draws one focus ring on every control", () => {
+    const ring = /(?:^|\n):focus-visible\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(ring).toContain("outline: 2px solid var(--focus);");
+    expect(ring).toContain("outline-offset: 2px;");
+    expect(variable("focus")).toBeDefined();
+  });
+
+  it("edges an empty slot at 3:1 or better against the panel", () => {
+    expect(contrast(variable("slot-edge") ?? "", variable("panel") ?? "")).toBeGreaterThanOrEqual(
+      3,
+    );
+    expect(dashboard).toMatch(/\.slots i\s*\{[^}]*border: 1px solid var\(--slot-edge\)/);
   });
 });

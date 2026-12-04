@@ -1,5 +1,6 @@
 """The demo seed: a believable board on a scratch folder, built only through the use cases."""
 
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -133,6 +134,40 @@ def test_the_cancelled_task_says_why(seeded: Path):
 def test_enough_tasks_carry_labels_to_show_them_on_the_cards(seeded: Path):
     engine = _engine(seeded)
     assert sum(1 for task in TaskQueries(engine).list_tasks(OWNER) if task.labels) >= 6
+    engine.dispose()
+
+
+def test_some_open_tasks_have_a_due_date_one_overdue_and_one_this_week(seeded: Path):
+    engine = _engine(seeded)
+    open_dates = [
+        task.due_date
+        for task in TaskQueries(engine).list_tasks(OWNER)
+        if task.due_date and task.status not in (Status.DONE, Status.CANCELLED)
+    ]
+    today = date.today()
+    assert any(day < today for day in open_dates)
+    assert any(today <= day <= today + timedelta(days=7) for day in open_dates)
+    engine.dispose()
+
+
+def test_a_delivery_was_approved_today_and_a_gate_overridden(seeded: Path):
+    engine = _engine(seeded)
+    with engine.connect() as conn:
+        types = set(conn.execute(text("SELECT type FROM events")).scalars())
+    assert {"approval_resolved", "gate_overridden"} <= types
+    engine.dispose()
+
+
+def test_the_latest_activity_is_an_agents_not_only_the_owners(seeded: Path):
+    engine = _engine(seeded)
+    with engine.connect() as conn:
+        newest = conn.execute(
+            text(
+                "SELECT type FROM events WHERE actor_kind = 'agent' OR type = 'gate_overridden'"
+                " ORDER BY seq DESC LIMIT 3"
+            )
+        ).scalars()
+        assert "evidence_attached" in set(newest)
     engine.dispose()
 
 

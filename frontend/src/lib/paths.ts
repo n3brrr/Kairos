@@ -5,5 +5,7 @@
  */
 export const projectPath = (projectId: string): string => `/kanban/${projectId}`;
 
+export const agentsPath = "/agents";
+
 /** A task opens its project's board until the task page exists. */
 export const taskPath = (task: { project_id: string }): string => projectPath(task.project_id);

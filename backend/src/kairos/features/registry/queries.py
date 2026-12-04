@@ -4,11 +4,16 @@ The rule is `domain/visibility.py`; this module only loads the facts it needs (t
 stored profile) and applies it. A profile holds no secret: tokens are not part of it.
 """
 
+from collections.abc import Sequence
+from datetime import datetime
+
 from sqlalchemy import Engine
 
 from kairos.domain.actor import Actor, ActorKind, AgentProfile
+from kairos.domain.events import EventType
 from kairos.domain.registry import Epic, Project
 from kairos.domain.visibility import can_view_profile, can_view_project
+from kairos.features.history.log import latest_times
 from kairos.features.registry.repository import RegistryRepository
 
 _AGENT_KINDS = frozenset({ActorKind.AGENT, ActorKind.ORCHESTRATOR})
@@ -30,6 +35,13 @@ class RegistryQueries:
             own = _own_profile(registry, actor)
             epics = registry.list_epics(project_id)
             return [e for e in epics if can_view_project(actor, e.project_id, own)]
+
+    def proposal_times(self, actor: Actor, project_ids: Sequence[str]) -> dict[str, datetime]:
+        """When each project was last proposed about."""
+        if actor.kind is not ActorKind.OWNER:
+            return {}
+        with self._engine.connect() as conn:
+            return latest_times(conn, EventType.PROJECT_PROPOSED, project_ids)
 
     def list_agents(self, actor: Actor) -> list[AgentProfile]:
         with self._engine.connect() as conn:

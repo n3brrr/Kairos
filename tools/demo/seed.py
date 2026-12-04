@@ -10,6 +10,7 @@ valid. This is a demo helper, not a product command.
 import argparse
 import sys
 from collections.abc import Sequence
+from datetime import date, timedelta
 from pathlib import Path
 
 from kairos.adapters.db.engine import make_engine
@@ -96,6 +97,7 @@ def _task(
     priority: Priority = Priority.P2,
     labels: tuple[str, ...] = (),
     epic: str | None = None,
+    due_in: int | None = None,
 ) -> Task:
     return Task(
         id=task_id,
@@ -105,6 +107,8 @@ def _task(
         parent_id=epic,
         created_by="",
         priority=priority,
+        # Days from today, so the demo always has one overdue and one due soon.
+        due_date=None if due_in is None else date.today() + timedelta(days=due_in),
         description=f"Demo task {task_id}.",
         labels=labels,
         criteria=tuple(
@@ -143,6 +147,7 @@ def _board(tasks: TaskService) -> None:
         priority=Priority.P1,
         labels=("ui", "export"),
         epic="ui",
+        due_in=3,
     )
     _create(tasks, export)
     guide = _task("t03", "Write the onboarding guide", KAIROS, criteria=0, kind="chore", epic="ui")
@@ -181,7 +186,9 @@ def _board(tasks: TaskService) -> None:
     _move(tasks, "t06", Status.READY)
     _ok(tasks.assign_task(OWNER_ACTOR, "t06", "a1"))
     _move(tasks, "t06", Status.IN_PROGRESS)
-    tidy = _task("t07", "Tidy the migration scripts", KAIROS, kind="chore", epic="dogfood")
+    tidy = _task(
+        "t07", "Tidy the migration scripts", KAIROS, kind="chore", epic="dogfood", due_in=-2
+    )
     _create(tasks, tidy)
     _move(tasks, "t07", Status.READY)
     _ok(tasks.assign_task(OWNER_ACTOR, "t07", "a2"))
@@ -241,6 +248,9 @@ def _finished(tasks: TaskService) -> None:
 
 
 def _pending_decisions(registry: RegistryService, tasks: TaskService) -> None:
+    # Last, so the Dashboard's recent activity opens with an agent at work.
+    found = Evidence(EvidenceKind.COMMAND_OUTPUT, "curl -i /login: 200, no second redirect", "a1")
+    _ok(tasks.attach_evidence(A1, "t06", "c1", found))
     # A cancellation request from the agent that carries t06.
     _ok(tasks.request_cancellation(A1, "t06", "The redirect is already fixed upstream."))
     # A project proposal from the orchestrator.

@@ -38,7 +38,9 @@ def test_the_owner_creates_lists_reads_and_moves_a_task(api: Api, project: str):
     assert task["blocked_by"] == [] and task["assignee"] is None
 
     assert [t["id"] for t in api.get("/api/tasks").json()] == [task["id"]]
-    assert api.get(f"/api/tasks/{task['id']}").json() == task
+    read = api.get(f"/api/tasks/{task['id']}").json()
+    assert read.pop("status_since") and task.pop("status_since") is None
+    assert read == task
 
     moved = api.post(f"/api/tasks/{task['id']}/move", {"to": "ready"})
     assert moved.status_code == 200 and moved.json()["status"] == "ready"

@@ -1,13 +1,17 @@
 """Reading tasks, requests and history, filtered by what the actor may see (design §6.9)."""
 
+from collections.abc import Sequence
+from datetime import datetime
+
 from sqlalchemy import Engine
 
 from kairos.domain.actor import Actor, ActorKind
 from kairos.domain.decision import Rejected, RejectionCode
+from kairos.domain.events import EventType
 from kairos.domain.model import ApprovalRequest, Task
 from kairos.domain.status import Status
 from kairos.domain.visibility import can_view_task
-from kairos.features.history.log import EventRecord, list_events
+from kairos.features.history.log import EventRecord, latest_times, list_events
 from kairos.features.tasks.repository import TaskRepository
 
 _HISTORY_LIMIT = 1000
@@ -46,6 +50,23 @@ class TaskQueries:
             return []
         with self._engine.connect() as conn:
             return TaskRepository(conn).pending_requests()
+
+    def request_times(self, actor: Actor, task_ids: Sequence[str]) -> dict[str, datetime]:
+        """When each task last asked for the owner's decision."""
+        if actor.kind not in _QUEUE_VIEWERS:
+            return {}
+        with self._engine.connect() as conn:
+            return latest_times(conn, EventType.APPROVAL_REQUESTED, task_ids)
+
+    def status_times(self, actor: Actor, task_ids: Sequence[str]) -> dict[str, datetime]:
+        """When each task entered its status: its latest move, else its creation."""
+        if actor.kind is not ActorKind.OWNER:
+            return {}
+        with self._engine.connect() as conn:
+            # Projects and epics record `item_created` too and may share the id; theirs has no
+            # status.
+            created = latest_times(conn, EventType.ITEM_CREATED, task_ids, payload_key="status")
+            return created | latest_times(conn, EventType.STATUS_CHANGED, task_ids)
 
     def task_history(self, actor: Actor, task_id: str) -> list[EventRecord] | Rejected:
         with self._engine.connect() as conn:

@@ -37,6 +37,12 @@ const ICONS = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  person: (
+    <>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </>
+  ),
   list: <path d="M4 6h16M4 12h16M4 18h16" />,
   alert: (
     <>

@@ -1,0 +1,393 @@
+.stale-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: var(--size-control);
+  color: var(--status-in_review-text);
+  background: var(--status-in_review-tint);
+  border-radius: var(--r-notice);
+}
+
+.stale-banner p {
+  margin: 0;
+}
+
+/* The four figures stay in one row down to 1024 px. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  border-radius: var(--r-panel);
+}
+
+.stat-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  border-radius: var(--r-panel);
+}
+
+a.stat-body:hover {
+  background: var(--fill-2);
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--size-control);
+  color: var(--text-soft);
+}
+
+.stat-go {
+  margin-left: auto;
+  color: var(--text-faint);
+}
+
+.stat-foot .whole {
+  display: inline-block;
+}
+
+.stat-value {
+  font-size: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.stat-foot {
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.slots {
+  display: flex;
+  gap: 2px;
+  max-width: 120px;
+}
+
+.slots i {
+  flex: 1;
+  height: 8px;
+  border: 1px solid var(--slot-edge);
+  border-radius: var(--r-chip);
+}
+
+.slots i[data-on="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.dash-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.dash-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 1279px) {
+  .dash-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.block {
+  scroll-margin-top: 16px;
+}
+
+.block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.block-note {
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.block-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  font-size: var(--size-small);
+  color: var(--text-soft);
+  background: var(--fill-2);
+  border-radius: var(--r-chip);
+}
+
+.block-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--size-control);
+}
+
+.stat > .block-failed {
+  padding: 0 16px 12px;
+}
+
+.block-failed p {
+  margin: 0;
+  color: var(--danger);
+}
+
+.placeholder {
+  display: block;
+  height: 12px;
+  background: var(--fill-2);
+  border-radius: var(--r-chip);
+}
+
+.by-status {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-chip);
+}
+
+.bar i {
+  flex-basis: 0;
+  min-width: 4px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 0;
+  margin: 0;
+  font-size: var(--size-control);
+  list-style: none;
+  color: var(--text-soft);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.sw {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.sw[data-status="proposed"],
+.bar [data-status="proposed"] {
+  background: var(--status-proposed);
+}
+
+.sw[data-status="backlog"],
+.bar [data-status="backlog"] {
+  background: var(--status-backlog);
+}
+
+.sw[data-status="ready"],
+.bar [data-status="ready"] {
+  background: var(--status-ready);
+}
+
+.sw[data-status="in_progress"],
+.bar [data-status="in_progress"] {
+  background: var(--status-in_progress);
+}
+
+.sw[data-status="in_review"],
+.bar [data-status="in_review"] {
+  background: var(--status-in_review);
+}
+
+.sw[data-status="done"],
+.bar [data-status="done"] {
+  background: var(--status-done);
+}
+
+.sw[data-status="cancelled"],
+.bar [data-status="cancelled"] {
+  background: var(--status-cancelled);
+}
+
+/* The rows of the side cards. */
+.block .rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.block .rows li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+}
+
+.block .rows li + li {
+  border-top: 1px solid var(--line);
+}
+
+.block .rows li:hover {
+  background: var(--fill-1);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--size-control);
+}
+
+.line a {
+  min-width: 0;
+}
+
+.block .sub,
+.block .more {
+  margin: 0;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.group-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  margin: 0;
+  font-size: var(--size-small);
+  font-weight: 500;
+  color: var(--text-soft);
+  border-top: 1px solid var(--line);
+}
+
+.blocker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.blocker .waiting {
+  margin-left: 8px;
+  border-left: 1px solid var(--stroke-strong);
+}
+
+@media (max-width: 1279px) {
+  .dash-columns > .dash-column:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .dash-columns > .dash-column:last-child > #unstarted {
+    grid-column: 1 / -1;
+  }
+}
+
+.block .rows.feed li {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.feed .what {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--size-control);
+  overflow-wrap: anywhere;
+}
+
+.feed time {
+  flex: none;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+/* Long text from agents stops at three lines. */
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.line.spread {
+  justify-content: space-between;
+}
+
+/* The rows hang 8 px outside the card's text edge, so their words line up with its headings. */
+.block .rows {
+  margin: 0 -8px;
+}
+
+.blocker-root {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  margin: 0 -8px;
+  border-radius: var(--r-button);
+}
+
+.blocker-root:hover {
+  background: var(--fill-1);
+}
+
+.blocker .waiting .rows {
+  margin: 0;
+}
+
+.line .due {
+  flex: none;
+  margin-left: auto;
+}

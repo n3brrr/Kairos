@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { notifyManager, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useAgents, useApprovals, useProjects, useProposals, useTasks } from "../../api/queries";
 import { messages } from "../../messages";
 
@@ -11,7 +12,21 @@ export function SyncStatus() {
     return () => clearInterval(tick);
   }, []);
 
-  const stale = queries.some((query) => query.isError);
+  // Any list on screen, not only these: the events and the epics have their own reads.
+  const client = useQueryClient();
+  const failed = useSyncExternalStore(
+    // Kept between renders: the one-second tick must not subscribe again each time.
+    useCallback(
+      (changed: () => void) => client.getQueryCache().subscribe(notifyManager.batchCalls(changed)),
+      [client],
+    ),
+    () =>
+      client
+        .getQueryCache()
+        .findAll({ type: "active" })
+        .some((query) => query.state.status === "error"),
+  );
+  const stale = failed || queries.some((query) => query.isError);
   const updated = queries.map((query) => query.dataUpdatedAt);
   const waiting = updated.some((at) => at === 0);
   if (!stale && waiting) return <span className="sync">{messages.loading}</span>;
@@ -23,7 +38,8 @@ export function SyncStatus() {
       title={stale ? messages.shell.staleDetail : undefined}
     >
       <span className="sync-dot" />
-      {stale ? messages.shell.stale : messages.shell.synced(seconds)}
+      {!stale && messages.shell.synced(seconds)}
+      {stale && (waiting ? messages.shell.stale : messages.shell.lastSynced(seconds))}
     </span>
   );
 }

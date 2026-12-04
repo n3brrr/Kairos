@@ -1,6 +1,6 @@
 /** What the search palette finds, in the lists already loaded. It only reads. */
 import type { components } from "../../api/schema";
-import { projectPath, taskPath } from "../../lib/paths";
+import { agentsPath, projectPath, taskPath } from "../../lib/paths";
 
 type Schemas = components["schemas"];
 
@@ -56,7 +56,7 @@ export function search(
       kind: "agent",
       id: agent.id,
       title: agent.id,
-      href: "/others",
+      href: agentsPath,
     });
   }
   return found

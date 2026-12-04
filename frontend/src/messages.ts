@@ -39,7 +39,7 @@ const list = (items: readonly string[]) => (items.length > 0 ? items.join(", ") 
 
 export const messages = {
   appName: "Kairos",
-  tabs: { dashboard: "Dashboard", kanban: "Kanban", others: "Others" },
+  tabs: { dashboard: "Dashboard", kanban: "Kanban", agents: "Agents", others: "Others" },
   logout: "Log out",
   logoutFailed: "The server did not confirm the log out. Try again.",
   notFound: "This page does not exist.",
@@ -71,6 +71,11 @@ export const messages = {
     yesterday: () => "yesterday",
     daysAgo: (days: number) => `${days} days ago`,
   },
+  span: {
+    minutes: (n: number) => `${n} min`,
+    hours: (n: number) => `${n} h`,
+    days: (n: number) => `${n} d`,
+  },
   shell: {
     mainNav: "Main",
     breadcrumb: "Breadcrumb",
@@ -83,9 +88,18 @@ export const messages = {
       waiting: "Waiting for your review",
       idle: "No task in progress",
     },
+    /** An agent's row in the sidebar, in words: its name and tooltip. */
+    agentState: (id: string, state: "working" | "waiting" | "idle", task: string | null) => {
+      if (state === "working") return `${id}, working on ${task}`;
+      return state === "waiting" ? `${id}, waiting for review of ${task}` : `${id}, no task`;
+    },
     synced: (seconds: number) =>
       seconds < 60 ? `Synced ${seconds} s ago` : `Synced ${Math.floor(seconds / 60)} min ago`,
     stale: "Not synced",
+    lastSynced: (seconds: number) =>
+      seconds < 60
+        ? `Last synced ${seconds} s ago`
+        : `Last synced ${Math.floor(seconds / 60)} min ago`,
     staleDetail: "The last refresh failed: this may be out of date.",
   },
   search: {
@@ -117,7 +131,98 @@ export const messages = {
       target: Schemas["ProjectStatus"] | null = null,
     ) => `${proposalKinds[kind]} · ${project}${target ? ` → ${projectStatuses[target]}` : ""}`,
     tasksByStatus: "Tasks by status",
-    blocked: (count: number) => `Blocked: ${count}`,
+    activity: {
+      title: "Recent activity",
+      note: "What agents did, and gates you overrode",
+      none: "No agent activity in the last 100 events.",
+      you: "You",
+      // Each sentence in two halves: the task's id goes between them, as a link.
+      overrode: (gates: number) => [
+        `You overrode ${gates} ${gates === 1 ? "gate" : "gates"} on `,
+        "",
+      ],
+      review: (who: string) => [`${who} sent `, " to review"],
+      started: (who: string) => [`${who} started `, ""],
+      moved: (who: string, status: Schemas["Status"]) => [
+        `${who} moved `,
+        ` to ${statuses[status]}`,
+      ],
+      evidence: (who: string) => [`${who} attached evidence to `, ""],
+      summary: (who: string) => [`${who} wrote the delivery summary of `, ""],
+      edited: (who: string) => [`${who} edited `, ""],
+      created: (who: string) => [`${who} created `, ""],
+      createdEpic: (who: string) => [`${who} created the epic `, ""],
+      assigned: (who: string, agent: string) => [`${who} assigned `, ` to ${agent}`],
+      unassigned: (who: string, agent: string) => [`${who} unassigned `, ` from ${agent}`],
+      commented: (who: string) => [`${who} commented on `, ""],
+      waits: (who: string, blocker: string) => [`${who} made `, ` wait for ${blocker}`],
+      stopsWaiting: (who: string, blocker: string) => [
+        `${who} stopped `,
+        ` waiting for ${blocker}`,
+      ],
+      subtaskAdded: (who: string) => [`${who} added a subtask to `, ""],
+      subtaskMoved: (who: string) => [`${who} moved a subtask of `, ""],
+      registered: (who: string) => [`${who} registered the agent `, ""],
+      other: (who: string, type: string) => [`${who}: ${type.replaceAll("_", " ")} on `, ""],
+    },
+    epics: {
+      title: "Epics",
+      none: "No epics.",
+      allDone: "Every epic is finished.",
+      done: (done: number, total: number) => `${done} of ${total} done`,
+      blocked: (count: number) => `, ${count} of them blocked`,
+    },
+    more: (count: number) => `${count} more`,
+    urgent: {
+      title: "Urgent",
+      note: "P0, P1 and due dates",
+      none: "No open P0 or P1.",
+      dueTitle: "Overdue or due within 7 days",
+      noneDue: "No open task is due within 7 days.",
+      noOtherDue: "No other open task is due within 7 days.",
+      alsoDue: "Also overdue or due within 7 days",
+      overdue: (day: string) => `overdue since ${day}`,
+      due: (day: string) => `due ${day}`,
+    },
+    blockedCard: {
+      title: "Blocked",
+      note: "Grouped by blocker",
+      none: "Nothing is blocked.",
+      holds: (count: number) => `holds up ${count}`,
+      unknown: "unknown",
+    },
+    unstartedCard: {
+      title: "Not with an agent yet",
+      note: "No criteria, or no agent",
+      noCriteria: "No acceptance criteria",
+      ready: "Ready, with no agent",
+      none: "None.",
+      paused: (project: string) => `${project} is paused`,
+    },
+    openBoard: "Open board",
+    retry: "Retry",
+    couldNotLoad: (title: string) => `Could not load: ${title}.`,
+    staleSince: (time: string) => `Not refreshed since ${time}. What you see may be out of date.`,
+    statusSummary: (tasks: number, projects: number) =>
+      `${tasks} ${tasks === 1 ? "task" : "tasks"} · ${projects} active ${projects === 1 ? "project" : "projects"}`,
+    noTasks: "0 tasks",
+    barLabel: "Tasks by status, counted in the list below",
+    stats: {
+      label: "Statistics",
+      waiting: "Waiting for you",
+      blocked: "Blocked",
+      running: "In progress",
+      done: "Done",
+      deliveries: (n: number) => `${n} ${n === 1 ? "delivery" : "deliveries"}`,
+      cancellations: (n: number) => `${n} ${n === 1 ? "cancellation" : "cancellations"}`,
+      projects: (n: number) => `${n} ${n === 1 ? "project" : "projects"}`,
+      oldest: (age: string) => `oldest ${age}`,
+      nothingWaiting: "Nothing is waiting",
+      holdsUp: (id: string, n: number) => `${id} holds up ${n}`,
+      nothingBlocked: "Nothing is blocked",
+      slots: (used: number, total: number) => `${used} of ${total} agent slots in use`,
+      approvedToday: (n: string) => `${n} approved today`,
+    },
   },
   kanban: {
     noProjects: "No projects yet.",
@@ -226,6 +331,21 @@ export const messages = {
     },
     blockedBy: (ids: readonly string[], more = 0) =>
       `Blocked by ${ids.join(", ")}${more > 0 ? ` +${more}` : ""}`,
+  },
+  agentsPage: {
+    profiles: "Profiles",
+    columns: {
+      agent: "Agent",
+      working: "Working on",
+      running: "In progress for",
+      slots: "Slots",
+      review: "In review",
+    },
+    slots: (used: number, limit: number) => `${used} of ${limit}`,
+    slotsLabel: (used: number, limit: number) => `${used} of ${limit} slots in use`,
+    plansOnly: "Plans and assigns; carries no task",
+    plans: "plans only",
+    kind: (kind: Schemas["ActorKind"]) => actorKinds[kind].toLowerCase(),
   },
   others: {
     agents: "Agents",

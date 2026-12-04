@@ -1,5 +1,5 @@
 import { messages } from "../messages";
-import { formatDay, longDate, shortId, timeAgo } from "./format";
+import { duration, formatDay, longDate, shortId, timeAgo } from "./format";
 
 describe("shortId", () => {
   it.each([
@@ -55,4 +55,13 @@ it.each([
     "from the catalog",
   );
   spy.mockRestore();
+});
+
+it("says a duration in minutes, hours or days", () => {
+  const now = new Date("2026-12-04T12:00:00Z");
+  expect(duration("2026-12-04T11:59:40Z", now)).toBe("0 min");
+  expect(duration("2026-12-04T11:43:00Z", now)).toBe("17 min");
+  expect(duration("2026-12-04T09:00:00Z", now)).toBe("3 h");
+  expect(duration("2026-12-02T11:00:00Z", now)).toBe("2 d");
+  expect(duration("2026-12-04T13:00:00Z", now)).toBe("0 min");
 });
