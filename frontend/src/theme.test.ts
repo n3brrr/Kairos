@@ -1,6 +1,7 @@
 import indexHtml from "../index.html?raw";
 import kanban from "./features/kanban/kanban.css?raw";
 import login from "./features/login/login.css?raw";
+import search from "./features/search/search.css?raw";
 import shell from "./features/shell/shell.css?raw";
 import main from "./main.tsx?raw";
 import css from "./theme.css?raw";
@@ -151,7 +152,13 @@ describe("values taken from the mockup", () => {
 });
 
 describe("colours and radii live in the theme", () => {
-  const sheets = { "shell.css": shell, "login.css": login, "ui.css": ui, "kanban.css": kanban };
+  const sheets = {
+    "shell.css": shell,
+    "login.css": login,
+    "ui.css": ui,
+    "kanban.css": kanban,
+    "search.css": search,
+  };
 
   it.each(Object.entries(sheets))("%s writes no colour of its own", (_, sheet) => {
     expect(sheet.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
@@ -194,6 +201,17 @@ describe("the design audit of the board", () => {
     [".cards", "overflow-y", "auto", kanban],
     [".cards", "min-height", "0", kanban],
     [".cards", "scrollbar-width", "none", kanban],
+    [".sort-menu select", "background", "var(--panel)", kanban],
+    [".sort-menu select", "border", "1px solid transparent", kanban],
+    [".card[data-readonly]", "cursor", "default", kanban],
+    [".toolbar", "border-bottom", "1px solid var(--line)", kanban],
+    [".view-tabs", "margin-right", "auto", kanban],
+    [".menu-panel", "grid-template-columns", "repeat(2, minmax(0, 1fr))", kanban],
+    [".menu-panel", "right", "0", kanban],
+    [".menu-panel input", "accent-color", "var(--accent)", kanban],
+    ['.menu > .btn[data-active="true"]', "background", "var(--fill-3)", kanban],
+    [".task-table", "min-width", "660px", kanban],
+    [".task-table .card-labels li", "white-space", "nowrap", kanban],
     [".column header", "padding", "0 12px", kanban],
     [".project-meta .value", "max-width", "40ch", kanban],
     [".refusal strong", "color", "var(--text)", kanban],

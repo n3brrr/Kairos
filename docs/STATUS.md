@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-04 · **Phase:** stage 1, slice 5 (the owner's UI). Slice 5 points 1 to 3 (shell and login, look and frame, board) are in `main`, with the flat design, the dependency updates (#49) and Python 3.15 (#50). The Dashboard amendment is approved and point 5 of the plan rewritten (BOOT-045, its PR waits for the owner).
+**Last updated:** 2026-12-04 · **Phase:** stage 1, slice 5 (the owner's UI). Slice 5 points 1 to 3 (shell and login, look and frame, board) are in `main`, with the flat design, the dependency updates (#49) and Python 3.15 (#50). Point 4 (views and search, BOOT-040) is built and reviewed; its PR waits for the owner.
 
 ## Where we are
 
@@ -19,7 +19,8 @@
 - **Point 3, the board (BOOT-032, PR #48, in `main`):** plan Tasks 6 to 10. The server refuses a move made on a stale view (`409 stale`) and lists epics (`GET /api/epics`). `/kanban` lists the projects; `/kanban/:projectId` is a real board: seven columns, cards, drag by mouse or keyboard (`@dnd-kit`), an optimistic move that returns on refusal, a refusal bar with the gates and "Move anyway", a dialog for the reasons a move needs, a folded Cancelled column that says who cancelled and why, and a new task form. `python tools/check.py` and `pnpm e2e` (with real drags) passed on the branch. At the owner's request the board columns now scroll with no scrollbar drawn (design §9); verified with `check`, `pnpm e2e` and a wheel scroll in Chromium.
 - **Its reviews:** the design audit's 11 compatible findings are fixed (cards stand out from their columns, the board fits the window, ids made by the UI are cut to eight); the 4 that contradict the mockup wait for the owner. The code review found 0 Critical and 1 Important issue (a move queued while the session ended left the polling held until a reload), fixed with one more re-graded as Important (requests waited when the browser said it was offline).
 - **The Dashboard (approved 2026-12-04):** [design amendment](superpowers/specs/2026-12-04-stage-1-slice-5-dashboard-design.md) and mocks in `docs/design/2026-12-04-dashboard/` (`dashboard.html`, `agents.html`). Fixes for states, repetition, keyboard and contrast; **Agents gets its own tab**; no subtitle; Needs you items expand in place (no code diff: IDEA-07); `status_since`; Recent activity and Epics. The plan's point 5 is now **5a** (reading, BOOT-033, Tasks 14 to 15d) and **5b** (deciding, BOOT-046, Tasks 16 to 16c). Nothing of it is built. Other extras: IDEA-19 and 21 to 25.
-- **Updates (2026-12-04):** `main` runs on Python 3.15 (the hooks and `tools/` still target the host's 3.13). `pnpm audit` reports 3 moderate advisories (glob, minimatch) under `vite-plugin-pwa > workbox-build`, a build-time path. PR #51 (the owner's SVG icon) is up to date.
+- **Point 4, views and search (BOOT-040, in review):** plan Tasks 11 to 13. A project's page has Board, Table and By agent views, a Filter menu, Sort and "Updated N s ago", all kept in the address; a search palette (Ctrl K, ⌘ K or the sidebar button) finds tasks, projects and agents in what is already loaded. Its design audit gave 10 compatible findings (fixed) and 2 that contradict the design (below). The code review found 0 Critical and 4 Important issues (a flaky test, Ctrl K over a dialog losing the draft, sorting hiding the newest Done cards, blank empty views), all fixed with one more (a hostile `type` in the address blanked the app). `check` and `pnpm e2e` passed on the branch.
+- **Updates (2026-12-04):** `main` runs on Python 3.15 (the hooks and `tools/` still target the host's 3.13). `pnpm audit` reports 3 moderate advisories (glob, minimatch) under `vite-plugin-pwa > workbox-build`, a build-time path. #51 (the owner's SVG icon) and #52 (the Dashboard design) are merged.
 - **`unslop` is installed locally** at `.claude/skills/unslop` in the main checkout (from `github.com/heydamir/unslop` at `620163e`, CC BY 4.0 by Damir Sokolovsky) and listed in `.git/info/exclude`, so it is not published; a fresh clone has to install it again. Its taste conflicts with the mockup (glass, glows, uppercase labels): findings of that kind go to the owner and are not applied.
 - **Quota:** slice 4 spent 6 `claude -p` runs. Each remaining UI point spends two subagent reviews.
 
@@ -31,14 +32,15 @@
 
 ## Next (in order)
 
-1. The owner merges #51 and the BOOT-045 PR.
-2. Point 4 (BOOT-040: views, filters, sort and search, Tasks 11 to 13), then 5a (BOOT-033), 5b (BOOT-046), 6 (BOOT-034) and 7 (BOOT-035), one PR each, each after the previous one is merged. The owner may move 5a before point 4.
+1. The owner merges the BOOT-040 PR (by squash). #51 and #52 are merged.
+2. 5a (BOOT-033, in progress on a branch stacked on BOOT-040), 5b (BOOT-046), 6 (BOOT-034) and 7 (BOOT-035), one PR each.
 3. Slice 6 (dogfood: register the repo's own profiles, wire real sessions, migrate `bootstrap-tasks.md`), one design and plan.
 
 ## Waiting on the owner
 
-- Merge #51 and the BOOT-045 PR (**Squash and merge**). Close #39 (superseded by #50) if still open; #43 (a newer `hypothesis`) can wait.
-- Decide four design findings on the board that contradict the mockup or the design (nothing changed): (1) columns that grow with a wide screen (244 to 320 px) instead of a fixed width; (2) a soft shadow under the dragged card and the refusal bar; (3) "Waiting for your approval" in amber and "Blocked by" in neutral grey; (4) merge the two faintest text greys into one.
+- Merge the BOOT-040 PR. Close #39 (superseded by #50) if still open.
+- Two findings on point 4 contradict the design (nothing changed): (1) table titles underlined as every link is, against underline only on hover and focus; (2) "Unassigned" written on every row of the table, against a dash with the word kept for screen readers.
+- Four design findings on the board still wait: (1) columns that grow with a wide screen (244 to 320 px); (2) a soft shadow under the dragged card and the refusal bar; (3) "Waiting for your approval" in amber and "Blocked by" in neutral grey; (4) merge the two faintest text greys.
 - Merged branches are still on GitHub; delete them from their PRs when convenient.
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
@@ -54,6 +56,7 @@ Default execution mode is **native**: Claude does the tasks itself with `superpo
 
 ## Open risks
 
+- **Deferred from the point 4 review (BOOT-040):** the toolbar does not show the sort direction, and choosing the same key again cannot go back to ascending; Escape stops closing the filter menu if a refresh removes the focused option, and its free-text options follow task order; the demo seed has no due dates, so the Due column shows only dashes there; "agent-list order" is tested with one known agent only; the table's title link opens the board without the view or the filter (until the task page exists).
 - **Deferred from the point 3 review (BOOT-032):** a refetch outside polling can show a card in its old column for a moment while its move is still on the way; the same card dragged twice within one round trip, with the first move refused, shows a misleading "changed meanwhile" until the list is read again; a failure that is not an `ApiProblem` would skip the restore (unreachable today); an open Cancelled column asks one history per card again on every window focus; the domain's stale check compares by identity (`is not`; use `!=`); a card's accessible name carries the whole title; untested: two different cards moved in a row, the session ending mid-drag, a project with no tasks, the cache append after a create. A drop on Cancelled cancels at once, with no confirmation; where the focus lands after a keyboard drop has not been tried with a screen reader.
 - **Deferred from the point 2 review (BOOT-039):** after a long wait on the login page the lock countdown shows a wrong number for one frame (`useSecondsUntil` in `LoginPage.tsx` keeps a stale "now"). The Dashboard and Others pages are still temporary previews.
 - **Deferred from the point 1b review (BOOT-037):** a poll that never answers shows only as a growing "Synced N s ago" in the sidebar. If the task list fails, "Needs you" shows task ids instead of titles. "Blocked" is computed in the browser from `blocked_by` and the statuses (display only, mirroring `domain/graph.py`); having the server return the open blockers would keep the rule in one place (a `FEATURES.md` candidate).

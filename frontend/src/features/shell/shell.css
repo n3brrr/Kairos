@@ -299,3 +299,12 @@
   font-size: var(--size-card);
   color: var(--text-dim);
 }
+
+/* A button that sits among the sidebar's rows. */
+.side-search {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  background: var(--fill-1);
+  border: 1px solid var(--line);
+}

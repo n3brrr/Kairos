@@ -1,0 +1,59 @@
+/* The field stays where it is while the list under it grows and shrinks. */
+.dialog-backdrop:has(.search-results) {
+  align-items: start;
+  padding-top: 96px;
+}
+
+.dialog:has(.search-results) {
+  width: min(560px, 100%);
+  padding: 16px;
+}
+
+/* The field and the button say what this is. */
+.dialog:has(.search-results) h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.search-results [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: var(--size-control);
+  cursor: pointer;
+  border-radius: var(--r-button);
+}
+
+.search-results [role="option"][aria-selected="true"] {
+  background: var(--fill-3);
+}
+
+.search-kind {
+  flex: none;
+  width: 56px;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.search-results:empty {
+  display: none;
+}
+
+.search-results .mono {
+  flex: none;
+  width: 80px;
+}
