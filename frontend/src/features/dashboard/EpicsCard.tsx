@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { openBlockers, statusesOf } from "../../api/blockers";
 import { STATUS_ORDER, useEpics, useProjects, useTasks } from "../../api/queries";
 import { DEFAULT_VIEW, NO_FILTER, toSearch } from "../../lib/boardView";
 import { shortId } from "../../lib/format";
@@ -16,6 +17,7 @@ export function EpicsCard() {
   const tasks = useTasks();
   // Only for their names.
   const projects = useProjects().data ?? [];
+  const statuses = statusesOf(tasks.data ?? []);
   const rows = (epics.data ?? []).map((epic) => {
     const children = (tasks.data ?? []).filter(
       (task) => task.parent_id === epic.id && task.status !== "cancelled",
@@ -23,7 +25,7 @@ export function EpicsCard() {
     const done = children.filter((task) => task.status === "done").length;
     const byStatus = STATUS_ORDER.filter((status) => status !== "done").flatMap((status) => {
       const here = children.filter((task) => task.status === status);
-      const stuck = here.filter((task) => task.blocked_by.length > 0).length;
+      const stuck = here.filter((task) => openBlockers(task, statuses).length > 0).length;
       const text = `${here.length} ${messages.statuses[status].toLowerCase()}`;
       return here.length > 0 ? [stuck > 0 ? text + words.blocked(stuck) : text] : [];
     });

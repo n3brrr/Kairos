@@ -8,6 +8,7 @@ import {
   useProposals,
   useTasks,
 } from "../../api/queries";
+import { useNow } from "../../lib/useNow";
 
 // The events route answers this many at most: a full read may have left some out.
 export const EVENT_CAP = 200;
@@ -19,7 +20,7 @@ export function useRecentEvents() {
 
 /** Today's decisions on requests, since local midnight. */
 export function useTodaysResolutions() {
-  const midnight = new Date();
+  const midnight = useNow();
   midnight.setHours(0, 0, 0, 0);
   return useEvents({ type: "approval_resolved", since: midnight.toISOString(), limit: EVENT_CAP });
 }

@@ -3,6 +3,7 @@ import { agentActivity, queueUsed } from "../../api/derive";
 import type { components } from "../../api/schema";
 import { duration, shortId } from "../../lib/format";
 import { taskPath } from "../../lib/paths";
+import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
 import { Id } from "../../ui/chips";
@@ -45,6 +46,7 @@ export function AgentWork({
   tasks: readonly Schemas["TaskResponse"][];
 }) {
   const plans = profile.kind !== "agent";
+  const now = useNow();
   const activity = agentActivity(profile.id, tasks);
   const current =
     activity.state === "working" ? tasks.find((task) => task.id === activity.taskId) : undefined;
@@ -75,11 +77,7 @@ export function AgentWork({
         )}
       </td>
       <td>
-        {plans || !current ? (
-          <None />
-        ) : (
-          current.status_since && duration(current.status_since, new Date())
-        )}
+        {plans || !current ? <None /> : current.status_since && duration(current.status_since, now)}
       </td>
       <td>
         {plans ? (

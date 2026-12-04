@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { blockedTasks, blockerGroups, pendingCount, slots } from "../../api/derive";
 import { useAgents, useApprovals, useProposals, useTasks } from "../../api/queries";
 import { shortId, timeAgo } from "../../lib/format";
+import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
 import { Failed } from "./Block";
 import { EVENT_CAP, useTodaysResolutions } from "./lists";
@@ -81,6 +82,7 @@ export function Stats() {
   const approvals = useApprovals();
   const proposals = useProposals();
   const resolutions = useTodaysResolutions();
+  const now = useNow();
   return (
     <section className="stats" aria-label={words.label}>
       <Stat name={words.waiting} status="in_review" href="#needs" queries={[approvals, proposals]}>
@@ -95,7 +97,7 @@ export function Stats() {
             of("delivery") > 0 && words.deliveries(of("delivery")),
             of("cancellation") > 0 && words.cancellations(of("cancellation")),
             pending.length > 0 && words.projects(pending.length),
-            asked[0] && words.oldest(timeAgo(asked[0], new Date())),
+            asked[0] && words.oldest(timeAgo(asked[0], now)),
           ].filter(Boolean);
           return (
             <>
