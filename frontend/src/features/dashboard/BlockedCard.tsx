@@ -3,6 +3,7 @@ import { useTasks } from "../../api/queries";
 import { messages } from "../../messages";
 import { StatusChip } from "../../ui/chips";
 import { Block } from "./Block";
+import { NeedsYouLink } from "./reveal";
 import { Few, ShortId, TaskLine } from "./TaskLine";
 
 const { dashboard } = messages;
@@ -38,6 +39,7 @@ export function BlockedCard() {
                 <div className="line">
                   {task && <StatusChip status={task.status} />}
                   <span className="sub">{words.holds(waiting.length)}</span>
+                  <NeedsYouLink taskId={blocker} />
                 </div>
               </div>
               <div className="waiting">

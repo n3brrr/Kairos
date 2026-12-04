@@ -5,6 +5,7 @@ import { formatDay } from "../../lib/format";
 import { messages } from "../../messages";
 import { PriorityChip, StatusChip } from "../../ui/chips";
 import { Block } from "./Block";
+import { NeedsYouLink } from "./reveal";
 import { Few, TaskLine } from "./TaskLine";
 
 type Task = components["schemas"]["TaskResponse"];
@@ -39,6 +40,7 @@ export function UrgentCard() {
         </TaskLine>
         <div className="line">
           <StatusChip status={task.status} />
+          <NeedsYouLink taskId={task.id} />
           <span className="sub truncate" title={held}>
             {held}
           </span>

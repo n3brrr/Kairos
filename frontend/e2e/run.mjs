@@ -117,11 +117,8 @@ const scenarios = {
     await visible(page.getByText(/^Synced \d+ s ago$/), "the sync line");
     const needsYou = page.getByRole("region", { name: dashboard.needsYou });
     await visible(needsYou.getByText("Rate-limit the token endpoint"), "the delivery request");
-    await visible(needsYou.getByText(dashboard.request("cancellation", "a1")), "the cancellation");
-    await visible(
-      needsYou.getByText(dashboard.proposal("open_project", "sandbox")),
-      "the proposal",
-    );
+    await visible(needsYou.getByText(/Holds up t11 and t12/), "the cancellation");
+    await visible(needsYou.getByText(dashboard.needs.openProject("Sandbox")), "the proposal");
     await shot(page, "07-preview-dashboard", { fullPage: true });
 
     const nav = mainNav(page);

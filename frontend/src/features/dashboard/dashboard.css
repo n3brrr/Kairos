@@ -391,3 +391,107 @@ a.stat-body:hover {
   flex: none;
   margin-left: auto;
 }
+
+/* Needs you. */
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.seg button {
+  padding: 4px 12px;
+  font: inherit;
+  font-size: var(--size-small);
+  color: var(--text-soft);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-button);
+}
+
+.seg button:hover {
+  background: var(--fill-2);
+}
+
+.seg button[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--fill-3);
+}
+
+.reqs {
+  display: flex;
+  flex-direction: column;
+}
+
+.req {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 8px;
+  margin: 0 -8px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 16px;
+}
+
+.req p {
+  margin: 0;
+}
+
+.req-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.req-title {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.chip.kind,
+.chip.need {
+  background: var(--fill-3);
+  border-radius: var(--r-chip);
+}
+
+.chip.need {
+  color: var(--status-in_review-text);
+  text-decoration: none;
+  background: var(--status-in_review-tint);
+}
+
+.req-quote,
+.req-holds {
+  font-size: var(--size-control);
+  overflow-wrap: anywhere;
+}
+
+.req-holds,
+.req-meta {
+  color: var(--text-faint);
+}
+
+.req-meta {
+  font-size: var(--size-small);
+}
+
+.req-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: var(--size-small);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--fill-1);
+  border-radius: var(--r-button);
+}
+
+.req-evidence .sub {
+  color: var(--text-faint);
+}

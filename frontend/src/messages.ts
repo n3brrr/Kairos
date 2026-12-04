@@ -22,10 +22,6 @@ const requestKinds: Record<Schemas["RequestKind"], string> = {
   delivery: "Delivery",
   cancellation: "Cancellation",
 };
-const proposalKinds: Record<Schemas["ProposalKind"], string> = {
-  open_project: "Open project",
-  change_status: "Change status",
-};
 const actorKinds: Record<Schemas["ActorKind"], string> = {
   owner: "owner",
   agent: "agent",
@@ -122,14 +118,35 @@ export const messages = {
   },
   dashboard: {
     needsYou: "Needs you",
-    nothingNeedsYou: "Nothing needs you.",
-    request: (kind: Schemas["RequestKind"], who: string) =>
-      `${requestKinds[kind]} · asked by ${who}`,
-    proposal: (
-      kind: Schemas["ProposalKind"],
-      project: string,
-      target: Schemas["ProjectStatus"] | null = null,
-    ) => `${proposalKinds[kind]} · ${project}${target ? ` → ${projectStatuses[target]}` : ""}`,
+    needs: {
+      filterLabel: "Filter requests",
+      filters: {
+        all: "All",
+        delivery: "Deliveries",
+        cancellation: "Cancellations",
+        project: "Projects",
+      },
+      none: "Nothing here. Agents are working.",
+      noneOf: {
+        delivery: "No deliveries waiting.",
+        cancellation: "No cancellations waiting.",
+        project: "No projects waiting.",
+      },
+      kinds: { ...requestKinds, project: "Project" },
+      jump: "Needs you",
+      quote: (text: string) => `“${text}”`,
+      openProject: (title: string) => `Open project “${title}”`,
+      changeProject: (title: string, status: Schemas["ProjectStatus"]) =>
+        `Set project “${title}” to ${projectStatuses[status]}`,
+      evidence: (criterion: string, kind: string, who: string) =>
+        `${criterion} · ${kind.replaceAll("_", " ")} from ${who}`,
+      holds: (ids: string) => `Holds up ${ids}.`,
+      unblocks: "A cancelled task no longer blocks them.",
+      running: (status: Schemas["Status"], span: string) =>
+        `${statuses[status].toLowerCase()} for ${span}`,
+      criteria: (met: number, total: number) => `${met} of ${total} criteria met`,
+      files: (count: number) => plural(count, "file"),
+    },
     tasksByStatus: "Tasks by status",
     activity: {
       title: "Recent activity",
