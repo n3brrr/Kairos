@@ -23,6 +23,8 @@ const COLUMNS: readonly SortKey[] = [
   "due",
 ];
 
+const None = () => <span className="cell-none">{noValue}</span>;
+
 export function TableView({
   tasks,
   sort,
@@ -79,9 +81,23 @@ export function TableView({
                       {task.assignee ?? kanban.unassigned}
                     </span>
                   </td>
-                  <td>{total > 0 ? `${met}/${total}` : noValue}</td>
-                  <td>{task.labels.join(", ") || noValue}</td>
-                  <td>{task.due_date ? formatDay(task.due_date) : noValue}</td>
+                  <td className="cell-figure">{total > 0 ? `${met}/${total}` : <None />}</td>
+                  <td>
+                    {task.labels.length > 0 ? (
+                      <ul className="card-labels">
+                        {task.labels.map((label) => (
+                          <li key={label} title={label}>
+                            {label}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <None />
+                    )}
+                  </td>
+                  <td className="cell-figure">
+                    {task.due_date ? formatDay(task.due_date) : <None />}
+                  </td>
                 </tr>
               );
             })}

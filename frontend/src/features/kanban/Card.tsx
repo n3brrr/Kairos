@@ -7,7 +7,7 @@ import type { components } from "../../api/schema";
 import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
-import { Id, PriorityChip } from "../../ui/chips";
+import { Id, PriorityChip, StatusChip } from "../../ui/chips";
 import { Icon } from "../../ui/Icon";
 import { Progress } from "../../ui/Progress";
 
@@ -46,9 +46,9 @@ export function useBoardFacts(all: readonly Task[]): BoardFacts {
   );
 }
 
-type Props = { task: Task; readOnly?: boolean; note?: ReactNode };
+type Props = { task: Task; readOnly?: boolean; byAgent?: boolean; note?: ReactNode };
 
-export function Card({ task, readOnly = false, note }: Props) {
+export function Card({ task, readOnly = false, byAgent, note }: Props) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
     id: task.id,
     data: { status: task.status },
@@ -66,18 +66,28 @@ export function Card({ task, readOnly = false, note }: Props) {
         className="card"
         data-status={task.status}
         data-dragging={isDragging}
+        data-readonly={readOnly || undefined}
         aria-label={`${task.id} ${task.title}`}
         {...(readOnly ? {} : attributes)}
         {...listeners}
       >
-        <CardFace task={task} note={note} />
+        <CardFace task={task} note={note} byAgent={byAgent} />
       </article>
     </li>
   );
 }
 
 /** What is written on a card; the copy that follows the pointer shows the same. */
-export function CardFace({ task, note }: { task: Task; note?: ReactNode }) {
+export function CardFace({
+  task,
+  note,
+  byAgent = false,
+}: {
+  task: Task;
+  note?: ReactNode;
+  /** Under its agent's column: the card says its status and leaves the agent to the column. */
+  byAgent?: boolean;
+}) {
   const { statuses, waiting } = useContext(BoardFactsContext);
   const blockers = openBlockers(task, statuses);
   const { met, total } = criteriaMet(task);
@@ -86,13 +96,19 @@ export function CardFace({ task, note }: { task: Task; note?: ReactNode }) {
       {task.title}
     </p>
   );
+  const name = byAgent ? (
+    <span className="card-name">
+      <Id value={task.id} />
+      <StatusChip status={task.status} />
+    </span>
+  ) : (
+    <Id value={task.id} />
+  );
   // A cancelled task asks for nothing: its id, what it was and why it went.
   if (task.status === "cancelled") {
     return (
       <>
-        <div className="card-head">
-          <Id value={task.id} />
-        </div>
+        <div className="card-head">{name}</div>
         {title}
         {note}
       </>
@@ -101,7 +117,7 @@ export function CardFace({ task, note }: { task: Task; note?: ReactNode }) {
   return (
     <>
       <div className="card-head">
-        <Id value={task.id} />
+        {name}
         <PriorityChip priority={task.priority} />
       </div>
       {title}
@@ -120,10 +136,12 @@ export function CardFace({ task, note }: { task: Task; note?: ReactNode }) {
         </ul>
       )}
       <div className="card-foot">
-        <span className="assignee">
-          <Avatar id={task.assignee} />
-          {task.assignee ?? kanban.unassigned}
-        </span>
+        {!byAgent && (
+          <span className="assignee">
+            <Avatar id={task.assignee} />
+            {task.assignee ?? kanban.unassigned}
+          </span>
+        )}
         {total > 0 && (
           <span className="card-criteria" data-complete={met === total}>
             <Progress value={met} max={total} label={kanban.criteria(met, total)} />

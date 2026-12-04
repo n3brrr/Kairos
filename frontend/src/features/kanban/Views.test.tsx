@@ -64,6 +64,16 @@ describe("the toolbar", () => {
     expect(button).toHaveFocus();
   });
 
+  it("closes the filter on a press outside it", async () => {
+    open("/kanban/kairos");
+    const page = await main();
+    fireEvent.click(await page.findByRole("button", { name: kanban.filter.button(0) }));
+    fireEvent.pointerDown(page.getByRole("checkbox", { name: "P0" }));
+    expect(page.getByRole("checkbox", { name: "P0" })).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
+    expect(page.queryByRole("checkbox", { name: "P0" })).not.toBeInTheDocument();
+  });
+
   it("reads view, filter and sort back from the address", async () => {
     open("/kanban/kairos?priority=P0&priority=P1&sort=priority");
     const page = await main();
@@ -148,6 +158,20 @@ describe("by agent", () => {
     expect(columns).toEqual(["a1", "zz", kanban.unassigned]);
     expect(card(/^u4 /)).not.toBeInTheDocument();
     expect(page.getByRole("article", { name: /^u3 / })).not.toHaveAttribute("aria-roledescription");
+  });
+
+  it("says each card's status, and names the agent only once, over the column", async () => {
+    open(
+      "/kanban/kairos?view=agents",
+      boardRoutes({
+        tasks: [task({ id: "u3", title: "Mine", assignee: "a1", status: "in_review" })],
+      }),
+    );
+    const card = within(await screen.findByRole("article", { name: /^u3 / }));
+    expect(card.getByText(statuses.in_review)).toBeInTheDocument();
+    expect(card.queryByText("a1")).not.toBeInTheDocument();
+    const column = screen.getByRole("region", { name: "a1" });
+    expect(column.querySelector("header .avatar")).not.toBeNull();
   });
 
   it("shows cancelled tasks when the status filter names them", async () => {
