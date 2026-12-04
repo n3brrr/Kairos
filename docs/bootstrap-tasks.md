@@ -248,6 +248,12 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] `python tools/check.py` passes on 3.15; the image starts on data seeded by 3.13 (PR #50).
   - [ ] The owner merges the PR.
 
+## BOOT-045 — Design the richer Dashboard
+- **Type:** docs · **Status:** `in_progress` · **Branch:** `docs/BOOT-045-dashboard-design` · **Depends on:** BOOT-032
+- **Criteria:**
+  - [ ] The owner approves the amendment.
+  - [ ] The plan's point 5 is rewritten to match; the owner merges the PR.
+
 ## BOOT-040 — Slice 5 point 4: views and search
 - **Type:** feat · **Status:** `ready` · **Branch:** `feat/BOOT-040-ui-views-search` · **Depends on:** BOOT-032
 - **Criteria:**
