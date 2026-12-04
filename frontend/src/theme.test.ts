@@ -193,6 +193,7 @@ describe("the design audit of the board", () => {
     [".column", "max-height", "100%", kanban],
     [".cards", "overflow-y", "auto", kanban],
     [".cards", "min-height", "0", kanban],
+    [".cards", "scrollbar-width", "none", kanban],
     [".column header", "padding", "0 12px", kanban],
     [".project-meta .value", "max-width", "40ch", kanban],
     [".refusal strong", "color", "var(--text)", kanban],

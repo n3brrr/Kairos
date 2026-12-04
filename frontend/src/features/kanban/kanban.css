@@ -121,6 +121,7 @@
   margin: -2px;
   padding: 2px;
   overflow-y: auto;
+  scrollbar-width: none;
   list-style: none;
 }
 
