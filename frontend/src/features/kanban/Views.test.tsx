@@ -179,3 +179,40 @@ describe("by agent", () => {
     expect(await screen.findByRole("article", { name: /^t10 / })).toBeInTheDocument();
   });
 });
+
+describe("real data", () => {
+  const done = [..."ABCDEFGHIJKL"].map((letter) =>
+    task({ id: `d${letter}`, title: letter, status: "done" }),
+  );
+
+  it("keeps the ten newest done cards in sight, whatever the order", async () => {
+    open("/kanban/kairos?sort=title&desc=1", boardRoutes({ tasks: done }));
+    await screen.findByRole("article", { name: "dL L" });
+    const column = within(screen.getByRole("region", { name: statuses.done }));
+    const shown = column.getAllByRole("article").map((a) => a.getAttribute("aria-label")?.at(-1));
+    expect(shown?.join("")).toBe("LKJIHGFEDC");
+    expect(column.getByRole("button", { name: kanban.more(2) })).toBeInTheDocument();
+  });
+
+  it.each(["table", "agents"])("says a project with no task is empty (%s)", async (view) => {
+    open(`/kanban/kairos?view=${view}`, boardRoutes({ tasks: [] }));
+    expect(await screen.findByText(kanban.noTasks)).toBeInTheDocument();
+  });
+
+  it("says why By agent is empty when every task is cancelled", async () => {
+    open(
+      "/kanban/kairos?view=agents",
+      boardRoutes({ tasks: [task({ id: "c1", title: "Gone", status: "cancelled" })] }),
+    );
+    expect(await screen.findByText(kanban.onlyCancelled)).toBeInTheDocument();
+  });
+
+  it("takes a type nobody defined, even a hostile one", async () => {
+    open("/kanban/kairos?type=__proto__");
+    const page = await main();
+    await page.findByRole("button", { name: kanban.filter.button(1) });
+    await page.findByRole("button", { name: kanban.filter.clear });
+    fireEvent.click(page.getByRole("button", { name: kanban.filter.button(1) }));
+    expect(page.getByRole("checkbox", { name: "__proto__" })).toBeChecked();
+  });
+});

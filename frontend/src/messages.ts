@@ -121,6 +121,8 @@ export const messages = {
   },
   kanban: {
     noProjects: "No projects yet.",
+    noTasks: "No tasks in this project yet.",
+    onlyCancelled: "Only cancelled tasks. Pick Cancelled in the Status filter to see them.",
     views: { label: "Views", board: "Board", table: "Table", agents: "By agent" },
     filter: {
       button: (fields: number) => (fields > 0 ? `Filter · ${fields}` : "Filter"),

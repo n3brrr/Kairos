@@ -8,28 +8,31 @@ import { Card } from "./Card";
 type Task = components["schemas"]["TaskResponse"];
 type Status = components["schemas"]["Status"];
 
-const SHOWN_DONE = 10;
+export const SHOWN_DONE = 10;
 
 /** One status of the board, and a place to drop a card. */
 export function Column({
   status,
   tasks,
+  newest,
   keep,
   onNew,
 }: {
   status: Status;
   tasks: Task[];
+  /** The done tasks that stay in sight: the latest by creation, whatever order is shown. */
+  newest?: ReadonlySet<string>;
   /** A card the owner just moved: it is never folded away. */
   keep: string | null;
   onNew?: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
   const [unfolded, setUnfolded] = useState(false);
-  // Done only grows: the newest ten, by creation, and the rest on request.
+  // Done only grows: the newest ten and the rest on request.
   const shown =
-    status !== "done" || unfolded
+    status !== "done" || unfolded || !newest
       ? tasks
-      : tasks.filter((task, at) => at >= tasks.length - SHOWN_DONE || task.id === keep);
+      : tasks.filter((task) => newest.has(task.id) || task.id === keep);
   const label = messages.statuses[status];
   return (
     <section

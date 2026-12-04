@@ -19,7 +19,7 @@ import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
 import { CancelledColumn } from "./CancelledColumn";
 import { BoardFactsContext, CardFace, useBoardFacts } from "./Card";
-import { Column } from "./Column";
+import { Column, SHOWN_DONE } from "./Column";
 import { columnKeys } from "./keyboard";
 import { MoveDialog } from "./MoveDialog";
 import { RefusalBar } from "./RefusalBar";
@@ -116,6 +116,14 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
   }
 
   const inColumn = (status: Status) => tasks.filter((task) => task.status === status);
+  // `all` keeps the server's order, which is creation's: the tasks given may be sorted.
+  const given = new Set(tasks.map((task) => task.id));
+  const newestDone = new Set(
+    all
+      .filter((task) => task.status === "done" && given.has(task.id))
+      .slice(-SHOWN_DONE)
+      .map((task) => task.id),
+  );
   const inTheAir = all.find((task) => task.id === liftedId);
   const refused = refusal && all.find((task) => task.id === refusal.taskId);
 
@@ -142,6 +150,7 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
                 key={status}
                 status={status}
                 tasks={inColumn(status)}
+                newest={newestDone}
                 keep={lastMoved}
                 // The owner writes tasks into Backlog; no other column starts one.
                 onNew={status === "backlog" ? onNew : undefined}

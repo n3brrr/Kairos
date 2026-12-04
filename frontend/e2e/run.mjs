@@ -37,6 +37,20 @@ async function visible(locator, what) {
   check(await locator.first().isVisible(), what);
 }
 
+// What the server itself says a task's status is, and a wait until it says the expected one.
+function server(page) {
+  const statusOf = async (id) =>
+    (await (await page.request.get(`${BASE_URL}/api/tasks/${id}`)).json()).status;
+  const settles = async (id, status) => {
+    for (let tries = 0; tries < 20; tries += 1) {
+      if ((await statusOf(id)) === status) return;
+      await page.waitForTimeout(200);
+    }
+    check(false, `${id} is ${status} on the server (it is ${await statusOf(id)})`);
+  };
+  return { statusOf, settles };
+}
+
 const scenarios = {
   // Point 1: the shell and login.
   async shell(page) {
@@ -149,15 +163,7 @@ const scenarios = {
     await page.goto(`${BASE_URL}/kanban/kairos`);
     const column = (status) => page.getByRole("region", { name: statuses[status], exact: true });
     const card = (id) => page.getByRole("article", { name: new RegExp(`^${id} `) });
-    const statusOf = async (id) =>
-      (await (await page.request.get(`${BASE_URL}/api/tasks/${id}`)).json()).status;
-    const settles = async (id, status) => {
-      for (let tries = 0; tries < 20; tries += 1) {
-        if ((await statusOf(id)) === status) return;
-        await page.waitForTimeout(200);
-      }
-      check(false, `${id} is ${status} on the server (it is ${await statusOf(id)})`);
-    };
+    const { statusOf, settles } = server(page);
     const drag = async (id, status) => {
       const from = await card(id).locator(".card-title").boundingBox();
       const to = await column(status).boundingBox();
@@ -250,6 +256,7 @@ const scenarios = {
       .getByRole("region", { name: statuses.backlog, exact: true })
       .getByText("Export the board as CSV")
       .waitFor();
+    await server(page).settles("t02", "backlog");
     const views = page.getByRole("navigation", { name: kanban.views.label });
     await views.getByRole("link", { name: kanban.views.table }).click();
     await page.getByRole("table").waitFor();
