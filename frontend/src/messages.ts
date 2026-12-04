@@ -88,6 +88,16 @@ export const messages = {
     stale: "Not synced",
     staleDetail: "The last refresh failed: this may be out of date.",
   },
+  search: {
+    button: "Search",
+    shortcut: "Ctrl K",
+    title: "Search",
+    field: "Search tasks, projects and agents",
+    placeholder: "Id, title or label",
+    results: "Results",
+    nothing: "Nothing matches.",
+    kinds: { task: "Task", project: "Project", agent: "Agent" },
+  },
   statuses,
   /** A label and how many: "Backlog: 3". */
   count: (label: string, count: number) => `${label}: ${count}`,

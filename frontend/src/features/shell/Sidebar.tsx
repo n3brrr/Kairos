@@ -32,7 +32,13 @@ function sectionsAt(location: string): { projects: boolean; agents: boolean } {
   };
 }
 
-export function Sidebar({ onLogout }: { onLogout?: () => void | Promise<void> }) {
+export function Sidebar({
+  onLogout,
+  onSearch,
+}: {
+  onLogout?: () => void | Promise<void>;
+  onSearch?: () => void;
+}) {
   const [location] = useLocation();
   const [logoutFailed, setLogoutFailed] = useState(false);
   const approvals = useApprovals();
@@ -58,6 +64,13 @@ export function Sidebar({ onLogout }: { onLogout?: () => void | Promise<void> })
           <span>{shell.owner(window.location.hostname)}</span>
         </span>
       </div>
+      {onSearch && (
+        <button type="button" className="side-link side-search" onClick={onSearch}>
+          <Icon name="search" />
+          <span className="grow">{messages.search.button}</span>
+          <kbd className="side-meta">{messages.search.shortcut}</kbd>
+        </button>
+      )}
       <nav className="side-list" aria-label={shell.mainNav}>
         {TABS.map((tab) => (
           <Link
