@@ -2,6 +2,7 @@
 import {
   useAgents,
   useApprovals,
+  useEpics,
   useEvents,
   useProjects,
   useProposals,
@@ -10,6 +11,11 @@ import {
 
 // The events route answers this many at most: a full read may have left some out.
 export const EVENT_CAP = 200;
+
+/** The last hundred events, whoever made them. */
+export function useRecentEvents() {
+  return useEvents({ limit: 100 });
+}
 
 /** Today's decisions on requests, since local midnight. */
 export function useTodaysResolutions() {
@@ -26,5 +32,7 @@ export function useDashboardLists() {
     useApprovals(),
     useProposals(),
     useTodaysResolutions(),
+    useEpics(),
+    useRecentEvents(),
   ] as const;
 }

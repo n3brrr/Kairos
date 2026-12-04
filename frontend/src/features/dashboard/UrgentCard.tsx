@@ -17,7 +17,9 @@ export function UrgentCard() {
   // Only for their names: the card stands without them.
   const epics = useEpics().data ?? [];
   const urgent = urgentTasks(tasks.data ?? []);
-  const due = dueSoon(tasks.data ?? [], new Date());
+  // One row per task: an urgent one says its due day where it already is.
+  const dueAll = dueSoon(tasks.data ?? [], new Date());
+  const due = dueAll.filter((task) => !urgent.includes(task));
   const row = (task: Task, day?: string | null) => (
     <li key={task.id}>
       <TaskLine task={task}>
@@ -51,7 +53,7 @@ export function UrgentCard() {
             <p className="muted">{dashboard.urgent.none}</p>
           ) : (
             <Few items={urgent} limit={SHOWN}>
-              {(task) => row(task)}
+              {(task) => row(task, task.due_date)}
             </Few>
           )}
           <h3 className="group-head">
@@ -59,7 +61,9 @@ export function UrgentCard() {
             <span>{due.length}</span>
           </h3>
           {due.length === 0 ? (
-            <p className="muted">{dashboard.urgent.noneDue}</p>
+            <p className="muted">
+              {dueAll.length > 0 ? dashboard.urgent.noOtherDue : dashboard.urgent.noneDue}
+            </p>
           ) : (
             <Few items={due} limit={SHOWN}>
               {(task) => row(task, task.due_date)}

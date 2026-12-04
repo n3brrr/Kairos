@@ -113,7 +113,7 @@ const scenarios = {
     const projects = page.getByRole("region", { name: shell.projects });
     await visible(projects.getByRole("link", { name: /Kairos/ }), "Kairos in the sidebar");
     const agents = page.getByRole("region", { name: shell.agents });
-    await visible(agents.getByTitle(shell.activity.working), "an agent at work");
+    await visible(agents.getByRole("link", { name: /working on/ }), "an agent at work");
     await visible(page.getByText(/^Synced \d+ s ago$/), "the sync line");
     const needsYou = page.getByRole("region", { name: dashboard.needsYou });
     await visible(needsYou.getByText("Rate-limit the token endpoint"), "the delivery request");
@@ -122,8 +122,6 @@ const scenarios = {
       needsYou.getByText(dashboard.proposal("open_project", "sandbox")),
       "the proposal",
     );
-    const counts = page.getByRole("region", { name: dashboard.tasksByStatus });
-    await visible(counts.getByText(dashboard.blocked(2)), "two blocked tasks");
     await shot(page, "07-preview-dashboard", { fullPage: true });
 
     const nav = mainNav(page);
@@ -278,6 +276,47 @@ const scenarios = {
     await page.keyboard.press("Enter");
     await page.getByRole("dialog").waitFor({ state: "detached" });
     check(page.url().endsWith("/kanban/kairos"), "the found task's board is open");
+  },
+
+  // Point 5a: the figures match the seed, the Agents tab, and a refresh that fails.
+  async dashboard(page) {
+    const { tabs, dashboard, agentsPage } = messages;
+    const { stats } = dashboard;
+    await logIn(page);
+    const figures = page.getByRole("region", { name: stats.label });
+    const figure = (name) => figures.getByRole("group", { name, exact: true });
+    // The `board` scenario runs first and moves tasks: only what it leaves alone is pinned.
+    await visible(figure(stats.waiting).getByText("3", { exact: true }), "three decisions wait");
+    await visible(figure(stats.blocked).getByText(stats.holdsUp("t06", 2)), "t06 holds up two");
+    await visible(figure(stats.running).getByText(stats.slots(2, 5)), "the slots in use");
+    const card = (name) => page.getByRole("region", { name, exact: true });
+    await visible(card(dashboard.urgent.title).getByText("Fix the login redirect loop"), "P0");
+    await visible(card(dashboard.blockedCard.title).getByText(dashboard.blockedCard.holds(2)), "2");
+    await visible(card(dashboard.unstartedCard.title), "the unstarted");
+    const activity = card(dashboard.activity.title);
+    await visible(activity.getByText(/a1 attached evidence to/), "an agent's evidence");
+    await visible(activity.getByText(/You overrode/).first(), "a gate the owner overrode");
+    await visible(card(dashboard.epics.title).getByRole("link", { name: "Owner UI" }), "an epic");
+    await shot(page, "23-dashboard", { fullPage: true });
+    await page.setViewportSize({ width: 1024, height: 900 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    check(overflow <= 0, `the Dashboard at 1024 px does not scroll sideways (${overflow} px)`);
+    await shot(page, "24-dashboard-1024", { fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // The server stops answering the tasks: the data stays and the banner says since when.
+    await page.route("**/api/tasks", (route) => route.abort());
+    await visible(page.getByText(/^Not refreshed since \d\d:\d\d\./), "the stale banner");
+    await visible(card(dashboard.urgent.title).getByText("Fix the login redirect loop"), "kept");
+    await shot(page, "25-dashboard-stale");
+    await page.unroute("**/api/tasks");
+    // The next poll heals it: nothing stays stale.
+    await page.getByText(/^Not refreshed since/).waitFor({ state: "detached" });
+    await figure(stats.running).getByRole("link").click();
+    await page.getByRole("heading", { name: tabs.agents, level: 1 }).waitFor();
+    await visible(card(agentsPage.profiles).getByText(agentsPage.plans), "the orchestrator");
+    await shot(page, "26-agents");
   },
 
   // The lock notice, with the server's refusal played by the browser: one colour from end to end.

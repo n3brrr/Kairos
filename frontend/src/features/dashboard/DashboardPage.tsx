@@ -4,7 +4,9 @@ import { messages } from "../../messages";
 import { Icon } from "../../ui/Icon";
 import { NewTaskDialog } from "../kanban/NewTaskDialog";
 import { PageHeader } from "../shell/PageHeader";
+import { ActivityCard } from "./ActivityCard";
 import { BlockedCard } from "./BlockedCard";
+import { EpicsCard } from "./EpicsCard";
 import { NeedsYouPreview } from "./NeedsYouPreview";
 import { StaleBanner } from "./StaleBanner";
 import { Stats } from "./Stats";
@@ -46,6 +48,10 @@ export function DashboardPage() {
           <BlockedCard />
           <UnstartedCard />
         </div>
+      </div>
+      <div className="dash-columns">
+        <ActivityCard />
+        <EpicsCard />
       </div>
       {creating && (
         <NewTaskDialog onClose={() => setCreating(false)} onCreated={() => setCreating(false)} />

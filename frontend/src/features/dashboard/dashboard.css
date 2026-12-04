@@ -318,3 +318,37 @@ a.stat-body:hover {
     grid-column: 1 / -1;
   }
 }
+
+.block .rows.feed li {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.feed .what {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--size-control);
+  overflow-wrap: anywhere;
+}
+
+.feed time {
+  flex: none;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+/* Long text from agents stops at three lines. */
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.line.spread {
+  justify-content: space-between;
+}

@@ -127,6 +127,33 @@ export const messages = {
       target: Schemas["ProjectStatus"] | null = null,
     ) => `${proposalKinds[kind]} · ${project}${target ? ` → ${projectStatuses[target]}` : ""}`,
     tasksByStatus: "Tasks by status",
+    activity: {
+      title: "Recent activity",
+      note: "What agents did, and gates you overrode",
+      none: "No agent activity in the last 100 events.",
+      you: "You",
+      // Each sentence in two halves: the task's id goes between them, as a link.
+      overrode: (gates: number) => [
+        `You overrode ${gates} ${gates === 1 ? "gate" : "gates"} on `,
+        "",
+      ],
+      review: (who: string) => [`${who} sent `, " to review"],
+      started: (who: string) => [`${who} started `, ""],
+      moved: (who: string, status: Schemas["Status"]) => [
+        `${who} moved `,
+        ` to ${statuses[status]}`,
+      ],
+      evidence: (who: string) => [`${who} attached evidence to `, ""],
+      summary: (who: string) => [`${who} wrote the delivery summary of `, ""],
+      edited: (who: string) => [`${who} edited `, ""],
+      other: (who: string, type: string) => [`${who}: ${type.replaceAll("_", " ")} on `, ""],
+    },
+    epics: {
+      title: "Epics",
+      none: "No epics.",
+      allDone: "Every epic is finished.",
+      done: (done: number, total: number) => `${done} of ${total} done`,
+    },
     more: (count: number) => `${count} more`,
     urgent: {
       title: "Urgent",
@@ -134,6 +161,7 @@ export const messages = {
       none: "No open P0 or P1.",
       dueTitle: "Overdue or due within 7 days",
       noneDue: "No open task is due within 7 days.",
+      noOtherDue: "No other open task is due within 7 days.",
       due: (day: string) => `due ${day}`,
     },
     blockedCard: {

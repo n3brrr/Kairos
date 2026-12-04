@@ -75,6 +75,15 @@ it("shows an urgent task with who has it and its epic", async () => {
   expect(card.getByText(dashboard.urgent.noneDue)).toBeInTheDocument();
 });
 
+it("lists a task once: an urgent one carries its due day and stays out of the due group", async () => {
+  open({ tasks: [task({ id: "t02", title: "Export", priority: "P1", due_date: "2000-01-05" })] });
+  const card = within(await region(dashboard.urgent.title));
+  const row = (await card.findByRole("link", { name: "Export" })).closest("li");
+  expect(card.getAllByRole("link", { name: "Export" })).toHaveLength(1);
+  expect(row).toHaveTextContent(dashboard.urgent.due("5 Jan"));
+  expect(card.getByText(dashboard.urgent.noOtherDue)).toBeInTheDocument();
+});
+
 it("keeps the rows when the epics cannot be read", async () => {
   open(
     { tasks: [task({ id: "t02", title: "Export", priority: "P1", parent_id: "ui" })] },
