@@ -156,6 +156,8 @@ class MoveRequest(Strict):
     to: Status
     reason: CleanText | None = None
     override_reason: CleanText | None = None
+    expected_status: Status | None = None
+    """The status the caller saw. A task that has left it is not moved (`409 stale`)."""
 
 
 @router.get("", operation_id="list_tasks")
@@ -217,6 +219,11 @@ def create_task(body: CreateTaskRequest, request: Request, actor: OwnerActor) ->
 def move_task(task_id: str, body: MoveRequest, request: Request, actor: OwnerActor) -> TaskResponse:
     service: TaskService = request.app.state.tasks
     decision = service.move_task(
-        actor, task_id, body.to, reason=body.reason, override_reason=body.override_reason
+        actor,
+        task_id,
+        body.to,
+        reason=body.reason,
+        override_reason=body.override_reason,
+        expected=body.expected_status,
     )
     return task_response(or_refuse(decision).task)

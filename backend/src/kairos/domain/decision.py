@@ -29,6 +29,7 @@ class RejectionCode(StrEnum):
     NOT_FOUND = "not_found"
     ALREADY_EXISTS = "already_exists"
     WEAK_PASSWORD = "weak_password"
+    STALE = "stale"
 
 
 class GateCode(StrEnum):

@@ -186,3 +186,9 @@
   font-size: var(--size-section);
   font-weight: 500;
 }
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

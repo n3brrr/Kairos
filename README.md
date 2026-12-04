@@ -8,7 +8,7 @@
 
 Kairos runs locally in Docker. Tasks move through explicit statuses, every transition passes the same gates, and agents can only *request* approval: the human decides. Every change lands in an append-only, hash-chained history.
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -46,7 +46,7 @@ What sets it apart:
 - **No Anthropic API.** Kairos never calls Claude. Claude Code sessions will connect to it over MCP, using your own Claude plan.
 - **Local and private.** One container, one SQLite file in a named Docker volume, and a port published on `127.0.0.1` only. No cloud account and no API keys.
 
-> **Project status:** early development (stage 1 of the [roadmap](docs/ROADMAP.md)). The domain rules, persistence, owner login, a minimal REST API and the MCP endpoint for agents work. The board UI is being built a point at a time: today it has the login and the frame (a sidebar with Dashboard, Kanban and Others) in its final look. [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
+> **Project status:** early development (stage 1 of the [roadmap](docs/ROADMAP.md)). The domain rules, persistence, owner login, a minimal REST API and the MCP endpoint for agents work. The UI is being built a point at a time: today it has the login, the frame (a sidebar with Dashboard, Kanban and Others) and the Kanban board. [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
 
 ## Features
 
@@ -62,7 +62,7 @@ What exists today:
 | Immutable history | An append-only event log where each event stores the hash of the previous one. A command verifies the chain and reports the first broken event. |
 | Owner account | Password login (hashed with Argon2), session cookie, CSRF protection, attempt limiting with a lockout, and a local command to create the account or reset the password. |
 | REST API | Owner-only endpoints for tasks, approvals, projects, epics, agents and project proposals under `/api`. Every `/api` route is private unless it is on an explicit allow-list. |
-| Web app | A dark-theme installable PWA that serves its own fonts: login (with a live countdown while the account is locked), log out, and a sidebar frame (Dashboard, Kanban, Others, the projects and the agents at work). For now each page shows a read-only preview of the server's data (decisions waiting for the owner, projects and their tasks, agents); the next points replace them with the full screens. All UI text lives in a message catalog so another language can be added later. |
+| Web app | A dark-theme installable PWA that serves its own fonts: login (with a live countdown while the account is locked), log out, and a sidebar frame (Dashboard, Kanban, Others, the projects and the agents at work). The Kanban tab lists the projects and gives each a board: drag a card by mouse or keyboard, see why a move was refused (and override a gate with a reason), create a task. Dashboard and Others still show a read-only preview of the server's data; the next points replace them. All UI text lives in a message catalog so another language can be added later. |
 
 ## Architecture
 
@@ -105,7 +105,7 @@ The app is served at <http://localhost:8000>, bound to `127.0.0.1` only. Data li
 
 ### Develop locally
 
-Requirements: Python 3.13 or newer with [uv](https://docs.astral.sh/uv/), Node.js 24 with [pnpm](https://pnpm.io/) (the version is pinned in `frontend/package.json`).
+Requirements: Python 3.15 or newer (`uv` downloads it) with [uv](https://docs.astral.sh/uv/), Node.js 24 with [pnpm](https://pnpm.io/) (the version is pinned in `frontend/package.json`).
 
 ```bash
 # Backend

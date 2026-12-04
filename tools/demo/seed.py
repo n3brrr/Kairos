@@ -121,7 +121,6 @@ def _move(tasks: TaskService, task_id: str, *targets: Status, override: str | No
                 OWNER_ACTOR,
                 task_id,
                 target,
-                reason="Demo: set aside." if target is Status.CANCELLED else None,
                 override_reason=override if last else None,
             )
         )
@@ -195,7 +194,8 @@ def _board(tasks: TaskService) -> None:
     _move(tasks, "t09", Status.READY, Status.IN_PROGRESS, Status.IN_REVIEW, override="Demo data.")
     _move(tasks, "t09", Status.DONE)
     _create(tasks, _task("t10", "Try a different icon set", KAIROS, kind="chore"))
-    _move(tasks, "t10", Status.CANCELLED)
+    _ok(tasks.move_task(OWNER_ACTOR, "t10", Status.CANCELLED, reason="The UI keeps one icon set."))
+    _finished(tasks)
     # Two blocked tasks: they wait for t06.
     cookie = _task("t11", "Document the session cookie", KAIROS, kind="chore", epic="ui")
     _create(tasks, cookie)
@@ -209,6 +209,35 @@ def _board(tasks: TaskService) -> None:
     _create(tasks, _task("t13", "Compare two spaced-repetition schedulers", LAB, kind="research"))
     _create(tasks, _task("t14", "Collect the vocabulary list", LAB, kind="research"))
     _move(tasks, "t14", Status.READY)
+
+
+def _finished(tasks: TaskService) -> None:
+    """Enough done tasks for the board to fold the oldest away."""
+    titles = (
+        "Create the SQLite schema",
+        "Chain the events with a hash",
+        "Add the owner account",
+        "Limit failed logins",
+        "Issue agent tokens",
+        "Serve the MCP endpoint",
+        "Add the orchestrator tools",
+        "Draw the app shell",
+        "Poll while the tab is visible",
+        "Style the login screen",
+        "Publish the demo seed",
+    )
+    for number, title in enumerate(titles, start=15):
+        task_id = f"t{number}"
+        _create(tasks, _task(task_id, title, KAIROS, kind="chore", epic="dogfood"))
+        _move(
+            tasks,
+            task_id,
+            Status.READY,
+            Status.IN_PROGRESS,
+            Status.IN_REVIEW,
+            override="Demo data.",
+        )
+        _move(tasks, task_id, Status.DONE)
 
 
 def _pending_decisions(registry: RegistryService, tasks: TaskService) -> None:

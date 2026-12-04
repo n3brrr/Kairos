@@ -7,6 +7,7 @@ import {
   STATUS_ORDER,
   useAgents,
   useApprovals,
+  useEpics,
   useProjects,
   useProposals,
   useTasks,
@@ -100,4 +101,22 @@ it("orders the statuses as the board's columns", () => {
     "done",
     "cancelled",
   ]);
+});
+
+function Epics() {
+  return <pre>{JSON.stringify(useEpics().data ?? null)}</pre>;
+}
+
+it("reads the epics from their route, and polls them", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const epics = [{ id: "ui", project_id: "kairos", title: "Owner UI" }];
+  const fetchMock = mockFetch({ "GET /api/epics": { json: epics } });
+  render(
+    <QueryClientProvider client={makeQueryClient()}>
+      <Epics />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText(JSON.stringify(epics))).toBeInTheDocument();
+  await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
+  await waitFor(() => expect(fetchMock.calls).toHaveLength(2));
 });

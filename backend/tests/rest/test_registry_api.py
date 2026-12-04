@@ -1,12 +1,14 @@
 """`/api/projects`, `/api/epics`, `/api/agents` and `/api/proposals`."""
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 from kairos.domain.actor import Actor, ActorKind
 from kairos.domain.proposals import Proposed
 from kairos.domain.registry import Project
 
-from .conftest import Api, task_body
+from .conftest import ORIGIN, Api, task_body
 
 AGENT = {
     "id": "a1",
@@ -146,3 +148,31 @@ def test_a_proposal_id_outside_what_the_database_can_hold_is_a_422_not_a_500(
 def test_the_largest_possible_proposal_id_is_simply_unknown(api: Api):
     response = api.post(f"/api/proposals/{2**63 - 1}/resolve", {"approve": True})
     assert response.status_code == 404
+
+
+def test_the_epics_are_listed_in_creation_order_and_by_project(api: Api, project: str):
+    api.post("/api/projects", {"id": "p2", "title": "Other", "area": "Personal"})
+    for epic, owner, title in (("z", "p1", "Last letter"), ("a", "p2", "Other"), ("m", "p1", "M")):
+        assert api.post("/api/epics", {"id": epic, "project_id": owner, "title": title}).is_success
+    assert api.get("/api/epics").json() == [
+        {"id": "z", "project_id": "p1", "title": "Last letter"},
+        {"id": "a", "project_id": "p2", "title": "Other"},
+        {"id": "m", "project_id": "p1", "title": "M"},
+    ]
+    assert [e["id"] for e in api.get("/api/epics", project_id="p1").json()] == ["z", "m"]
+    assert api.get("/api/epics", project_id="nope").json() == []
+
+
+def test_the_epics_are_private(app: FastAPI):
+    with TestClient(app, base_url=ORIGIN) as anonymous:
+        assert anonymous.get("/api/epics").status_code == 401
+
+
+def test_an_agent_sees_only_the_epics_of_its_projects(api: Api, project: str):
+    api.post("/api/projects", {"id": "p2", "title": "Other", "area": "Personal"})
+    api.post("/api/epics", {"id": "mine", "project_id": "p1", "title": "Mine"})
+    api.post("/api/epics", {"id": "theirs", "project_id": "p2", "title": "Theirs"})
+    assert api.post("/api/agents", AGENT).is_success
+    queries = api.app.state.registry_queries
+    assert [e.id for e in queries.list_epics(Actor(ActorKind.AGENT, "a1"))] == ["mine"]
+    assert queries.list_epics(Actor(ActorKind.AGENT, "nobody")) == []
