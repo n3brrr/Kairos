@@ -1,7 +1,8 @@
 import { useDraggable } from "@dnd-kit/core";
-import { createContext, type ReactNode, useContext } from "react";
-import { openBlockers } from "../../api/blockers";
+import { createContext, type ReactNode, useContext, useMemo } from "react";
+import { openBlockers, statusesOf } from "../../api/blockers";
 import { criteriaMet } from "../../api/derive";
+import { useApprovals } from "../../api/queries";
 import type { components } from "../../api/schema";
 import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
@@ -28,6 +29,22 @@ export const BoardFactsContext = createContext<BoardFacts>({
   statuses: new Map(),
   waiting: new Set(),
 });
+
+/** The facts of the cards, from every task loaded: a blocker may be in another project. */
+export function useBoardFacts(all: readonly Task[]): BoardFacts {
+  const approvals = useApprovals().data;
+  return useMemo(
+    () => ({
+      statuses: statusesOf(all),
+      waiting: new Set(
+        approvals
+          ?.filter((request) => request.kind === "delivery" && request.state === "pending")
+          .map((request) => request.task_id),
+      ),
+    }),
+    [all, approvals],
+  );
+}
 
 type Props = { task: Task; readOnly?: boolean; note?: ReactNode };
 

@@ -12,14 +12,13 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { statusesOf } from "../../api/blockers";
-import { STATUS_ORDER, useApprovals, usePolling, useTasks } from "../../api/queries";
+import { useEffect, useRef, useState } from "react";
+import { STATUS_ORDER, usePolling, useTasks } from "../../api/queries";
 import type { components } from "../../api/schema";
 import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
 import { CancelledColumn } from "./CancelledColumn";
-import { BoardFactsContext, CardFace } from "./Card";
+import { BoardFactsContext, CardFace, useBoardFacts } from "./Card";
 import { Column } from "./Column";
 import { columnKeys } from "./keyboard";
 import { MoveDialog } from "./MoveDialog";
@@ -60,18 +59,7 @@ const announcements: Announcements = {
 /** The seven columns of a project, and what a drag between them asks of the server. */
 export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
   const all = useTasks().data ?? tasks;
-  const approvals = useApprovals().data;
-  const facts = useMemo(
-    () => ({
-      statuses: statusesOf(all),
-      waiting: new Set(
-        approvals
-          ?.filter((request) => request.kind === "delivery" && request.state === "pending")
-          .map((request) => request.task_id),
-      ),
-    }),
-    [all, approvals],
-  );
+  const facts = useBoardFacts(all);
   const { move } = useMoveTask();
   const { pause, resume } = usePolling();
   // The card in the air, and the status it had when it was picked up.

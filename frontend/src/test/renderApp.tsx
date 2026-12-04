@@ -8,11 +8,11 @@ import { SessionProvider } from "../api/session";
 
 /** The whole app at an address, with its own query cache and session. */
 export function renderApp(path: string) {
-  const { hook, history } = memoryLocation({ path, record: true });
+  const { hook, searchHook, history } = memoryLocation({ path, record: true });
   const view = render(
     <QueryClientProvider client={makeQueryClient()}>
       <SessionProvider>
-        <Router hook={hook}>
+        <Router hook={hook} searchHook={searchHook}>
           <App />
         </Router>
       </SessionProvider>

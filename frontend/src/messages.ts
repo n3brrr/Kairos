@@ -111,6 +111,48 @@ export const messages = {
   },
   kanban: {
     noProjects: "No projects yet.",
+    views: { label: "Views", board: "Board", table: "Table", agents: "By agent" },
+    filter: {
+      button: (fields: number) => (fields > 0 ? `Filter · ${fields}` : "Filter"),
+      clear: "Clear",
+      nothing: "No task matches this filter.",
+      status: "Status",
+      priority: "Priority",
+      assignee: "Assignee",
+      type: "Type",
+      label: "Label",
+      epic: "Epic",
+      blocked: "Blocked only",
+    },
+    sort: {
+      label: "Sort",
+      keys: {
+        created: "Created",
+        priority: "Priority",
+        due: "Due date",
+        title: "Title",
+        id: "Id",
+        status: "Status",
+        assignee: "Assignee",
+        criteria: "Criteria",
+        labels: "Labels",
+      },
+    },
+    table: {
+      label: "Tasks",
+      columns: {
+        id: "Id",
+        title: "Title",
+        status: "Status",
+        priority: "Priority",
+        assignee: "Assignee",
+        criteria: "Criteria",
+        labels: "Labels",
+        due: "Due",
+      },
+    },
+    updated: (seconds: number) =>
+      seconds < 60 ? `Updated ${seconds} s ago` : `Updated ${Math.floor(seconds / 60)} min ago`,
     overview: (projects: number, tasks: number) =>
       `${plural(projects, "project")} · ${plural(tasks, "task")}`,
     area: "Area",

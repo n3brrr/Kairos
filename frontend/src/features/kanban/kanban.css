@@ -388,3 +388,146 @@
   color: var(--text);
   background: var(--fill-2);
 }
+
+/* The row over the three views. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-button);
+}
+
+.view-tabs a {
+  padding: 4px 12px;
+  font-size: var(--size-control);
+  font-weight: 500;
+  color: var(--text-soft);
+  text-decoration: none;
+  border-radius: var(--r-chip);
+}
+
+.view-tabs a:hover,
+.view-tabs a[aria-current="page"] {
+  color: var(--text);
+  background: var(--fill-3);
+}
+
+.menu {
+  position: relative;
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 240px;
+  max-height: 60vh;
+  padding: 12px;
+  overflow-y: auto;
+  border-radius: var(--r-field);
+}
+
+.menu-panel fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.menu-panel legend {
+  padding: 0 0 4px;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.menu-panel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--size-control);
+  overflow-wrap: anywhere;
+}
+
+.sort-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--size-control);
+  color: var(--text-soft);
+}
+
+.updated {
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.task-table {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: collapse;
+  font-size: var(--size-control);
+  text-align: left;
+}
+
+.task-table th,
+.task-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.task-table th {
+  text-align: left;
+}
+
+.task-table th button {
+  padding: 0;
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: 500;
+  color: var(--text-faint);
+  background: none;
+  border: 0;
+}
+
+.task-table th[aria-sort="ascending"] button::after {
+  content: " ↑" / "";
+}
+
+.task-table th[aria-sort="descending"] button::after {
+  content: " ↓" / "";
+}
+
+.task-table .cell-title {
+  max-width: 360px;
+}
+
+.task-table .cell-title a {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.task-table tbody tr:hover {
+  background: var(--fill-1);
+}
