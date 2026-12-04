@@ -133,3 +133,17 @@ it("warns in the foot when only the events could not be refreshed", async () => 
   await card.findByRole("alert", undefined, { timeout: 9000 });
   expect(await screen.findByText(/^Last synced|^Not synced/)).toBeInTheDocument();
 }, 12000);
+
+it("does not count a task as blocked once its blocker is finished", async () => {
+  open("/", {
+    epics: [{ id: "ui", project_id: "kairos", title: "Owner UI" }],
+    tasks: [
+      task({ id: "a", title: "a", parent_id: "ui", blocked_by: ["z"] }),
+      task({ id: "z", title: "z", status: "done" }),
+    ],
+  });
+  const card = within(await region(dashboard.epics.title));
+  const row = (await card.findByRole("link", { name: "Owner UI" })).closest("li");
+  expect(row).toHaveTextContent("Kairos · 1 backlog");
+  expect(row).not.toHaveTextContent("blocked");
+});

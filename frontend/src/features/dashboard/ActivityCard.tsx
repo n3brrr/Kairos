@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { useTasks } from "../../api/queries";
 import { shortId, timeAgo } from "../../lib/format";
 import { taskPath } from "../../lib/paths";
+import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
 import { Icon } from "../../ui/Icon";
@@ -14,6 +15,7 @@ const { activity: words } = messages.dashboard;
 export function ActivityCard() {
   const events = useRecentEvents();
   const tasks = useTasks();
+  const now = useNow();
   const rows = activityRows(events.data ?? [], tasks.data ?? []);
   return (
     <Block id="activity" title={words.title} note={words.note} queries={[events, tasks]}>
@@ -53,7 +55,7 @@ export function ActivityCard() {
                       </span>
                     )}
                   </span>
-                  <time dateTime={row.at}>{timeAgo(row.at, new Date())}</time>
+                  <time dateTime={row.at}>{timeAgo(row.at, now)}</time>
                 </li>
               );
             })}

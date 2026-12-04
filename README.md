@@ -46,7 +46,7 @@ What sets it apart:
 - **No Anthropic API.** Kairos never calls Claude. Claude Code sessions will connect to it over MCP, using your own Claude plan.
 - **Local and private.** One container, one SQLite file in a named Docker volume, and a port published on `127.0.0.1` only. No cloud account and no API keys.
 
-> **Project status:** early development (stage 1 of the [roadmap](docs/ROADMAP.md)). The domain rules, persistence, owner login, a minimal REST API and the MCP endpoint for agents work. The UI is being built a point at a time: today it has the login, the frame (a sidebar with Dashboard, Kanban and Others) and the Kanban board. [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
+> **Project status:** early development (stage 1 of the [roadmap](docs/ROADMAP.md)). The domain rules, persistence, owner login, a minimal REST API and the MCP endpoint for agents work. The UI is being built a point at a time: today it has the login, the frame (a sidebar with Dashboard, Kanban, Agents and Others), the Kanban board with its views and search, the Agents tab and the reading half of the Dashboard. [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
 
 ## Features
 
@@ -61,8 +61,8 @@ What exists today:
 | Project proposals | The orchestrator proposes opening a project or changing its status; the owner approves or rejects with a note ([ADR-0007](docs/adr/0007-orchestrator-proposes-projects.md)). |
 | Immutable history | An append-only event log where each event stores the hash of the previous one. A command verifies the chain and reports the first broken event. |
 | Owner account | Password login (hashed with Argon2), session cookie, CSRF protection, attempt limiting with a lockout, and a local command to create the account or reset the password. |
-| REST API | Owner-only endpoints for tasks, approvals, projects, epics, agents and project proposals under `/api`. Every `/api` route is private unless it is on an explicit allow-list. |
-| Web app | A dark-theme installable PWA that serves its own fonts: login (with a live countdown while the account is locked), log out, and a sidebar frame (Dashboard, Kanban, Others, the projects and the agents at work). The Kanban tab lists the projects and gives each a board: drag a card by mouse or keyboard, see why a move was refused (and override a gate with a reason), create a task. Dashboard and Others still show a read-only preview of the server's data; the next points replace them. All UI text lives in a message catalog so another language can be added later. |
+| REST API | Owner-only endpoints for tasks, approvals, projects, epics, agents, project proposals and recent events under `/api`. Every `/api` route is private unless it is on an explicit allow-list. |
+| Web app | A dark-theme installable PWA that serves its own fonts: login (with a live countdown while the account is locked), log out, and a sidebar frame (Dashboard, Kanban, Agents, Others, the projects and the agents at work). The Kanban tab lists the projects and gives each a board, a table and a by-agent view with filters and sorting: drag a card by mouse or keyboard, see why a move was refused (and override a gate with a reason), create a task; Ctrl K searches from any page. The Dashboard shows the figures, the urgent, blocked and unstarted tasks, recent activity and epics (deciding from it comes next); the Agents tab shows what each profile carries; Others is still a read-only preview. All UI text lives in a message catalog so another language can be added later. |
 
 ## Architecture
 

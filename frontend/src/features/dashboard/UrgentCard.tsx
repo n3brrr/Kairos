@@ -2,6 +2,7 @@ import { dueSoon, urgentTasks } from "../../api/derive";
 import { useEpics, useTasks } from "../../api/queries";
 import type { components } from "../../api/schema";
 import { formatDay } from "../../lib/format";
+import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
 import { PriorityChip, StatusChip } from "../../ui/chips";
 import { Block } from "./Block";
@@ -19,9 +20,9 @@ export function UrgentCard() {
   const epics = useEpics().data ?? [];
   const urgent = urgentTasks(tasks.data ?? []);
   // One row per task: an urgent one says its due day where it already is.
-  const dueAll = dueSoon(tasks.data ?? [], new Date());
+  const now = useNow();
+  const dueAll = dueSoon(tasks.data ?? [], now);
   const due = dueAll.filter((task) => !urgent.includes(task));
-  const now = new Date();
   const two = (n: number) => String(n).padStart(2, "0");
   const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
   const when = (day: string) =>

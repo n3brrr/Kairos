@@ -1,5 +1,5 @@
 import { notifyManager, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useAgents, useApprovals, useProjects, useProposals, useTasks } from "../../api/queries";
 import { messages } from "../../messages";
 
@@ -15,7 +15,11 @@ export function SyncStatus() {
   // Any list on screen, not only these: the events and the epics have their own reads.
   const client = useQueryClient();
   const failed = useSyncExternalStore(
-    (changed) => client.getQueryCache().subscribe(notifyManager.batchCalls(changed)),
+    // Kept between renders: the one-second tick must not subscribe again each time.
+    useCallback(
+      (changed: () => void) => client.getQueryCache().subscribe(notifyManager.batchCalls(changed)),
+      [client],
+    ),
     () =>
       client
         .getQueryCache()
