@@ -21,6 +21,7 @@ import { requestAnchor, type Target } from "./reveal";
 import { useActions } from "./useActions";
 import { useHeldOrder } from "./useHeldOrder";
 import { useLanding } from "./useLanding";
+import { useSettle } from "./useSettle";
 import { Verdict } from "./Verdict";
 
 const { dashboard } = messages;
@@ -59,6 +60,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
   const drafts = useRef(new Map<string, string>());
   const [said, setSaid] = useState("");
   const land = useLanding("needs");
+  const { settled, unsettle } = useSettle();
 
   const live = decisions(approvals.data ?? [], proposals.data ?? [], tasks.data ?? []);
   const present = new Set(live.map((one) => one.key));
@@ -82,6 +84,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
     );
     if (!taken) return;
     drafts.current.delete(one.key);
+    unsettle();
     setSaid((approve ? words.act.approved : words.act.rejected)(shortId(one.subject)));
     land(at);
   }
@@ -116,7 +119,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
           onClick={() => {
             if (busy || blind) return;
             if (one.kind === "cancellation") setAsking({ what: "cancel", on: one });
-            else void resolve(one, true);
+            else if (settled()) void resolve(one, true);
           }}
         >
           {one.kind === "cancellation" ? words.act.approveCancel : words.act.approve}
@@ -124,6 +127,15 @@ export function NeedsYou({ target }: { target: Target | null }) {
       </Verdict>
     );
   };
+
+  /** A confirmed dialog: nothing is sent when the request it named is no longer the one waiting. */
+  function confirmed(on: Decision, approve: boolean, note?: string) {
+    setAsking(null);
+    unsettle();
+    if (present.has(on.key)) return void resolve(on, approve, note);
+    const refusal = approve ? words.act.notApproved : words.act.notRejected;
+    actions.refuse(on, found.length, refusal(words.act.changed));
+  }
 
   const unreadNote = (one: Decision) =>
     unread(one) ? (
@@ -248,10 +260,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
           title={asking.on.task?.title ?? ""}
           holds={asking.on.holds}
           onClose={() => setAsking(null)}
-          onConfirm={() => {
-            void resolve(asking.on, true);
-            setAsking(null);
-          }}
+          onConfirm={() => confirmed(asking.on, true)}
         />
       )}
       {asking?.what === "reject" && (
@@ -261,8 +270,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
           onCancel={() => setAsking(null)}
           onConfirm={(note) => {
             drafts.current.set(asking.on.key, note);
-            void resolve(asking.on, false, note);
-            setAsking(null);
+            confirmed(asking.on, false, note);
           }}
         />
       )}

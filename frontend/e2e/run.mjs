@@ -330,12 +330,6 @@ const scenarios = {
     await delivery.getByRole("button", { name: needs.details.show }).click();
     await visible(delivery.getByRole("heading", { name: needs.details.criteria }), "in full");
     await shot(page, "27-request-open", { fullPage: true });
-    await delivery.getByRole("button", { name: needs.act.approve, exact: true }).click();
-    await delivery.waitFor({ state: "detached" });
-    await settles("t08", "done");
-    const done = page.getByRole("group", { name: stats.done, exact: true });
-    await visible(done.getByText(stats.approvedToday("13")), "approved today counts it");
-
     const cancel = item("Fix the login redirect loop");
     await cancel.getByRole("button", { name: needs.act.approveCancel }).click();
     const sure = page.getByRole("dialog");
@@ -349,6 +343,16 @@ const scenarios = {
     await cancel.waitFor({ state: "detached" });
     check((await statusOf("t06")) === "in_progress", "the task goes on");
 
+    // Right after a decision the list ignores Approve for a moment: no reader is this quick.
+    await page.waitForTimeout(600);
+    await delivery.getByRole("button", { name: needs.act.approve, exact: true }).dblclick();
+    await delivery.waitFor({ state: "detached" });
+    await settles("t08", "done");
+    const done = page.getByRole("group", { name: stats.done, exact: true });
+    await visible(done.getByText(stats.approvedToday("13")), "approved today counts it");
+
+    // The project slid up under the pointer, and the second click of the pair did not approve it.
+    await page.waitForTimeout(1500);
     const project = item(needs.openProject("Sandbox"));
     await project.getByRole("button", { name: needs.act.approve, exact: true }).click();
     await project.waitFor({ state: "detached" });

@@ -174,6 +174,7 @@ export const messages = {
         },
         notApproved: (message: string) => `Not approved: ${message}`,
         notRejected: (message: string) => `Not rejected: ${message}`,
+        changed: "the request changed while this was open. Read it again.",
         approved: (id: string) => `Approved ${id}`,
         rejected: (id: string) => `Rejected ${id}`,
       },

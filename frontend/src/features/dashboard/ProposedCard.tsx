@@ -15,6 +15,7 @@ import { ShortId } from "./TaskLine";
 import { useActions } from "./useActions";
 import { useHeldOrder } from "./useHeldOrder";
 import { useLanding } from "./useLanding";
+import { useSettle } from "./useSettle";
 import { Verdict } from "./Verdict";
 
 type Schemas = components["schemas"];
@@ -43,6 +44,7 @@ export function ProposedCard() {
   const [all, setAll] = useState(false);
   const [said, setSaid] = useState("");
   const land = useLanding("proposed");
+  const { settled, unsettle } = useSettle();
   const held = useHeldOrder(actions.withRefused(live), discarding !== null);
   const every = held.items;
   const shown = all ? every : every.slice(0, SHOWN);
@@ -54,6 +56,7 @@ export function ProposedCard() {
     const refusal = to === "backlog" ? words.notAccepted : words.notDiscarded;
     if (!(await actions.run(idea, at, refusal, () => move(idea.key, body)))) return;
     drafts.current.delete(idea.key);
+    unsettle();
     setSaid((to === "backlog" ? words.accepted : words.discarded)(shortId(idea.key)));
     land(at);
   }
@@ -125,7 +128,7 @@ export function ProposedCard() {
                             className="btn small"
                             aria-disabled={busy || undefined}
                             aria-describedby={headId(idea.key)}
-                            onClick={() => !busy && void decide(idea, "backlog")}
+                            onClick={() => !busy && settled() && void decide(idea, "backlog")}
                           >
                             {words.accept}
                           </button>
@@ -161,8 +164,9 @@ export function ProposedCard() {
           onCancel={() => setDiscarding(null)}
           onConfirm={(reason) => {
             drafts.current.set(discarding.key, reason);
-            void decide(discarding, "cancelled", reason);
             setDiscarding(null);
+            unsettle();
+            void decide(discarding, "cancelled", reason);
           }}
         />
       )}

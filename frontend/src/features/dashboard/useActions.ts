@@ -22,6 +22,10 @@ export function useActions<T extends { key: string }>() {
       return next;
     });
 
+  /** Why something never reached the server, said where a server refusal would be. */
+  const refuse = (item: T, at: number, text: string) =>
+    setFailures((last) => new Map(last).set(item.key, { item, text, at }));
+
   /** True when the server took it. `at` is where the item stands in its list. */
   async function run(
     item: T,
@@ -40,7 +44,7 @@ export function useActions<T extends { key: string }>() {
       if (!(failure instanceof ApiProblem)) throw failure;
       const gates = failure.gates.map((gate) => ` ${gate.message}`).join("");
       const text = refusal(`${failure.message}${gates}`);
-      setFailures((last) => new Map(last).set(item.key, { item, text, at }));
+      refuse(item, at, text);
       return false;
     } finally {
       // Free again only when the lists say what happened.
@@ -61,6 +65,7 @@ export function useActions<T extends { key: string }>() {
 
   return {
     run,
+    refuse,
     dismiss,
     withRefused,
     busy: (key: string) => busy.has(key),
