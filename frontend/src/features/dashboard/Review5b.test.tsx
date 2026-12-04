@@ -185,3 +185,127 @@ it("sends nothing from a dialog whose request has changed, and says so", async (
     vi.useRealTimers();
   }
 });
+
+it("ignores the Approve that slides up while the refresh still waits on the task list", async () => {
+  const user = userEvent.setup();
+  const t08 = task({ id: "t08", title: "First", status: "in_review", priority: "P1" });
+  const t09 = task({ id: "t09", title: "Second", status: "in_review", priority: "P2" });
+  let asked = [
+    { ...delivery, task_id: "t08" },
+    { ...delivery, task_id: "t09" },
+  ];
+  let posted = false;
+  let release = () => {};
+  const fetched = mockFetch({
+    "GET /api/session": { json: SESSION },
+    ...boardRoutes({ tasks: [t08, t09], proposals: [] }),
+    "GET /api/approvals": () => ({ json: asked }),
+    "GET /api/tasks": () =>
+      posted
+        ? new Promise((done) => {
+            release = () => done({ json: [t08, t09] });
+          })
+        : { json: [t08, t09] },
+    "POST /api/approvals/t08/resolve": () => {
+      posted = true;
+      asked = [{ ...delivery, task_id: "t09" }];
+      return { json: {} };
+    },
+    "POST /api/approvals/t09/resolve": { json: {} },
+  });
+  renderApp("/");
+  const region = within(await screen.findByRole("region", { name: dashboard.needsYou }));
+  await user.click((await row(region, "First")).getByRole("button", { name: verbs.approve }));
+  await waitFor(() => expect(region.queryByRole("link", { name: "First" })).toBeNull());
+  await user.click((await row(region, "Second")).getByRole("button", { name: verbs.approve }));
+  const sent = posts(fetched.calls);
+  release();
+  expect(sent).toEqual(["/api/approvals/t08/resolve"]);
+});
+
+it("ignores the Accept that slides up while the refresh still waits on events", async () => {
+  const user = userEvent.setup();
+  const p = (n: number) => task({ id: `p${n}`, title: `Idea ${n}`, status: "proposed" });
+  const left = new Set([1, 2]);
+  let posted = false;
+  let release = () => {};
+  const fetched = mockFetch({
+    "GET /api/session": { json: SESSION },
+    ...boardRoutes({ approvals: [], proposals: [] }),
+    "GET /api/tasks": () => ({ json: [...left].map(p) }),
+    "GET /api/events": () =>
+      posted
+        ? new Promise((done) => {
+            release = () => done({ json: [] });
+          })
+        : { json: [] },
+    "POST /api/tasks/p1/move": () => {
+      posted = true;
+      left.delete(1);
+      return { json: p(1) };
+    },
+    "POST /api/tasks/p2/move": { json: p(2) },
+  });
+  renderApp("/");
+  const region = within(await screen.findByRole("region", { name: ideas.title }));
+  await user.click((await row(region, "Idea 1")).getByRole("button", { name: ideas.accept }));
+  await waitFor(() => expect(region.queryByRole("link", { name: "Idea 1" })).toBeNull());
+  await user.click((await row(region, "Idea 2")).getByRole("button", { name: ideas.accept }));
+  const sent = posts(fetched.calls);
+  release();
+  expect(sent).toEqual(["/api/tasks/p1/move"]);
+});
+
+it("ignores a click-through from a confirmed request onto a proposed task", async () => {
+  const user = userEvent.setup();
+  const loop = task({ id: "t06", title: "Fix the loop", status: "in_progress" });
+  const idea = task({ id: "p1", title: "Idea 1", status: "proposed" });
+  let release = () => {};
+  const fetched = mockFetch({
+    "GET /api/session": { json: SESSION },
+    ...boardRoutes({ tasks: [loop, idea], approvals: [cancellation], proposals: [] }),
+    "POST /api/approvals/t06/resolve": new Promise((done) => {
+      release = () => done({ json: {} });
+    }),
+    "POST /api/tasks/p1/move": { json: idea },
+  });
+  renderApp("/");
+  const needs = within(await screen.findByRole("region", { name: dashboard.needsYou }));
+  await user.click(
+    (await row(needs, "Fix the loop")).getByRole("button", { name: verbs.approveCancel }),
+  );
+  await user.click(
+    within(screen.getByRole("dialog")).getByRole("button", { name: verbs.approveCancel }),
+  );
+  const proposed = within(await screen.findByRole("region", { name: ideas.title }));
+  await user.click((await row(proposed, "Idea 1")).getByRole("button", { name: ideas.accept }));
+  const sent = posts(fetched.calls);
+  release();
+  expect(sent).toEqual(["/api/approvals/t06/resolve"]);
+});
+
+it("ignores a click-through from a confirmed discard onto a request", async () => {
+  const user = userEvent.setup();
+  const rate = task({ id: "t08", title: "Rate limit", status: "in_review" });
+  const idea = task({ id: "p1", title: "Idea 1", status: "proposed" });
+  let release = () => {};
+  const fetched = mockFetch({
+    "GET /api/session": { json: SESSION },
+    ...boardRoutes({ tasks: [rate, idea], approvals: [delivery], proposals: [] }),
+    "POST /api/tasks/p1/move": new Promise((done) => {
+      release = () => done({ json: idea });
+    }),
+    "POST /api/approvals/t08/resolve": { json: {} },
+  });
+  renderApp("/");
+  const proposed = within(await screen.findByRole("region", { name: ideas.title }));
+  await user.click((await row(proposed, "Idea 1")).getByRole("button", { name: ideas.discard }));
+  const dialog = within(screen.getByRole("dialog"));
+  await user.type(dialog.getByRole("textbox"), "No.");
+  await user.click(dialog.getByRole("button", { name: ideas.discard }));
+  const needs = within(await screen.findByRole("region", { name: dashboard.needsYou }));
+  await user.click((await row(needs, "Rate limit")).getByRole("button", { name: verbs.approve }));
+  const sent = posts(fetched.calls);
+  release();
+  expect(sent).toEqual(["/api/tasks/p1/move"]);
+});

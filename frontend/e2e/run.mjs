@@ -345,7 +345,9 @@ const scenarios = {
 
     // Right after a decision the list ignores Approve for a moment: no reader is this quick.
     await page.waitForTimeout(600);
-    await delivery.getByRole("button", { name: needs.act.approve, exact: true }).dblclick();
+    await delivery
+      .getByRole("button", { name: needs.act.approve, exact: true })
+      .dblclick({ delay: 150 });
     await delivery.waitFor({ state: "detached" });
     await settles("t08", "done");
     const done = page.getByRole("group", { name: stats.done, exact: true });
@@ -362,6 +364,7 @@ const scenarios = {
 
     const ideas = card(proposed.title);
     const idea = ideas.getByRole("article").filter({ hasText: "Warn before a token expires" });
+    await page.waitForTimeout(600);
     await idea.getByRole("button", { name: proposed.accept }).click();
     await idea.waitFor({ state: "detached" });
     await settles("t26", "backlog");

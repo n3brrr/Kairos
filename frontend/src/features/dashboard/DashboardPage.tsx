@@ -16,6 +16,7 @@ import { Stats } from "./Stats";
 import { StatusBar } from "./StatusBar";
 import { UnstartedCard } from "./UnstartedCard";
 import { UrgentCard } from "./UrgentCard";
+import { SettleContext, useSettleState } from "./useSettle";
 import "./dashboard.css";
 
 const { dashboard, kanban } = messages;
@@ -28,6 +29,7 @@ export function DashboardPage() {
     (taskId: string) => setTarget((last) => ({ taskId, n: (last?.n ?? 0) + 1 })),
     [],
   );
+  const settle = useSettleState();
   return (
     <RevealContext value={reveal}>
       <PageHeader
@@ -49,9 +51,11 @@ export function DashboardPage() {
       <Stats />
       <div className="dash-columns">
         <div className="dash-column">
-          <NeedsYou target={target} />
-          <StatusBar />
-          <ProposedCard />
+          <SettleContext value={settle}>
+            <NeedsYou target={target} />
+            <StatusBar />
+            <ProposedCard />
+          </SettleContext>
         </div>
         <div className="dash-column">
           <UrgentCard />

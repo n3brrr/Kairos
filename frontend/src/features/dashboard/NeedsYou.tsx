@@ -60,7 +60,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
   const drafts = useRef(new Map<string, string>());
   const [said, setSaid] = useState("");
   const land = useLanding("needs");
-  const { settled, unsettle } = useSettle();
+  const settle = useSettle();
 
   const live = decisions(approvals.data ?? [], proposals.data ?? [], tasks.data ?? []);
   const present = new Set(live.map((one) => one.key));
@@ -73,18 +73,19 @@ export function NeedsYou({ target }: { target: Target | null }) {
     const body = note === undefined ? { approve } : { approve, note };
     const at = found.findIndex((other) => other.key === one.key);
     setSaid("");
-    const taken = await actions.run(
-      one,
-      every.findIndex((other) => other.key === one.key),
-      approve ? words.act.notApproved : words.act.notRejected,
-      () =>
-        one.kind === "project"
-          ? resolveProposal(one.proposal.id, body)
-          : resolveApproval(one.subject, body),
+    const taken = await settle.hold(() =>
+      actions.run(
+        one,
+        every.findIndex((other) => other.key === one.key),
+        approve ? words.act.notApproved : words.act.notRejected,
+        () =>
+          one.kind === "project"
+            ? resolveProposal(one.proposal.id, body)
+            : resolveApproval(one.subject, body),
+      ),
     );
     if (!taken) return;
     drafts.current.delete(one.key);
-    unsettle();
     setSaid((approve ? words.act.approved : words.act.rejected)(shortId(one.subject)));
     land(at);
   }
@@ -114,12 +115,12 @@ export function NeedsYou({ target }: { target: Target | null }) {
         <button
           type="button"
           className="btn small primary"
-          aria-disabled={busy || blind || undefined}
+          aria-disabled={busy || blind || (one.kind !== "cancellation" && settle.busy) || undefined}
           aria-describedby={headId(one.key)}
           onClick={() => {
             if (busy || blind) return;
             if (one.kind === "cancellation") setAsking({ what: "cancel", on: one });
-            else if (settled()) void resolve(one, true);
+            else if (settle.settled()) void resolve(one, true);
           }}
         >
           {one.kind === "cancellation" ? words.act.approveCancel : words.act.approve}
@@ -131,7 +132,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
   /** A confirmed dialog: nothing is sent when the request it named is no longer the one waiting. */
   function confirmed(on: Decision, approve: boolean, note?: string) {
     setAsking(null);
-    unsettle();
+    settle.unsettle();
     if (present.has(on.key)) return void resolve(on, approve, note);
     const refusal = approve ? words.act.notApproved : words.act.notRejected;
     actions.refuse(on, found.length, refusal(words.act.changed));
