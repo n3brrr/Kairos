@@ -274,6 +274,7 @@ it("ignores a click-through from a confirmed request onto a proposed task", asyn
   await user.click(
     (await row(needs, "Fix the loop")).getByRole("button", { name: verbs.approveCancel }),
   );
+  await settle(); // the dialog is just open
   await user.click(
     within(screen.getByRole("dialog")).getByRole("button", { name: verbs.approveCancel }),
   );
@@ -308,4 +309,27 @@ it("ignores a click-through from a confirmed discard onto a request", async () =
   const sent = posts(fetched.calls);
   release();
   expect(sent).toEqual(["/api/tasks/p1/move"]);
+});
+
+it("does not let the double click that opens a cancellation confirm it too", async () => {
+  const user = userEvent.setup();
+  const fetched = mockFetch({
+    ...session,
+    ...boardRoutes({ tasks: [loop], approvals: [cancellation], proposals: [] }),
+    "POST /api/approvals/t06/resolve": { json: {} },
+  });
+  renderApp("/");
+  const region = await card(dashboard.needsYou);
+  await user.click(
+    (await row(region, "Fix the loop")).getByRole("button", { name: verbs.approveCancel }),
+  );
+  const confirm = within(screen.getByRole("dialog")).getByRole("button", {
+    name: verbs.approveCancel,
+  });
+  await user.click(confirm);
+  expect(posts(fetched.calls)).toEqual([]);
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  await settle();
+  await user.click(confirm);
+  await waitFor(() => expect(posts(fetched.calls)).toEqual(["/api/approvals/t06/resolve"]));
 });

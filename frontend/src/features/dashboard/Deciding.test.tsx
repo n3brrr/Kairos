@@ -4,6 +4,7 @@ import { messages } from "../../messages";
 import { APPROVALS, boardRoutes, PROPOSALS, task } from "../../test/board";
 import { mockFetch, type Reply } from "../../test/mockFetch";
 import { renderApp, SESSION } from "../../test/renderApp";
+import { SETTLE_MS } from "./useSettle";
 
 const { dashboard } = messages;
 const words = dashboard.needs;
@@ -104,6 +105,7 @@ it("asks before a cancellation, naming what stops waiting, and sends nothing if 
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(posts(fetched)).toHaveLength(0);
   await user.click(article.getByRole("button", { name: act.approveCancel }));
+  await new Promise((done) => setTimeout(done, SETTLE_MS + 50)); // the dialog is just open
   await user.click(
     within(screen.getByRole("dialog")).getByRole("button", { name: act.approveCancel }),
   );
@@ -186,6 +188,7 @@ it("leaves only the login when the session ends under an open dialog", async () 
     },
   });
   await user.click((await item("Fix the loop")).getByRole("button", { name: act.approveCancel }));
+  await new Promise((done) => setTimeout(done, SETTLE_MS + 50)); // the dialog is just open
   await user.click(
     within(screen.getByRole("dialog")).getByRole("button", { name: act.approveCancel }),
   );
