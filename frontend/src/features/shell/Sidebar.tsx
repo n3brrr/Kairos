@@ -4,6 +4,7 @@ import { agentActivity, pendingCount } from "../../api/derive";
 import { useAgents, useApprovals, useProjects, useProposals, useTasks } from "../../api/queries";
 import { shortId } from "../../lib/format";
 import { initials } from "../../lib/identity";
+import { projectPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { ProjectBadge } from "../../ui/Avatar";
 import { Icon, type IconName } from "../../ui/Icon";
@@ -16,10 +17,6 @@ const TABS: readonly { path: string; label: string; icon: IconName }[] = [
   { path: "/kanban", label: messages.tabs.kanban, icon: "kanban" },
   { path: "/others", label: messages.tabs.others, icon: "others" },
 ];
-
-// An id is URL-safe by the server's rule (letters, digits, `._:-`). Percent-encoding its colon would
-// reach the route as `%3A`, which the router does not turn back.
-const projectPath = (id: string) => `/kanban/${id}`;
 
 function isActive(tabPath: string, location: string): boolean {
   if (tabPath === "/") return location === "/";

@@ -31,6 +31,7 @@ EXPECTED: dict[RejectionCode, int] = {
     RejectionCode.DEPENDENCY_CYCLE: 409,
     RejectionCode.NOT_ASSIGNED: 409,
     RejectionCode.DUPLICATE_SUBTASK: 409,
+    RejectionCode.STALE: 409,
 }
 
 

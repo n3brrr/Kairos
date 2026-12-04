@@ -1,4 +1,5 @@
 import indexHtml from "../index.html?raw";
+import kanban from "./features/kanban/kanban.css?raw";
 import login from "./features/login/login.css?raw";
 import shell from "./features/shell/shell.css?raw";
 import main from "./main.tsx?raw";
@@ -150,7 +151,7 @@ describe("values taken from the mockup", () => {
 });
 
 describe("colours and radii live in the theme", () => {
-  const sheets = { "shell.css": shell, "login.css": login, "ui.css": ui };
+  const sheets = { "shell.css": shell, "login.css": login, "ui.css": ui, "kanban.css": kanban };
 
   it.each(Object.entries(sheets))("%s writes no colour of its own", (_, sheet) => {
     expect(sheet.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
@@ -159,6 +160,56 @@ describe("colours and radii live in the theme", () => {
   it.each(Object.entries(sheets))("%s takes every radius from a variable", (_, sheet) => {
     const radii = [...sheet.matchAll(/border-radius:\s*([^;]+);/g)].map((match) => match[1] ?? "");
     expect(radii.filter((value) => value !== "50%" && !value.startsWith("var(--r-"))).toEqual([]);
+  });
+});
+
+describe("the board, as the mockup draws it", () => {
+  it.each([
+    [".card .badge", "border-radius", "var(--r-pill)"],
+    [".card .badge", "align-items", "center"],
+    [".refusal-icon", "color", "var(--danger)"],
+    [".refusal-icon", "background", "var(--p0-tint)"],
+    [".refusal-icon", "border-radius", "var(--r-tile)"],
+  ])("%s { %s: %s }", (selector, property, value) => {
+    expect(declarations(kanban, selector)[property]).toBe(value);
+  });
+});
+
+describe("the design audit of the board", () => {
+  it.each([
+    ["card", "#1f2025"],
+    ["card-hover", "#25262b"],
+    ["line-faint", "rgba(255, 255, 255, 0.05)"],
+  ])("--%s is %s", (name, value) => {
+    expect(variable(name)).toBe(value);
+  });
+
+  it.each([
+    [".card", "background", "var(--card)", kanban],
+    [".card:hover", "background", "var(--card-hover)", kanban],
+    [".column", "border", "1px solid var(--line-faint)", kanban],
+    [".frame-main:has(> .board)", "height", "calc(100vh - 32px)", kanban],
+    [".board", "flex", "1 1 auto", kanban],
+    [".column", "max-height", "100%", kanban],
+    [".cards", "overflow-y", "auto", kanban],
+    [".cards", "min-height", "0", kanban],
+    [".cards", "scrollbar-width", "none", kanban],
+    [".column header", "padding", "0 12px", kanban],
+    [".project-meta .value", "max-width", "40ch", kanban],
+    [".refusal strong", "color", "var(--text)", kanban],
+    [".refusal-text > span:not(.refusal-gate)", "color", "var(--text-soft)", kanban],
+    ['.card[data-status="cancelled"] .card-title', "color", "var(--text-dim)", kanban],
+    [".card .avatar", "width", "20px", kanban],
+    [".card-labels li", "padding", "2px 8px", kanban],
+    [".column-count", "font-variant-numeric", "tabular-nums", kanban],
+    [".card-criteria", "font-variant-numeric", "tabular-nums", kanban],
+    [".counts", "font-variant-numeric", "tabular-nums", css],
+    [".side-meta", "font-variant-numeric", "tabular-nums", shell],
+    [".counts li[data-status]::before", "border-radius", "50%", css],
+    ['.counts li[data-zero="true"]', "color", "var(--text-faint)", css],
+    ['.counts li[data-zero="false"]', "color", "var(--text)", css],
+  ])("%s { %s: %s }", (selector, property, value, sheet) => {
+    expect(declarations(sheet, selector)[property]).toBe(value);
   });
 });
 
@@ -178,7 +229,13 @@ describe("text longer than the page", () => {
 });
 
 describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
-  const sheets = { "theme.css": css, "shell.css": shell, "login.css": login, "ui.css": ui };
+  const sheets = {
+    "theme.css": css,
+    "shell.css": shell,
+    "login.css": login,
+    "ui.css": ui,
+    "kanban.css": kanban,
+  };
 
   it.each(Object.entries(sheets))("%s draws no gradient, blur or glow", (_, sheet) => {
     expect(sheet).not.toMatch(/gradient\(|backdrop-filter|--glow|--glass/);

@@ -5,6 +5,9 @@
 
   --ground: #0b0c10;
   --panel: #141519;
+  /* A task's card sits a step above its column, as the mockup draws it. */
+  --card: #1f2025;
+  --card-hover: #25262b;
   --login-error: #ff8a80;
   --login-warn: #ffc266;
 
@@ -14,6 +17,7 @@
   --fill-button: rgba(255, 255, 255, 0.08);
   --fill-button-hover: rgba(255, 255, 255, 0.14);
   --line: rgba(255, 255, 255, 0.08);
+  --line-faint: rgba(255, 255, 255, 0.05);
   --stroke-strong: rgba(255, 255, 255, 0.12);
   --field-fill: rgba(0, 0, 0, 0.3);
   --accent-ring: rgba(10, 132, 255, 0.25);
@@ -305,8 +309,17 @@ textarea.field {
   margin: 0;
   padding: 0;
   font-size: var(--size-control);
+  font-variant-numeric: tabular-nums;
   list-style: none;
   color: var(--text-dim);
+}
+
+.counts li[data-zero="false"] {
+  color: var(--text);
+}
+
+.counts li[data-zero="true"] {
+  color: var(--text-faint);
 }
 
 .counts li[data-status]::before {
@@ -316,7 +329,7 @@ textarea.field {
   margin-right: 8px;
   content: "";
   background: var(--status-backlog);
-  border-radius: 3px;
+  border-radius: 50%;
 }
 
 .counts li[data-status="proposed"]::before {

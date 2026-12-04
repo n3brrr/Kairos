@@ -1,5 +1,6 @@
 /** The board's lists, read through the API layer and polled while the tab is visible. */
-import { useQuery } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useSyncExternalStore } from "react";
 import { api } from "./client";
 import { unwrap } from "./problem";
 import type { components } from "./schema";
@@ -17,30 +18,72 @@ export const STATUS_ORDER: readonly components["schemas"]["Status"][] = [
   "cancelled",
 ];
 
+/** How many things hold the polling back (a drag, a move on its way), per query cache. */
+function makePause() {
+  let holds = 0;
+  const listeners = new Set<() => void>();
+  const change = (by: number) => {
+    holds = Math.max(0, holds + by);
+    for (const listener of listeners) listener();
+  };
+  return {
+    pause: () => change(1),
+    resume: () => change(-1),
+    paused: () => holds > 0,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+const pauses = new WeakMap<QueryClient, ReturnType<typeof makePause>>();
+
+function usePause() {
+  const client = useQueryClient();
+  const found = pauses.get(client) ?? makePause();
+  pauses.set(client, found);
+  return found;
+}
+
+/** Hold the polling while the screen is ahead of the server. Every `pause` needs its `resume`. */
+export function usePolling(): { pause(): void; resume(): void } {
+  const { pause, resume } = usePause();
+  return useMemo(() => ({ pause, resume }), [pause, resume]);
+}
+
 // A hidden tab does not poll; coming back to it refetches at once.
-const polled = {
-  refetchInterval: POLL_MS,
-  refetchIntervalInBackground: false,
-  refetchOnWindowFocus: true,
-} as const;
+function usePolled() {
+  const { subscribe, paused } = usePause();
+  const held = useSyncExternalStore(subscribe, paused);
+  return {
+    refetchInterval: held ? (false as const) : POLL_MS,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: !held,
+  };
+}
 
 export function useProjects() {
   return useQuery({
     queryKey: ["projects"],
     queryFn: () => unwrap(api.GET("/api/projects")),
-    ...polled,
+    ...usePolled(),
   });
 }
 
 export function useTasks() {
-  return useQuery({ queryKey: ["tasks"], queryFn: () => unwrap(api.GET("/api/tasks")), ...polled });
+  return useQuery({
+    queryKey: ["tasks"],
+    queryFn: () => unwrap(api.GET("/api/tasks")),
+    ...usePolled(),
+  });
 }
 
 export function useAgents() {
   return useQuery({
     queryKey: ["agents"],
     queryFn: () => unwrap(api.GET("/api/agents")),
-    ...polled,
+    ...usePolled(),
   });
 }
 
@@ -48,7 +91,7 @@ export function useApprovals() {
   return useQuery({
     queryKey: ["approvals"],
     queryFn: () => unwrap(api.GET("/api/approvals")),
-    ...polled,
+    ...usePolled(),
   });
 }
 
@@ -56,6 +99,24 @@ export function useProposals() {
   return useQuery({
     queryKey: ["proposals"],
     queryFn: () => unwrap(api.GET("/api/proposals")),
-    ...polled,
+    ...usePolled(),
+  });
+}
+
+export function useEpics() {
+  return useQuery({
+    queryKey: ["epics"],
+    queryFn: () => unwrap(api.GET("/api/epics")),
+    ...usePolled(),
+  });
+}
+
+/** One task's events. Not polled: it is read when something on screen asks for it. */
+export function useHistory(taskId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["history", taskId],
+    queryFn: () =>
+      unwrap(api.GET("/api/tasks/{task_id}/history", { params: { path: { task_id: taskId } } })),
+    enabled,
   });
 }

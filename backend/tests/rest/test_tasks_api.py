@@ -222,3 +222,31 @@ def test_every_id_the_api_accepts_can_be_read_back(api: Api, project: str):
     for good_id in ("KAI-12", "a.b", "v1.2:3", "UPPER_lower-9"):
         assert api.post("/api/tasks", task_body(id=good_id)).status_code == 200
         assert api.get(f"/api/tasks/{good_id}").json()["id"] == good_id
+
+
+def test_a_move_from_a_status_the_task_has_left_is_a_409_that_writes_nothing(
+    api: Api, task_id: str
+):
+    api.post(f"/api/tasks/{task_id}/move", {"to": "ready"})
+    before = api.event_count()
+    response = api.post(
+        f"/api/tasks/{task_id}/move", {"to": "cancelled", "expected_status": "backlog"}
+    )
+    assert response.status_code == 409
+    assert response.json() == {
+        "code": "stale",
+        "message": "The task is now in ready; reload.",
+        "gates": [],
+    }
+    assert api.event_count() == before
+    assert api.get(f"/api/tasks/{task_id}").json()["status"] == "ready"
+
+
+def test_a_move_that_expects_the_right_status_goes_through(api: Api, task_id: str):
+    response = api.post(f"/api/tasks/{task_id}/move", {"to": "ready", "expected_status": "backlog"})
+    assert response.status_code == 200 and response.json()["status"] == "ready"
+
+
+def test_an_unknown_expected_status_is_a_422(api: Api, task_id: str):
+    body = {"to": "ready", "expected_status": "flying"}
+    assert api.post(f"/api/tasks/{task_id}/move", body).status_code == 422

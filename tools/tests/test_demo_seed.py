@@ -115,6 +115,21 @@ def test_the_kairos_project_has_two_epics_with_tasks_under_them(seeded: Path):
     engine.dispose()
 
 
+def test_done_holds_more_tasks_than_the_board_shows_at_once(seeded: Path):
+    engine = _engine(seeded)
+    assert len(TaskQueries(engine).list_tasks(OWNER, status=Status.DONE)) == 12
+    engine.dispose()
+
+
+def test_the_cancelled_task_says_why(seeded: Path):
+    engine = _engine(seeded)
+    history = TaskQueries(engine).task_history(OWNER, "t10")
+    assert not isinstance(history, Rejected)
+    (cancel,) = [record for record in history if record.payload.get("to") == "cancelled"]
+    assert cancel.reason == "The UI keeps one icon set."
+    engine.dispose()
+
+
 def test_enough_tasks_carry_labels_to_show_them_on_the_cards(seeded: Path):
     engine = _engine(seeded)
     assert sum(1 for task in TaskQueries(engine).list_tasks(OWNER) if task.labels) >= 6
