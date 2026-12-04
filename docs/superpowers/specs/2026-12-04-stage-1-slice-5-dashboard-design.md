@@ -1,6 +1,6 @@
 # Stage 1, Slice 5: the richer Dashboard
 
-**Date:** 2026-12-04 · **Status:** awaiting the owner's approval · **Size:** a small change to an approved design · **Task:** BOOT-045 · **Amends:** [`2026-12-03-stage-1-slice-5-ui-redesign-design.md`](2026-12-03-stage-1-slice-5-ui-redesign-design.md) §5.2, §5.3, §5.8, §5.9 and §6 · **Mock:** [`dashboard.html`](../../design/2026-12-04-dashboard/dashboard.html) and [`agents.html`](../../design/2026-12-04-dashboard/agents.html) (static, demo data)
+**Date:** 2026-12-04 · **Status:** approved by the owner (2026-12-04) · **Size:** a small change to an approved design · **Task:** BOOT-045 · **Amends:** [`2026-12-03-stage-1-slice-5-ui-redesign-design.md`](2026-12-03-stage-1-slice-5-ui-redesign-design.md) §5.2, §5.3, §5.8, §5.9 and §6 · **Mock:** [`dashboard.html`](../../design/2026-12-04-dashboard/dashboard.html) and [`agents.html`](../../design/2026-12-04-dashboard/agents.html) (static, demo data)
 
 Where this document and the amended one differ, this one wins. The flat design (§9 there) still applies.
 
@@ -74,7 +74,7 @@ A section with nothing reads "None.". Agent text is shown as text: nothing in it
 
 ## 5. Time in the current status
 
-`TaskResponse` gains `status_since: datetime | None`: the time of the task's latest `status_changed` event, else of its `item_created` event. The owner's REST task routes fill it; MCP answers leave it `None`. Derived on read: no migration, no domain rule.
+`TaskResponse` gains `status_since: datetime | None`: the time of the task's latest `status_changed` event, else of its `item_created` event. The owner's task reads (the list and one task) fill it; every other answer, MCP's included, leaves it `None`. Derived on read: no migration, no domain rule.
 
 Shown as "In progress for" in Agents, and on a cancellation item as "in progress for <duration>" (with the status it is in). A delivery already shows its age from `requested_at`. No value, no text. Nothing is colored or flagged as stalled: that needs a threshold, which is IDEA-06.
 
