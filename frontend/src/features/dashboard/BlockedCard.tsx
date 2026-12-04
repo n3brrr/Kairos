@@ -1,0 +1,59 @@
+import { blockedTasks, blockerGroups } from "../../api/derive";
+import { useTasks } from "../../api/queries";
+import { messages } from "../../messages";
+import { Id, StatusChip } from "../../ui/chips";
+import { Block } from "./Block";
+import { Few, TaskLine } from "./TaskLine";
+
+const { dashboard } = messages;
+const words = dashboard.blockedCard;
+const GROUPS = 3;
+const WAITING = 4;
+
+export function BlockedCard() {
+  const tasks = useTasks();
+  const groups = blockerGroups(tasks.data ?? []);
+  return (
+    <Block
+      id="blocked"
+      title={words.title}
+      count={<span className="block-count">{blockedTasks(tasks.data ?? []).length}</span>}
+      note={words.note}
+      queries={[tasks]}
+    >
+      {() => (
+        <>
+          {groups.length === 0 && <p className="muted">{words.none}</p>}
+          {groups.slice(0, GROUPS).map(({ blocker, task, waiting }) => (
+            <div key={blocker} className="blocker">
+              {task ? (
+                <TaskLine task={task} />
+              ) : (
+                <div className="line">
+                  <Id value={blocker} />
+                  <span className="muted">{words.unknown}</span>
+                </div>
+              )}
+              <div className="line">
+                {task && <StatusChip status={task.status} />}
+                <span className="sub">{words.holds(waiting.length)}</span>
+              </div>
+              <div className="waiting">
+                <Few items={waiting} limit={WAITING}>
+                  {(held) => (
+                    <li key={held.id}>
+                      <TaskLine task={held} />
+                    </li>
+                  )}
+                </Few>
+              </div>
+            </div>
+          ))}
+          {groups.length > GROUPS && (
+            <p className="more">{dashboard.more(groups.length - GROUPS)}</p>
+          )}
+        </>
+      )}
+    </Block>
+  );
+}

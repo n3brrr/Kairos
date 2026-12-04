@@ -1,5 +1,5 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 import { messages } from "../../messages";
 
 const { dashboard } = messages;
@@ -27,14 +27,14 @@ export function Block({
   partial?: boolean;
   children: () => ReactNode;
 }) {
-  const heading = useId();
   const failed = queries.filter((query) => query.isError && query.data === undefined);
   const arrived = queries.filter((query) => query.data !== undefined).length;
   const ready = arrived === queries.length || (partial && arrived > 0);
+  // Named by its title alone: the count beside it changes.
   return (
-    <section id={id} className="panel surface block" aria-labelledby={heading}>
+    <section id={id} className="panel surface block" aria-label={title}>
       <div className="block-head">
-        <h2 id={heading}>
+        <h2>
           {title}
           {ready && count}
         </h2>

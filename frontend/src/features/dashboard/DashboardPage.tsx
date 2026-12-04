@@ -4,10 +4,13 @@ import { messages } from "../../messages";
 import { Icon } from "../../ui/Icon";
 import { NewTaskDialog } from "../kanban/NewTaskDialog";
 import { PageHeader } from "../shell/PageHeader";
+import { BlockedCard } from "./BlockedCard";
 import { NeedsYouPreview } from "./NeedsYouPreview";
 import { StaleBanner } from "./StaleBanner";
 import { Stats } from "./Stats";
 import { StatusBar } from "./StatusBar";
+import { UnstartedCard } from "./UnstartedCard";
+import { UrgentCard } from "./UrgentCard";
 import "./dashboard.css";
 
 const { dashboard, kanban } = messages;
@@ -38,7 +41,11 @@ export function DashboardPage() {
           <NeedsYouPreview />
           <StatusBar />
         </div>
-        <div className="dash-column" />
+        <div className="dash-column">
+          <UrgentCard />
+          <BlockedCard />
+          <UnstartedCard />
+        </div>
       </div>
       {creating && (
         <NewTaskDialog onClose={() => setCreating(false)} onCreated={() => setCreating(false)} />

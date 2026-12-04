@@ -240,3 +240,81 @@ a.stat-body:hover {
 .bar [data-status="cancelled"] {
   background: var(--status-cancelled);
 }
+
+/* The rows of the side cards. */
+.block .rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.block .rows li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: var(--r-button);
+}
+
+.block .rows li:hover {
+  background: var(--fill-1);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--size-control);
+}
+
+.line a {
+  min-width: 0;
+}
+
+.block .sub,
+.block .more {
+  margin: 0;
+  font-size: var(--size-small);
+  color: var(--text-faint);
+}
+
+.group-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  margin: 0;
+  font-size: var(--size-small);
+  font-weight: 500;
+  color: var(--text-soft);
+  border-top: 1px solid var(--line);
+}
+
+.blocker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.blocker .waiting {
+  margin-left: 8px;
+  border-left: 1px solid var(--stroke-strong);
+}
+
+@media (max-width: 1279px) {
+  .dash-columns > .dash-column:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .dash-columns > .dash-column:last-child > #unstarted {
+    grid-column: 1 / -1;
+  }
+}

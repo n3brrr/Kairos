@@ -55,6 +55,36 @@ export function slots(
   };
 }
 
+const open = (task: Task) => !["done", "cancelled"].includes(task.status);
+const DUE_DAYS = 7;
+
+/** The open P0 tasks, then the open P1 ones. */
+export function urgentTasks(tasks: readonly Task[]): Task[] {
+  return ["P0", "P1"].flatMap((priority) =>
+    tasks.filter((task) => open(task) && task.priority === priority),
+  );
+}
+
+/** The open tasks due within seven days of `today`, the most overdue first. */
+export function dueSoon(tasks: readonly Task[], today: Date): Task[] {
+  const last = new Date(today.getFullYear(), today.getMonth(), today.getDate() + DUE_DAYS);
+  const two = (n: number) => String(n).padStart(2, "0");
+  // A due date is a calendar day: compare it with the owner's own calendar.
+  const limit = `${last.getFullYear()}-${two(last.getMonth() + 1)}-${two(last.getDate())}`;
+  return tasks
+    .filter((task) => open(task) && task.due_date !== null && task.due_date <= limit)
+    .sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""));
+}
+
+/** What no agent can start yet: no criteria, or ready with nobody to carry it. */
+export function unstarted(tasks: readonly Task[]): { noCriteria: Task[]; readyUnassigned: Task[] } {
+  const live = tasks.filter(open);
+  return {
+    noCriteria: live.filter((task) => task.criteria.length === 0),
+    readyUnassigned: live.filter((task) => task.status === "ready" && !task.assignee),
+  };
+}
+
 export type BlockerGroup = { blocker: string; task: Task | undefined; waiting: Task[] };
 
 /** The blocked tasks under what they wait for: the most waited for first, then by id. */
