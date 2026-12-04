@@ -43,6 +43,38 @@ export function blockedTasks(tasks: readonly Task[]): Task[] {
   );
 }
 
+/** The places the agents' queues hold and how many are taken. The orchestrator only plans. */
+export function slots(
+  profiles: readonly Schemas["AgentResponse"][],
+  tasks: readonly Task[],
+): { used: number; total: number } {
+  const agents = profiles.filter((profile) => profile.kind === "agent");
+  return {
+    used: agents.reduce((sum, agent) => sum + queueUsed(agent.id, tasks), 0),
+    total: agents.reduce((sum, agent) => sum + agent.queue_limit, 0),
+  };
+}
+
+export type BlockerGroup = { blocker: string; task: Task | undefined; waiting: Task[] };
+
+/** The blocked tasks under what they wait for: the most waited for first, then by id. */
+export function blockerGroups(tasks: readonly Task[]): BlockerGroup[] {
+  const statuses = statusesOf(tasks);
+  const waiting = new Map<string, Task[]>();
+  for (const task of blockedTasks(tasks)) {
+    for (const blocker of openBlockers(task, statuses)) {
+      waiting.set(blocker, [...(waiting.get(blocker) ?? []), task]);
+    }
+  }
+  return [...waiting]
+    .map(([blocker, held]) => ({
+      blocker,
+      task: tasks.find((task) => task.id === blocker),
+      waiting: held,
+    }))
+    .sort((a, b) => b.waiting.length - a.waiting.length || a.blocker.localeCompare(b.blocker));
+}
+
 export function pendingCount(
   approvals: readonly Schemas["ApprovalResponse"][],
   proposals: readonly Schemas["ProposalResponse"][],

@@ -1,0 +1,158 @@
+import type { UseQueryResult } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { Link } from "wouter";
+import { blockedTasks, blockerGroups, pendingCount, slots } from "../../api/derive";
+import { useAgents, useApprovals, useProposals, useTasks } from "../../api/queries";
+import { shortId, timeAgo } from "../../lib/format";
+import { messages } from "../../messages";
+import { Failed } from "./Block";
+import { EVENT_CAP, useTodaysResolutions } from "./lists";
+
+const { stats: words } = messages.dashboard;
+
+// More places than this are only counted: the marks would be too thin to read.
+const MOST_MARKS = 40;
+
+function Stat({
+  name,
+  status,
+  href,
+  queries,
+  children,
+}: {
+  name: string;
+  status?: string;
+  /** Where the figure leads; a figure with nowhere to go does not look clickable. */
+  href?: string;
+  queries: readonly UseQueryResult<unknown>[];
+  children: () => ReactNode;
+}) {
+  const failed = queries.filter((query) => query.isError && query.data === undefined);
+  const ready = queries.every((query) => query.data !== undefined);
+  const body = (
+    <>
+      <span className="stat-label">
+        {status && <span className="sw" data-status={status} />}
+        {name}
+      </span>
+      {ready && children()}
+      {!ready && failed.length === 0 && <span className="placeholder" aria-busy="true" />}
+    </>
+  );
+  let tile: ReactNode = <div className="stat-body">{body}</div>;
+  if (ready && href?.startsWith("#")) {
+    tile = (
+      <a className="stat-body" href={href}>
+        {body}
+      </a>
+    );
+  } else if (ready && href) {
+    tile = (
+      <Link className="stat-body" href={href}>
+        {body}
+      </Link>
+    );
+  }
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset is for form fields.
+    <div className="stat surface" role="group" aria-label={name}>
+      {tile}
+      {failed.length > 0 && <Failed title={name} queries={failed} />}
+    </div>
+  );
+}
+
+const Value = ({ children }: { children: ReactNode }) => (
+  <span className="stat-value">{children}</span>
+);
+const Foot = ({ children }: { children: ReactNode }) => (
+  <span className="stat-foot">{children}</span>
+);
+
+export function Stats() {
+  const tasks = useTasks();
+  const agents = useAgents();
+  const approvals = useApprovals();
+  const proposals = useProposals();
+  const resolutions = useTodaysResolutions();
+  return (
+    <section className="stats" aria-label={words.label}>
+      <Stat name={words.waiting} status="in_review" href="#needs" queries={[approvals, proposals]}>
+        {() => {
+          const requests = approvals.data ?? [];
+          const pending = proposals.data ?? [];
+          const of = (kind: string) => requests.filter((request) => request.kind === kind).length;
+          const asked = [...requests, ...pending]
+            .flatMap((item) => (item.requested_at ? [item.requested_at] : []))
+            .sort((a, b) => Date.parse(a) - Date.parse(b));
+          const parts = [
+            of("delivery") > 0 && words.deliveries(of("delivery")),
+            of("cancellation") > 0 && words.cancellations(of("cancellation")),
+            pending.length > 0 && words.projects(pending.length),
+            asked[0] && words.oldest(timeAgo(asked[0], new Date())),
+          ].filter(Boolean);
+          return (
+            <>
+              <Value>{pendingCount(requests, pending)}</Value>
+              <Foot>{parts.join(" · ") || words.nothingWaiting}</Foot>
+            </>
+          );
+        }}
+      </Stat>
+      <Stat name={words.blocked} href="#blocked" queries={[tasks]}>
+        {() => {
+          const [first] = blockerGroups(tasks.data ?? []);
+          return (
+            <>
+              <Value>{blockedTasks(tasks.data ?? []).length}</Value>
+              <Foot>
+                {first
+                  ? words.holdsUp(shortId(first.blocker), first.waiting.length)
+                  : words.nothingBlocked}
+              </Foot>
+            </>
+          );
+        }}
+      </Stat>
+      <Stat name={words.running} status="in_progress" href="/agents" queries={[tasks, agents]}>
+        {() => {
+          const { used, total } = slots(agents.data ?? [], tasks.data ?? []);
+          return (
+            <>
+              <Value>{(tasks.data ?? []).filter((t) => t.status === "in_progress").length}</Value>
+              {total > 0 && total <= MOST_MARKS && (
+                <span className="slots" aria-hidden="true">
+                  {Array.from({ length: total }, (_, at) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: identical marks in a row.
+                    <i key={at} data-on={at < used} />
+                  ))}
+                </span>
+              )}
+              <Foot>{words.slots(used, total)}</Foot>
+            </>
+          );
+        }}
+      </Stat>
+      <Stat name={words.done} status="done" queries={[tasks]}>
+        {() => {
+          const events = resolutions.data;
+          const approved = events?.filter(
+            (event) => event.payload.approved === true && event.payload.kind === "delivery",
+          ).length;
+          return (
+            <>
+              <Value>{(tasks.data ?? []).filter((t) => t.status === "done").length}</Value>
+              {events && (
+                <Foot>
+                  {words.approvedToday(
+                    events.length >= EVENT_CAP ? `${EVENT_CAP}+` : String(approved),
+                  )}
+                </Foot>
+              )}
+            </>
+          );
+        }}
+      </Stat>
+    </section>
+  );
+}

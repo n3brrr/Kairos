@@ -111,6 +111,20 @@ export function useEpics() {
   });
 }
 
+type EventQuery = {
+  type?: components["schemas"]["EventType"];
+  since?: string;
+  limit?: number;
+};
+
+export function useEvents({ type, since, limit }: EventQuery = {}) {
+  return useQuery({
+    queryKey: ["events", type ?? null, since ?? null, limit ?? null],
+    queryFn: () => unwrap(api.GET("/api/events", { params: { query: { type, since, limit } } })),
+    ...usePolled(),
+  });
+}
+
 /** One task's events. Not polled: it is read when something on screen asks for it. */
 export function useHistory(taskId: string, enabled: boolean) {
   return useQuery({

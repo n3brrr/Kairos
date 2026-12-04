@@ -1,6 +1,6 @@
 import { Redirect, Route, Switch } from "wouter";
 import { useSession } from "./api/session";
-import { DashboardPreview } from "./features/dashboard/DashboardPreview";
+import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { KanbanPage } from "./features/kanban/KanbanPage";
 import { ProjectList } from "./features/kanban/ProjectList";
 import { LoginPage } from "./features/login/LoginPage";
@@ -17,7 +17,7 @@ export function App() {
     <Frame onLogout={logout}>
       <Switch>
         <Route path="/">
-          <DashboardPreview />
+          <DashboardPage />
         </Route>
         <Route path="/login">
           <Redirect to="/" replace />

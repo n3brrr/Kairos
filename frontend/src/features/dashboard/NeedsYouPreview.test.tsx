@@ -1,10 +1,10 @@
 import { screen, within } from "@testing-library/react";
 import { messages } from "../../messages";
-import { APPROVALS, boardRoutes, EMPTY_BOARD, PROPOSALS, task } from "../../test/board";
+import { APPROVALS, boardRoutes, EMPTY_BOARD, PROPOSALS } from "../../test/board";
 import { mockFetch } from "../../test/mockFetch";
 import { renderApp, SESSION } from "../../test/renderApp";
 
-const { dashboard, statuses } = messages;
+const { dashboard } = messages;
 
 function needsYou() {
   return screen.findByRole("region", { name: dashboard.needsYou });
@@ -27,16 +27,6 @@ it("lists the requests and proposals that wait for the owner", async () => {
     screen.getByRole("heading", { level: 1, name: messages.tabs.dashboard }),
   ).toBeInTheDocument();
   expect(within(region).getByRole("button", { name: "t08" })).toHaveAttribute("title", "t08");
-});
-
-it("counts the tasks per status and the blocked ones", async () => {
-  mockFetch({ "GET /api/session": { json: SESSION }, ...boardRoutes() });
-  renderApp("/");
-  const region = await screen.findByRole("region", { name: dashboard.tasksByStatus });
-  expect(await within(region).findByText(messages.count(statuses.backlog, 3))).toBeInTheDocument();
-  expect(within(region).getByText(messages.count(statuses.in_progress, 1))).toBeInTheDocument();
-  expect(within(region).getByText(messages.count(statuses.ready, 1))).toBeInTheDocument();
-  expect(within(region).getByText(dashboard.blocked(1))).toBeInTheDocument();
 });
 
 it("leaves out the reason line of a request that has none", async () => {
@@ -67,24 +57,10 @@ it("says the data could not be loaded instead of showing an empty queue", async 
   });
   renderApp("/");
   const region = await needsYou();
-  expect(await within(region).findByRole("alert")).toHaveTextContent(messages.preview.failed);
+  expect(await within(region).findByRole("alert")).toHaveTextContent(
+    dashboard.couldNotLoad(dashboard.needsYou),
+  );
   expect(within(region).queryByText(dashboard.nothingNeedsYou)).not.toBeInTheDocument();
-});
-
-it("counts as blocked only a task whose blocker is still open", async () => {
-  const tasks = [
-    task({ id: "open", title: "Open blocker", status: "in_progress" }),
-    task({ id: "finished", title: "Done blocker", status: "done" }),
-    task({ id: "dropped", title: "Cancelled blocker", status: "cancelled" }),
-    task({ id: "w1", title: "Waits on an open task", blocked_by: ["open"] }),
-    task({ id: "w2", title: "Waits on a done task", blocked_by: ["finished"] }),
-    task({ id: "w3", title: "Waits on a cancelled task", blocked_by: ["dropped"] }),
-    task({ id: "w4", title: "Waits on an unknown task", blocked_by: ["ghost"] }),
-  ];
-  mockFetch({ "GET /api/session": { json: SESSION }, ...boardRoutes({ tasks }) });
-  renderApp("/");
-  const region = await screen.findByRole("region", { name: dashboard.tasksByStatus });
-  expect(await within(region).findByText(dashboard.blocked(2))).toBeInTheDocument();
 });
 
 it("still lists the requests when the proposals cannot be loaded", async () => {
@@ -96,7 +72,9 @@ it("still lists the requests when the proposals cannot be loaded", async () => {
   renderApp("/");
   const region = await needsYou();
   expect(await within(region).findByText("All criteria have evidence.")).toBeInTheDocument();
-  expect(within(region).getByRole("alert")).toHaveTextContent(messages.preview.failed);
+  expect(within(region).getByRole("alert")).toHaveTextContent(
+    dashboard.couldNotLoad(dashboard.needsYou),
+  );
 });
 
 it("shows the status a change-status proposal asks for", async () => {

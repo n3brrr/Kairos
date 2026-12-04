@@ -126,6 +126,7 @@ export function boardRoutes(
     approvals?: Approval[];
     proposals?: Proposal[];
     epics?: Epic[];
+    events?: components["schemas"]["EventResponse"][];
   } = {},
 ): Record<string, Reply> {
   return {
@@ -135,6 +136,7 @@ export function boardRoutes(
     "GET /api/approvals": { json: board.approvals ?? APPROVALS },
     "GET /api/proposals": { json: board.proposals ?? PROPOSALS },
     "GET /api/epics": { json: board.epics ?? EPICS },
+    "GET /api/events": { json: board.events ?? [] },
   };
 }
 

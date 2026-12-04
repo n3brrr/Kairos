@@ -40,6 +40,22 @@ export function timeAgo(iso: string, now: Date): string {
   return (then.getFullYear() === now.getFullYear() ? dayMonth : dayMonthYear).format(then);
 }
 
+/** How long something has lasted: "17 min", "3 h", "2 d". */
+export function duration(fromIso: string, now: Date): string {
+  const seconds = Math.max(0, (now.getTime() - new Date(fromIso).getTime()) / 1000);
+  const { span } = messages;
+  if (seconds < HOUR) return span.minutes(Math.floor(seconds / MINUTE));
+  if (seconds < DAY) return span.hours(Math.floor(seconds / HOUR));
+  return span.days(Math.floor(seconds / DAY));
+}
+
+const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+/** The time of day a moment fell at, here: "14:05". */
+export function timeOfDay(moment: number): string {
+  return clock.format(moment);
+}
+
 /** A stored calendar date (`2026-12-02`) as "2 Dec", whatever the browser's time zone. */
 export function formatDay(isoDate: string): string {
   return storedDay.format(new Date(`${isoDate}T00:00:00Z`));

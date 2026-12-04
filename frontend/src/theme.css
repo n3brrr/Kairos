@@ -38,6 +38,10 @@
   --danger: #ff6961;
   --warn: #ffb340;
   --ok: #30d158;
+  /* The ring around whatever the keyboard is on. */
+  --focus: #6cb6ff;
+  /* An empty slot of an agent's queue: 3:1 against the panel. */
+  --slot-edge: #6b6c74;
 
   --status-proposed: #bf5af2;
   --status-proposed-text: #d48cff;
@@ -141,7 +145,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 

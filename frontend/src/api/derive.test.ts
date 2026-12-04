@@ -1,5 +1,13 @@
-import { APPROVALS, PROPOSALS, task } from "../test/board";
-import { agentActivity, blockedTasks, criteriaMet, pendingCount, queueUsed } from "./derive";
+import { AGENTS, APPROVALS, PROPOSALS, TASKS, task } from "../test/board";
+import {
+  agentActivity,
+  blockedTasks,
+  blockerGroups,
+  criteriaMet,
+  pendingCount,
+  queueUsed,
+  slots,
+} from "./derive";
 
 const mine = (id: string, status: Parameters<typeof task>[0]["status"], assignee = "a1") =>
   task({ id, title: id, status, assignee });
@@ -58,4 +66,28 @@ it("lists the open tasks that an open blocker still blocks", () => {
 
 it("adds the pending requests and proposals", () => {
   expect(pendingCount(APPROVALS, PROPOSALS)).toBe(APPROVALS.length + PROPOSALS.length);
+});
+
+describe("agent slots and blockers", () => {
+  it("adds the queues of the agents, not the orchestrator", () => {
+    expect(slots(AGENTS, TASKS)).toEqual({ used: 1, total: 3 });
+    expect(slots([], TASKS)).toEqual({ used: 0, total: 0 });
+  });
+
+  it("groups the waiting tasks by open blocker, the most waited for first", () => {
+    const tasks = [
+      task({ id: "b", title: "B" }),
+      task({ id: "a", title: "A" }),
+      task({ id: "w1", title: "1", blocked_by: ["b", "gone"] }),
+      task({ id: "w2", title: "2", blocked_by: ["b"] }),
+      task({ id: "w3", title: "3", blocked_by: ["a"], status: "done" }),
+    ];
+    const groups = blockerGroups(tasks);
+    expect(groups.map((g) => [g.blocker, g.waiting.map((t) => t.id)])).toEqual([
+      ["b", ["w1", "w2"]],
+      ["gone", ["w1"]],
+    ]);
+    expect(groups[0]?.task?.title).toBe("B");
+    expect(groups[1]?.task).toBeUndefined();
+  });
 });
