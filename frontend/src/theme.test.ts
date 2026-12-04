@@ -1,4 +1,5 @@
 import indexHtml from "../index.html?raw";
+import agents from "./features/agents/agents.css?raw";
 import dashboard from "./features/dashboard/dashboard.css?raw";
 import kanban from "./features/kanban/kanban.css?raw";
 import login from "./features/login/login.css?raw";
@@ -160,6 +161,7 @@ describe("colours and radii live in the theme", () => {
     "kanban.css": kanban,
     "search.css": search,
     "dashboard.css": dashboard,
+    "agents.css": agents,
   };
 
   it.each(Object.entries(sheets))("%s writes no colour of its own", (_, sheet) => {

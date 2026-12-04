@@ -39,7 +39,7 @@ const list = (items: readonly string[]) => (items.length > 0 ? items.join(", ") 
 
 export const messages = {
   appName: "Kairos",
-  tabs: { dashboard: "Dashboard", kanban: "Kanban", others: "Others" },
+  tabs: { dashboard: "Dashboard", kanban: "Kanban", agents: "Agents", others: "Others" },
   logout: "Log out",
   logoutFailed: "The server did not confirm the log out. Try again.",
   notFound: "This page does not exist.",
@@ -87,6 +87,11 @@ export const messages = {
       working: "Working on a task",
       waiting: "Waiting for your review",
       idle: "No task in progress",
+    },
+    /** An agent's row in the sidebar, in words: its name and tooltip. */
+    agentState: (id: string, state: "working" | "waiting" | "idle", task: string | null) => {
+      if (state === "working") return `${id}, working on ${task}`;
+      return state === "waiting" ? `${id}, waiting for review of ${task}` : `${id}, no task`;
     },
     synced: (seconds: number) =>
       seconds < 60 ? `Synced ${seconds} s ago` : `Synced ${Math.floor(seconds / 60)} min ago`,
@@ -254,6 +259,21 @@ export const messages = {
     },
     blockedBy: (ids: readonly string[], more = 0) =>
       `Blocked by ${ids.join(", ")}${more > 0 ? ` +${more}` : ""}`,
+  },
+  agentsPage: {
+    profiles: "Profiles",
+    columns: {
+      agent: "Agent",
+      working: "Working on",
+      running: "In progress for",
+      slots: "Slots",
+      review: "In review",
+    },
+    slots: (used: number, limit: number) => `${used} of ${limit}`,
+    slotsLabel: (used: number, limit: number) => `${used} of ${limit} slots in use`,
+    plansOnly: "Plans and assigns; carries no task",
+    plans: "plans only",
+    kind: (kind: Schemas["ActorKind"]) => actorKinds[kind].toLowerCase(),
   },
   others: {
     agents: "Agents",

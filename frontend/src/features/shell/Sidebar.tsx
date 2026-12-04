@@ -4,7 +4,7 @@ import { agentActivity, pendingCount } from "../../api/derive";
 import { useAgents, useApprovals, useProjects, useProposals, useTasks } from "../../api/queries";
 import { shortId } from "../../lib/format";
 import { initials } from "../../lib/identity";
-import { projectPath } from "../../lib/paths";
+import { agentsPath, projectPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { ProjectBadge } from "../../ui/Avatar";
 import { Icon, type IconName } from "../../ui/Icon";
@@ -15,6 +15,7 @@ const { shell } = messages;
 const TABS: readonly { path: string; label: string; icon: IconName }[] = [
   { path: "/", label: messages.tabs.dashboard, icon: "dashboard" },
   { path: "/kanban", label: messages.tabs.kanban, icon: "kanban" },
+  { path: agentsPath, label: messages.tabs.agents, icon: "agents" },
   { path: "/others", label: messages.tabs.others, icon: "others" },
 ];
 
@@ -26,9 +27,10 @@ function isActive(tabPath: string, location: string): boolean {
 /** Which lists sit under the tabs on this page (design §5.2). */
 function sectionsAt(location: string): { projects: boolean; agents: boolean } {
   const taskPage = /^\/kanban\/[^/]+\/tasks\//.test(location);
+  const overview = location === "/" || location === agentsPath;
   return {
-    projects: location === "/" || (isActive("/kanban", location) && !taskPage),
-    agents: location === "/",
+    projects: overview || (isActive("/kanban", location) && !taskPage),
+    agents: overview,
   };
 }
 
@@ -174,27 +176,30 @@ function AgentsSection() {
         agents.data.map((agent) => {
           // Without the tasks nothing is known of the agent, so neither a dot nor a task shows.
           const activity = tasks.data && agentActivity(agent.id, tasks.data);
+          const said = activity
+            ? shell.agentState(
+                agent.id,
+                activity.state,
+                activity.taskId && shortId(activity.taskId),
+              )
+            : agent.id;
           return (
-            <Link key={agent.id} href="/others" className="side-link">
+            <Link
+              key={agent.id}
+              href={agentsPath}
+              className="side-link"
+              aria-label={said}
+              title={said}
+            >
               <span className="side-agent">
                 {initials(agent.id)}
                 {activity && (
-                  <span
-                    className="activity"
-                    data-state={activity.state}
-                    role="img"
-                    aria-label={shell.activity[activity.state]}
-                    title={shell.activity[activity.state]}
-                  />
+                  <span className="activity" data-state={activity.state} aria-hidden="true" />
                 )}
               </span>
-              <span className="grow truncate" title={agent.id}>
-                {agent.id}
-              </span>
+              <span className="grow truncate">{agent.id}</span>
               {activity?.taskId && (
-                <span className="side-meta mono" title={activity.taskId}>
-                  {shortId(activity.taskId)}
-                </span>
+                <span className="side-meta mono">{shortId(activity.taskId)}</span>
               )}
             </Link>
           );

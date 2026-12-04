@@ -43,14 +43,20 @@ const mainNav = () => screen.getByRole("navigation", { name: shell.mainNav });
 const tab = (name: string) => within(mainNav()).getByRole("link", { name: new RegExp(`^${name}`) });
 const region = (name: string) => screen.getByRole("region", { name });
 
-it("shows the brand, the host and the three tabs", async () => {
+it("shows the brand, the host and the four tabs in order", async () => {
   mockFetch(EMPTY_BOARD);
   frameAt("/");
   expect(screen.getByText(messages.appName)).toBeInTheDocument();
   expect(screen.getByText(shell.owner(window.location.hostname))).toBeInTheDocument();
   expect(tab(messages.tabs.dashboard)).toHaveAttribute("href", "/");
   expect(tab(messages.tabs.kanban)).toHaveAttribute("href", "/kanban");
+  expect(tab(messages.tabs.agents)).toHaveAttribute("href", "/agents");
   expect(tab(messages.tabs.others)).toHaveAttribute("href", "/others");
+  const names = within(mainNav())
+    .getAllByRole("link")
+    .map((link) => link.textContent?.replace(/\d.*$/, ""));
+  const { dashboard, kanban, agents, others } = messages.tabs;
+  expect(names).toEqual([dashboard, kanban, agents, others]);
   await screen.findByText(messages.kanban.noProjects);
 });
 
@@ -112,12 +118,14 @@ it("says what each agent is on", async () => {
   const working = await within(agents).findByRole("link", { name: /a1/ });
   await waitFor(() => expect(working).toHaveTextContent("01234567"));
   expect(working).not.toHaveTextContent(LONG_ID);
-  expect(within(working).getByRole("img", { name: shell.activity.working })).toBeInTheDocument();
+  expect(working).toHaveAccessibleName(shell.agentState("a1", "working", "01234567"));
+  expect(working).toHaveAttribute("title", shell.agentState("a1", "working", "01234567"));
+  expect(working).toHaveAttribute("href", "/agents");
   const waiting = within(agents).getByRole("link", { name: /a2/ });
   expect(waiting).toHaveTextContent("t08");
-  expect(within(waiting).getByTitle(shell.activity.waiting)).toBeInTheDocument();
+  expect(waiting).toHaveAccessibleName(shell.agentState("a2", "waiting", "t08"));
   const idle = within(agents).getByRole("link", { name: /a3/ });
-  expect(within(idle).getByTitle(shell.activity.idle)).toBeInTheDocument();
+  expect(idle).toHaveAccessibleName(shell.agentState("a3", "idle", null));
 });
 
 it.each([
@@ -126,6 +134,7 @@ it.each([
   ["/kanban/kairos", [true, false]],
   ["/kanban/kairos/tasks/t08", [false, false]],
   ["/others", [false, false]],
+  ["/agents", [true, true]],
 ])("shows the lower sections that belong to %s", async (path, [projects, agents]) => {
   mockFetch(EMPTY_BOARD);
   frameAt(path);

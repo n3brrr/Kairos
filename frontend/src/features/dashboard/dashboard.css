@@ -45,10 +45,6 @@ a.stat-body:hover {
   background: var(--fill-2);
 }
 
-.stat > .block-failed {
-  padding: 0 16px 12px;
-}
-
 .stat-label {
   display: flex;
   align-items: center;
@@ -142,6 +138,10 @@ a.stat-body:hover {
   align-items: flex-start;
   gap: 8px;
   font-size: var(--size-control);
+}
+
+.stat > .block-failed {
+  padding: 0 16px 12px;
 }
 
 .block-failed p {

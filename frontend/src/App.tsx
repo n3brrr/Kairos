@@ -1,5 +1,6 @@
 import { Redirect, Route, Switch } from "wouter";
 import { useSession } from "./api/session";
+import { AgentsPage } from "./features/agents/AgentsPage";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { KanbanPage } from "./features/kanban/KanbanPage";
 import { ProjectList } from "./features/kanban/ProjectList";
@@ -7,6 +8,7 @@ import { LoginPage } from "./features/login/LoginPage";
 import { AgentsPreview } from "./features/others/AgentsPreview";
 import { Frame } from "./features/shell/Frame";
 import { NotFound } from "./features/shell/NotFound";
+import { agentsPath } from "./lib/paths";
 import { messages } from "./messages";
 
 export function App() {
@@ -27,6 +29,9 @@ export function App() {
         </Route>
         <Route path="/kanban/:projectId">
           {(params) => <KanbanPage projectId={params.projectId ?? ""} />}
+        </Route>
+        <Route path={agentsPath}>
+          <AgentsPage />
         </Route>
         <Route path="/others">
           <AgentsPreview />
