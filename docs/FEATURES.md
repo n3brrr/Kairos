@@ -37,7 +37,7 @@ Value and cost scale: `L` (low), `M` (medium), `H` (high).
 | IDEA-17 | Readable task ids (`KAI-n`) from a stored sequence per project (needs a migration) | M | M | 2 | proposed |
 | IDEA-18 | The owner as an assignee (a domain change) | M | M | 2 | proposed |
 | IDEA-19 | Dashboard filter by project, epic or agent | H | M | 2 | postponed: after the slice 5 Dashboard |
-| IDEA-20 | Expandable review in "Needs you": every criterion and its evidence without opening the task | H | M | 2 | postponed: after the slice 5 Dashboard |
+| IDEA-20 | Expandable review in "Needs you": every criterion and its evidence without opening the task | H | M | 2 | accepted: in the slice 5 Dashboard |
 | IDEA-21 | Each agent's next queued task, next to its current one | M | L | 2 | postponed: after the slice 5 Dashboard |
 | IDEA-22 | "Since your last visit" in recent activity, and the pending count in the tab title | M | M | 2 | postponed: after the slice 5 Dashboard |
 | IDEA-23 | Batch triage of proposed tasks | M | M | 2 | postponed: after the slice 5 Dashboard |

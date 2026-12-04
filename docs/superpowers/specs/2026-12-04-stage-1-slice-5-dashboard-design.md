@@ -58,6 +58,20 @@ At 1440 px, top to bottom:
 | 5 | Keyboard and contrast | One visible focus ring on every control; hover on every clickable row; empty slots at 3:1 or better against the panel; an agent's state in the sidebar also in words (accessible name and tooltip). |
 | 6 | Length | Four statistics in a row from 1024 px, a thinner status bar, Agents on its own tab. |
 
+## 4b. Expanding a request (owner)
+
+Each item of Needs you has a down-arrow button, **Show everything**, that opens it in place; several can be open at once, and **Approve** and **Reject** stay under the content. While open, the short quote and evidence preview are hidden, since the full text replaces them. The button is a real button with its expanded state, usable from the keyboard.
+
+| Request | Shows, in full |
+|---|---|
+| Delivery | Delivery summary; every acceptance criterion with all its evidence (kind, author, content); description; subtasks with their status; working notes. |
+| Cancellation | The reason; what changes if approved (the tasks that stop waiting, with titles); description; criteria and evidence; working notes. |
+| Project | What would be done (open, or the new status), title, area, the whole summary and every file. |
+
+A section with nothing reads "None.". Agent text is shown as text: nothing in it is a link or markup. All of it is data the server already gives; no backend change.
+
+**Not included: the code changes.** Kairos stores no diff and reads nothing from GitHub, so a pull request shows only as what the agent wrote or attached. Linking a task to its pull request is IDEA-07.
+
 ## 5. Time in the current status
 
 `TaskResponse` gains `status_since: datetime | None`: the time of the task's latest `status_changed` event, else of its `item_created` event. The owner's REST task routes fill it; MCP answers leave it `None`. Derived on read: no migration, no domain rule.
@@ -72,7 +86,7 @@ Counts come from the loaded lists. "approved today" comes from events and reads 
 
 ## 7. Left for later
 
-Recorded in `docs/FEATURES.md`: global filter by project, epic or agent; expandable review; each agent's next queued task; shortcuts and commands; "since your last visit" and a count in the tab title; batch triage; the full dependency chain; throughput and cycle time (needs an aggregate route). Assign buttons and quota use stay out.
+Recorded in `docs/FEATURES.md`: global filter by project, epic or agent; each agent's next queued task; shortcuts and commands; "since your last visit" and a count in the tab title; batch triage; the full dependency chain; throughput and cycle time (needs an aggregate route). Assign buttons and quota use stay out.
 
 ## 8. Tests
 

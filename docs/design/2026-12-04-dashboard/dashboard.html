@@ -228,6 +228,19 @@ textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px
   .gallery{grid-template-columns:minmax(0,1fr)}
   .stat{padding:12px}
 }
+
+/* revision: a request expands in place */
+.more summary{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 8px;font-size:12px;font-weight:500;color:var(--soft);list-style:none;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.more summary::-webkit-details-marker{display:none}
+.more summary:hover{background:var(--fill-2);color:var(--text)}
+.more[open] summary svg{transform:rotate(180deg)}
+.more .opened,.more[open] .closed{display:none}
+.more[open] .opened{display:inline}
+.parts{display:flex;flex-direction:column;gap:16px;margin-top:12px;padding:16px;background:var(--fill-1);border:1px solid var(--line);border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+.part,.crit{display:flex;flex-direction:column;gap:8px;min-width:0}
+.part h3{font-size:12px;font-weight:500;color:var(--faint)}
+.parts .evidence .mono{display:block;overflow:visible;white-space:pre-wrap}
+.req:has(.more[open])>.quote,.req:has(.more[open])>.evidence{display:none}
 </style>
 </head>
 <body>
@@ -308,6 +321,7 @@ textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px
           <div class="req-head"><span class="chip kind">Cancellation</span><span class="chip prio p0">P0</span><span class="id">t06</span><a href="#">Fix the login redirect loop</a></div>
           <p class="quote">“The redirect is already fixed upstream.”</p>
           <p class="impact"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Holds up <span class="mono">t11</span> and <span class="mono">t12</span>. A cancelled task no longer blocks them.</span></p>
+          <details class="more"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="closed">Show everything</span><span class="opened">Hide</span></summary><div class="parts"><div class="part"><h3>Why the agent wants to cancel</h3><p>The redirect is already fixed upstream.</p></div><div class="part"><h3>What changes if you approve</h3><p><span class="mono">t06</span> moves to Cancelled. These stop waiting for it:</p><p><span class="mono">t11</span> Document the session cookie<br><span class="mono">t12</span> Add a login e2e test</p></div><div class="part"><h3>Task description</h3><p>Demo task t06.</p></div><div class="part"><h3>Acceptance criteria</h3><div class="crit"><div class="line"><span class="chip kind">Not met</span><span>Criterion 1 of t06</span></div><p class="sub">No evidence attached.</p></div></div></div></details>
           <div class="req-foot"><span class="meta">a1 · 12 min ago · in progress for 17 min · 0 of 1 criteria met · Kairos</span><div class="req-actions"><button class="btn small" type="button">Reject</button><button class="btn small primary" type="button">Approve cancellation</button></div></div>
         </article>
 
@@ -318,6 +332,7 @@ textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px
             <span class="dim">Criterion 1 of t08 · command output from a1</span>
             <span class="mono">uv run pytest tests/rest -q: 214 passed</span>
           </div>
+          <details class="more"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="closed">Show everything</span><span class="opened">Hide</span></summary><div class="parts"><div class="part"><h3>Delivery summary</h3><p>Five requests a minute per token; the sixth answers 429 with Retry-After.</p></div><div class="part"><h3>Acceptance criteria and evidence</h3><div class="crit"><div class="line"><span class="chip kind">Met</span><span>Criterion 1 of t08</span></div><div class="evidence"><span class="dim">Command output · a1</span><span class="mono">uv run pytest tests/rest -q: 214 passed</span></div></div></div><div class="part"><h3>Task description</h3><p>Demo task t08.</p></div><div class="part"><h3>Working notes</h3><p class="sub">None.</p></div></div></details>
           <div class="req-foot"><span class="meta">a1 · 18 min ago · 1 of 1 criteria met · Kairos</span><div class="req-actions"><button class="btn small" type="button">Reject</button><button class="btn small primary" type="button">Approve</button></div></div>
         </article>
 
@@ -325,6 +340,7 @@ textarea{width:100%;min-height:72px;padding:8px 12px;font:inherit;font-size:13px
           <div class="req-head"><span class="chip kind">Project</span><span class="id">sandbox</span><span class="name">Open project “Sandbox”</span></div>
           <p class="quote">“A scratch project to try ideas without touching the real boards.”</p>
           <div class="evidence"><span class="mono">docs/superpowers/specs/sandbox.md</span></div>
+          <details class="more"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="closed">Show everything</span><span class="opened">Hide</span></summary><div class="parts"><div class="part"><h3>What the agent wants to do</h3><p>Open the project “Sandbox” in Research.</p><p>A scratch project to try ideas without touching the real boards.</p></div><div class="part"><h3>Files</h3><div class="evidence"><span class="mono">docs/superpowers/specs/sandbox.md</span></div></div></div></details>
           <div class="req-foot"><span class="meta">o1 · 11 min ago · 1 file · Research</span><div class="req-actions"><button class="btn small" type="button">Reject</button><button class="btn small primary" type="button">Approve</button></div></div>
         </article>
       </section>
