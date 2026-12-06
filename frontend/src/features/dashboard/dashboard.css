@@ -326,7 +326,8 @@ a.stat-body:hover {
     align-items: start;
   }
 
-  .dash-columns > .dash-column:last-child > #unstarted {
+  .dash-columns > .dash-column:last-child > #unstarted,
+  .dash-columns > .dash-column:last-child > #epics {
     grid-column: 1 / -1;
   }
 }

@@ -60,7 +60,10 @@ it("says what each agent works on, for how long, its slots and what it left in r
     words.slots(2, 3),
     "v1, v2",
   ]);
-  expect(screen.getByRole("link", { name: "Long one" })).toHaveAttribute("href", "/kanban/kairos");
+  expect(screen.getByRole("link", { name: "Long one" })).toHaveAttribute(
+    "href",
+    "/kanban/kairos/tasks/0123456789abcdef0123456789abcdef",
+  );
   expect(screen.getByRole("img", { name: words.slotsLabel(2, 3) }).children).toHaveLength(3);
 });
 

@@ -1,10 +1,12 @@
 import { useDraggable } from "@dnd-kit/core";
-import { createContext, type ReactNode, useContext, useMemo } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef } from "react";
+import { Link } from "wouter";
 import { openBlockers, statusesOf } from "../../api/blockers";
 import { criteriaMet } from "../../api/derive";
 import { useApprovals } from "../../api/queries";
 import type { components } from "../../api/schema";
 import { shortId } from "../../lib/format";
+import { taskPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
 import { Id, PriorityChip, StatusChip } from "../../ui/chips";
@@ -18,6 +20,8 @@ const { kanban } = messages;
 
 // A card names this many blockers and counts the rest; all of them are in the title.
 const NAMED = 2;
+// A click this soon after a card was put down belongs to the drag.
+const AFTER_DRAG_MS = 300;
 
 /** What a card reads from the whole board, read once for all of them. */
 export type BoardFacts = {
@@ -55,6 +59,18 @@ export function Card({ task, readOnly = false, byAgent, note }: Props) {
     disabled: readOnly,
     attributes: { role: "article", roleDescription: kanban.drag.role },
   });
+  // A drag that ends over its own title must not count as a click on it.
+  const letGoAt = useRef(0);
+  useEffect(() => {
+    if (isDragging) letGoAt.current = Number.POSITIVE_INFINITY;
+    else if (letGoAt.current === Number.POSITIVE_INFINITY) letGoAt.current = Date.now();
+  }, [isDragging]);
+  const open = {
+    href: taskPath(task),
+    guard: (event: { preventDefault(): void }) => {
+      if (Date.now() - letGoAt.current < AFTER_DRAG_MS) event.preventDefault();
+    },
+  };
   return (
     <li>
       <article
@@ -71,7 +87,7 @@ export function Card({ task, readOnly = false, byAgent, note }: Props) {
         {...(readOnly ? {} : attributes)}
         {...listeners}
       >
-        <CardFace task={task} note={note} byAgent={byAgent} />
+        <CardFace task={task} note={note} byAgent={byAgent} open={open} />
       </article>
     </li>
   );
@@ -82,9 +98,12 @@ export function CardFace({
   task,
   note,
   byAgent = false,
+  open,
 }: {
   task: Task;
   note?: ReactNode;
+  /** Where a click on the title goes; the copy that follows the pointer has none. */
+  open?: { href: string; guard: (event: { preventDefault(): void }) => void };
   /** Under its agent's column: the card says its status and leaves the agent to the column. */
   byAgent?: boolean;
 }) {
@@ -93,7 +112,13 @@ export function CardFace({
   const { met, total } = criteriaMet(task);
   const title = (
     <p className="card-title" title={task.title}>
-      {task.title}
+      {open ? (
+        <Link href={open.href} className="card-link" onClick={open.guard}>
+          {task.title}
+        </Link>
+      ) : (
+        task.title
+      )}
     </p>
   );
   const name = byAgent ? (

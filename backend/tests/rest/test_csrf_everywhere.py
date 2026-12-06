@@ -15,6 +15,7 @@ AGENT: dict[str, object] = {
 ROUTES: list[tuple[str, dict[str, object]]] = [
     ("/api/tasks", {"title": "x", "type": "chore", "project_id": "p1"}),
     ("/api/tasks/t1/move", {"to": "ready"}),
+    ("/api/tasks/t1/comments", {"text": "x"}),
     ("/api/approvals/t1/resolve", {"approve": True}),
     ("/api/proposals/1/resolve", {"approve": True}),
     ("/api/projects", {"id": "p2", "title": "x", "area": "x"}),
@@ -40,4 +41,18 @@ def test_a_write_with_a_foreign_origin_is_a_403(
     headers = {"Origin": "http://localhost:8000.evil.com", "X-CSRF-Token": api.csrf}
     before = api.event_count()
     assert api.client.post(path, json=body, headers=headers).status_code == 403
+    assert api.event_count() == before
+
+
+def test_a_patch_without_the_csrf_token_is_a_403(api: Api, task_id: str):
+    before = api.event_count()
+    assert api.patch(f"/api/tasks/{task_id}", {"title": "x"}, csrf=False).status_code == 403
+    assert api.event_count() == before
+
+
+def test_a_patch_with_a_foreign_origin_is_a_403(api: Api, task_id: str):
+    headers = {"Origin": "http://localhost:8000.evil.com", "X-CSRF-Token": api.csrf}
+    before = api.event_count()
+    response = api.client.patch(f"/api/tasks/{task_id}", json={"title": "x"}, headers=headers)
+    assert response.status_code == 403
     assert api.event_count() == before

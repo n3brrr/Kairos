@@ -5,8 +5,10 @@ from datetime import datetime
 from sqlalchemy import Engine
 
 from kairos.domain.actor import Actor, ActorKind
+from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.events import EventType
 from kairos.features.history.log import EventRecord, recent_events
+from kairos.features.history.verify import VerifyResult, verify_chain
 
 
 class HistoryQueries:
@@ -20,3 +22,10 @@ class HistoryQueries:
             return []
         with self._engine.connect() as conn:
             return recent_events(conn, type=type, since=since, limit=limit)
+
+    def check(self, actor: Actor) -> VerifyResult | Rejected:
+        """Recompute the chain, like the local command. The owner only."""
+        if actor.kind is not ActorKind.OWNER:
+            return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner checks the history.")
+        with self._engine.connect() as conn:
+            return verify_chain(conn)

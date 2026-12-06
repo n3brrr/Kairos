@@ -113,6 +113,13 @@ def list_events(
     return [row_to_record(row) for row in rows.mappings()]
 
 
+def newest_for(conn: Connection, entity_id: str, limit: int) -> list[EventRecord]:
+    """The latest `limit` events of one entity, in `seq` order."""
+    query = select(events_table).where(events_table.c.entity_id == entity_id)
+    rows = conn.execute(query.order_by(events_table.c.seq.desc()).limit(limit))
+    return [row_to_record(row) for row in reversed(rows.mappings().all())]
+
+
 def recent_events(
     conn: Connection, *, type: EventType | None, since: datetime | None, limit: int
 ) -> list[EventRecord]:

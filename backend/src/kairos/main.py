@@ -25,6 +25,7 @@ from kairos.features.auth.guard import COOKIE_NAME, ApiError, guard
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import AuthService
 from kairos.features.health.api import router as health_router
+from kairos.features.history.api import check_router as history_check_router
 from kairos.features.history.api import router as history_router
 from kairos.features.history.queries import HistoryQueries
 from kairos.features.mcp.agent_tools import register_agent_tools
@@ -129,6 +130,7 @@ def create_app(
     app.include_router(approvals_router)
     app.include_router(registry_router)
     app.include_router(history_router)
+    app.include_router(history_check_router)
     # `/mcp` is outside the `/api` guard: its own door (`McpAuthMiddleware`) wraps it. A mount only
     # matches `/mcp/...`, so the exact path needs its own route.
     app.router.routes.append(Route(MCP_PATH, endpoint=mcp_mount.entry))

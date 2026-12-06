@@ -272,7 +272,7 @@ const scenarios = {
     await shot(page, "22-search");
     await page.keyboard.press("Enter");
     await page.getByRole("dialog").waitFor({ state: "detached" });
-    check(page.url().endsWith("/kanban/kairos"), "the found task's board is open");
+    check(page.url().endsWith("/kanban/kairos/tasks/t11"), "the found task's page is open");
   },
 
   // Point 5a: the figures match the seed, the Agents tab, and a refresh that fails.
@@ -314,6 +314,62 @@ const scenarios = {
     await page.getByRole("heading", { name: tabs.agents, level: 1 }).waitFor();
     await visible(card(agentsPage.profiles).getByText(agentsPage.plans), "the orchestrator");
     await shot(page, "26-agents");
+  },
+
+  // Point 6: a card opens its page; the delivery waits there, a title is edited, a comment is
+  // written and the history shows the chain. Runs before `decide`, which approves t08.
+  async taskPage(page) {
+    const { task: words } = messages;
+    await logIn(page);
+    const { statusOf } = server(page);
+    const title = "Show the queue size on every agent card";
+    await page.goto(`${BASE_URL}/kanban/kairos/tasks/t08`);
+    const banner = page.getByRole("region", { name: words.request });
+    await visible(banner.getByText(words.deliveryAsk("a1")), "the delivery waits on its page");
+    await visible(page.getByRole("region", { name: words.criteria }), "the criteria");
+    await visible(page.getByText(words.criteriaMet(3, 3)), "all criteria met");
+    await visible(page.getByRole("complementary", { name: words.history.title }), "the history");
+    await visible(page.getByText(words.history.verified), "the chain is verified");
+    check(
+      (await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0,
+      "the task page does not scroll sideways",
+    );
+    await shot(page, "30-task-page", { fullPage: true });
+
+    // A card that is dragged and put down over its own title does not open the page.
+    await page.goto(`${BASE_URL}/kanban/kairos`);
+    const link = page.getByRole("link", { name: title });
+    await link.waitFor();
+    const box = await link.boundingBox();
+    const [x, y] = [box.x + 12, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 40, { steps: 6 });
+    await page.mouse.move(x, y, { steps: 6 });
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    check(new URL(page.url()).pathname === "/kanban/kairos", "a drag does not open the page");
+    await link.click();
+    await page.getByRole("heading", { level: 1, name: title }).waitFor();
+    check(new URL(page.url()).pathname === "/kanban/kairos/tasks/t05", "a click opens it");
+    const tree = page.getByRole("region", { name: words.epics.title });
+    await visible(tree.getByRole("link", { name: /Show the queue size/ }), "the epic tree");
+
+    await page.getByRole("button", { name: words.edit(words.titleLabel) }).click();
+    await page.getByRole("textbox", { name: words.titleLabel }).fill(`${title}, per agent`);
+    await page.getByRole("button", { name: words.save }).click();
+    await page.getByRole("heading", { level: 1, name: `${title}, per agent` }).waitFor();
+    const read = async (path) => (await page.request.get(`${BASE_URL}/api/${path}`)).json();
+    check((await read("tasks/t05")).title === `${title}, per agent`, "the server has the title");
+    await page.getByRole("textbox", { name: words.comments.field }).fill("Looks right to me.");
+    await page.getByRole("button", { name: words.comments.submit }).click();
+    await visible(page.getByText("Looks right to me."), "the comment shows");
+    const said = await read("tasks/t05/comments");
+    check(said.at(-1)?.text === "Looks right to me.", "the server has the comment");
+    await visible(page.getByText(/You edited title/), "the edit is in the history");
+    await visible(page.getByText(words.history.verified), "the chain still holds");
+    check((await statusOf("t05")) === "ready", "editing moved nothing");
+    await shot(page, "31-task-page-edited", { fullPage: true });
   },
 
   // Point 5b: read a delivery in full and approve it, reject a cancellation, open a project and

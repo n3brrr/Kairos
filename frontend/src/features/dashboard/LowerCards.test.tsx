@@ -25,12 +25,13 @@ it("shows what agents did, with a link to the task", async () => {
       type: "evidence_attached" as const,
       payload: {},
       reason: null,
+      hash: "0".repeat(64),
     },
   ];
   open(boardRoutes({ events }));
   const card = within(await region(dashboard.activity.title));
   const link = await card.findByRole("link", { name: "t08" });
-  expect(link).toHaveAttribute("href", "/kanban/kairos");
+  expect(link).toHaveAttribute("href", "/kanban/kairos/tasks/t08");
   expect(link.closest("li")).toHaveTextContent("a1 attached evidence to t08");
   expect(link.closest("li")).toHaveTextContent("Rate-limit the token endpoint");
 });
@@ -48,6 +49,7 @@ it("marks the owner's own override with a person, not two letters", async () => 
       type: "gate_overridden" as const,
       payload: { gates: ["no_criteria"] },
       reason: "why",
+      hash: "0".repeat(64),
     },
   ];
   open(boardRoutes({ events }));

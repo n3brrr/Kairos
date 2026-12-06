@@ -18,9 +18,9 @@ from kairos.adapters.db.migrate import upgrade
 from kairos.adapters.runtime import system_clock, uuid_ids
 from kairos.domain.actor import Actor, ActorKind, AgentProfile
 from kairos.domain.decision import Allowed, Rejected
-from kairos.domain.model import Criterion, Evidence, EvidenceKind, Priority, Task
+from kairos.domain.model import Criterion, Evidence, EvidenceKind, Priority, Subtask, Task
 from kairos.domain.registry import Epic, Project
-from kairos.domain.status import ProjectStatus, Status
+from kairos.domain.status import ProjectStatus, Status, SubtaskStatus
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import OWNER_ACTOR, AuthService
 from kairos.features.registry.service import RegistryService
@@ -162,14 +162,19 @@ def _board(tasks: TaskService) -> None:
     # In review: a1 carried it, met its criterion and handed it over (a pending delivery request).
     # It goes first because an agent has one task in progress at a time.
     limit = _task(
-        "t08", "Rate-limit the token endpoint", KAIROS, kind="bug", labels=("security", "api")
+        "t08",
+        "Rate-limit the token endpoint",
+        KAIROS,
+        criteria=3,
+        kind="bug",
+        labels=("security", "api"),
+        epic="ui",
     )
     _create(tasks, limit)
     _move(tasks, "t08", Status.READY)
     _ok(tasks.assign_task(OWNER_ACTOR, "t08", "a1"))
     _ok(tasks.move_task(A1, "t08", Status.IN_PROGRESS))
-    output = Evidence(EvidenceKind.COMMAND_OUTPUT, "uv run pytest tests/rest -q: 214 passed", "a1")
-    _ok(tasks.attach_evidence(A1, "t08", "c1", output))
+    _task_page_data(tasks)
     summary = "Five requests a minute per token; the sixth answers 429 with Retry-After."
     _ok(tasks.update_fields(A1, "t08", {"delivery_summary": summary}))
     _ok(tasks.move_task(A1, "t08", Status.IN_REVIEW))
@@ -216,6 +221,30 @@ def _board(tasks: TaskService) -> None:
     _create(tasks, _task("t13", "Compare two spaced-repetition schedulers", LAB, kind="research"))
     _create(tasks, _task("t14", "Collect the vocabulary list", LAB, kind="research"))
     _move(tasks, "t14", Status.READY)
+
+
+def _task_page_data(tasks: TaskService) -> None:
+    """What t08's own page shows: dates, subtasks, comments and the three kinds of evidence."""
+    today = date.today()
+    dates = {"start_date": today - timedelta(days=2), "due_date": today + timedelta(days=1)}
+    _ok(tasks.update_fields(OWNER_ACTOR, "t08", dates))
+    for number, title in enumerate(
+        ("Count requests per token", "Answer 429 with Retry-After", "Document the limit"), start=1
+    ):
+        _ok(tasks.add_subtask(ORCHESTRATOR, "t08", Subtask(f"s{number}", title)))
+    # A delivery needs every subtask in review or finished: the owner has approved the first.
+    for number in (1, 2, 3):
+        _ok(tasks.move_subtask(A1, "t08", f"s{number}", SubtaskStatus.IN_REVIEW))
+    _ok(tasks.move_subtask(OWNER_ACTOR, "t08", "s1", SubtaskStatus.DONE))
+    _ok(tasks.comment(OWNER_ACTOR, "t08", "Keep the limit per token, not per address."))
+    _ok(tasks.comment(A1, "t08", "Understood. The sixth request in a minute will answer 429."))
+    kinds = (
+        (EvidenceKind.COMMAND_OUTPUT, "uv run pytest tests/rest -q: 214 passed"),
+        (EvidenceKind.LINK, "https://example.com/rate-limit-design"),
+        (EvidenceKind.TEXT, "Checked by hand: the sixth call in a minute answers 429."),
+    )
+    for number, (kind, content) in enumerate(kinds, start=1):
+        _ok(tasks.attach_evidence(A1, "t08", f"c{number}", Evidence(kind, content, "a1")))
 
 
 def _finished(tasks: TaskService) -> None:

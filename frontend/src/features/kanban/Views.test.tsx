@@ -111,7 +111,7 @@ describe("the table", () => {
     const row = within(table.getByRole("row", { name: /Document the session cookie/ }));
     expect(row.getByRole("link", { name: "Document the session cookie" })).toHaveAttribute(
       "href",
-      "/kanban/kairos",
+      "/kanban/kairos/tasks/t11",
     );
     expect(row.getByText(statuses.backlog)).toBeInTheDocument();
     expect(row.getByText(kanban.unassigned)).toBeInTheDocument();

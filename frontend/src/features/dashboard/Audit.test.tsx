@@ -57,6 +57,7 @@ const event = (type: string, payload: Record<string, unknown> = {}, entity = "t0
   type: type as "assigned",
   payload,
   reason: null,
+  hash: "0".repeat(64),
 });
 
 it.each([

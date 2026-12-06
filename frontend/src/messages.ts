@@ -40,6 +40,45 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 // An empty scope allows nothing (domain/assignment.py), so it reads "none", never "any".
 const list = (items: readonly string[]) => (items.length > 0 ? items.join(", ") : "none");
 
+type EventPayload = Readonly<Record<string, unknown>>;
+const word = (value: unknown) => (typeof value === "string" ? value : "?");
+const listOf = (value: unknown) =>
+  Array.isArray(value) ? value.filter((item) => typeof item === "string").join(", ") : "";
+const statusWord = (value: unknown) =>
+  typeof value === "string" && Object.hasOwn(statuses, value)
+    ? statuses[value as Schemas["Status"]]
+    : word(value);
+/** One sentence per kind of event, with who did it first. A new kind of event must be added here. */
+const eventSentences: Record<Schemas["EventType"], (who: string, payload: EventPayload) => string> =
+  {
+    item_created: (who) => `${who} created it`,
+    status_changed: (who, p) => `${who} moved it to ${statusWord(p.to)}`,
+    assigned: (who, p) => `${who} assigned it to ${word(p.agent)}`,
+    unassigned: (who, p) => `${who} unassigned it from ${word(p.agent)}`,
+    gate_overridden: (who, p) => `${who} overrode ${listOf(p.gates) || "a gate"}`,
+    fields_updated: (who, p) => `${who} edited ${listOf(p.fields) || "it"}`,
+    evidence_attached: (who) => `${who} attached evidence`,
+    comment_added: (who) => `${who} commented`,
+    approval_requested: (who, p) => `${who} asked for a ${word(p.kind)} decision`,
+    approval_resolved: (who, p) =>
+      `${who} ${p.approved === true ? "approved" : "rejected"} the request`,
+    dependency_added: (who, p) => `${who} made it wait for ${word(p.blocker)}`,
+    dependency_removed: (who, p) => `${who} stopped it waiting for ${word(p.blocker)}`,
+    subtask_added: (who) => `${who} added a subtask`,
+    subtask_status_changed: (who) => `${who} moved a subtask`,
+    agent_registered: (who) => `${who} registered an agent`,
+    project_proposed: (who) => `${who} proposed a project`,
+    project_proposal_resolved: (who) => `${who} decided a project proposal`,
+    project_status_changed: (who) => `${who} changed a project's status`,
+    owner_created: (who) => `${who} created the owner account`,
+    owner_password_changed: (who) => `${who} changed the password`,
+    owner_logged_in: (who) => `${who} logged in`,
+    owner_logged_out: (who) => `${who} logged out`,
+    login_locked: (who) => `${who}: the login locked`,
+    token_issued: (who) => `${who} issued a token`,
+    token_revoked: (who) => `${who} revoked a token`,
+  };
+
 export const messages = {
   appName: "Kairos",
   tabs: { dashboard: "Dashboard", kanban: "Kanban", agents: "Agents", others: "Others" },
@@ -420,6 +459,99 @@ export const messages = {
     },
     blockedBy: (ids: readonly string[], more = 0) =>
       `Blocked by ${ids.join(", ")}${more > 0 ? ` +${more}` : ""}`,
+  },
+  task: {
+    properties: "Properties",
+    back: "Back to board",
+    more: "More actions",
+    moveTo: "Move to…",
+    moveToStatus: (status: Schemas["Status"]) => `Move to ${statuses[status]}`,
+    cancelTask: "Cancel task",
+    cancelTitle: (id: string) => `Cancel ${id}?`,
+    cancelReason: "Why? (optional)",
+    cancelConfirm: "Cancel the task",
+    cancelKeep: "Keep the task",
+    request: "Request",
+    deliveryAsk: (who: string) => `${who} asks you to approve this delivery`,
+    cancellationAsk: (who: string) => `${who} asks you to cancel this task`,
+    requestChanges: "Request changes",
+    changesTitle: (id: string) => `Request changes on ${id}`,
+    changesConfirm: "Send back",
+    approve: "Approve",
+    reject: "Reject",
+    approveCancel: "Approve cancellation",
+    decided: (what: string) => what,
+    quote: (text: string) => `“${text}”`,
+    keys: {
+      status: "Status",
+      priority: "Priority",
+      assignee: "Assignee",
+      epic: "Epic",
+      labels: "Labels",
+      dates: "Dates",
+      blocks: "Blocks",
+      blockedBy: "Blocked by",
+    },
+    none: "None",
+    unassigned: "Unassigned",
+    noDescription: "No description yet.",
+    descriptionLabel: "Description",
+    titleLabel: "Title",
+    labelsHint: "Comma separated",
+    started: (day: string) => `Started ${day}`,
+    due: (day: string) => `Due ${day}`,
+    startField: "Start date",
+    dueField: "Due date",
+    noDates: "No dates",
+    edit: (field: string) => `Edit ${field}`,
+    save: "Save",
+    cancel: "Cancel",
+    saving: "Saving…",
+    notSaved: (message: string) => `Not saved: ${message}`,
+    criteria: "Acceptance criteria",
+    criteriaMet: (met: number, total: number) => `${met} of ${total} met`,
+    noCriteria: "No acceptance criteria.",
+    met: "Met",
+    notMet: "Not met",
+    evidenceKinds: {
+      text: "Text",
+      link: "Link",
+      command_output: "Command output",
+    },
+    evidenceBy: (kind: string, who: string) => `${kind} · ${who}`,
+    noEvidence: "No evidence yet.",
+    deliverySummary: "Delivery summary",
+    subtasks: "Subtasks",
+    noSubtasks: "No subtasks.",
+    subtaskStatuses: subtaskStatuses,
+    comments: {
+      title: "Comments",
+      none: "No comments yet.",
+      field: "Write a comment",
+      placeholder: "Write a comment…",
+      submit: "Comment",
+      failed: (message: string) => `Not sent: ${message}`,
+      you: "You",
+      loadFailed: "Could not read the comments.",
+    },
+    history: {
+      title: "History",
+      verified: "Chain verified",
+      broken: (seq: number) => `Chain broken at #${seq}`,
+      note: "Append-only. Each event stores the hash of the one before it.",
+      none: "No events yet.",
+      failed: "Could not read the history.",
+      stamp: (seq: number, hash: string, when: string) => `#${seq} · ${hash} · ${when}`,
+      you: "You",
+      via: (who: string, via: string) => `${who} via ${via}`,
+      sentence: (type: Schemas["EventType"], who: string, payload: EventPayload): string =>
+        eventSentences[type](who, payload),
+    },
+    epics: {
+      title: "Epic tree",
+      current: "This task",
+      none: "No tasks.",
+    },
   },
   agentsPage: {
     profiles: "Profiles",

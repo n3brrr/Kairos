@@ -29,6 +29,7 @@ const resolved = (approved: boolean, kind: string, seq: number) =>
     type: "approval_resolved",
     payload: { approved, kind },
     reason: null,
+    hash: "0".repeat(64),
   }) satisfies components["schemas"]["EventResponse"];
 
 const asked = APPROVALS.map((request, at) => ({ ...request, requested_at: ago(18 - at * 6) }));

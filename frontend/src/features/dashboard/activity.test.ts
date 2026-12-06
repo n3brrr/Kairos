@@ -15,6 +15,7 @@ const event = (fields: Partial<Event> & Pick<Event, "type">): Event => ({
   entity_id: "t08",
   payload: {},
   reason: null,
+  hash: "0".repeat(64),
   ...fields,
 });
 

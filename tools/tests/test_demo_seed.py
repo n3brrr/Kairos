@@ -97,6 +97,22 @@ def test_the_delivery_was_submitted_by_the_agent_that_carries_the_task(seeded: P
     engine.dispose()
 
 
+def test_the_delivered_task_has_what_its_own_page_shows(seeded: Path):
+    engine = _engine(seeded)
+    queries = TaskQueries(engine)
+    task = queries.get_task(OWNER, "t08")
+    assert not isinstance(task, Rejected)
+    assert task.start_date is not None and task.due_date is not None
+    assert task.parent_id == "ui"
+    assert [s.status.value for s in task.subtasks] == ["done", "in_review", "in_review"]
+    kinds = {e.kind.value for c in task.criteria for e in c.evidence}
+    assert kinds == {"text", "link", "command_output"}
+    comments = queries.comments(OWNER, "t08")
+    assert not isinstance(comments, Rejected)
+    assert [c.author for c in comments] == ["owner", "a1"]
+    engine.dispose()
+
+
 def test_the_kairos_project_has_two_epics_with_tasks_under_them(seeded: Path):
     engine = _engine(seeded)
     queries = TaskQueries(engine)
