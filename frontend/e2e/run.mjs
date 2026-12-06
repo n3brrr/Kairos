@@ -389,7 +389,7 @@ const scenarios = {
     const form = page.getByRole("dialog", { name: others.issueForm.title });
     await form.locator("select").selectOption("o1");
     await form.getByRole("button", { name: others.issueForm.submit }).click();
-    const panel = page.getByRole("dialog", { name: others.secret.label });
+    const panel = page.getByRole("region", { name: others.secret.label });
     const secret = (await panel.locator("code").textContent()) ?? "";
     check(secret.startsWith("kai_"), "a secret was issued");
     await page.screenshot({

@@ -46,7 +46,7 @@ export function TokenTable({ tokens }: { tokens: readonly Token[] }) {
                   {token.revoked_at === null && (
                     <button
                       type="button"
-                      className="btn ghost"
+                      className="btn ghost small"
                       aria-label={words.revokeLabel(token.id)}
                       onClick={() => setRevoking(token)}
                     >

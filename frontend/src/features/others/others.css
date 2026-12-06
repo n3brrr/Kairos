@@ -15,12 +15,21 @@
 }
 
 .others-table td {
+  height: 48px;
+  padding-block: 0;
   vertical-align: middle;
   overflow-wrap: anywhere;
 }
 
+.others-table td:last-child,
+.others-table th:last-child {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
 .others-table tr[data-revoked="true"] td {
-  opacity: 0.55;
+  color: var(--text-faint);
 }
 
 .others-table .who {
@@ -43,6 +52,11 @@
 }
 
 .secret-panel code {
+  flex: 1;
+  padding: 12px 16px;
+  background: var(--fill-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-chip);
   min-width: 0;
   overflow-wrap: anywhere;
   user-select: all;
@@ -62,6 +76,6 @@
 }
 
 .others-table .chip {
-  background: var(--fill-1);
-  border-radius: var(--r-chip);
+  padding: 0;
+  font-weight: 400;
 }

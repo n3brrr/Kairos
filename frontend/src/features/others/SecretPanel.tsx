@@ -28,7 +28,7 @@ export function SecretPanel({
   }
 
   return (
-    <section className="panel surface secret-panel" role="dialog" aria-label={words.label}>
+    <section className="panel surface secret-panel" aria-label={words.label}>
       <div className="secret-row">
         <div>
           <strong>{words.title(agent)}</strong>
@@ -40,7 +40,7 @@ export function SecretPanel({
       </div>
       <div className="secret-row">
         <code className="mono">{secret}</code>
-        <button type="button" className="btn" onClick={() => void copyIt()}>
+        <button type="button" className="btn primary" onClick={() => void copyIt()}>
           {copy === "copied" ? words.copied : words.copy}
         </button>
       </div>

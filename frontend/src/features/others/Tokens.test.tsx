@@ -76,7 +76,7 @@ it("shows the secret once, with the new handle in the table", async () => {
   mount();
   const user = userEvent.setup();
   await issueFor(user, "o1");
-  const panel = within(await screen.findByRole("dialog", { name: others.secret.label }));
+  const panel = within(await screen.findByRole("region", { name: others.secret.label }));
   expect(panel.getByText(SECRET)).toBeInTheDocument();
   expect(panel.getByText(others.secret.warning)).toBeInTheDocument();
   expect(await screen.findByText("tok_new")).toBeInTheDocument();
@@ -155,7 +155,7 @@ it("shows the duplicate refusal inside the dialog", async () => {
   const user = userEvent.setup();
   await issueFor(user, "a1");
   expect(await screen.findByRole("alert")).toHaveTextContent("already has an active token");
-  expect(screen.queryByRole("dialog", { name: others.secret.label })).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: others.secret.label })).not.toBeInTheDocument();
 });
 
 it("asks before revoking, then marks the row", async () => {

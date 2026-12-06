@@ -173,7 +173,7 @@ function OthersSection() {
       <Link href="/others" className="side-link" aria-current="page">
         <span className="grow">{messages.others.title}</span>
       </Link>
-      <span className="side-link" aria-disabled="true">
+      <span className="side-link side-disabled" aria-disabled="true">
         <span className="grow">{messages.others.settings}</span>
         <span className="side-meta">{messages.others.later}</span>
       </span>
