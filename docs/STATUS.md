@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-06 · **Phase:** stage 1, slice 5 (the owner's UI). Points 1 to 5b and the flat design are in `main` (PRs #36 to #55). Point 6, the task page (BOOT-034), waits for the owner's merge in its PR. Point 7, Others (BOOT-035), is next.
+**Last updated:** 2026-12-06 · **Phase:** stage 1, slice 5 (the owner's UI). Points 1 to 6 and the flat design are in `main` (PRs #36 to #56). Point 7, Others (BOOT-035), waits for the owner's merge in its PR; the four board design changes are next.
 
 ## Where we are
 
@@ -17,8 +17,9 @@
 - **Point 2 (BOOT-039) is in `main`** (PR #46): the mockup's source in `docs/design/2026-12-03-ui-mockup/`, the theme as variables with self-hosted Inter and JetBrains Mono, shared pieces, the sidebar frame, the login card, restyled previews.
 - **The flat design (BOOT-041, PR #47) is in `main`:** after seeing point 2 the owner took all six design audit proposals and asked to remove the icon above page titles (design §9, which wins over the mockup): solid panels with no glow or blur, flat brand tile, lighter headings, sentence-case sidebar labels, only P0 and P1 colored, white underlined links, a 4 px grid and 10 px buttons.
 - **Points 3 to 5b are in `main`:** the board with drag and refusals (BOOT-032, #48), views, filters, sort and search (BOOT-040, #53), the Dashboard's reading half and the Agents tab (BOOT-033, #54), deciding from the Dashboard (BOOT-046, #55), plus the dependency updates (#49), Python 3.15 (#50) and the SVG icon (#51). The Dashboard design and plan point 5 were amended for scope A (#52); the extras (7, 8, 10 to 15) are in `docs/FEATURES.md`.
-- **Point 6, the task page (BOOT-034, branch `feat/BOOT-034-ui-task-page`):** plan Tasks 17 to 19. Backend: `PATCH /api/tasks/{id}` (only the fields sent change; `null` clears a date), `POST` and `GET /api/tasks/{id}/comments`, the event `hash` in `EventResponse`, `GET /api/history/verify`, and a task's history now keeps its **newest** 1,000 events. Frontend: `/kanban/:projectId/tasks/:taskId` with the request banner (approve, request changes, approve a cancellation), properties, in-place edits (the draft is the owner's: a poll never overwrites it, and Save sends only what differs from what the editor opened with), criteria with evidence (a link only for `http:` and `https:`), subtasks, comments, the history with the "Chain verified" badge, the "…" menu (move, cancel) and an epic tree in the sidebar; a card's title opens it and a drag does not. `check` and `pnpm e2e` (scenario `taskPage`) pass.
+- **Point 6, the task page (BOOT-034, in `main`, PR #56):** plan Tasks 17 to 19. Backend: `PATCH /api/tasks/{id}` (only the fields sent change; `null` clears a date), `POST` and `GET /api/tasks/{id}/comments`, the event `hash` in `EventResponse`, `GET /api/history/verify`, and a task's history now keeps its **newest** 1,000 events. Frontend: `/kanban/:projectId/tasks/:taskId` with the request banner (approve, request changes, approve a cancellation), properties, in-place edits (the draft is the owner's: a poll never overwrites it, and Save sends only what differs from what the editor opened with), criteria with evidence (a link only for `http:` and `https:`), subtasks, comments, the history with the "Chain verified" badge, the "…" menu (move, cancel) and an epic tree in the sidebar; a card's title opens it and a drag does not. `check` and `pnpm e2e` (scenario `taskPage`) pass.
 - **Its reviews:** the design audit's 12 compatible findings are fixed. Three contradict the mockup and wait for the owner: section headings at weight 500 instead of 600, the property icons (keep only those the mockup draws; Dates has the kanban glyph), and the request banner with a `--line` border so only Approve carries the blue. The code review found 1 Critical (a corrupted CSS rule, fixed) and 4 Important issues (saving could undo an agent's change, multi-line text and command output ran together, the history showed the oldest events, docs), all fixed with tests.
+- **Point 7, Others (BOOT-035, branch `feat/BOOT-035-ui-others`):** plan Tasks 20 to 22. Backend: `GET /api/tokens` (handles only), `POST /api/tokens` (the secret is in this response only, `no-store`) and `POST /api/tokens/{id}/revoke`, all through `TokenService` as the owner. Frontend: the Others page ("Agents and tokens") with the agents table (kind, task types, projects, queue, active tokens; a column that cannot be read is blank, never `0`), a register-agent dialog, the tokens table, an issue dialog and a revoke confirmation. `useIssueToken` is a plain function, not a mutation, and the secret lives only in `SecretPanel` state: a test checks it is in neither cache, storage, the address nor the page after Done or after leaving. The sidebar has an "Others" section (Agents and tokens; Settings, disabled, "Later"). The demo seed now has one live and one revoked token; the Vite dev server also proxies `/mcp`. `check` and `pnpm e2e` (scenario `others`: issue, use on `/mcp`, revoke, `401`; the secret's screenshot is masked) pass. The Dashboard's second row moved into the two columns (Recent activity ends the left one, Epics the right one) so a short left column leaves no gap.
 - **`unslop` is installed locally** at `.claude/skills/unslop` in the main checkout (from `github.com/heydamir/unslop` at `620163e`, CC BY 4.0 by Damir Sokolovsky) and listed in `.git/info/exclude`, so it is not published; a fresh clone has to install it again. Its taste conflicts with the mockup (glass, glows, uppercase labels): findings of that kind go to the owner and are not applied.
 - **Quota:** slice 4 spent 6 `claude -p` runs. Each remaining UI point spends two subagent reviews.
 
@@ -30,15 +31,14 @@
 
 ## Next (in order)
 
-1. The owner merges the point 6 PR (BOOT-034).
-2. Point 7, Others (BOOT-035, plan Tasks 20 to 22): token routes, the agents table, issuing and revoking tokens.
+1. The owner merges the point 7 PR (BOOT-035).
+2. The four board design changes (spec §9 amended, theme tests updated): columns that grow with the screen, a soft shadow under the dragged card and the refusal bar, "Waiting for your approval" amber and "Blocked by" neutral grey, the two faintest text greys merged.
 3. Slice 6 (dogfood: register the repo's own profiles, wire real sessions, migrate `bootstrap-tasks.md`), one design and plan.
 
 ## Waiting on the owner
 
-- Merge the point 6 PR (**Squash and merge**; agents never merge, and a hook blocks it).
-- Decide the three design findings on the task page that contradict the mockup (above) and the four on the board: (1) columns that grow with a wide screen, (2) a soft shadow under the dragged card and the refusal bar, (3) "Waiting for your approval" in amber and "Blocked by" in neutral grey, (4) merge the two faintest text greys. Nothing is changed until you decide.
-- Delete the merged branches on GitHub when convenient.
+- Merge the point 7 PR (**Squash and merge**; agents never merge, and a hook blocks it).
+- Decide the three design findings on the task page that contradict the mockup (above). The owner already chose the four board changes.
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")
