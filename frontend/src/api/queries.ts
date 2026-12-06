@@ -167,10 +167,10 @@ function useRefreshWritten() {
   );
 }
 
-/** Edit fields in place: only the fields in `body` are sent. The server decides what it allows. */
 /** The fields to change; the server reads only the ones sent, though the generator lists them all. */
 export type TaskChanges = Partial<components["schemas"]["UpdateTaskRequest"]>;
 
+/** Edit fields in place: only the fields in `body` are sent. The server decides what it allows. */
 export function useUpdateTask() {
   const refresh = useRefreshWritten();
   return useCallback(

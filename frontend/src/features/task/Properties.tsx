@@ -104,8 +104,8 @@ export function Properties({
               ))}
             </select>
           )}
-          save={async (draft) => {
-            if (draft !== task.priority) await update(task.id, { priority: draft });
+          save={async (draft, opened) => {
+            if (draft !== opened) await update(task.id, { priority: draft });
           }}
         />
       </Row>
@@ -154,12 +154,16 @@ export function Properties({
               onChange={(event) => change(event.target.value)}
             />
           )}
-          save={async (draft) => {
+          save={async (draft, opened) => {
             const labels = draft
               .split(",")
               .map((label) => label.trim())
               .filter(Boolean);
-            if (labels.join("\n") !== task.labels.join("\n")) await update(task.id, { labels });
+            const before = opened
+              .split(",")
+              .map((label) => label.trim())
+              .filter(Boolean);
+            if (labels.join("|") !== before.join("|")) await update(task.id, { labels });
           }}
         />
       </Row>
@@ -196,11 +200,11 @@ export function Properties({
               </label>
             </span>
           )}
-          save={async (draft) => {
+          save={async (draft, opened) => {
             // Only what changed is sent; an emptied date is `null`, which clears it.
             const changes: TaskChanges = {};
-            if (draft.start !== (task.start_date ?? "")) changes.start_date = draft.start || null;
-            if (draft.due !== (task.due_date ?? "")) changes.due_date = draft.due || null;
+            if (draft.start !== opened.start) changes.start_date = draft.start || null;
+            if (draft.due !== opened.due) changes.due_date = draft.due || null;
             if (Object.keys(changes).length > 0) await update(task.id, changes);
           }}
         />

@@ -84,8 +84,8 @@ function TaskView({ task, all }: { task: Task; all: readonly Task[] }) {
                   onChange={(event) => change(event.target.value)}
                 />
               )}
-              save={async (draft) => {
-                if (draft !== task.title) await update(task.id, { title: draft });
+              save={async (draft, opened) => {
+                if (draft !== opened) await update(task.id, { title: draft });
               }}
             />
           </header>
@@ -97,7 +97,7 @@ function TaskView({ task, all }: { task: Task; all: readonly Task[] }) {
               initial={task.description}
               read={
                 task.description ? (
-                  <p>{task.description}</p>
+                  <p className="prose">{task.description}</p>
                 ) : (
                   <p className="muted">{words.noDescription}</p>
                 )
@@ -112,8 +112,8 @@ function TaskView({ task, all }: { task: Task; all: readonly Task[] }) {
                   onChange={(event) => change(event.target.value)}
                 />
               )}
-              save={async (draft) => {
-                if (draft !== task.description) await update(task.id, { description: draft });
+              save={async (draft, opened) => {
+                if (draft !== opened) await update(task.id, { description: draft });
               }}
             />
           </section>
@@ -123,7 +123,7 @@ function TaskView({ task, all }: { task: Task; all: readonly Task[] }) {
               <div className="section-head">
                 <h2>{words.deliverySummary}</h2>
               </div>
-              <p>{task.delivery_summary}</p>
+              <p className="prose">{task.delivery_summary}</p>
             </section>
           )}
           <Subtasks task={task} />

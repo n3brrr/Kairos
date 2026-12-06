@@ -8,9 +8,10 @@ import { eventText, shortHash } from "./eventText";
 const { history: words } = messages.task;
 
 function Chain() {
-  const check = useHistoryCheck().data;
-  // When the check cannot be read, nothing is claimed either way.
-  if (!check) return null;
+  const query = useHistoryCheck();
+  const check = query.data;
+  // When the check cannot be read, nothing is claimed either way: not even an older answer.
+  if (!check || query.isError) return null;
   return check.ok ? (
     <span className="chain ok">
       <Icon name="shield" size={13} stroke={2} />

@@ -23,19 +23,25 @@ export function EditableField<T>({
   initial: T;
   read: ReactNode;
   edit: (draft: T, change: (next: T) => void, id: string) => ReactNode;
-  /** Throws an `ApiProblem` when the server refuses. */
-  save: (draft: T) => Promise<void>;
+  /**
+   * Gets the draft and the value the editor opened with: only a draft that differs from what the
+   * owner saw is sent, so an agent's change that arrived meanwhile is not undone.
+   * Throws an `ApiProblem` when the server refuses.
+   */
+  save: (draft: T, opened: T) => Promise<void>;
   /** Editor and buttons on their own lines, for long text. */
   block?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(initial);
+  const [opened, setOpened] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   function start() {
     setDraft(initial);
+    setOpened(initial);
     setProblem(null);
     setOpen(true);
   }
@@ -48,7 +54,7 @@ export function EditableField<T>({
     setSaving(true);
     setProblem(null);
     try {
-      await save(draft);
+      await save(draft, opened);
       setOpen(false);
     } catch (failure) {
       if (!(failure instanceof ApiProblem)) throw failure;

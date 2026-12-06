@@ -248,3 +248,22 @@ describe("the menu", () => {
     });
   });
 });
+
+it("keeps the lines of a command's output and of a description", async () => {
+  const lines = task({
+    id: "t08",
+    title: "Lines",
+    description: "one\ntwo",
+    criteria: [
+      {
+        id: "c1",
+        text: "x",
+        evidence: [{ kind: "command_output", content: "ok 1\nok 2", added_by: "a1" }],
+      },
+    ],
+  });
+  const { container } = open({ tasks: [lines] });
+  await screen.findByRole("heading", { level: 1, name: "Lines" });
+  expect(container.querySelector("pre")?.textContent).toBe("ok 1\nok 2");
+  expect(screen.getByText(/^one/)).toHaveClass("prose");
+});

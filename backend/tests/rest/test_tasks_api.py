@@ -326,3 +326,16 @@ def test_the_new_task_routes_say_not_found_for_an_unknown_task(api: Api, project
     assert api.patch("/api/tasks/nope", {"title": "x"}).status_code == 404
     assert api.post("/api/tasks/nope/comments", {"text": "x"}).status_code == 404
     assert api.get("/api/tasks/nope/comments").status_code == 404
+
+
+def test_a_long_history_keeps_the_newest_events(
+    api: Api, task_id: str, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr("kairos.features.tasks.queries._HISTORY_LIMIT", 3)
+    for words in ("one", "two", "three", "four"):
+        assert api.post(f"/api/tasks/{task_id}/comments", {"text": words}).status_code == 200
+    events = api.get(f"/api/tasks/{task_id}/history").json()
+    assert len(events) == 3
+    assert [e["seq"] for e in events] == sorted(e["seq"] for e in events)
+    assert events[-1]["type"] == "comment_added"
+    assert "item_created" not in {e["type"] for e in events}

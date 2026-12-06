@@ -134,6 +134,28 @@ describe("editing in place", () => {
   });
 });
 
+it("does not undo an agent's change when Save is pressed without typing", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  let reads = 0;
+  const { fetched } = open({
+    routes: {
+      "GET /api/tasks": () => {
+        reads += 1;
+        return { json: [task({ ...FULL, title: reads > 1 ? "Renamed by an agent" : FULL.title })] };
+      },
+    },
+  });
+  await edit(words.titleLabel);
+  await screen.findByRole("textbox", { name: words.titleLabel });
+  await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
+  await userEvent.click(screen.getByRole("button", { name: words.save }));
+  await waitFor(() =>
+    expect(screen.queryByRole("textbox", { name: words.titleLabel })).not.toBeInTheDocument(),
+  );
+  expect(patches(fetched)).toHaveLength(0);
+  expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Renamed by an agent");
+});
+
 describe("comments", () => {
   const SAID = [
     { author: "owner", text: "Keep it a document.", at: new Date().toISOString() },

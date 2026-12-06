@@ -137,7 +137,11 @@
   margin: 0 -8px;
 }
 
-min-height: 36px;
+.prop {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 36px;
   padding: 2px 8px;
   border-radius: var(--r-chip);
 }
@@ -571,4 +575,17 @@
 
 .menu-item.danger {
   color: var(--danger);
+}
+
+.prose {
+  white-space: pre-wrap;
+}
+
+.output {
+  max-height: 240px;
+  margin: 0;
+  overflow: auto;
+  font-size: var(--size-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

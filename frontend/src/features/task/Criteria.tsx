@@ -47,8 +47,10 @@ function EvidenceLine({ evidence }: { evidence: Evidence }) {
         >
           {evidence.content}
         </a>
+      ) : evidence.kind === "command_output" ? (
+        <pre className="mono output">{evidence.content}</pre>
       ) : (
-        <span className="mono">{evidence.content}</span>
+        <span className="mono prose">{evidence.content}</span>
       )}
     </span>
   );
