@@ -39,7 +39,12 @@ function EvidenceLine({ evidence }: { evidence: Evidence }) {
       <Icon name={icon} size={12} stroke={2} />
       <span className="sr-only">{kindLabel(evidence.kind)}: </span>
       {evidence.kind === "link" && isWebAddress(evidence.content) ? (
-        <a href={evidence.content} target="_blank" rel="noreferrer noopener">
+        <a
+          className="evidence-link"
+          href={evidence.content}
+          target="_blank"
+          rel="noreferrer noopener"
+        >
           {evidence.content}
         </a>
       ) : (
