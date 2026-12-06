@@ -277,7 +277,7 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [ ] The owner looks at the demo and merges the PR.
 
 ## BOOT-034 — Slice 5 point 6: the task page
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-034-ui-task-page` · **Depends on:** BOOT-046
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-034-ui-task-page` (PR #56, merged) · **Depends on:** BOOT-046
 - **Criteria:**
   - [x] Plan Tasks 17 to 19; `python tools/check.py` and `pnpm e2e` pass.
   - [x] The design audit (`unslop`) and then the code review, with their findings handled.
