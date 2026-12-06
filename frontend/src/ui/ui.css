@@ -110,7 +110,7 @@
 /* An id is a button (it copies) that reads as text. */
 .id {
   padding: 0;
-  color: var(--text-faint);
+  color: var(--text-dim);
   background: none;
   border: 0;
 }
@@ -136,7 +136,7 @@
 }
 
 .avatar.none {
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .project-badge {

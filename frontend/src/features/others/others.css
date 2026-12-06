@@ -29,7 +29,7 @@
 }
 
 .others-table tr[data-revoked="true"] td {
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .others-table .who {

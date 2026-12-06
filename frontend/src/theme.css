@@ -27,7 +27,6 @@
 
   --text: #f5f5f7;
   --text-dim: rgba(235, 235, 245, 0.62);
-  --text-faint: rgba(235, 235, 245, 0.55);
   --text-soft: rgba(235, 235, 245, 0.72);
   --accent: #0a84ff;
   /* The primary button's fill: white text on --accent is below 4.5:1. */
@@ -37,6 +36,8 @@
   --link: #f5f5f7;
   --danger: #ff6961;
   --warn: #ffb340;
+  /* The one shadow: under what floats over the board (a dragged card, the refusal bar). */
+  --lift: 0 8px 24px rgba(0, 0, 0, 0.4);
   --ok: #30d158;
   /* The ring around whatever the keyboard is on. */
   --focus: #6cb6ff;
@@ -251,7 +252,7 @@ textarea.field {
   font-size: var(--size-small);
   font-weight: 500;
   text-align: left;
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .table tbody tr:hover {
@@ -329,7 +330,7 @@ textarea.field {
 }
 
 .counts li[data-zero="true"] {
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .counts li[data-status]::before {
@@ -426,6 +427,6 @@ textarea.field {
 }
 
 .side-link.side-disabled {
-  color: var(--text-faint);
+  color: var(--text-dim);
   pointer-events: none;
 }

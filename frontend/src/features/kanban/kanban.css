@@ -42,10 +42,11 @@
 
 .column {
   display: flex;
-  flex: none;
+  flex: 1 1 244px;
   flex-direction: column;
   gap: 12px;
-  width: 264px;
+  min-width: 244px;
+  max-width: 320px;
   max-height: 100%;
   padding: 8px;
   background: var(--fill-1);
@@ -75,7 +76,7 @@
   margin-right: auto;
   font-variant-numeric: tabular-nums;
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .dot {
@@ -151,6 +152,7 @@
 
 .card.lifted {
   border-color: var(--accent);
+  box-shadow: var(--lift);
   cursor: grabbing;
 }
 
@@ -183,6 +185,8 @@
   gap: 4px;
   max-width: 100%;
   overflow-wrap: anywhere;
+  color: var(--text-dim);
+  background: var(--fill-2);
   border-radius: var(--r-pill);
 }
 
@@ -191,8 +195,8 @@
 }
 
 .card .badge.waiting {
-  color: var(--status-ready-text);
-  background: var(--status-ready-tint);
+  color: var(--status-in_review-text);
+  background: var(--status-in_review-tint);
 }
 
 .card-labels {
@@ -236,7 +240,7 @@
   gap: 8px;
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .card-criteria .progress {
@@ -292,6 +296,7 @@
   width: min(640px, 100%);
   padding: 16px;
   border-color: var(--stroke-strong);
+  box-shadow: var(--lift);
   border-radius: var(--r-panel);
 }
 
@@ -330,7 +335,7 @@
 }
 
 .refusal-gate {
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .refusal-actions {
@@ -462,7 +467,7 @@
 .menu-panel legend {
   padding: 0 0 4px;
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .menu-panel label {
@@ -508,7 +513,7 @@
 
 .updated {
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .panel:has(> .table-wrap) {
@@ -543,7 +548,7 @@
   font: inherit;
   font-size: var(--size-small);
   font-weight: 500;
-  color: var(--text-faint);
+  color: var(--text-dim);
   white-space: nowrap;
   background: none;
   border: 0;
@@ -586,7 +591,7 @@
 }
 
 .task-table .cell-none {
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .task-table tbody tr:hover {

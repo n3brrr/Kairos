@@ -46,11 +46,11 @@
 .agents-table .sub {
   display: block;
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .agents-table .none {
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 /* Every slot is as wide as any other, so two meters can be compared. */
