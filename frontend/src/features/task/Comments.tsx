@@ -47,7 +47,7 @@ export function Comments({ taskId }: { taskId: string }) {
           {comments.data.map((comment, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: comments are only ever appended.
             <li key={index} className="comment">
-              <Avatar id={comment.author} />
+              <Avatar id={comment.author === "owner" ? words.you : comment.author} />
               <div>
                 <span className="comment-head">
                   <strong>{comment.author === "owner" ? words.you : comment.author}</strong>
