@@ -131,7 +131,7 @@ const scenarios = {
 
     await nav.getByRole("link", { name: tabs.others }).click();
     for (const id of ["o1", "a1", "a2"]) {
-      await visible(page.getByText(id, { exact: true }), `agent ${id}`);
+      await visible(page.getByRole("row", { name: new RegExp(`^${id}`, "i") }), `agent ${id}`);
     }
     const row = page.getByRole("row", { name: /^a2/ });
     await visible(row.getByText("bug, chore"), "the scope of a2");
@@ -386,8 +386,9 @@ const scenarios = {
     await shot(page, "40-others", { fullPage: true });
 
     await page.getByRole("button", { name: others.issue }).click();
-    await page.getByLabel(others.issueForm.agent).selectOption("o1");
-    await page.getByRole("button", { name: others.issueForm.submit }).click();
+    const form = page.getByRole("dialog", { name: others.issueForm.title });
+    await form.locator("select").selectOption("o1");
+    await form.getByRole("button", { name: others.issueForm.submit }).click();
     const panel = page.getByRole("dialog", { name: others.secret.label });
     const secret = (await panel.locator("code").textContent()) ?? "";
     check(secret.startsWith("kai_"), "a secret was issued");
