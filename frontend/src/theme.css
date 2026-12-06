@@ -424,3 +424,8 @@ textarea.field {
   background: var(--status-in_review-tint);
   border-radius: var(--r-chip);
 }
+
+.side-link.side-disabled {
+  color: var(--text-faint);
+  pointer-events: none;
+}

@@ -25,6 +25,7 @@ from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import OWNER_ACTOR, AuthService
 from kairos.features.registry.service import RegistryService
 from kairos.features.tasks.service import TaskService
+from kairos.features.tokens.service import TokenService
 
 DEMO_PASSWORD = "demo-password-123"
 
@@ -65,6 +66,7 @@ def seed(data_dir: Path, *, hasher: PasswordHasher | None = None) -> int:
         _projects_and_profiles(registry)
         _board(tasks)
         _pending_decisions(registry, tasks)
+        _tokens(TokenService(engine, system_clock, uuid_ids))
     except SystemExit as stopped:
         raise SystemExit(f"{stopped} {data_dir} is half-seeded: delete it and run again.") from None
     finally:
@@ -85,6 +87,13 @@ def _projects_and_profiles(registry: RegistryService) -> None:
         _ok(registry.register_agent(OWNER_ACTOR, profile))
     for epic in (Epic("ui", KAIROS, "Owner UI"), Epic("dogfood", KAIROS, "Dogfood")):
         _ok(registry.create_epic(OWNER_ACTOR, epic))
+
+
+def _tokens(tokens: TokenService) -> None:
+    """a1 has a live token and a2 one that was revoked; the secrets are not kept anywhere."""
+    _ok(tokens.issue(OWNER_ACTOR, "a1"))
+    old = _ok(tokens.issue(OWNER_ACTOR, "a2"))
+    _ok(tokens.revoke(OWNER_ACTOR, old.token_id))
 
 
 def _task(

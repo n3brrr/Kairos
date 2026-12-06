@@ -37,9 +37,6 @@ const actorKinds: Record<Schemas["ActorKind"], string> = {
 };
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-// An empty scope allows nothing (domain/assignment.py), so it reads "none", never "any".
-const list = (items: readonly string[]) => (items.length > 0 ? items.join(", ") : "none");
-
 type EventPayload = Readonly<Record<string, unknown>>;
 const word = (value: unknown) => (typeof value === "string" ? value : "?");
 const listOf = (value: unknown) =>
@@ -158,7 +155,6 @@ export const messages = {
   /** A label and how many: "Backlog: 3". */
   count: (label: string, count: number) => `${label}: ${count}`,
   preview: {
-    note: "Read-only preview of the data on the server. The full screen comes in a later point.",
     failed: "Could not load the data.",
     refreshFailed: "Could not refresh: this may be out of date.",
   },
@@ -569,14 +565,75 @@ export const messages = {
     kind: (kind: Schemas["ActorKind"]) => actorKinds[kind].toLowerCase(),
   },
   others: {
+    title: "Agents and tokens",
+    summary: "Who may work in Kairos, and the keys their Claude Code sessions use to connect.",
+    section: "Others",
+    settings: "Settings",
+    later: "Later",
     agents: "Agents",
     noAgents: "No agents registered.",
-    agentMeta: (
-      kind: Schemas["ActorKind"],
-      types: readonly string[],
-      projects: readonly string[],
-      queueLimit: number,
-    ) =>
-      `${actorKinds[kind]} · types: ${list(types)} · projects: ${list(projects)} · queue: ${queueLimit}`,
+    register: "Register agent",
+    columns: {
+      agent: "Agent",
+      kind: "Kind",
+      types: "Task types",
+      projects: "Projects",
+      queue: "Queue",
+      tokens: "Active tokens",
+    },
+    all: "all",
+    none: "none",
+    queue: (used: number, limit: number) => `${used} of ${limit}`,
+    registerForm: {
+      title: "Register agent",
+      id: "Agent id",
+      kind: "Kind",
+      kinds: { agent: "Agent", orchestrator: "Orchestrator" } as const,
+      types: "Task types",
+      projects: "Projects",
+      limit: "Queue limit",
+      limitHint: "From 1 to 1000.",
+      noProjects: "No projects yet.",
+      submit: "Register",
+      cancel: "Cancel",
+    },
+    tokens: "Tokens",
+    noTokens: "No tokens issued.",
+    issue: "Issue token",
+    tokenColumns: {
+      handle: "Handle",
+      agent: "Agent",
+      via: "Via",
+      created: "Created",
+      used: "Last used",
+      state: "State",
+    },
+    never: "Never",
+    active: "Active",
+    revoked: "Revoked",
+    revoke: "Revoke",
+    revokeLabel: (id: string) => `Revoke ${id}`,
+    revokeTitle: (id: string) => `Revoke ${id}?`,
+    revokeBody: (agent: string) =>
+      `${agent} will be refused on its next request. This cannot be undone.`,
+    keep: "Keep it",
+    issueForm: {
+      title: "Issue token",
+      agent: "Agent",
+      via: "Via (optional)",
+      viaHint: "The subagent this token speaks for. Leave empty for the session's own.",
+      noAgents: "Register an agent first.",
+      submit: "Issue",
+    },
+    secret: {
+      title: (agent: string) => `Token issued for ${agent}`,
+      warning: "Copy it now. Kairos keeps only its hash, so it cannot be shown again.",
+      copy: "Copy",
+      copied: "Copied",
+      copyFailed: "The browser refused. Select the text and copy it yourself.",
+      hint: "Start Claude Code with KAIROS_TOKEN set to it, then check claude mcp list.",
+      done: "Done",
+      label: "New token",
+    },
   },
 } as const;

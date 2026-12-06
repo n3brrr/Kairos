@@ -15,7 +15,7 @@ export default defineConfig({
     react(),
     VitePWA({ registerType: "autoUpdate", manifest, workbox: { navigateFallbackDenylist } }),
   ],
-  server: { proxy: { "/api": apiTarget } },
+  server: { proxy: { "/api": apiTarget, "/mcp": apiTarget } },
   test: {
     environment: "jsdom",
     globals: true,

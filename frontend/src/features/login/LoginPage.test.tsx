@@ -143,7 +143,9 @@ it("lands on the address that was asked for after a good login", async () => {
   expect(
     await screen.findByRole("navigation", { name: messages.shell.mainNav }),
   ).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: messages.tabs.others, level: 1 })).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { name: messages.others.title, level: 1 }),
+  ).toBeInTheDocument();
 });
 
 it("goes to the Dashboard after a login made at /login", async () => {

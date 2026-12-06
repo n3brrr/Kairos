@@ -26,12 +26,13 @@ function isActive(tabPath: string, location: string): boolean {
 }
 
 /** Which lists sit under the tabs on this page (design §5.2). */
-function sectionsAt(location: string): { projects: boolean; agents: boolean } {
+function sectionsAt(location: string): { projects: boolean; agents: boolean; others: boolean } {
   const taskPage = /^\/kanban\/[^/]+\/tasks\//.test(location);
   const overview = location === "/" || location === agentsPath;
   return {
     projects: overview || (isActive("/kanban", location) && !taskPage),
     agents: overview,
+    others: location === "/others",
   };
 }
 
@@ -96,6 +97,7 @@ export function Sidebar({
       {sections.projects && <ProjectsSection />}
       <EpicTree location={location} />
       {sections.agents && <AgentsSection />}
+      {sections.others && <OthersSection />}
       <div className="side-foot">
         {logoutFailed && <p role="alert">{messages.logoutFailed}</p>}
         <div className="side-foot-row">
@@ -160,6 +162,21 @@ function ProjectsSection() {
           </Link>
         ))
       )}
+    </Section>
+  );
+}
+
+/** The lower section of the Others tab: its one page, and the one that is not built yet. */
+function OthersSection() {
+  return (
+    <Section title={messages.others.section}>
+      <Link href="/others" className="side-link" aria-current="page">
+        <span className="grow">{messages.others.title}</span>
+      </Link>
+      <span className="side-link side-disabled" aria-disabled="true">
+        <span className="grow">{messages.others.settings}</span>
+        <span className="side-meta">{messages.others.later}</span>
+      </span>
     </Section>
   );
 }

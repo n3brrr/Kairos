@@ -38,6 +38,7 @@ from kairos.features.registry.service import RegistryService
 from kairos.features.tasks.api import router as tasks_router
 from kairos.features.tasks.queries import TaskQueries
 from kairos.features.tasks.service import TaskService
+from kairos.features.tokens.api import router as tokens_router
 from kairos.features.tokens.service import TokenService
 
 # First path segments the SPA fallback must never answer for: the backend's own routes, and
@@ -131,6 +132,7 @@ def create_app(
     app.include_router(registry_router)
     app.include_router(history_router)
     app.include_router(history_check_router)
+    app.include_router(tokens_router)
     # `/mcp` is outside the `/api` guard: its own door (`McpAuthMiddleware`) wraps it. A mount only
     # matches `/mcp/...`, so the exact path needs its own route.
     app.router.routes.append(Route(MCP_PATH, endpoint=mcp_mount.entry))

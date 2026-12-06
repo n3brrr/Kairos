@@ -12,6 +12,7 @@ export type Agent = Schemas["AgentResponse"];
 export type Approval = Schemas["ApprovalResponse"];
 export type Proposal = Schemas["ProposalResponse"];
 export type Epic = Schemas["EpicResponse"];
+export type Token = Schemas["TokenResponse"];
 
 export const LONG_TITLE =
   `Investigate why the nightly export ${"keeps timing out ".repeat(40)}`.trim();
@@ -126,6 +127,7 @@ export function boardRoutes(
     approvals?: Approval[];
     proposals?: Proposal[];
     epics?: Epic[];
+    tokens?: Token[];
     events?: components["schemas"]["EventResponse"][];
   } = {},
 ): Record<string, Reply> {
@@ -136,6 +138,7 @@ export function boardRoutes(
     "GET /api/approvals": { json: board.approvals ?? APPROVALS },
     "GET /api/proposals": { json: board.proposals ?? PROPOSALS },
     "GET /api/epics": { json: board.epics ?? EPICS },
+    "GET /api/tokens": { json: board.tokens ?? [] },
     "GET /api/events": { json: board.events ?? [] },
   };
 }
