@@ -56,16 +56,14 @@ export function DashboardPage() {
             <StatusBar />
             <ProposedCard />
           </SettleContext>
+          <ActivityCard />
         </div>
         <div className="dash-column">
           <UrgentCard />
           <BlockedCard />
           <UnstartedCard />
+          <EpicsCard />
         </div>
-      </div>
-      <div className="dash-columns">
-        <ActivityCard />
-        <EpicsCard />
       </div>
       {creating && (
         <NewTaskDialog onClose={() => setCreating(false)} onCreated={() => setCreating(false)} />
