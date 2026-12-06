@@ -22,6 +22,8 @@ ROUTES: list[tuple[str, dict[str, object]]] = [
     ("/api/projects/p1/status", {"status": "paused"}),
     ("/api/epics", {"id": "e1", "project_id": "p1", "title": "x"}),
     ("/api/agents", AGENT),
+    ("/api/tokens", {"agent_id": "a1"}),
+    ("/api/tokens/tok_x/revoke", {}),
 ]
 
 
