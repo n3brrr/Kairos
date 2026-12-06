@@ -4,7 +4,7 @@ from sqlalchemy import text
 
 from .conftest import Api
 
-AGENT = {
+AGENT: dict[str, object] = {
     "id": "a1",
     "kind": "agent",
     "allowed_task_types": [],
