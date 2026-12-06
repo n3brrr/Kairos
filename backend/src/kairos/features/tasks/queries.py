@@ -12,7 +12,7 @@ from kairos.domain.model import ApprovalRequest, Task
 from kairos.domain.status import Status
 from kairos.domain.visibility import can_view_task
 from kairos.features.history.log import EventRecord, latest_times, list_events
-from kairos.features.tasks.repository import TaskRepository
+from kairos.features.tasks.repository import Comment, TaskRepository
 
 _HISTORY_LIMIT = 1000
 _QUEUE_VIEWERS = frozenset({ActorKind.OWNER, ActorKind.ORCHESTRATOR})
@@ -74,3 +74,12 @@ class TaskQueries:
             if task is None or not can_view_task(actor, task):
                 return _NOT_FOUND
             return list_events(conn, entity_id=task_id, limit=_HISTORY_LIMIT)
+
+    def comments(self, actor: Actor, task_id: str) -> list[Comment] | Rejected:
+        """Oldest first, with `get_task`'s visibility."""
+        with self._engine.connect() as conn:
+            repository = TaskRepository(conn)
+            task = repository.get(task_id)
+            if task is None or not can_view_task(actor, task):
+                return _NOT_FOUND
+            return repository.comments(task_id)

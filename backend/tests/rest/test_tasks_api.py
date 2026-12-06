@@ -9,7 +9,7 @@ from kairos.features.history.verify import verify_chain
 
 from .conftest import Api, task_body
 
-FORBIDDEN_KEYS = {"hash", "prev_hash", "password", "password_hash", "token", "session", "secret"}
+FORBIDDEN_KEYS = {"prev_hash", "password", "password_hash", "token", "session", "secret"}
 
 
 def _keys(value: object) -> set[str]:
@@ -76,7 +76,7 @@ def test_the_list_sorts_by_priority_on_request_and_keeps_creation_order_on_ties(
     assert api.get("/api/tasks", sort="nonsense").status_code == 422
 
 
-def test_the_history_lists_the_events_without_their_hashes(api: Api, task_id: str):
+def test_the_history_lists_the_events_with_their_own_hash_only(api: Api, task_id: str):
     api.post(f"/api/tasks/{task_id}/move", {"to": "ready"})
     history = api.get(f"/api/tasks/{task_id}/history")
     assert history.status_code == 200
@@ -85,6 +85,7 @@ def test_the_history_lists_the_events_without_their_hashes(api: Api, task_id: st
     assert events[1]["payload"] == {"from": "backlog", "to": "ready"}
     assert events[1]["actor_kind"] == "owner" and events[1]["actor_id"] == "owner"
     assert not (_keys(events) & FORBIDDEN_KEYS)
+    assert all(len(e["hash"]) == 64 for e in events)
 
 
 def test_a_full_run_leaves_a_verifiable_event_log(api: Api, task_in_review: str):
@@ -252,3 +253,76 @@ def test_a_move_that_expects_the_right_status_goes_through(api: Api, task_id: st
 def test_an_unknown_expected_status_is_a_422(api: Api, task_id: str):
     body = {"to": "ready", "expected_status": "flying"}
     assert api.post(f"/api/tasks/{task_id}/move", body).status_code == 422
+
+
+def _events(api: Api, task_id: str, type: str) -> list[dict[str, object]]:
+    history = api.get(f"/api/tasks/{task_id}/history").json()
+    return [e for e in history if e["type"] == type]
+
+
+def test_a_patch_changes_only_the_sent_fields_and_writes_one_event(api: Api, task_id: str):
+    before = api.get(f"/api/tasks/{task_id}").json()
+    patched = api.patch(f"/api/tasks/{task_id}", {"title": "A new title", "labels": ["x", "y"]})
+    assert patched.status_code == 200, patched.text
+    after = patched.json()
+    assert after["title"] == "A new title" and after["labels"] == ["x", "y"]
+    for field in ("description", "priority", "due_date", "start_date", "recurrence", "criteria"):
+        assert after[field] == before[field], field
+    updated = _events(api, task_id, "fields_updated")
+    assert len(updated) == 1
+
+
+def test_a_patch_can_clear_a_date(api: Api, task_id: str):
+    assert api.patch(f"/api/tasks/{task_id}", {"due_date": "2026-12-31"}).json()["due_date"]
+    cleared = api.patch(f"/api/tasks/{task_id}", {"due_date": None})
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["due_date"] is None
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"id": "other"},
+        {"status": "done"},
+        {"created_by": "someone"},
+        {"title": "   "},
+        {"title": None},
+        {"labels": [f"l{n}" for n in range(51)]},
+        {"priority": "P9"},
+    ],
+)
+def test_a_patch_it_cannot_read_is_a_422_and_writes_nothing(
+    api: Api, task_id: str, body: dict[str, object]
+):
+    before = api.event_count()
+    assert api.patch(f"/api/tasks/{task_id}", body).status_code == 422
+    assert api.event_count() == before
+
+
+def test_comments_are_kept_oldest_first(api: Api, task_id: str):
+    for words in ("first", "second"):
+        added = api.post(f"/api/tasks/{task_id}/comments", {"text": words})
+        assert added.status_code == 200, added.text
+        assert added.json()["id"] == task_id
+    comments = api.get(f"/api/tasks/{task_id}/comments")
+    assert comments.status_code == 200
+    assert [(c["author"], c["text"]) for c in comments.json()] == [
+        ("owner", "first"),
+        ("owner", "second"),
+    ]
+    assert comments.json()[0]["at"]
+
+
+@pytest.mark.parametrize("text", ["x" * 50_001, "\ud800", "   "])
+def test_a_comment_it_cannot_accept_is_a_422_and_writes_nothing(api: Api, task_id: str, text: str):
+    before = api.event_count()
+    assert api.post(f"/api/tasks/{task_id}/comments", {"text": text}).status_code == 422
+    assert api.event_count() == before
+    assert api.get(f"/api/tasks/{task_id}/comments").json() == []
+
+
+def test_the_new_task_routes_say_not_found_for_an_unknown_task(api: Api, project: str):
+    assert api.patch("/api/tasks/nope", {"title": "x"}).status_code == 404
+    assert api.post("/api/tasks/nope/comments", {"text": "x"}).status_code == 404
+    assert api.get("/api/tasks/nope/comments").status_code == 404

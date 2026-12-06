@@ -6,7 +6,15 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
-from kairos.adapters.http.edges import CleanText, Drafts, FreeText, Identifier, Labels, Strict
+from kairos.adapters.http.edges import (
+    CleanText,
+    Drafts,
+    FreeText,
+    Identifier,
+    Labels,
+    LongText,
+    Strict,
+)
 from kairos.adapters.http.errors import PROBLEM_RESPONSES, or_refuse
 from kairos.adapters.runtime import NewId
 from kairos.domain.model import Criterion, Priority, Subtask, Task
@@ -132,6 +140,28 @@ class MoveRequest(Strict):
     """The status the caller saw. A task that has left it is not moved (`409 stale`)."""
 
 
+class UpdateTaskRequest(Strict):
+    """The fields the owner edits in place. Only the ones sent change; `null` clears a date."""
+
+    title: CleanText = ""
+    description: FreeText = ""
+    priority: Priority = Priority.P2
+    labels: Labels = []
+    start_date: date | None = None
+    due_date: date | None = None
+    recurrence: CleanText | None = None
+
+
+class CommentRequest(Strict):
+    text: LongText
+
+
+class CommentResponse(BaseModel):
+    author: str
+    text: str
+    at: datetime
+
+
 @router.get("", operation_id="list_tasks")
 def list_tasks(
     request: Request,
@@ -160,6 +190,14 @@ def get_task(task_id: str, request: Request, actor: OwnerActor) -> TaskResponse:
 def get_task_history(task_id: str, request: Request, actor: OwnerActor) -> list[EventResponse]:
     queries: TaskQueries = request.app.state.queries
     return [event_response(r) for r in or_refuse(queries.task_history(actor, task_id))]
+
+
+@router.get("/{task_id}/comments", operation_id="list_comments")
+def list_comments(task_id: str, request: Request, actor: OwnerActor) -> list[CommentResponse]:
+    """Oldest first."""
+    queries: TaskQueries = request.app.state.queries
+    found = or_refuse(queries.comments(actor, task_id))
+    return [CommentResponse(author=c.author, text=c.text, at=c.at) for c in found]
 
 
 def task_draft(body: CreateTaskRequest, created_by: str, new_id: NewId) -> Task:
@@ -201,3 +239,23 @@ def move_task(task_id: str, body: MoveRequest, request: Request, actor: OwnerAct
         expected=body.expected_status,
     )
     return task_response(or_refuse(decision).task)
+
+
+@router.patch("/{task_id}", operation_id="update_task")
+def update_task(
+    task_id: str, body: UpdateTaskRequest, request: Request, actor: OwnerActor
+) -> TaskResponse:
+    """Change only the fields the body names."""
+    service: TaskService = request.app.state.tasks
+    changes: dict[str, object] = {name: getattr(body, name) for name in body.model_fields_set}
+    if "labels" in changes:
+        changes["labels"] = tuple(body.labels)
+    return task_response(or_refuse(service.update_fields(actor, task_id, changes)).task)
+
+
+@router.post("/{task_id}/comments", operation_id="add_comment")
+def add_comment(
+    task_id: str, body: CommentRequest, request: Request, actor: OwnerActor
+) -> TaskResponse:
+    service: TaskService = request.app.state.tasks
+    return task_response(or_refuse(service.comment(actor, task_id, body.text)).task)

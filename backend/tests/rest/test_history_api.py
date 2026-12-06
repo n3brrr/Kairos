@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
 from .conftest import ORIGIN, PASSWORD, Api
 
@@ -44,3 +45,31 @@ def test_it_needs_a_session_and_shows_no_secret(api: Api, task_id: str):
     assert TestClient(api.app, base_url=ORIGIN).get("/api/events").status_code == 401
     body = api.get("/api/events", limit=200).text
     assert PASSWORD not in body and api.csrf not in body and "argon2" not in body
+
+
+def test_every_event_carries_its_own_hash_as_stored(api: Api, task_id: str):
+    api.post(f"/api/tasks/{task_id}/move", {"to": "ready"})
+    events = api.get("/api/events").json()
+    assert len({e["hash"] for e in events}) == len(events)
+    with api.app.state.engine.connect() as conn:
+        stored = dict(conn.execute(text("SELECT seq, hash FROM events")).all())
+    assert {e["seq"]: e["hash"] for e in events} == stored
+
+
+def test_the_chain_check_is_ok_on_a_good_log(api: Api, task_id: str):
+    result = api.get("/api/history/verify")
+    assert result.status_code == 200
+    assert result.json() == {"ok": True, "checked": api.event_count(), "broken_at": None}
+
+
+def test_the_chain_check_names_the_first_broken_event(api: Api, task_id: str):
+    with api.app.state.engine.begin() as conn:
+        for trigger in ("events_no_update", "events_no_delete"):
+            conn.execute(text(f"DROP TRIGGER {trigger}"))
+        conn.execute(text("UPDATE events SET payload = '{\"x\": 1}' WHERE seq = 2"))
+    result = api.get("/api/history/verify").json()
+    assert result == {"ok": False, "checked": 1, "broken_at": 2}
+
+
+def test_the_chain_check_needs_a_session(api: Api):
+    assert TestClient(api.app, base_url=ORIGIN).get("/api/history/verify").status_code == 401

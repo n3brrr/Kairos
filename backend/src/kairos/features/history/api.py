@@ -1,4 +1,4 @@
-"""`/api/events`: what happened lately, and the shape of an event wherever one is shown."""
+"""`/api/events` and `/api/history`: what happened lately, and whether the log still holds."""
 
 from datetime import datetime
 from typing import Annotated
@@ -6,17 +6,18 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Request
 from pydantic import AwareDatetime, BaseModel
 
-from kairos.adapters.http.errors import PROBLEM_RESPONSES
+from kairos.adapters.http.errors import PROBLEM_RESPONSES, or_refuse
 from kairos.domain.events import EventType
 from kairos.features.auth.guard import OwnerActor
 from kairos.features.history.log import EventRecord
 from kairos.features.history.queries import HistoryQueries
 
 router = APIRouter(prefix="/api/events", tags=["history"], responses=PROBLEM_RESPONSES)
+check_router = APIRouter(prefix="/api/history", tags=["history"], responses=PROBLEM_RESPONSES)
 
 
 class EventResponse(BaseModel):
-    """One event of the history. The hash chain is verified with the local command, not shown."""
+    """One event of the history, with its own hash (the link to the one before is not shown)."""
 
     seq: int
     id: str
@@ -28,6 +29,7 @@ class EventResponse(BaseModel):
     type: EventType
     payload: dict[str, object]
     reason: str | None
+    hash: str
 
 
 def event_response(record: EventRecord) -> EventResponse:
@@ -42,6 +44,7 @@ def event_response(record: EventRecord) -> EventResponse:
         type=record.type,
         payload=dict(record.payload),
         reason=record.reason,
+        hash=record.hash,
     )
 
 
@@ -57,3 +60,17 @@ def list_events(
     queries: HistoryQueries = request.app.state.history_queries
     records = queries.recent(actor, type=type, since=since, limit=limit)
     return [event_response(r) for r in records]
+
+
+class HistoryCheckResponse(BaseModel):
+    ok: bool
+    checked: int
+    broken_at: int | None
+
+
+@check_router.get("/verify", operation_id="verify_history")
+def verify_history(request: Request, actor: OwnerActor) -> HistoryCheckResponse:
+    """Walk the whole chain. `broken_at` is the first event that does not fit."""
+    queries: HistoryQueries = request.app.state.history_queries
+    result = or_refuse(queries.check(actor))
+    return HistoryCheckResponse(ok=result.ok, checked=result.checked, broken_at=result.broken_at)

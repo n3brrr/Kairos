@@ -38,6 +38,13 @@ class Api:
         content = None if json is None else jsonlib.dumps(json)
         return self.client.post(path, content=content, headers=headers)
 
+    def patch(self, path: str, json: object = None, *, csrf: bool = True) -> Response:
+        headers = {"Origin": ORIGIN, "Content-Type": "application/json"}
+        if csrf:
+            headers["X-CSRF-Token"] = self.csrf
+        content = None if json is None else jsonlib.dumps(json)
+        return self.client.patch(path, content=content, headers=headers)
+
     def event_count(self) -> int:
         with self.app.state.engine.connect() as conn:
             return conn.execute(text("SELECT count(*) FROM events")).scalar_one()
