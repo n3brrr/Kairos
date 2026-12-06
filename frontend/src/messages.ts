@@ -22,9 +22,12 @@ const requestKinds: Record<Schemas["RequestKind"], string> = {
   delivery: "Delivery",
   cancellation: "Cancellation",
 };
-const proposalKinds: Record<Schemas["ProposalKind"], string> = {
-  open_project: "Open project",
-  change_status: "Change status",
+const subtaskStatuses: Record<Schemas["SubtaskStatus"], string> = {
+  todo: "To do",
+  in_progress: "In progress",
+  in_review: "In review",
+  done: "Done",
+  cancelled: "Cancelled",
 };
 const actorKinds: Record<Schemas["ActorKind"], string> = {
   owner: "owner",
@@ -122,15 +125,101 @@ export const messages = {
   },
   dashboard: {
     needsYou: "Needs you",
-    nothingNeedsYou: "Nothing needs you.",
-    request: (kind: Schemas["RequestKind"], who: string) =>
-      `${requestKinds[kind]} · asked by ${who}`,
-    proposal: (
-      kind: Schemas["ProposalKind"],
-      project: string,
-      target: Schemas["ProjectStatus"] | null = null,
-    ) => `${proposalKinds[kind]} · ${project}${target ? ` → ${projectStatuses[target]}` : ""}`,
+    needs: {
+      filterLabel: "Filter requests",
+      filters: {
+        all: "All",
+        delivery: "Deliveries",
+        cancellation: "Cancellations",
+        project: "Projects",
+      },
+      none: "Nothing here. Agents are working.",
+      noneOf: {
+        delivery: "No deliveries waiting.",
+        cancellation: "No cancellations waiting.",
+        project: "No projects waiting.",
+      },
+      kinds: { ...requestKinds, project: "Project" },
+      jump: "Needs you",
+      unread: "The task could not be read.",
+      reading: "Reading the task…",
+      quote: (text: string) => `“${text}”`,
+      openProject: (title: string) => `Open project “${title}”`,
+      changeProject: (title: string, status: Schemas["ProjectStatus"]) =>
+        `Set project “${title}” to ${projectStatuses[status]}`,
+      evidence: (criterion: string, kind: string, who: string) =>
+        `${criterion} · ${kind.replaceAll("_", " ")} from ${who}`,
+      holds: (ids: string) => `Holds up ${ids}.`,
+      unblocks: "A cancelled task no longer blocks them.",
+      running: (status: Schemas["Status"], span: string) =>
+        `${statuses[status].toLowerCase()} for ${span}`,
+      criteria: (met: number, total: number) => `${met} of ${total} criteria met`,
+      files: (count: number) => plural(count, "file"),
+      act: {
+        approve: "Approve",
+        approveCancel: "Approve cancellation",
+        reject: "Reject",
+        dismiss: "Dismiss",
+        back: "Back",
+        why: "Why",
+        whyHint: "Why? The agent reads this.",
+        keep: "Keep the task",
+        cancelTitle: (id: string, title: string) => `Cancel ${id} “${title}”?`,
+        unblocked: (ids: string) => `${ids} will no longer be blocked by it.`,
+        noneWaits: "No task waits for it.",
+        rejectTitle: {
+          delivery: (id: string) => `Reject the delivery of ${id}`,
+          cancellation: (id: string) => `Reject the cancellation of ${id}`,
+          project: (id: string) => `Reject the proposal for ${id}`,
+        },
+        notApproved: (message: string) => `Not approved: ${message}`,
+        notRejected: (message: string) => `Not rejected: ${message}`,
+        changed: "the request changed while this was open. Read it again.",
+        approved: (id: string) => `Approved ${id}`,
+        rejected: (id: string) => `Rejected ${id}`,
+      },
+      details: {
+        show: "Show everything",
+        hide: "Hide",
+        none: "None.",
+        summary: "Delivery summary",
+        criteria: "Acceptance criteria and evidence",
+        met: "Met",
+        notMet: "Not met",
+        noEvidence: "No evidence attached.",
+        from: (kind: string, who: string) => `${kind.replaceAll("_", " ")} · ${who}`,
+        description: "Task description",
+        subtasks: "Subtasks",
+        subtaskStatus: subtaskStatuses,
+        notes: "Working notes",
+        why: "Why the agent wants to cancel",
+        changes: "What changes if you approve",
+        cancels: (id: string, waiting: number) => {
+          if (waiting === 0) return `${id} moves to Cancelled. No task waits for it.`;
+          return `${id} moves to Cancelled. ${waiting === 1 ? "This stops" : "These stop"} waiting for it:`;
+        },
+        wants: "What the agent wants to do",
+        opens: (title: string, area: string) => `Open the project “${title}” in ${area}.`,
+        sets: (title: string, status: Schemas["ProjectStatus"]) =>
+          `Set the project “${title}” to ${projectStatuses[status]}.`,
+        files: "Files",
+      },
+    },
     tasksByStatus: "Tasks by status",
+    proposed: {
+      title: "Proposed tasks",
+      note: "Agent ideas, not yet on the backlog",
+      none: "No proposed tasks.",
+      accept: "Accept to backlog",
+      discard: "Discard",
+      reason: "Reason",
+      discardTitle: (id: string, title: string) => `Discard ${id} “${title}”?`,
+      criteria: (count: number) => `${count} ${count === 1 ? "criterion" : "criteria"}`,
+      notAccepted: (message: string) => `Not accepted: ${message}`,
+      notDiscarded: (message: string) => `Not discarded: ${message}`,
+      accepted: (id: string) => `Accepted ${id} to the backlog`,
+      discarded: (id: string) => `Discarded ${id}`,
+    },
     activity: {
       title: "Recent activity",
       note: "What agents did, and gates you overrode",

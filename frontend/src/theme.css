@@ -139,6 +139,12 @@ button {
   cursor: pointer;
 }
 
+/* Waiting, but still holding the focus: it takes no pointer either. */
+button[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
 button:disabled {
   cursor: not-allowed;
   opacity: 0.6;

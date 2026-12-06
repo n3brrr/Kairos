@@ -1,0 +1,280 @@
+import { useEffect, useRef, useState } from "react";
+import { pendingCount } from "../../api/derive";
+import {
+  useApprovals,
+  useProjects,
+  useProposals,
+  useResolveApproval,
+  useResolveProposal,
+  useTasks,
+} from "../../api/queries";
+import { shortId } from "../../lib/format";
+import { messages } from "../../messages";
+import { ApprovalItem } from "./ApprovalItem";
+import { Block } from "./Block";
+import { ConfirmCancel } from "./ConfirmCancel";
+import { type Decision, decisions } from "./decisions";
+import { headId } from "./headId";
+import { ProposalItem } from "./ProposalItem";
+import { RejectNote } from "./RejectNote";
+import { requestAnchor, type Target } from "./reveal";
+import { useActions } from "./useActions";
+import { useHeldOrder } from "./useHeldOrder";
+import { useLanding } from "./useLanding";
+import { useSettle } from "./useSettle";
+import { Verdict } from "./Verdict";
+
+const { dashboard } = messages;
+const words = dashboard.needs;
+const SHOWN = 5;
+type Filter = keyof typeof words.filters;
+const FILTERS = Object.keys(words.filters) as Filter[];
+
+export function NeedsYou({ target }: { target: Target | null }) {
+  const approvals = useApprovals();
+  const proposals = useProposals();
+  // Titles, priorities and names: the list stands without them.
+  const tasks = useTasks();
+  const projects = useProjects();
+  const [filter, setFilter] = useState<Filter>("all");
+  const [all, setAll] = useState(false);
+  const handled = useRef(0);
+  // By request, not by place: a poll that reorders the list leaves each one as it was.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  const opening = (key: string) => ({
+    open: opened.has(key),
+    onToggle: () =>
+      setOpened((last) => {
+        const next = new Set(last);
+        if (!next.delete(key)) next.add(key);
+        return next;
+      }),
+  });
+
+  const actions = useActions<Decision>();
+  const resolveApproval = useResolveApproval();
+  const resolveProposal = useResolveProposal();
+  const [asking, setAsking] = useState<{ what: "cancel" | "reject"; on: Decision } | null>(null);
+
+  // By request, so that a refused or reopened rejection still has its words.
+  const drafts = useRef(new Map<string, string>());
+  const [said, setSaid] = useState("");
+  const land = useLanding("needs");
+  const settle = useSettle();
+
+  const live = decisions(approvals.data ?? [], proposals.data ?? [], tasks.data ?? []);
+  const present = new Set(live.map((one) => one.key));
+  const held = useHeldOrder(actions.withRefused(live), asking !== null);
+  const every = held.items;
+  // A task cannot be approved blind: what it holds up and what it delivered are in that list.
+  const unread = (one: Decision) => one.kind !== "project" && tasks.data === undefined;
+
+  async function resolve(one: Decision, approve: boolean, note?: string) {
+    const body = note === undefined ? { approve } : { approve, note };
+    const at = found.findIndex((other) => other.key === one.key);
+    setSaid("");
+    const taken = await settle.hold(() =>
+      actions.run(
+        one,
+        every.findIndex((other) => other.key === one.key),
+        approve ? words.act.notApproved : words.act.notRejected,
+        () =>
+          one.kind === "project"
+            ? resolveProposal(one.proposal.id, body)
+            : resolveApproval(one.subject, body),
+      ),
+    );
+    if (!taken) return;
+    drafts.current.delete(one.key);
+    setSaid((approve ? words.act.approved : words.act.rejected)(shortId(one.subject)));
+    land(at);
+  }
+
+  const buttons = (one: Decision) => {
+    const busy = actions.busy(one.key);
+    const blind = unread(one);
+    // `aria-disabled`, not `disabled`: the focus stays on the button while the server answers.
+    return (
+      <Verdict
+        failure={actions.failure(one.key)}
+        gone={!present.has(one.key)}
+        onDismiss={() => {
+          actions.dismiss(one.key);
+          land(found.findIndex((other) => other.key === one.key));
+        }}
+      >
+        <button
+          type="button"
+          className="btn small"
+          aria-disabled={busy || undefined}
+          aria-describedby={headId(one.key)}
+          onClick={() => !busy && setAsking({ what: "reject", on: one })}
+        >
+          {words.act.reject}
+        </button>
+        <button
+          type="button"
+          className="btn small primary"
+          aria-disabled={busy || blind || (one.kind !== "cancellation" && settle.busy) || undefined}
+          aria-describedby={headId(one.key)}
+          onClick={() => {
+            if (busy || blind) return;
+            if (one.kind === "cancellation") setAsking({ what: "cancel", on: one });
+            else if (settle.settled()) void resolve(one, true);
+          }}
+        >
+          {one.kind === "cancellation" ? words.act.approveCancel : words.act.approve}
+        </button>
+      </Verdict>
+    );
+  };
+
+  /** A confirmed dialog: nothing is sent when the request it named is no longer the one waiting. */
+  function confirmed(on: Decision, approve: boolean, note?: string) {
+    setAsking(null);
+    settle.unsettle();
+    if (present.has(on.key)) return void resolve(on, approve, note);
+    const refusal = approve ? words.act.notApproved : words.act.notRejected;
+    actions.refuse(on, found.length, refusal(words.act.changed));
+  }
+
+  const unreadNote = (one: Decision) =>
+    unread(one) ? (
+      <p className="req-unread">
+        {tasks.isError ? words.unread : words.reading}
+        {tasks.isError && (
+          <button type="button" className="btn small" onClick={() => void tasks.refetch()}>
+            {dashboard.retry}
+          </button>
+        )}
+      </p>
+    ) : undefined;
+
+  const found = every.filter((one) => filter === "all" || one.kind === filter);
+  const shown = all ? found : found.slice(0, SHOWN);
+  const first = (taskId: string) =>
+    every.find((one) => one.kind !== "project" && one.subject === taskId);
+
+  // A jump from a side card: show every request, past the limit if need be, then go there once.
+  useEffect(() => {
+    if (!target || handled.current === target.n) return;
+    const wanted = first(target.taskId);
+    if (!wanted) return;
+    if (filter !== "all") return setFilter("all");
+    if (!shown.includes(wanted)) return setAll(true);
+    const item = document.getElementById(requestAnchor(target.taskId));
+    item?.scrollIntoView?.({ block: "nearest" });
+    item?.focus();
+    handled.current = target.n;
+  });
+
+  const projectOf = (one: Decision) => {
+    const id = one.kind === "project" ? one.subject : one.task?.project_id;
+    return projects.data?.find((project) => project.id === id);
+  };
+  const listFor = (kind: Filter) => (kind === "project" ? proposals : approvals);
+  // "Nothing" only when both lists answered and both are empty.
+  const nothing =
+    approvals.data?.length === 0 && proposals.data?.length === 0 && every.length === 0;
+
+  return (
+    <>
+      <p role="status" className="sr-only">
+        {said}
+      </p>
+      <Block
+        id="needs"
+        title={dashboard.needsYou}
+        count={
+          <span className="block-count">
+            {pendingCount(approvals.data ?? [], proposals.data ?? [])}
+          </span>
+        }
+        queries={[approvals, proposals]}
+        partial
+      >
+        {() =>
+          nothing ? (
+            <p className="muted">{words.none}</p>
+          ) : (
+            <>
+              {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form fields. */}
+              <div className="seg" role="group" aria-label={words.filterLabel}>
+                {FILTERS.map((one) => (
+                  <button
+                    key={one}
+                    type="button"
+                    aria-pressed={filter === one}
+                    onClick={() => setFilter(one)}
+                  >
+                    {words.filters[one]}
+                  </button>
+                ))}
+              </div>
+              {filter !== "all" && found.length === 0 && listFor(filter).data !== undefined && (
+                <p className="muted">{words.noneOf[filter]}</p>
+              )}
+              <div className="reqs" {...held.holds}>
+                {shown.map((one) =>
+                  one.kind === "project" ? (
+                    <ProposalItem
+                      key={one.key}
+                      decision={one}
+                      project={projectOf(one)}
+                      actions={buttons(one)}
+                      {...opening(one.key)}
+                    />
+                  ) : (
+                    <ApprovalItem
+                      key={one.key}
+                      decision={one}
+                      anchor={
+                        first(one.subject)?.key === one.key ? requestAnchor(one.subject) : undefined
+                      }
+                      project={projectOf(one)}
+                      actions={buttons(one)}
+                      unread={unreadNote(one)}
+                      {...opening(one.key)}
+                    />
+                  ),
+                )}
+              </div>
+              {found.length > shown.length && (
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => {
+                    setAll(true);
+                    land(SHOWN);
+                  }}
+                >
+                  {dashboard.more(found.length - shown.length)}
+                </button>
+              )}
+            </>
+          )
+        }
+      </Block>
+      {asking?.what === "cancel" && asking.on.kind !== "project" && (
+        <ConfirmCancel
+          id={asking.on.subject}
+          title={asking.on.task?.title ?? ""}
+          holds={asking.on.holds}
+          onClose={() => setAsking(null)}
+          onConfirm={() => confirmed(asking.on, true)}
+        />
+      )}
+      {asking?.what === "reject" && (
+        <RejectNote
+          title={words.act.rejectTitle[asking.on.kind](shortId(asking.on.subject))}
+          initial={drafts.current.get(asking.on.key)}
+          onCancel={() => setAsking(null)}
+          onConfirm={(note) => {
+            drafts.current.set(asking.on.key, note);
+            confirmed(asking.on, false, note);
+          }}
+        />
+      )}
+    </>
+  );
+}

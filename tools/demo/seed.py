@@ -248,6 +248,7 @@ def _finished(tasks: TaskService) -> None:
 
 
 def _pending_decisions(registry: RegistryService, tasks: TaskService) -> None:
+    _ok(tasks.create_task(A1, _task("t26", "Warn before a token expires", KAIROS)))
     # Last, so the Dashboard's recent activity opens with an agent at work.
     found = Evidence(EvidenceKind.COMMAND_OUTPUT, "curl -i /login: 200, no second redirect", "a1")
     _ok(tasks.attach_evidence(A1, "t06", "c1", found))

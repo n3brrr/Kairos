@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-04 · **Phase:** stage 1, slice 5 (the owner's UI). Slice 5 points 1 to 3 (shell and login, look and frame, board) are in `main`, with the flat design, the dependency updates (#49) and Python 3.15 (#50). Point 4 (views and search, BOOT-040, PR #53) and point 5a (the Dashboard, reading, BOOT-033) are built and reviewed; their PRs wait for the owner.
+**Last updated:** 2026-12-04 · **Phase:** stage 1, slice 5 (the owner's UI). Slice 5 points 1 to 3 (shell and login, look and frame, board) are in `main`, with the flat design, the dependency updates (#49) and Python 3.15 (#50). Point 4 (views and search, BOOT-040, PR #53), point 5a (the Dashboard, reading, BOOT-033) and point 5b (deciding, BOOT-046) are built; their PRs wait for the owner.
 
 ## Where we are
 
@@ -21,6 +21,7 @@
 - **The Dashboard (approved 2026-12-04):** [design amendment](superpowers/specs/2026-12-04-stage-1-slice-5-dashboard-design.md) and mocks in `docs/design/2026-12-04-dashboard/` (`dashboard.html`, `agents.html`). Fixes for states, repetition, keyboard and contrast; **Agents gets its own tab**; no subtitle; Needs you items expand in place (no code diff: IDEA-07); `status_since`; Recent activity and Epics. The plan's point 5 is now **5a** (reading, BOOT-033, Tasks 14 to 15d) and **5b** (deciding, BOOT-046, Tasks 16 to 16c). Other extras: IDEA-19 and 21 to 25.
 - **Point 4, views and search (BOOT-040, in review):** plan Tasks 11 to 13. A project's page has Board, Table and By agent views, a Filter menu, Sort and "Updated N s ago", all kept in the address; a search palette (Ctrl K, ⌘ K or the sidebar button) finds tasks, projects and agents in what is already loaded. Its design audit gave 10 compatible findings (fixed) and 2 that contradict the design (below). The code review found 0 Critical and 4 Important issues (a flaky test, Ctrl K over a dialog losing the draft, sorting hiding the newest Done cards, blank empty views), all fixed with one more (a hostile `type` in the address blanked the app). `check` and `pnpm e2e` passed on the branch.
 - **Point 5a, the Dashboard reading (BOOT-033, in review, stacked on BOOT-040):** `GET /api/events`, `requested_at` on requests and proposals and `status_since` on the owner's task reads (no migration); the Dashboard's four figures, status bar, Urgent, Blocked, "Not with an agent yet", Recent activity and Epics, each block loading, failing and going stale on its own; the **Agents** tab. "Needs you" is still the read-only list (5b). Its design audit's compatible findings are fixed (arrows on the figures that lead somewhere, the foot and `/agents` say when data is old, overdue dates, sentences for the orchestrator's actions, row alignment and separators); those that contradict the design wait below. The code review found 0 Critical and 2 Important issues (ages and "today" froze while the data did not change; Epics counted tasks as blocked after the blocker had finished), both fixed test-first.
+- **Point 5b, the Dashboard deciding (BOOT-046, in review, stacked on BOOT-033):** "Needs you" ordered by tasks held up, priority and age, with filters, "Show everything", Approve, Reject with a note, a confirmed "Approve cancellation", refusals that stay in their item, "Needs you ↑" jumps from the side cards, and "Proposed tasks" (accept to backlog, discard with a reason). No backend change. Its design audit's 9 compatible findings are fixed; one goes to the owner (below). The code review's 2 Important findings (a double click could decide the item that slid into place; the list stopped ordering after a decision) are fixed test-first: while any decision is on its way, and for half a second after, no card's Approve or Accept acts, and the cancellation dialog cannot be confirmed in the first half second.
 - **Updates (2026-12-04):** `main` runs on Python 3.15 (the hooks and `tools/` still target the host's 3.13). `pnpm audit` reports 3 moderate advisories (glob, minimatch) under `vite-plugin-pwa > workbox-build`, a build-time path. #51 (the owner's SVG icon) and #52 (the Dashboard design) are merged.
 - **`unslop` is installed locally** at `.claude/skills/unslop` in the main checkout (from `github.com/heydamir/unslop` at `620163e`, CC BY 4.0 by Damir Sokolovsky) and listed in `.git/info/exclude`, so it is not published; a fresh clone has to install it again. Its taste conflicts with the mockup (glass, glows, uppercase labels): findings of that kind go to the owner and are not applied.
 - **Quota:** slice 4 spent 6 `claude -p` runs. Each remaining UI point spends two subagent reviews.
@@ -33,13 +34,14 @@
 
 ## Next (in order)
 
-1. The owner merges the BOOT-040 PR (#53) and then the BOOT-033 PR, by squash, updating the second branch after the first.
-2. 5b (BOOT-046, stacked on BOOT-033), 6 (BOOT-034) and 7 (BOOT-035), one PR each.
+1. The owner merges the PRs in order, by squash: BOOT-040 (#53), BOOT-033, BOOT-046; each next branch is updated with `main` after the merge before it.
+2. 6 (BOOT-034) and 7 (BOOT-035), one PR each.
 3. Slice 6 (dogfood: register the repo's own profiles, wire real sessions, migrate `bootstrap-tasks.md`), one design and plan.
 
 ## Waiting on the owner
 
-- Merge #53 (BOOT-040), then the BOOT-033 PR. Close #39 (superseded by #50) if still open.
+- Merge #53 (BOOT-040), then the BOOT-033 and BOOT-046 PRs. Close #39 (superseded by #50) if still open.
+- One finding on 5b goes beyond the design: a proposed task can only be accepted or discarded by its title and criteria count until the task page exists; give it a "Show everything" too, or wait.
 - Findings on 5a that contradict the design (nothing changed): (1) Recent activity shows raw gate codes, as the mock does, against plain phrases with the codes in the tooltip; (2) "N more" on the side cards leads nowhere, against expanding in place or a filtered view; (3) the "In review" ids on the Agents page are not links; (4) the Blocked tree has one rule where the mock draws elbows.
 - Two findings on point 4 contradict the design (nothing changed): (1) table titles underlined as every link is, against underline only on hover and focus; (2) "Unassigned" written on every row of the table, against a dash with the word kept for screen readers.
 - Four design findings on the board still wait: (1) columns that grow with a wide screen (244 to 320 px); (2) a soft shadow under the dragged card and the refusal bar; (3) "Waiting for your approval" in amber and "Blocked by" in neutral grey; (4) merge the two faintest text greys.
@@ -57,6 +59,8 @@ Default execution mode is **native**: Claude does the tasks itself with `superpo
 5. Update this file when the next block is done.
 
 ## Open risks
+
+- **5b, deferred review minors:** in the half second after a decision lands, Approve and Accept look live but ignore a click; a double click on a delivery can open the confirmation of the cancellation that slides up (it sends nothing); a resolve call names only the task, so a request replaced from another tab by one of the same kind is resolved as the new one (closing it needs an expected request in the body: a spec); a refusal and a kept note can show again on a later request of the same task and kind; a jump whose request vanishes within a frame stays armed; a click inside an item fills it until the focus leaves; Reject, Discard and Accept have no keyboard test while busy; a dialog for an unreadable task has an empty title, and a long unbroken title scrolls sideways inside a dialog.
 
 - **Deferred from the point 5a review (BOOT-033):** when only the events fail, the foot's "Last synced" age is that of the other lists, and a failed unpolled read keeps it amber until a window focus; a backend test name claims an epic case it does not exercise; no render test with hostile or huge text on the Dashboard; `latest_times` and the "approved today" read grow with history (no index on type or time); every failed block is its own `alert`; the login lock countdown test can fail under load (the stale "now" deferred in point 2).
 - **Deferred from the point 4 review (BOOT-040):** the toolbar does not show the sort direction, and choosing the same key again cannot go back to ascending; Escape stops closing the filter menu if a refresh removes the focused option, and its free-text options follow task order; the demo seed has no due dates, so the Due column shows only dashes there; "agent-list order" is tested with one known agent only; the table's title link opens the board without the view or the filter (until the task page exists).

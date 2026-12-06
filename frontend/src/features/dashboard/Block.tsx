@@ -32,7 +32,13 @@ export function Block({
   const ready = arrived === queries.length || (partial && arrived > 0);
   // Named by its title alone: the count beside it changes.
   return (
-    <section id={id} className="panel surface block" aria-label={title}>
+    <section
+      id={id}
+      className="panel surface block"
+      aria-label={title}
+      // Focusable from a script only: where the focus lands when a list empties.
+      tabIndex={-1}
+    >
       <div className="block-head">
         <h2>
           {title}

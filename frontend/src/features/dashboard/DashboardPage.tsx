@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "wouter";
 import { messages } from "../../messages";
 import { Icon } from "../../ui/Icon";
@@ -8,12 +8,15 @@ import { ActivityCard } from "./ActivityCard";
 import { BlockedCard } from "./BlockedCard";
 import { EpicsCard } from "./EpicsCard";
 import { useDashboardLists } from "./lists";
-import { NeedsYouPreview } from "./NeedsYouPreview";
+import { NeedsYou } from "./NeedsYou";
+import { ProposedCard } from "./ProposedCard";
+import { RevealContext, type Target } from "./reveal";
 import { StaleBanner } from "./StaleBanner";
 import { Stats } from "./Stats";
 import { StatusBar } from "./StatusBar";
 import { UnstartedCard } from "./UnstartedCard";
 import { UrgentCard } from "./UrgentCard";
+import { SettleContext, useSettleState } from "./useSettle";
 import "./dashboard.css";
 
 const { dashboard, kanban } = messages;
@@ -21,8 +24,14 @@ const { dashboard, kanban } = messages;
 export function DashboardPage() {
   const lists = useDashboardLists();
   const [creating, setCreating] = useState(false);
+  const [target, setTarget] = useState<Target | null>(null);
+  const reveal = useCallback(
+    (taskId: string) => setTarget((last) => ({ taskId, n: (last?.n ?? 0) + 1 })),
+    [],
+  );
+  const settle = useSettleState();
   return (
-    <>
+    <RevealContext value={reveal}>
       <PageHeader
         crumbs={[{ label: messages.appName }, { label: messages.tabs.dashboard }]}
         title={messages.tabs.dashboard}
@@ -42,8 +51,11 @@ export function DashboardPage() {
       <Stats />
       <div className="dash-columns">
         <div className="dash-column">
-          <NeedsYouPreview />
-          <StatusBar />
+          <SettleContext value={settle}>
+            <NeedsYou target={target} />
+            <StatusBar />
+            <ProposedCard />
+          </SettleContext>
         </div>
         <div className="dash-column">
           <UrgentCard />
@@ -58,6 +70,6 @@ export function DashboardPage() {
       {creating && (
         <NewTaskDialog onClose={() => setCreating(false)} onCreated={() => setCreating(false)} />
       )}
-    </>
+    </RevealContext>
   );
 }

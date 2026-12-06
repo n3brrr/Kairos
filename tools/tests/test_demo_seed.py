@@ -171,6 +171,12 @@ def test_the_latest_activity_is_an_agents_not_only_the_owners(seeded: Path):
     engine.dispose()
 
 
+def test_two_ideas_wait_among_the_proposed_so_one_can_be_taken_on(seeded: Path):
+    engine = _engine(seeded)
+    assert len(TaskQueries(engine).list_tasks(OWNER, status=Status.PROPOSED)) == 2
+    engine.dispose()
+
+
 def test_the_event_chain_is_intact(seeded: Path):
     engine = _engine(seeded)
     with engine.connect() as conn:
