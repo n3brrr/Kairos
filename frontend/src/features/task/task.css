@@ -335,7 +335,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  background: var(--text-faint);
+  background: var(--text-dim);
   border-radius: 50%;
 }
 
@@ -501,7 +501,7 @@
   width: 8px;
   height: 8px;
   margin-top: 4px;
-  background: var(--text-faint);
+  background: var(--text-dim);
   border-radius: 50%;
 }
 
@@ -523,7 +523,7 @@
 
 .event-stamp {
   font-size: 11px;
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .task-menu {

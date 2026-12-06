@@ -20,7 +20,6 @@ const VARIABLES = [
   "line",
   "text",
   "text-dim",
-  "text-faint",
   "text-soft",
   "accent-hover",
   "fill-button",
@@ -202,6 +201,15 @@ describe("the design audit of the board", () => {
     [".frame-main:has(> .board)", "height", "calc(100vh - 32px)", kanban],
     [".board", "flex", "1 1 auto", kanban],
     [".column", "max-height", "100%", kanban],
+    [".column", "flex", "1 1 244px", kanban],
+    [".column", "min-width", "244px", kanban],
+    [".column", "max-width", "320px", kanban],
+    [".card.lifted", "box-shadow", "var(--lift)", kanban],
+    [".refusal", "box-shadow", "var(--lift)", kanban],
+    [".card .badge", "color", "var(--text-dim)", kanban],
+    [".card .badge", "background", "var(--fill-2)", kanban],
+    [".card .badge.waiting", "color", "var(--status-in_review-text)", kanban],
+    [".card .badge.waiting", "background", "var(--status-in_review-tint)", kanban],
     [".cards", "overflow-y", "auto", kanban],
     [".cards", "min-height", "0", kanban],
     [".cards", "scrollbar-width", "none", kanban],
@@ -228,7 +236,7 @@ describe("the design audit of the board", () => {
     [".counts", "font-variant-numeric", "tabular-nums", css],
     [".side-meta", "font-variant-numeric", "tabular-nums", shell],
     [".counts li[data-status]::before", "border-radius", "50%", css],
-    ['.counts li[data-zero="true"]', "color", "var(--text-faint)", css],
+    ['.counts li[data-zero="true"]', "color", "var(--text-dim)", css],
     ['.counts li[data-zero="false"]', "color", "var(--text)", css],
   ])("%s { %s: %s }", (selector, property, value, sheet) => {
     expect(declarations(sheet, selector)[property]).toBe(value);
@@ -300,6 +308,11 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
   ])("%s { %s: %s }", (selector, property, value, sheet) => {
     expect(Object.keys(declarations(sheet, selector))).not.toHaveLength(0);
     expect(declarations(sheet, selector)[property]).toBe(value);
+  });
+
+  it("has one dim text grey: the fainter one was merged into it", () => {
+    expect(css).not.toContain("--text-faint");
+    expect(variable("text-dim")).toBe("rgba(235, 235, 245, 0.62)");
   });
 
   it("keeps colour for the urgent priorities: P2 and P3 are the same grey", () => {

@@ -46,7 +46,7 @@
   flex: none;
   width: 56px;
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .search-results:empty {

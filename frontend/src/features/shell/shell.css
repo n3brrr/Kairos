@@ -74,7 +74,7 @@
   padding: 0 12px 8px;
   font-size: var(--size-small);
   font-weight: 500;
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .side-link {
@@ -107,7 +107,7 @@
 .side-meta {
   flex: none;
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
 
@@ -115,7 +115,7 @@
   margin: 0;
   padding: 0 12px;
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .nav-badge {

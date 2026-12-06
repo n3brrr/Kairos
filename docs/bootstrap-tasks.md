@@ -284,8 +284,15 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [ ] The owner looks at the demo and merges the PR.
 
 ## BOOT-035 — Slice 5 point 7: Others
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-035-ui-others` · **Depends on:** BOOT-034
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-035-ui-others` (PR #57, merged) · **Depends on:** BOOT-034
 - **Criteria:**
-  - [ ] Plan Tasks 20 to 22, test-first; `python tools/check.py` and `pnpm e2e` pass.
-  - [ ] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [x] Plan Tasks 20 to 22, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [x] The design audit (`unslop`) and then the code review, with their findings handled.
+  - [x] The owner looks at the demo and merges the PR.
+
+## BOOT-047 — The owner's four board design changes
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-047-board-design` · **Depends on:** BOOT-035
+- **Criteria:**
+  - [x] Columns that grow with the window (244 to 320 px); one shadow under the dragged card and the refusal bar; "Waiting for your approval" amber and "Blocked by" neutral grey; the two faintest text greys merged.
+  - [x] Spec §9 amended and `theme.test.ts` pins each change; `python tools/check.py` and `pnpm e2e` pass.
   - [ ] The owner looks at the demo and merges the PR.

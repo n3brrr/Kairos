@@ -55,7 +55,7 @@ a.stat-body:hover {
 
 .stat-go {
   margin-left: auto;
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .stat-foot .whole {
@@ -71,7 +71,7 @@ a.stat-body:hover {
 
 .stat-foot {
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .slots {
@@ -126,7 +126,7 @@ a.stat-body:hover {
 
 .block-note {
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .block-count {
@@ -292,7 +292,7 @@ a.stat-body:hover {
 .block .more {
   margin: 0;
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .group-head {
@@ -351,7 +351,7 @@ a.stat-body:hover {
 .feed time {
   flex: none;
   font-size: var(--size-small);
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 /* Long text from agents stops at three lines. */
@@ -476,7 +476,7 @@ a.stat-body:hover {
 }
 
 .req-meta {
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .req-meta {
@@ -497,7 +497,7 @@ a.stat-body:hover {
 }
 
 .req-evidence .sub {
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .req-toggle {
