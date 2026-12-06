@@ -87,6 +87,14 @@ export function useAgents() {
   });
 }
 
+export function useTokens() {
+  return useQuery({
+    queryKey: ["tokens"],
+    queryFn: () => unwrap(api.GET("/api/tokens")),
+    ...usePolled(),
+  });
+}
+
 export function useApprovals() {
   return useQuery({
     queryKey: ["approvals"],
@@ -246,6 +254,55 @@ export function useRefreshDecided() {
   const client = useQueryClient();
   return useCallback(
     () => Promise.all(DECIDED.map((key) => client.invalidateQueries({ queryKey: [key] }))),
+    [client],
+  );
+}
+
+/** The owner registers an agent profile; the lists that show it are read again. */
+export function useRegisterAgent() {
+  const client = useQueryClient();
+  return useCallback(
+    async (body: components["schemas"]["RegisterAgentRequest"]) => {
+      const agent = await unwrap(api.POST("/api/agents", { body }));
+      void client.invalidateQueries({ queryKey: ["agents"] });
+      return agent;
+    },
+    [client],
+  );
+}
+
+/**
+ * Issue a token. A plain function, **not** `useMutation`: a mutation keeps its result in the
+ * cache, and the secret must live only in the panel that shows it, once.
+ */
+export function useIssueToken() {
+  const client = useQueryClient();
+  return useCallback(
+    async (agentId: string, via: string | null) => {
+      try {
+        return await unwrap(
+          api.POST("/api/tokens", { body: { agent_id: agentId, via: via ?? null } }),
+        );
+      } finally {
+        void client.invalidateQueries({ queryKey: ["tokens"] });
+      }
+    },
+    [client],
+  );
+}
+
+export function useRevokeToken() {
+  const client = useQueryClient();
+  return useCallback(
+    async (tokenId: string) => {
+      try {
+        return await unwrap(
+          api.POST("/api/tokens/{token_id}/revoke", { params: { path: { token_id: tokenId } } }),
+        );
+      } finally {
+        void client.invalidateQueries({ queryKey: ["tokens"] });
+      }
+    },
     [client],
   );
 }

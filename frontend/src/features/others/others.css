@@ -1,0 +1,62 @@
+.others-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.others-wrap {
+  overflow-x: auto;
+}
+
+.others-table {
+  min-width: 640px;
+  font-size: var(--size-control);
+}
+
+.others-table td {
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.others-table tr[data-revoked="true"] td {
+  opacity: 0.55;
+}
+
+.others-table .who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.secret-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.secret-panel .secret-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.secret-panel code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.check-list label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}

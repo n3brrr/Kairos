@@ -20,6 +20,7 @@ from kairos.features.history.verify import verify_chain
 from kairos.features.registry.queries import RegistryQueries
 from kairos.features.registry.service import RegistryService
 from kairos.features.tasks.queries import TaskQueries
+from kairos.features.tokens.service import TokenService
 
 OWNER = Actor(ActorKind.OWNER, OWNER_ID)
 FAST = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1)
@@ -236,3 +237,16 @@ def test_main_prints_the_password_and_returns_the_exit_code(
     assert main(["--data-dir", str(tmp_path / "d")], hasher=FAST) == 0
     assert DEMO_PASSWORD in capsys.readouterr().out
     assert main(["--data-dir", str(tmp_path / "d")], hasher=FAST) == 1
+
+
+def test_a1_has_a_live_token_and_a2_a_revoked_one(seeded: Path):
+    engine = _engine(seeded)
+    try:
+        tokens = TokenService(engine, system_clock, uuid_ids).list_tokens(OWNER)
+    finally:
+        engine.dispose()
+    assert not isinstance(tokens, Rejected)
+    assert sorted((t.agent_id, t.revoked_at is not None) for t in tokens) == [
+        ("a1", False),
+        ("a2", True),
+    ]

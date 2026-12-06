@@ -85,7 +85,7 @@ const scenarios = {
     await page.getByRole("heading", { name: tabs.kanban, level: 1 }).waitFor();
     await shot(page, "04-kanban");
     await nav.getByRole("link", { name: tabs.others }).click();
-    await page.getByRole("heading", { name: tabs.others, level: 1 }).waitFor();
+    await page.getByRole("heading", { name: messages.others.title, level: 1 }).waitFor();
     await shot(page, "05-others");
     await page.reload();
     await nav.waitFor();
@@ -105,7 +105,7 @@ const scenarios = {
 
   // Point 1b: the read-only preview of the seeded data (tools/demo/seed.py) in each tab.
   async preview(page) {
-    const { tabs, dashboard, kanban, others } = messages;
+    const { tabs, dashboard, kanban } = messages;
     await logIn(page);
     // Point 2: the sidebar says what waits, what each project holds and what each agent is on.
     const { shell } = messages;
@@ -133,10 +133,8 @@ const scenarios = {
     for (const id of ["o1", "a1", "a2"]) {
       await visible(page.getByText(id, { exact: true }), `agent ${id}`);
     }
-    await visible(
-      page.getByText(others.agentMeta("agent", ["bug", "chore"], ["kairos"], 2)),
-      "the scope of a2",
-    );
+    const row = page.getByRole("row", { name: /^a2/ });
+    await visible(row.getByText("bug, chore"), "the scope of a2");
     await shot(page, "09-preview-others", { fullPage: true });
   },
   // A project in the sidebar opens its own page and is marked as the one open.
@@ -370,6 +368,51 @@ const scenarios = {
     await visible(page.getByText(words.history.verified), "the chain still holds");
     check((await statusOf("t05")) === "ready", "editing moved nothing");
     await shot(page, "31-task-page-edited", { fullPage: true });
+  },
+
+  // Point 7: Others. Issue a token, use it on /mcp, revoke it, and see it refused. The secret
+  // is read from the page and never saved: its screenshot masks it.
+  async others(page) {
+    const { others, tabs } = messages;
+    await logIn(page);
+    await mainNav(page).getByRole("link", { name: tabs.others }).click();
+    await page.getByRole("heading", { level: 1, name: others.title }).waitFor();
+    const agents = page.getByRole("region", { name: others.agents });
+    for (const id of ["o1", "a1", "a2"]) {
+      await visible(agents.getByRole("row", { name: new RegExp(`^${id}`) }), `agent ${id}`);
+    }
+    const tokens = page.getByRole("region", { name: others.tokens });
+    await visible(tokens.getByText(others.revoked), "the revoked token of the seed");
+    await shot(page, "40-others", { fullPage: true });
+
+    await page.getByRole("button", { name: others.issue }).click();
+    await page.getByLabel(others.issueForm.agent).selectOption("o1");
+    await page.getByRole("button", { name: others.issueForm.submit }).click();
+    const panel = page.getByRole("dialog", { name: others.secret.label });
+    const secret = (await panel.locator("code").textContent()) ?? "";
+    check(secret.startsWith("kai_"), "a secret was issued");
+    await page.screenshot({
+      path: fileURLToPath(new URL("41-secret.png", OUT)),
+      mask: [panel.locator("code")],
+    });
+    const ping = () =>
+      page.request.post(`${BASE_URL}/mcp`, {
+        headers: {
+          Authorization: `Bearer ${secret}`,
+          "Content-Type": "application/json",
+          Accept: "application/json, text/event-stream",
+        },
+        data: { jsonrpc: "2.0", id: 1, method: "ping" },
+      });
+    check((await ping()).status() !== 401, "the new token is accepted on /mcp");
+    await panel.getByRole("button", { name: others.secret.done }).click();
+    check(!(await page.content()).includes(secret), "the secret is gone from the page");
+
+    const row = tokens.getByRole("row", { name: /o1/ });
+    await row.getByRole("button", { name: /^Revoke tok_/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: others.revoke }).click();
+    await visible(row.getByText(others.revoked), "the new token is marked revoked");
+    check((await ping()).status() === 401, "a revoked token is refused on /mcp");
   },
 
   // Point 5b: read a delivery in full and approve it, reject a cancellation, open a project and
