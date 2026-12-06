@@ -8,6 +8,7 @@ import { agentsPath, projectPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { ProjectBadge } from "../../ui/Avatar";
 import { Icon, type IconName } from "../../ui/Icon";
+import { EpicTree } from "./EpicTree";
 import { SyncStatus } from "./SyncStatus";
 
 const { shell } = messages;
@@ -93,6 +94,7 @@ export function Sidebar({
         ))}
       </nav>
       {sections.projects && <ProjectsSection />}
+      <EpicTree location={location} />
       {sections.agents && <AgentsSection />}
       <div className="side-foot">
         {logoutFailed && <p role="alert">{messages.logoutFailed}</p>}

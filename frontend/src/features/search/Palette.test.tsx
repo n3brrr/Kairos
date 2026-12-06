@@ -36,7 +36,12 @@ describe("the search palette", () => {
   });
 
   it("goes to the chosen result with the arrows and Enter", async () => {
-    const { history } = open();
+    // The task's own page opens at the end, and reads its comments and history.
+    const { history } = open({
+      "GET /api/tasks/t01/comments": { json: [] },
+      "GET /api/tasks/t01/history": { json: [] },
+      "GET /api/history/verify": { json: { ok: true, checked: 0, broken_at: null } },
+    });
     await ready();
     await screen.findByText(messages.kanban.overview(2, 9));
     key();
@@ -47,7 +52,7 @@ describe("the search palette", () => {
     expect(options[1]).toHaveAttribute("aria-selected", "true");
     fireEvent.keyDown(box(), { key: "ArrowUp" });
     fireEvent.keyDown(box(), { key: "Enter" });
-    expect(history?.at(-1)).toBe("/kanban/kairos");
+    expect(history?.at(-1)).toBe("/kanban/kairos/tasks/t01");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

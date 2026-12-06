@@ -611,3 +611,12 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+.card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-link:hover {
+  text-decoration: underline;
+}

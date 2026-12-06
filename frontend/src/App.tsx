@@ -8,6 +8,7 @@ import { LoginPage } from "./features/login/LoginPage";
 import { AgentsPreview } from "./features/others/AgentsPreview";
 import { Frame } from "./features/shell/Frame";
 import { NotFound } from "./features/shell/NotFound";
+import { TaskPage } from "./features/task/TaskPage";
 import { agentsPath } from "./lib/paths";
 import { messages } from "./messages";
 
@@ -26,6 +27,9 @@ export function App() {
         </Route>
         <Route path="/kanban">
           <ProjectList />
+        </Route>
+        <Route path="/kanban/:projectId/tasks/:taskId">
+          {(params) => <TaskPage projectId={params.projectId ?? ""} taskId={params.taskId ?? ""} />}
         </Route>
         <Route path="/kanban/:projectId">
           {(params) => <KanbanPage projectId={params.projectId ?? ""} />}

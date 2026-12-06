@@ -125,14 +125,90 @@ export function useEvents({ type, since, limit }: EventQuery = {}) {
   });
 }
 
-/** One task's events. Not polled: it is read when something on screen asks for it. */
-export function useHistory(taskId: string, enabled: boolean) {
+/** One task's events. Polled only on the task's own page; elsewhere it is read on request. */
+export function useHistory(taskId: string, enabled: boolean, polled = false) {
+  const polling = usePolled();
   return useQuery({
     queryKey: ["history", taskId],
     queryFn: () =>
       unwrap(api.GET("/api/tasks/{task_id}/history", { params: { path: { task_id: taskId } } })),
     enabled,
+    ...(polled ? polling : {}),
   });
+}
+
+/** One task's comments, oldest first. */
+export function useComments(taskId: string) {
+  return useQuery({
+    queryKey: ["comments", taskId],
+    queryFn: () =>
+      unwrap(api.GET("/api/tasks/{task_id}/comments", { params: { path: { task_id: taskId } } })),
+    ...usePolled(),
+  });
+}
+
+/** Whether the event chain still holds. Read when the page opens, not polled. */
+export function useHistoryCheck() {
+  return useQuery({
+    queryKey: ["history-check"],
+    queryFn: () => unwrap(api.GET("/api/history/verify")),
+    refetchOnWindowFocus: false,
+  });
+}
+
+// What an edit or a comment adds to: the task itself and what is read off the event log.
+const WRITTEN = ["tasks", "history", "history-check", "events"];
+
+function useRefreshWritten() {
+  const client = useQueryClient();
+  return useCallback(
+    () => Promise.all(WRITTEN.map((key) => client.invalidateQueries({ queryKey: [key] }))),
+    [client],
+  );
+}
+
+/** Edit fields in place: only the fields in `body` are sent. The server decides what it allows. */
+/** The fields to change; the server reads only the ones sent, though the generator lists them all. */
+export type TaskChanges = Partial<components["schemas"]["UpdateTaskRequest"]>;
+
+export function useUpdateTask() {
+  const refresh = useRefreshWritten();
+  return useCallback(
+    async (taskId: string, body: TaskChanges) => {
+      try {
+        return await unwrap(
+          api.PATCH("/api/tasks/{task_id}", {
+            params: { path: { task_id: taskId } },
+            body: body as components["schemas"]["UpdateTaskRequest"],
+          }),
+        );
+      } finally {
+        void refresh();
+      }
+    },
+    [refresh],
+  );
+}
+
+export function useAddComment() {
+  const client = useQueryClient();
+  const refresh = useRefreshWritten();
+  return useCallback(
+    async (taskId: string, text: string) => {
+      try {
+        return await unwrap(
+          api.POST("/api/tasks/{task_id}/comments", {
+            params: { path: { task_id: taskId } },
+            body: { text },
+          }),
+        );
+      } finally {
+        void client.invalidateQueries({ queryKey: ["comments", taskId] });
+        void refresh();
+      }
+    },
+    [client, refresh],
+  );
 }
 
 /** The owner's decision on a task's pending request. The server decides what it allows. */

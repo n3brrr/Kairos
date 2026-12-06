@@ -308,3 +308,22 @@
   background: var(--fill-1);
   border: 1px solid var(--line);
 }
+
+.epic-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.epic-branch ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 8px;
+  list-style: none;
+}
+
+.epic-name {
+  padding: 4px 12px 0;
+}

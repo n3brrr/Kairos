@@ -139,9 +139,8 @@ describe("the columns", () => {
 
   it("cuts a very long title and keeps it whole on hover", async () => {
     await open({}, [task({ id: "long", title: LONG_TITLE.repeat(14) })]);
-    const title = within(card("long")).getByText(LONG_TITLE.repeat(14));
+    const title = within(card("long")).getByText(LONG_TITLE.repeat(14)).closest(".card-title");
     expect(title).toHaveAttribute("title", LONG_TITLE.repeat(14));
-    expect(title).toHaveClass("card-title");
   });
 
   it("renders five hundred cards", async () => {

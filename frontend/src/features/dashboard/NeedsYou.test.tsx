@@ -112,7 +112,7 @@ it("never makes a link of evidence", async () => {
   const region = await needs();
   expect(await region.findByText("javascript:alert(1)")).toBeInTheDocument();
   expect(region.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
-    "/kanban/kairos",
+    "/kanban/kairos/tasks/t08",
   ]);
 });
 
