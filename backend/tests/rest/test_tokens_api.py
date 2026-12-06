@@ -1,5 +1,7 @@
 """The owner's token routes: the secret is returned once and kept nowhere else."""
 
+import hashlib
+
 from sqlalchemy import text
 
 from .conftest import Api
@@ -18,7 +20,11 @@ def _register(api: Api) -> None:
 
 
 def _mcp_status(api: Api, secret: str) -> int:
-    headers = {"Authorization": f"Bearer {secret}", "Content-Type": "application/json"}
+    headers = {
+        "Authorization": f"Bearer {secret}",
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream",
+    }
     body = '{"jsonrpc":"2.0","id":1,"method":"ping"}'
     return api.client.post("/mcp", content=body, headers=headers).status_code
 
@@ -37,14 +43,17 @@ def test_the_issued_secret_authenticates_and_is_shown_once(api: Api):
     assert issued["secret"].startswith("kai_")
     assert issued["token_id"].startswith("tok_")
     assert response.headers["cache-control"] == "no-store"
-    assert _mcp_status(api, issued["secret"]) != 401
+    assert _mcp_status(api, issued["secret"]) == 200
 
     listed = api.get("/api/tokens")
     assert listed.status_code == 200
     assert issued["secret"] not in listed.text
     assert "secret" not in listed.json()[0]
     assert "hash" not in listed.text
+    digest = hashlib.sha256(issued["secret"].encode()).hexdigest()
     assert issued["secret"] not in _everything_stored(api)
+    assert digest not in listed.text
+    assert digest not in _everything_stored(api)
 
 
 def test_a_second_active_token_for_the_same_agent_is_refused(api: Api):
@@ -63,7 +72,7 @@ def test_an_unknown_agent_is_refused(api: Api):
 def test_revoking_ends_access_on_the_next_request(api: Api):
     _register(api)
     issued = api.post("/api/tokens", {"agent_id": "a1"}).json()
-    assert _mcp_status(api, issued["secret"]) != 401
+    assert _mcp_status(api, issued["secret"]) == 200
     revoked = api.post(f"/api/tokens/{issued['token_id']}/revoke")
     assert revoked.status_code == 200
     assert revoked.json()["revoked_at"] is not None

@@ -57,7 +57,7 @@ docs/                    ✓  context, status, roadmap, ADRs, specs, plans
 .claude/                 ✓  agents/ · skills/ · rules/ · settings.json
 .mcp.json                ✓  Kairos connected to itself                    (stage 1)
 backend/                 ✓  Python: domain/ (pure) · features/ · adapters/
-frontend/                ✓  React: api/ · ui/ · lib/ · features/ (shell, login, kanban, search, agents ✓; dashboard ✓; others as a preview; task ✓)
+frontend/                ✓  React: api/ · ui/ · lib/ · features/ (shell, login, kanban, search, agents ✓; dashboard ✓; others ✓; task ✓)
 tools/                   ✓  repo tooling: check, type generation, hooks   (stage 0)
 Dockerfile · compose.yaml ✓  a single container
 .github/                    CI, Dependabot, PR template                   (stage 0)

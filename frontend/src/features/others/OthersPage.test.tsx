@@ -73,6 +73,10 @@ it("reads an empty scope as none and every type as all", async () => {
 it("leaves the tokens column blank, not zero, when tokens cannot be read", async () => {
   open({ "GET /api/tokens": { status: 500, text: "boom" } });
   renderApp("/others");
+  // Blank is also what loading looks like: wait for the failure before looking.
+  expect(
+    await screen.findByText(messages.dashboard.couldNotLoad(others.tokens)),
+  ).toBeInTheDocument();
   const row = (await screen.findByText("a1", { selector: ".who" })).closest("tr") as HTMLElement;
   expect(within(row).getAllByRole("cell")[5]).toBeEmptyDOMElement();
 });

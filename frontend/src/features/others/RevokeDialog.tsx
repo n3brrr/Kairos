@@ -29,6 +29,11 @@ export function RevokeDialog({
       onClose();
     } catch (error) {
       if (!(error instanceof ApiProblem)) throw error;
+      // Already revoked elsewhere: there is nothing left to retry.
+      if (error.code === "wrong_status") {
+        onClose();
+        return;
+      }
       setProblem(error);
       setSending(false);
     }
@@ -37,7 +42,7 @@ export function RevokeDialog({
   return (
     <Dialog title={others.revokeTitle(tokenId)} onClose={onClose}>
       <p>{others.revokeBody(agent)}</p>
-      {problem && <p role="alert">{problem.message}</p>}
+      {problem && <p role="alert">{messages.kanban.refused(problem.message, problem.fields)}</p>}
       <div className="dialog-actions">
         <button type="button" className="btn ghost" onClick={onClose}>
           {others.keep}

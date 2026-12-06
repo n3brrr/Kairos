@@ -405,11 +405,15 @@ const scenarios = {
         },
         data: { jsonrpc: "2.0", id: 1, method: "ping" },
       });
-    check((await ping()).status() !== 401, "the new token is accepted on /mcp");
+    check((await ping()).status() === 200, "the new token is accepted on /mcp");
     await panel.getByRole("button", { name: others.secret.done }).click();
     check(!(await page.content()).includes(secret), "the secret is gone from the page");
 
-    const row = tokens.getByRole("row", { name: /o1/ });
+    // The row of the token just issued, not an older revoked one of the same agent.
+    const listed = await (await page.request.get(`${BASE_URL}/api/tokens`)).json();
+    const issued = listed.find((token) => token.agent_id === "o1" && token.revoked_at === null);
+    check(issued !== undefined, "the new token is listed");
+    const row = tokens.getByRole("row", { name: new RegExp(`^${issued.id.slice(0, 8)}`) });
     await row.getByRole("button", { name: /^Revoke tok_/ }).click();
     await page.getByRole("dialog").getByRole("button", { name: others.revoke }).click();
     await visible(row.getByText(others.revoked), "the new token is marked revoked");
@@ -543,7 +547,13 @@ try {
     } catch (error) {
       failed = true;
       console.error(`FAIL ${name}: ${error.message}`);
-      await shot(page, `FAIL-${name}`).catch(() => {});
+      // A secret on screen when a step fails must not end up in the picture.
+      await page
+        .screenshot({
+          path: fileURLToPath(new URL(`FAIL-${name}.png`, OUT)),
+          mask: [page.locator(".secret-panel code")],
+        })
+        .catch(() => {});
     }
     await context.close();
   }

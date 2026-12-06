@@ -54,7 +54,12 @@ export function OthersPage() {
         id="tokens"
         title={words.tokens}
         note={
-          <button type="button" className="btn primary" onClick={() => setIssuing(true)}>
+          <button
+            type="button"
+            className="btn primary"
+            disabled={issued !== null}
+            onClick={() => setIssuing(true)}
+          >
             {words.issue}
           </button>
         }

@@ -155,7 +155,6 @@ export const messages = {
   /** A label and how many: "Backlog: 3". */
   count: (label: string, count: number) => `${label}: ${count}`,
   preview: {
-    note: "Read-only preview of the data on the server. The full screen comes in a later point.",
     failed: "Could not load the data.",
     refreshFailed: "Could not refresh: this may be out of date.",
   },

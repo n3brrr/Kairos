@@ -129,6 +129,11 @@ it("copies the secret, and says what to do when the clipboard refuses", async ()
   await issueFor(user, "o1");
   await screen.findByText(SECRET);
   const write = vi.fn().mockRejectedValue(new Error("denied"));
+  const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  onTestFinished(() => {
+    if (original) Object.defineProperty(navigator, "clipboard", original);
+    else Reflect.deleteProperty(navigator, "clipboard");
+  });
   Object.defineProperty(navigator, "clipboard", {
     value: { writeText: write },
     configurable: true,
@@ -139,6 +144,41 @@ it("copies the secret, and says what to do when the clipboard refuses", async ()
   await user.click(screen.getByRole("button", { name: others.secret.copy }));
   expect(await screen.findByRole("button", { name: others.secret.copied })).toBeInTheDocument();
   expect(write).toHaveBeenCalledWith(SECRET);
+});
+
+it("turns Issue off while a secret is on screen, so it cannot be replaced unseen", async () => {
+  mockFetch(routes(() => [LIVE]));
+  mount();
+  const user = userEvent.setup();
+  await issueFor(user, "o1");
+  await screen.findByText(SECRET);
+  expect(screen.getByRole("button", { name: others.issue })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: others.secret.done }));
+  expect(screen.getByRole("button", { name: others.issue })).toBeEnabled();
+});
+
+it("shows a handle of its real length cut to its first characters, whole in its title", async () => {
+  const handle = `tok_${"a1b2c3d4e5f6a7b8"}`;
+  mockFetch(routes(() => [{ ...LIVE, id: handle }]));
+  mount();
+  const cut = await screen.findByText(handle.slice(0, 8));
+  expect(cut).toHaveAttribute("title", handle);
+});
+
+it("closes the revoke dialog when the token was already revoked elsewhere", async () => {
+  mockFetch({
+    ...routes(() => [LIVE]),
+    "POST /api/tokens/tok_live/revoke": {
+      status: 409,
+      json: { code: "wrong_status", message: "Already revoked." },
+    },
+  });
+  mount();
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: others.revokeLabel("tok_live") }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.click(dialog.getByRole("button", { name: others.revoke }));
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 });
 
 it("shows the duplicate refusal inside the dialog", async () => {
