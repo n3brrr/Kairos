@@ -250,6 +250,28 @@ Index(
     sqlite_where=text("revoked_at IS NULL"),
 )
 
+# What agents ask of the owner. No foreign key: an enrolment names a profile not yet there.
+access_requests = Table(
+    "access_requests",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("kind", Text, nullable=False),
+    Column("agent_id", Text, nullable=False),
+    Column("agent_kind", Text, nullable=False),
+    Column("task_types", JSON, nullable=False),
+    Column("project_ids", JSON, nullable=False),
+    Column("token_hash", Text),
+    Column("state", Text, nullable=False),
+    Column("note", Text),
+    Column("requested_at", Text, nullable=False),
+)
+Index(
+    "one_pending_access_request_per_agent",
+    access_requests.c.agent_id,
+    unique=True,
+    sqlite_where=text("state = 'pending'"),
+)
+
 # The append-only, hash-chained history (ADR-0006). Triggers forbid UPDATE and DELETE and check
 # the chain on insert; they are created by the migration.
 events = Table(
