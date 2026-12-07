@@ -31,7 +31,7 @@ def test_starting_the_app_creates_the_data_directory_and_migrates_the_database(t
     with client:
         assert client.get("/api/health").status_code == 200
         assert settings.database_path.is_file()
-    assert _revision(settings) == "0004"
+    assert _revision(settings) == "0005"
 
 
 def test_the_services_are_ready_on_the_app_state(tmp_path: Path):

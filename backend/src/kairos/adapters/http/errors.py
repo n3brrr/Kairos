@@ -12,6 +12,7 @@ _FORBIDDEN = 403
 _NOT_FOUND = 404
 _CONFLICT = 409
 _UNPROCESSABLE = 422
+_TOO_MANY = 429
 
 # Every code has an entry: a test fails when a `RejectionCode` is added without one.
 _STATUS: dict[RejectionCode, int] = {
@@ -39,6 +40,7 @@ _STATUS: dict[RejectionCode, int] = {
     RejectionCode.NOT_ASSIGNED: _CONFLICT,
     RejectionCode.DUPLICATE_SUBTASK: _CONFLICT,
     RejectionCode.STALE: _CONFLICT,
+    RejectionCode.TOO_MANY_PENDING: _TOO_MANY,
 }
 
 

@@ -388,10 +388,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/access-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Access Requests */
+        get: operations["list_access_requests"];
+        put?: never;
+        /** Request Enrolment */
+        post: operations["request_enrolment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/access-requests/{request_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Access Request */
+        post: operations["resolve_access_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccessKind
+         * @enum {string}
+         */
+        AccessKind: "enrol" | "widen";
+        /** AccessRequestResponse */
+        AccessRequestResponse: {
+            /** Id */
+            id: string;
+            kind: components["schemas"]["AccessKind"];
+            /** Agent Id */
+            agent_id: string;
+            agent_kind: components["schemas"]["ActorKind"];
+            /** Task Types */
+            task_types: string[];
+            /** Project Ids */
+            project_ids: string[];
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            state: components["schemas"]["AccessState"];
+            /** Note */
+            note: string | null;
+            /** Code */
+            code: string | null;
+        };
+        /**
+         * AccessState
+         * @enum {string}
+         */
+        AccessState: "pending" | "approved" | "rejected" | "expired";
         /**
          * ActorKind
          * @enum {string}
@@ -537,6 +605,29 @@ export interface components {
             /** Evidence */
             evidence: components["schemas"]["EvidenceResponse"][];
         };
+        /** EnrolRequest */
+        EnrolRequest: {
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "agent" | "orchestrator";
+            /** Task Types */
+            task_types: string[];
+            /** Project Ids */
+            project_ids: string[];
+            /** Token Hash */
+            token_hash: string;
+        };
+        /** EnrolledResponse */
+        EnrolledResponse: {
+            /** Id */
+            id: string;
+            /** Code */
+            code: string;
+        };
         /** EpicResponse */
         EpicResponse: {
             /** Id */
@@ -582,7 +673,7 @@ export interface components {
          * EventType
          * @enum {string}
          */
-        EventType: "item_created" | "status_changed" | "assigned" | "unassigned" | "gate_overridden" | "fields_updated" | "evidence_attached" | "comment_added" | "approval_requested" | "approval_resolved" | "dependency_added" | "dependency_removed" | "subtask_added" | "subtask_status_changed" | "agent_registered" | "project_proposed" | "project_proposal_resolved" | "project_status_changed" | "owner_created" | "owner_password_changed" | "owner_logged_in" | "owner_logged_out" | "login_locked" | "token_issued" | "token_revoked";
+        EventType: "item_created" | "status_changed" | "assigned" | "unassigned" | "gate_overridden" | "fields_updated" | "evidence_attached" | "comment_added" | "approval_requested" | "approval_resolved" | "dependency_added" | "dependency_removed" | "subtask_added" | "subtask_status_changed" | "agent_registered" | "agent_scope_widened" | "project_proposed" | "project_proposal_resolved" | "project_status_changed" | "owner_created" | "owner_password_changed" | "owner_logged_in" | "owner_logged_out" | "login_locked" | "token_issued" | "token_revoked" | "access_requested" | "access_resolved";
         /** EvidenceResponse */
         EvidenceResponse: {
             /** Kind */
@@ -2767,6 +2858,211 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"] | components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"] | components["schemas"]["InvalidRequest"];
+                };
+            };
+        };
+    };
+    list_access_requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequestResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"] | components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"] | components["schemas"]["InvalidRequest"];
+                };
+            };
+        };
+    };
+    request_enrolment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrolRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrolledResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"] | components["schemas"]["ApiErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"] | components["schemas"]["InvalidRequest"];
+                };
+            };
+        };
+    };
+    resolve_access_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessRequestResponse"];
                 };
             };
             /** @description Unauthorized */

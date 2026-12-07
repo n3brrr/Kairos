@@ -114,7 +114,14 @@ ORCHESTRATOR_TOOLS = [
 
 ORCHESTRATOR_AGENT_TOOLS = [
     f"mcp__kairos__{name}"
-    for name in ("get_task", "propose_task", "update_task", "add_subtask", "move_subtask")
+    for name in (
+        "get_task",
+        "propose_task",
+        "update_task",
+        "add_subtask",
+        "move_subtask",
+        "request_access",
+    )
 ]
 
 

@@ -17,6 +17,7 @@ from kairos.domain.actor import ActorKind
 from kairos.domain.decision import Decision
 from kairos.domain.model import Evidence, EvidenceKind, Priority, Subtask
 from kairos.domain.status import Status, SubtaskStatus
+from kairos.features.access.api import AccessRequestResponse, Asked, access_response
 from kairos.features.mcp.auth import current_actor
 from kairos.features.mcp.results import unwrap
 from kairos.features.mcp.services import McpServices
@@ -164,6 +165,16 @@ def register_agent_tools(server: MCPServer, services: Callable[[], McpServices])
             current_actor.get(), task_id, subtask_id, to, reason=reason
         )
         return _task(decision)
+
+    # --- permissions ------------------------------------------------------------------------
+
+    @server.tool()
+    def request_access(task_types: Asked, project_ids: Asked) -> AccessRequestResponse:
+        """Ask the owner for more task types or projects. Nothing changes until they approve."""
+        made = services().access.request_widen(
+            current_actor.get(), frozenset(task_types), frozenset(project_ids)
+        )
+        return access_response(unwrap(made))
 
 
 def _task(decision: Decision) -> TaskResponse:

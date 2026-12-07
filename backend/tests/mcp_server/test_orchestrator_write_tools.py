@@ -235,6 +235,9 @@ def test_a_project_proposal_made_over_mcp_is_decided_by_the_owner_over_rest(
     )
     assert status["target_status"] == "paused" and status["via"] is None
 
+    early = call(live, o1, "orchestrator_create_epic", id="e9", project_id="p9", title="Too soon")
+    assert early.is_error
+
     with httpx2.Client(base_url=live, headers={"Origin": ORIGIN}) as owner:
         login = owner.post("/api/session", json={"password": PASSWORD})
         assert login.status_code == 200, login.text
@@ -248,6 +251,9 @@ def test_a_project_proposal_made_over_mcp_is_decided_by_the_owner_over_rest(
         assert resolved.json()["state"] == "approved"
         projects = {p["id"] for p in owner.get("/api/projects").json()}
         assert "p9" in projects
+
+    # Approving the project is what lets its proposer work in it.
+    _ok(call(live, o1, "orchestrator_create_epic", id="e9", project_id="p9", title="First"))
 
 
 # --- nobody else, and nothing beyond ------------------------------------------------------

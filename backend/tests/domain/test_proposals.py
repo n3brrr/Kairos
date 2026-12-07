@@ -103,8 +103,11 @@ def resolve(
     note: str | None = None,
     project: Project | None = EXISTING,
     id_taken: bool = False,
+    proposer: AgentProfile | None = None,
 ):
-    return decide_resolve_project_proposal(actor, proposal, approve, note, project, id_taken)
+    return decide_resolve_project_proposal(
+        actor, proposal, approve, note, project, id_taken, proposer
+    )
 
 
 # --- who may do what -------------------------------------------------------------------------
@@ -270,6 +273,35 @@ def test_approving_a_status_proposal_changes_the_project():
     assert changed.type is EventType.PROJECT_STATUS_CHANGED
     assert changed.entity_id == "p1"
     assert changed.payload == {"from": "active", "to": "archived"}
+
+
+def test_approving_an_open_proposal_gives_its_proposer_the_project():
+    decision = resolve(OWNER, OPEN_PROPOSAL, project=None, proposer=REGISTRAR)
+    assert isinstance(decision, Resolved)
+    assert decision.profile == replace(REGISTRAR, allowed_project_ids=frozenset({"p1", "p9"}))
+    widened = decision.events[-1]
+    assert widened.type is EventType.AGENT_SCOPE_WIDENED
+    assert widened.entity_id == "o1"
+    assert widened.actor == OWNER
+    assert widened.payload == {"project_ids": ["p9"], "task_types": []}
+
+
+@pytest.mark.parametrize(
+    ("proposal", "approve"),
+    [(OPEN_PROPOSAL, False), (STATUS_PROPOSAL, True), (STATUS_PROPOSAL, False)],
+)
+def test_only_an_approved_opening_widens_anyone(proposal: ProjectProposal, approve: bool):
+    decision = resolve(OWNER, proposal, approve=approve, note="No", proposer=REGISTRAR)
+    assert isinstance(decision, Resolved)
+    assert decision.profile is None
+    assert all(e.type is not EventType.AGENT_SCOPE_WIDENED for e in decision.events)
+
+
+def test_a_profile_that_is_not_the_proposer_is_never_widened():
+    other = replace(REGISTRAR, id="o2")
+    decision = resolve(OWNER, OPEN_PROPOSAL, project=None, proposer=other)
+    assert isinstance(decision, Resolved)
+    assert decision.profile is None
 
 
 @pytest.mark.parametrize("proposal", [OPEN_PROPOSAL, STATUS_PROPOSAL])

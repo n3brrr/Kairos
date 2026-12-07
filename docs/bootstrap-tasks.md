@@ -305,8 +305,15 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner reviews the plan and merges the PR.
 
 ## BOOT-049 — The owner assigns tasks
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-049-owner-assigns` · **Depends on:** BOOT-048
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-049-owner-assigns` · **Depends on:** BOOT-048
 - **Criteria:**
   - [x] Plan Tasks 1 and 2, test-first; `python tools/check.py` and `pnpm e2e` pass.
   - [x] Design check on the screenshots and the code review, with their findings handled.
-  - [ ] The owner looks at it and merges the PR.
+  - [x] The owner looks at it and merges the PR.
+
+## BOOT-050 — Access requests
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-050-access-requests` · **Depends on:** BOOT-049
+- **Criteria:**
+  - [x] Plan Tasks 3 to 6, test-first; `python tools/check.py` passes; ADR-0009.
+  - [x] An independent review with its findings handled.
+  - [ ] The owner merges the PR.

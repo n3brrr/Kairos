@@ -6,6 +6,7 @@ from typing import Self
 from sqlalchemy import Connection, Engine
 from sqlalchemy.engine import RootTransaction
 
+from kairos.features.access.repository import AccessRepository
 from kairos.features.auth.repository import AuthRepository
 from kairos.features.registry.repository import RegistryRepository
 from kairos.features.tasks.repository import TaskRepository
@@ -23,6 +24,7 @@ class UnitOfWork:
     registry: RegistryRepository
     auth: AuthRepository
     tokens: TokenRepository
+    access: AccessRepository
 
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
@@ -36,6 +38,7 @@ class UnitOfWork:
         self.registry = RegistryRepository(self.conn)
         self.auth = AuthRepository(self.conn)
         self.tokens = TokenRepository(self.conn)
+        self.access = AccessRepository(self.conn)
         return self
 
     def rollback(self) -> None:

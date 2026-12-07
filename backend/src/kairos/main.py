@@ -19,6 +19,8 @@ from kairos.adapters.db.migrate import upgrade
 from kairos.adapters.http.errors import Refused, handle_refused
 from kairos.adapters.runtime import Clock, system_clock, uuid_ids
 from kairos.config import Settings
+from kairos.features.access.api import router as access_router
+from kairos.features.access.service import AccessService
 from kairos.features.approvals.api import router as approvals_router
 from kairos.features.auth.api import router as session_router
 from kairos.features.auth.guard import COOKIE_NAME, ApiError, guard
@@ -71,6 +73,7 @@ def create_app(
         app.state.history_queries = HistoryQueries(engine)
         app.state.auth = AuthService(engine, clock, uuid_ids, hasher or PasswordHasher())
         app.state.tokens = TokenService(engine, clock, uuid_ids)
+        app.state.access = AccessService(engine, clock, uuid_ids)
         try:
             async with mcp_mount.lifespan():
                 yield
@@ -83,6 +86,7 @@ def create_app(
             app.state.registry,
             app.state.queries,
             app.state.registry_queries,
+            app.state.access,
             app.state.new_id,
         )
 
@@ -133,6 +137,7 @@ def create_app(
     app.include_router(history_router)
     app.include_router(history_check_router)
     app.include_router(tokens_router)
+    app.include_router(access_router)
     # `/mcp` is outside the `/api` guard: its own door (`McpAuthMiddleware`) wraps it. A mount only
     # matches `/mcp/...`, so the exact path needs its own route.
     app.router.routes.append(Route(MCP_PATH, endpoint=mcp_mount.entry))

@@ -30,6 +30,7 @@ class RejectionCode(StrEnum):
     ALREADY_EXISTS = "already_exists"
     WEAK_PASSWORD = "weak_password"
     STALE = "stale"
+    TOO_MANY_PENDING = "too_many_pending"
 
 
 class GateCode(StrEnum):

@@ -9,6 +9,7 @@ from kairos.adapters.db.migrate import downgrade, upgrade
 from kairos.adapters.db.schema import metadata
 
 EXPECTED_TABLES = {
+    "access_requests",
     "agent_tokens",
     "agents",
     "approval_requests",
@@ -79,18 +80,27 @@ def test_the_defense_triggers_and_indexes_exist(conn: Connection):
         "one_pending_request_per_task",
         "one_pending_proposal_per_project",
         "one_active_token_per_agent_via",
+        "one_pending_access_request_per_agent",
     } <= names("index")
 
 
-def test_downgrade_to_0003_drops_only_the_agent_tokens(migrated_engine: Engine):
+def test_downgrade_to_0004_drops_only_the_access_requests(migrated_engine: Engine):
+    downgrade(migrated_engine, "0004")
+    assert _tables(migrated_engine) == EXPECTED_TABLES - {"access_requests"}
+    upgrade(migrated_engine)
+    assert _tables(migrated_engine) == EXPECTED_TABLES
+
+
+def test_downgrade_to_0003_drops_the_agent_tokens(migrated_engine: Engine):
     downgrade(migrated_engine, "0003")
-    assert _tables(migrated_engine) == EXPECTED_TABLES - {"agent_tokens"}
+    assert _tables(migrated_engine) == EXPECTED_TABLES - {"agent_tokens", "access_requests"}
     upgrade(migrated_engine)
     assert _tables(migrated_engine) == EXPECTED_TABLES
 
 
 def test_downgrade_to_0002_drops_the_owner_and_sessions_tables(migrated_engine: Engine):
     downgrade(migrated_engine, "0002")
-    assert _tables(migrated_engine) == EXPECTED_TABLES - {"owner", "sessions", "agent_tokens"}
+    dropped = {"owner", "sessions", "agent_tokens", "access_requests"}
+    assert _tables(migrated_engine) == EXPECTED_TABLES - dropped
     upgrade(migrated_engine)
     assert _tables(migrated_engine) == EXPECTED_TABLES
