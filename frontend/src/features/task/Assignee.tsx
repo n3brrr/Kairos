@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ApiProblem } from "../../api/problem";
 import { useAgents, useAssignTask, useUnassignTask } from "../../api/queries";
 import type { components } from "../../api/schema";
@@ -18,10 +18,18 @@ export function Assignee({ task }: { task: Task }) {
   const assign = useAssignTask();
   const unassign = useUnassignTask();
   const [chosen, setChosen] = useState("");
-  const [asking, setAsking] = useState(false);
+  // The agent the open dialog is about, so that it never removes another one.
+  const [asking, setAsking] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [refusal, setRefusal] = useState("");
   const ready = task.status === "ready";
+  const removable = ready ? task.assignee : null;
+
+  useEffect(() => {
+    if (asking === null || asking === removable) return;
+    setAsking(null);
+    setRefusal(text.changed);
+  }, [asking, removable]);
 
   async function send(action: () => Promise<unknown>, failed: (message: string) => string) {
     setSending(true);
@@ -80,21 +88,24 @@ export function Assignee({ task }: { task: Task }) {
           type="button"
           className="btn small ghost"
           disabled={sending}
-          onClick={() => setAsking(true)}
+          onClick={() => {
+            setRefusal("");
+            setAsking(task.assignee);
+          }}
         >
           {text.remove}
         </button>
       )}
       {refusal && <p role="alert">{refusal}</p>}
-      {asking && (
+      {asking !== null && asking === removable && (
         <RejectNote
-          title={text.removeTitle(shortId(task.id))}
+          title={text.removeTitle(asking, shortId(task.id))}
           label={text.removeReason}
           placeholder=""
           confirm={text.removeConfirm}
-          onCancel={() => setAsking(false)}
+          onCancel={() => setAsking(null)}
           onConfirm={(reason) => {
-            setAsking(false);
+            setAsking(null);
             void send(() => unassign(task.id, reason), text.removeFailed);
           }}
         />

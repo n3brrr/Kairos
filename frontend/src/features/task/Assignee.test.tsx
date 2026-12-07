@@ -1,5 +1,6 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { POLL_MS } from "../../api/queries";
 import { messages } from "../../messages";
 import { task } from "../../test/board";
 import { type Open, open } from "./fixtures";
@@ -74,6 +75,38 @@ describe("the assignee of a ready task", () => {
     });
     expect(await screen.findByText(words.unread, {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: words.field })).not.toBeInTheDocument();
+  });
+});
+
+describe("a removal being asked about", () => {
+  async function askWhileItChanges(change: Partial<typeof CARRIED>) {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let reads = 0;
+    const view = page({
+      routes: {
+        "GET /api/tasks": () => {
+          reads += 1;
+          return { json: [reads > 1 ? { ...CARRIED, ...change } : CARRIED] };
+        },
+      },
+    });
+    await userEvent.click(await screen.findByRole("button", { name: words.remove }));
+    // The dialog names who is about to be removed.
+    expect(await screen.findByRole("dialog")).toHaveAccessibleName(words.removeTitle("a1", "t08"));
+    await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
+    return view;
+  }
+
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ["the agent starts the task", { status: "in_progress" as const }],
+    ["another agent takes its place", { assignee: "a3" }],
+  ])("is dropped, saying so, when %s", async (_what, change) => {
+    const { fetched } = await askWhileItChanges(change);
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("alert")).toHaveTextContent(words.changed);
+    expect(posts(fetched)).toHaveLength(0);
   });
 });
 

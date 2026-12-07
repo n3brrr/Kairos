@@ -298,8 +298,15 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [ ] The owner looks at the demo and merges the PR.
 
 ## BOOT-048 — Slice 6 design and plan (dogfood)
-- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-048-slice-6-design` · **Depends on:** BOOT-047
+- **Type:** docs · **Status:** `done` · **Branch:** `docs/BOOT-048-slice-6-design` · **Depends on:** BOOT-047
 - **Criteria:**
   - [x] Design in `docs/superpowers/specs/`, approved by the owner.
   - [x] Plan in `docs/superpowers/plans/`, split into BOOT-049 to BOOT-052.
-  - [ ] The owner reviews the plan and merges the PR.
+  - [x] The owner reviews the plan and merges the PR.
+
+## BOOT-049 — The owner assigns tasks
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-049-owner-assigns` · **Depends on:** BOOT-048
+- **Criteria:**
+  - [x] Plan Tasks 1 and 2, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [x] Design check on the screenshots and the code review, with their findings handled.
+  - [ ] The owner looks at it and merges the PR.
