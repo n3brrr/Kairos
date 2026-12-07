@@ -140,6 +140,14 @@ class MoveRequest(Strict):
     """The status the caller saw. A task that has left it is not moved (`409 stale`)."""
 
 
+class AssignRequest(Strict):
+    agent_id: Identifier
+
+
+class UnassignRequest(Strict):
+    reason: CleanText
+
+
 class UpdateTaskRequest(Strict):
     """The fields the owner edits in place. Only the ones sent change; `null` clears a date."""
 
@@ -239,6 +247,22 @@ def move_task(task_id: str, body: MoveRequest, request: Request, actor: OwnerAct
         expected=body.expected_status,
     )
     return task_response(or_refuse(decision).task)
+
+
+@router.post("/{task_id}/assign", operation_id="assign_task")
+def assign_task(
+    task_id: str, body: AssignRequest, request: Request, actor: OwnerActor
+) -> TaskResponse:
+    service: TaskService = request.app.state.tasks
+    return task_response(or_refuse(service.assign_task(actor, task_id, body.agent_id)).task)
+
+
+@router.post("/{task_id}/unassign", operation_id="unassign_task")
+def unassign_task(
+    task_id: str, body: UnassignRequest, request: Request, actor: OwnerActor
+) -> TaskResponse:
+    service: TaskService = request.app.state.tasks
+    return task_response(or_refuse(service.unassign_task(actor, task_id, body.reason)).task)
 
 
 @router.patch("/{task_id}", operation_id="update_task")

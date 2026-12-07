@@ -16,6 +16,8 @@ ROUTES: list[tuple[str, dict[str, object]]] = [
     ("/api/tasks", {"title": "x", "type": "chore", "project_id": "p1"}),
     ("/api/tasks/t1/move", {"to": "ready"}),
     ("/api/tasks/t1/comments", {"text": "x"}),
+    ("/api/tasks/t1/assign", {"agent_id": "a1"}),
+    ("/api/tasks/t1/unassign", {"reason": "x"}),
     ("/api/approvals/t1/resolve", {"approve": True}),
     ("/api/proposals/1/resolve", {"approve": True}),
     ("/api/projects", {"id": "p2", "title": "x", "area": "x"}),
