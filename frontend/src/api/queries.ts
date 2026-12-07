@@ -198,6 +198,45 @@ export function useUpdateTask() {
   );
 }
 
+/** Give a ready task to an agent. The server decides what it allows. */
+export function useAssignTask() {
+  const refresh = useRefreshWritten();
+  return useCallback(
+    async (taskId: string, agentId: string) => {
+      try {
+        return await unwrap(
+          api.POST("/api/tasks/{task_id}/assign", {
+            params: { path: { task_id: taskId } },
+            body: { agent_id: agentId },
+          }),
+        );
+      } finally {
+        void refresh();
+      }
+    },
+    [refresh],
+  );
+}
+
+export function useUnassignTask() {
+  const refresh = useRefreshWritten();
+  return useCallback(
+    async (taskId: string, reason: string) => {
+      try {
+        return await unwrap(
+          api.POST("/api/tasks/{task_id}/unassign", {
+            params: { path: { task_id: taskId } },
+            body: { reason },
+          }),
+        );
+      } finally {
+        void refresh();
+      }
+    },
+    [refresh],
+  );
+}
+
 export function useAddComment() {
   const client = useQueryClient();
   const refresh = useRefreshWritten();

@@ -368,6 +368,28 @@ const scenarios = {
     await visible(page.getByText(words.history.verified), "the chain still holds");
     check((await statusOf("t05")) === "ready", "editing moved nothing");
     await shot(page, "31-task-page-edited", { fullPage: true });
+
+    // The owner assigns: out of scope is refused with the reason, then a1 takes it and gives it back.
+    const { assigning } = words;
+    const picker = page.getByRole("combobox", { name: assigning.field });
+    const assign = page.getByRole("button", { name: assigning.assign, exact: true });
+    await picker.selectOption("a2");
+    await assign.click();
+    await visible(page.getByRole("alert"), "a2 does not take features");
+    check((await read("tasks/t05")).assignee === null, "nothing was assigned");
+    await shot(page, "32-task-assign-refused", { fullPage: true });
+    await picker.selectOption("a1");
+    await assign.click();
+    const remove = page.getByRole("button", { name: assigning.remove, exact: true });
+    await remove.waitFor();
+    check((await read("tasks/t05")).assignee === "a1", "the server has the assignee");
+    await shot(page, "33-task-assigned", { fullPage: true });
+    await remove.click();
+    const why = page.getByRole("dialog");
+    await why.getByRole("textbox").fill("Not yet.");
+    await why.getByRole("button", { name: assigning.removeConfirm }).click();
+    await picker.waitFor();
+    check((await read("tasks/t05")).assignee === null, "the assignee was removed");
   },
 
   // Point 7: Others. Issue a token, use it on /mcp, revoke it, and see it refused. The secret

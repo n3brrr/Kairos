@@ -200,6 +200,23 @@
   text-decoration: underline;
 }
 
+.assigning {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.assigning .field {
+  width: auto;
+  min-height: 32px;
+  padding: 0 8px;
+}
+
+.assigning p {
+  flex-basis: 100%;
+}
+
 .assignee {
   display: inline-flex;
   gap: 8px;
