@@ -221,7 +221,7 @@ def test_the_registry_invariants_hold_under_random_use(migrated_template: Path):
     run_state_machine_as_test(
         Machine,
         settings=settings(
-            max_examples=25,
+            max_examples=60,
             stateful_step_count=20,
             deadline=None,
             suppress_health_check=[
