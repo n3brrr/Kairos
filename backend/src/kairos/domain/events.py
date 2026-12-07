@@ -23,6 +23,7 @@ class EventType(StrEnum):
     SUBTASK_ADDED = "subtask_added"
     SUBTASK_STATUS_CHANGED = "subtask_status_changed"
     AGENT_REGISTERED = "agent_registered"
+    AGENT_SCOPE_WIDENED = "agent_scope_widened"
     PROJECT_PROPOSED = "project_proposed"
     PROJECT_PROPOSAL_RESOLVED = "project_proposal_resolved"
     PROJECT_STATUS_CHANGED = "project_status_changed"

@@ -66,6 +66,7 @@ def test_the_orchestrator_proposes_and_the_owner_decides(env: Env):
         EventType.PROJECT_PROPOSED,
         EventType.PROJECT_PROPOSAL_RESOLVED,
         EventType.ITEM_CREATED,
+        EventType.AGENT_SCOPE_WIDENED,
         EventType.PROJECT_PROPOSAL_RESOLVED,
     ]
     assert env.verify().ok

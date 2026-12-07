@@ -64,6 +64,8 @@ class Resolved:
     proposal: ProjectProposal
     project: Project | None
     events: tuple[Event, ...]
+    profile: AgentProfile | None = None
+    """The proposer with the opened project added to its scope, to save; `None` otherwise."""
 
 
 def _may_propose(actor: Actor, registrar: AgentProfile | None) -> Rejected | None:
@@ -174,13 +176,16 @@ def decide_resolve_project_proposal(
     note: str | None,
     project: Project | None,
     id_taken: bool,
+    proposer: AgentProfile | None = None,
 ) -> Resolved | Rejected:
     """The owner approves or rejects a pending proposal; rejecting needs a note.
 
     `proposal` is `None` when the id matches nothing; a non-owner is refused before that is
     revealed. `project` is the stored project the proposal names (`None` if there is none)
     and `id_taken` says whether any item already uses the id of a project to be opened: both
-    are re-checked here because they may have changed since the proposal was made.
+    are re-checked here because they may have changed since the proposal was made. Approving the
+    opening of a project also gives it to `proposer`, the stored profile of whoever asked: the
+    owner's approval is what grants it (slice 6 design §2).
     """
     if (refusal := _owner_only(actor)) is not None:
         return refusal
@@ -212,7 +217,18 @@ def decide_resolve_project_proposal(
             actor,
             {"kind": "project", "title": proposal.title, "proposed_by": proposal.requested_by},
         )
-        return Resolved(approved, opened, (resolved_event, created))
+        if proposer is None or proposer.id != proposal.requested_by:
+            return Resolved(approved, opened, (resolved_event, created))
+        wider = replace(
+            proposer, allowed_project_ids=proposer.allowed_project_ids | {proposal.project_id}
+        )
+        widened = Event(
+            EventType.AGENT_SCOPE_WIDENED,
+            proposer.id,
+            actor,
+            {"project_ids": [proposal.project_id], "task_types": []},
+        )
+        return Resolved(approved, opened, (resolved_event, created, widened), wider)
     assert proposal.target_status is not None
     if project is None:
         return Rejected(RejectionCode.NOT_FOUND, f"No project {proposal.project_id}.")

@@ -64,6 +64,7 @@ const eventSentences: Record<Schemas["EventType"], (who: string, payload: EventP
     subtask_added: (who) => `${who} added a subtask`,
     subtask_status_changed: (who) => `${who} moved a subtask`,
     agent_registered: (who) => `${who} registered an agent`,
+    agent_scope_widened: (who) => `${who} widened an agent's permissions`,
     project_proposed: (who) => `${who} proposed a project`,
     project_proposal_resolved: (who) => `${who} decided a project proposal`,
     project_status_changed: (who) => `${who} changed a project's status`,

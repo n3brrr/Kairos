@@ -169,13 +169,15 @@ class Machine(RuleBasedStateMachine):
 
         replayed = dict(SEEDED)
         registered_by_orchestrator: list[str] = []
+        # The orchestrator's projects as of each event: only the owner's approval adds one.
+        held = set(ORCHESTRATOR_SCOPE[1])
         for event in env.events():
             if (
                 event.type is EventType.ITEM_CREATED
                 and event.payload.get("kind") == "epic"
                 and event.actor_kind is ActorKind.ORCHESTRATOR
             ):
-                assert event.payload["project"] in ORCHESTRATOR_SCOPE[1], "epic outside its scope"
+                assert event.payload["project"] in held, "epic outside its scope"
             elif event.type is EventType.ITEM_CREATED and event.payload.get("kind") == "project":
                 replayed[event.entity_id] = "active"
                 assert event.actor_kind is ActorKind.OWNER, "a non-owner created a project"
@@ -186,9 +188,15 @@ class Machine(RuleBasedStateMachine):
                 assert event.actor_kind is ActorKind.OWNER, "a non-owner resolved a proposal"
             elif event.type is EventType.PROJECT_PROPOSED:
                 if event.payload["kind"] == "change_status":
-                    assert event.entity_id in ORCHESTRATOR_SCOPE[1], "proposal outside its scope"
+                    assert event.entity_id in held, "proposal outside its scope"
                 assert (event.actor_kind, event.actor_id) == (ActorKind.ORCHESTRATOR, "o1")
                 assert event.via is None, "a subagent proposed"
+            elif event.type is EventType.AGENT_SCOPE_WIDENED:
+                assert event.actor_kind is ActorKind.OWNER, "a non-owner widened a scope"
+                added = event.payload["project_ids"]
+                assert isinstance(added, list)
+                assert set(added) <= set(replayed), "widened to a project that does not exist"
+                held |= set(added)
             elif event.type is EventType.AGENT_REGISTERED and event.actor_kind is not (
                 ActorKind.OWNER
             ):
@@ -196,7 +204,9 @@ class Machine(RuleBasedStateMachine):
                 registered_by_orchestrator.append(event.entity_id)
         assert rows == replayed, "project rows differ from their events"
 
-        types, projects = ORCHESTRATOR_SCOPE
+        types = ORCHESTRATOR_SCOPE[0]
+        assert stored["o1"].allowed_project_ids == held, "its scope differs from its events"
+        projects = held
         for agent_id in registered_by_orchestrator:
             profile = stored[agent_id]
             assert profile.kind is ActorKind.AGENT, "the orchestrator registered an orchestrator"

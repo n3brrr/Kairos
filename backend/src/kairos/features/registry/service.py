@@ -127,6 +127,7 @@ class RegistryService:
                 note,
                 uow.registry.get_project(project_id),
                 uow.registry.item_exists(project_id),
+                uow.registry.get_agent(proposal.requested_by) if proposal is not None else None,
             )
             if isinstance(decision, Rejected):
                 uow.rollback()
@@ -134,6 +135,8 @@ class RegistryService:
             uow.registry.update_proposal(decision.proposal)
             if decision.project is not None:
                 uow.registry.save_project(decision.project)
+            if decision.profile is not None:
+                uow.registry.save_agent(decision.profile)
             append_events(uow.conn, decision.events, self._clock(), self._new_id)
             return decision
 
