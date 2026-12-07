@@ -19,7 +19,8 @@ from kairos.features.auth.service import AuthService
 COOKIE_NAME = "kairos_session"
 CSRF_HEADER = "X-CSRF-Token"
 LOGIN_ROUTE = ("POST", "/api/session")
-PUBLIC_ROUTES = frozenset({("GET", "/api/health"), LOGIN_ROUTE})
+ENROL_ROUTE = ("POST", "/api/access-requests")
+PUBLIC_ROUTES = frozenset({("GET", "/api/health"), LOGIN_ROUTE, ENROL_ROUTE})
 _UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
@@ -59,6 +60,12 @@ def guard(request: Request) -> None:
     key = (request.method, path)
     if key == LOGIN_ROUTE:
         _check_origin(request)
+        return
+    if key == ENROL_ROUTE:
+        # A terminal sends no `Origin`; a browser always does on a cross-site write. So no web
+        # page can file a request on the owner's behalf (ADR-0009).
+        if "origin" in request.headers:
+            raise ApiError(403, "bad_origin", "A web page cannot ask for access.")
         return
     if key in PUBLIC_ROUTES:
         return

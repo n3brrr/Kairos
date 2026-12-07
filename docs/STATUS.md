@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-07 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5 and the slice 6 [design](superpowers/specs/2026-12-07-stage-1-slice-6-dogfood-design.md) and [plan](superpowers/plans/2026-12-07-stage-1-slice-6-dogfood.md) (PR #59) are in `main`. BOOT-049 (the owner assigns, plan Tasks 1 and 2) and BOOT-053 (dependency advisories, PR #60) wait for the owner's merge.
+**Last updated:** 2026-12-07 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5, the slice 6 [design](superpowers/specs/2026-12-07-stage-1-slice-6-dogfood-design.md) and [plan](superpowers/plans/2026-12-07-stage-1-slice-6-dogfood.md), BOOT-049 (the owner assigns) and BOOT-053 are in `main` (up to PR #61). BOOT-050 (access requests, plan Tasks 3 to 6, [ADR-0009](adr/0009-agents-request-their-own-access.md)) waits for the owner's merge.
 
 ## Where we are
 
@@ -32,13 +32,13 @@
 
 ## Next (in order)
 
-1. The owner merges #60 and the BOOT-049 PR.
-2. BOOT-050 (access requests, plan Tasks 3 to 6), then BOOT-051 (deciding and joining) and BOOT-052 (`PLAN.md` and the loop), one PR at a time.
+1. The owner merges the BOOT-050 PR.
+2. BOOT-051 (deciding in "Needs you" and the `join`/`start` command, plan Tasks 7 and 8), then BOOT-052 (`PLAN.md` and the loop).
 3. The first day on the real board (plan Task 10).
 
 ## Waiting on the owner
 
-- Merge #60 and the BOOT-049 PR (**Squash and merge**; agents never merge). `main` requires an up-to-date branch, so the second one is updated first (an agent can do that).
+- Merge the BOOT-050 PR (**Squash and merge**; agents never merge).
 - Decide the three design findings on the task page that contradict the mockup (above).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 

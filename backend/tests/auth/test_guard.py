@@ -66,8 +66,12 @@ def test_every_route_outside_the_allow_list_refuses_an_anonymous_caller(
         assert response.status_code == 401, f"{method} {template} answered {response.status_code}"
 
 
-def test_the_allow_list_is_exactly_health_and_login():
-    assert {("GET", "/api/health"), ("POST", "/api/session")} == PUBLIC_ROUTES
+def test_the_allow_list_is_exactly_health_login_and_enrolment():
+    assert {
+        ("GET", "/api/health"),
+        ("POST", "/api/session"),
+        ("POST", "/api/access-requests"),
+    } == PUBLIC_ROUTES
 
 
 def test_health_is_public(api: TestClient):

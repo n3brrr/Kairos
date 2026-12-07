@@ -27,6 +27,7 @@ AGENT_TOOLS = {
     "request_cancellation",
     "add_subtask",
     "move_subtask",
+    "request_access",
 }
 
 
@@ -258,3 +259,22 @@ def test_hostile_input_is_a_tool_error_and_writes_nothing(
     assert call(live, a1, tool, **args).is_error
     assert _events(app) == before
     assert not call(live, a1, "get_task", task_id="t1").is_error  # the session goes on
+
+
+def test_an_agent_asks_for_more_and_the_owner_finds_it_waiting(live: str, app: FastAPI):
+    a1 = _setup(app)
+    result = call(live, a1, "request_access", task_types=["bug"], project_ids=[])
+    assert not result.is_error, result.content
+    assert "token_hash" not in result.content[0].text
+    waiting = app.state.access.pending(OWNER)
+    assert [(r.agent_id, r.task_types) for r in waiting] == [("a1", frozenset({"bug"}))]
+
+
+def test_a_subagent_token_cannot_ask_for_more(live: str, app: FastAPI):
+    _setup(app)
+    via = issue(app, "a1", "sub")
+    before = _events(app)
+    result = call(live, via, "request_access", task_types=["bug"], project_ids=[])
+    assert result.is_error
+    assert _problem(result).code == "not_permitted"
+    assert _events(app) == before
