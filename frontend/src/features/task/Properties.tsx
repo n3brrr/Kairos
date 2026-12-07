@@ -5,9 +5,9 @@ import type { components } from "../../api/schema";
 import { formatDay, shortId } from "../../lib/format";
 import { projectPath, taskPath } from "../../lib/paths";
 import { messages } from "../../messages";
-import { Avatar } from "../../ui/Avatar";
 import { Id, PriorityChip, StatusChip } from "../../ui/chips";
 import { Icon, type IconName } from "../../ui/Icon";
+import { Assignee } from "./Assignee";
 import { EditableField } from "./EditableField";
 
 type Task = components["schemas"]["TaskResponse"];
@@ -110,10 +110,7 @@ export function Properties({
         />
       </Row>
       <Row icon="person" name={words.keys.assignee}>
-        <span className="assignee">
-          <Avatar id={task.assignee} />
-          {task.assignee ?? words.unassigned}
-        </span>
+        <Assignee task={task} />
       </Row>
       <Row icon="folder" name={words.keys.epic}>
         {task.parent_id === null ? (

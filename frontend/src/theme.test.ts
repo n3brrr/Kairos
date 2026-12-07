@@ -5,6 +5,7 @@ import kanban from "./features/kanban/kanban.css?raw";
 import login from "./features/login/login.css?raw";
 import search from "./features/search/search.css?raw";
 import shell from "./features/shell/shell.css?raw";
+import taskCss from "./features/task/task.css?raw";
 import main from "./main.tsx?raw";
 import css from "./theme.css?raw";
 import ui from "./ui/ui.css?raw";
@@ -368,5 +369,13 @@ describe("keyboard and contrast", () => {
       3,
     );
     expect(dashboard).toMatch(/\.slots i\s*\{[^}]*border: 1px solid var\(--slot-edge\)/);
+  });
+});
+
+describe("the assignee control", () => {
+  it("sits in its row: a small selector, not a full-width field", () => {
+    const rule = /\.assigning \.field\s*\{([^}]*)\}/.exec(taskCss)?.[1] ?? "";
+    expect(rule).toContain("width: auto;");
+    expect(rule).toContain("min-height: 32px;");
   });
 });
