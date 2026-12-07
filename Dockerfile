@@ -5,7 +5,7 @@ FROM node:24-slim AS frontend
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /build/frontend
 RUN corepack enable
-COPY frontend/package.json frontend/pnpm-lock.yaml ./
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY frontend/ ./
 RUN pnpm build

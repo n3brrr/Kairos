@@ -1,0 +1,6 @@
+minimumReleaseAgeExclude:
+  - glob@15.0.2
+# Security override (BOOT-053): workbox-build still asks for glob 11, whose glob and minimatch
+# have open advisories. Drop it once workbox-build depends on a patched glob.
+overrides:
+  "workbox-build>glob": ^15.0.2
