@@ -75,6 +75,9 @@ const eventSentences: Record<Schemas["EventType"], (who: string, payload: EventP
     login_locked: (who) => `${who}: the login locked`,
     token_issued: (who) => `${who} issued a token`,
     token_revoked: (who) => `${who} revoked a token`,
+    access_requested: (who) => `${who}: an agent asked for access`,
+    access_resolved: (who, p) =>
+      `${who} ${p.approved === true ? "approved" : "rejected"} an access request`,
   };
 
 export const messages = {

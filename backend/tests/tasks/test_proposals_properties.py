@@ -4,6 +4,7 @@ import shutil
 import tempfile
 from collections import Counter
 from pathlib import Path
+from typing import cast
 
 from hypothesis import HealthCheck, settings
 from hypothesis import strategies as st
@@ -193,8 +194,7 @@ class Machine(RuleBasedStateMachine):
                 assert event.via is None, "a subagent proposed"
             elif event.type is EventType.AGENT_SCOPE_WIDENED:
                 assert event.actor_kind is ActorKind.OWNER, "a non-owner widened a scope"
-                added = event.payload["project_ids"]
-                assert isinstance(added, list)
+                added = cast("list[str]", event.payload["project_ids"])
                 assert set(added) <= set(replayed), "widened to a project that does not exist"
                 held |= set(added)
             elif event.type is EventType.AGENT_REGISTERED and event.actor_kind is not (

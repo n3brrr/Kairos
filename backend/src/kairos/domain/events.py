@@ -34,6 +34,8 @@ class EventType(StrEnum):
     LOGIN_LOCKED = "login_locked"
     TOKEN_ISSUED = "token_issued"
     TOKEN_REVOKED = "token_revoked"
+    ACCESS_REQUESTED = "access_requested"
+    ACCESS_RESOLVED = "access_resolved"
 
 
 @dataclass(frozen=True)
