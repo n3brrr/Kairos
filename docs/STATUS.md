@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-06 · **Phase:** stage 1, slice 5 (the owner's UI). **Slice 5 is built**: points 1 to 7 and the flat design are in `main` (PRs #36 to #57). The owner's four board design changes (BOOT-047) wait for the merge of their PR; slice 6 is next.
+**Last updated:** 2026-12-07 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5 are in `main` (up to PR #58). Slice 6 has an approved [design](superpowers/specs/2026-12-07-stage-1-slice-6-dogfood-design.md) and a [plan](superpowers/plans/2026-12-07-stage-1-slice-6-dogfood.md) waiting for the owner's review; nothing of it is built.
 
 ## Where we are
 
@@ -20,7 +20,7 @@
 - **Point 6, the task page (BOOT-034, in `main`, PR #56):** plan Tasks 17 to 19. Backend: `PATCH /api/tasks/{id}` (only the fields sent change; `null` clears a date), `POST` and `GET /api/tasks/{id}/comments`, the event `hash` in `EventResponse`, `GET /api/history/verify`, and a task's history now keeps its **newest** 1,000 events. Frontend: `/kanban/:projectId/tasks/:taskId` with the request banner (approve, request changes, approve a cancellation), properties, in-place edits (the draft is the owner's: a poll never overwrites it, and Save sends only what differs from what the editor opened with), criteria with evidence (a link only for `http:` and `https:`), subtasks, comments, the history with the "Chain verified" badge, the "…" menu (move, cancel) and an epic tree in the sidebar; a card's title opens it and a drag does not. `check` and `pnpm e2e` (scenario `taskPage`) pass.
 - **Its reviews:** the design audit's 12 compatible findings are fixed. Three contradict the mockup and wait for the owner: section headings at weight 500 instead of 600, the property icons (keep only those the mockup draws; Dates has the kanban glyph), and the request banner with a `--line` border so only Approve carries the blue. The code review found 1 Critical (a corrupted CSS rule, fixed) and 4 Important issues (saving could undo an agent's change, multi-line text and command output ran together, the history showed the oldest events, docs), all fixed with tests.
 - **Point 7, Others (BOOT-035, in `main`, PR #57):** plan Tasks 20 to 22. Backend: `GET /api/tokens` (handles only), `POST /api/tokens` (the secret is in this response only, `no-store`) and `POST /api/tokens/{id}/revoke`, all through `TokenService` as the owner. Frontend: the Others page ("Agents and tokens") with the agents table (kind, task types, projects, queue, active tokens; a column that cannot be read is blank, never `0`), a register-agent dialog, the tokens table, an issue dialog and a revoke confirmation. `useIssueToken` is a plain function, not a mutation, and the secret lives only in `SecretPanel` state: a test checks it is in neither cache, storage, the address nor the page after Done or after leaving. The sidebar has an "Others" section (Agents and tokens; Settings, disabled, "Later"). The demo seed now has one live and one revoked token; the Vite dev server also proxies `/mcp`. `check` and `pnpm e2e` (scenario `others`: issue, use on `/mcp`, revoke, `401`; the secret's screenshot is masked) pass. The Dashboard's second row moved into the two columns (Recent activity ends the left one, Epics the right one) so a short left column leaves no gap.
-- **The four board design changes (BOOT-047, branch `feat/BOOT-047-board-design`):** the owner took all four proposals (spec §9 amended, `theme.test.ts` pins them). Board columns grow with the window from 244 to 320 px; one shadow, `--lift`, sits under the dragged card and the refusal bar and nowhere else; "Waiting for your approval" on a card is amber and "Blocked by" neutral grey; the two faintest text greys are one (`--text-dim`, `--text-faint` is gone). Being only CSS and tests it had no separate design audit or code review. `check` passes.
+- **The four board design changes (BOOT-047, PR #58, in `main`):** the owner took all four proposals (spec §9 amended, `theme.test.ts` pins them). Board columns grow with the window from 244 to 320 px; one shadow, `--lift`, sits under the dragged card and the refusal bar and nowhere else; "Waiting for your approval" on a card is amber and "Blocked by" neutral grey; the two faintest text greys are one (`--text-dim`, `--text-faint` is gone). Being only CSS and tests it had no separate design audit or code review. `check` passes.
 - **`unslop` is installed locally** at `.claude/skills/unslop` in the main checkout (from `github.com/heydamir/unslop` at `620163e`, CC BY 4.0 by Damir Sokolovsky) and listed in `.git/info/exclude`, so it is not published; a fresh clone has to install it again. Its taste conflicts with the mockup (glass, glows, uppercase labels): findings of that kind go to the owner and are not applied.
 - **Quota:** slice 4 spent 6 `claude -p` runs. Each remaining UI point spends two subagent reviews.
 
@@ -32,12 +32,13 @@
 
 ## Next (in order)
 
-1. The owner merges the BOOT-047 PR (the four board design changes).
-2. Slice 6 (dogfood: register the repo's own profiles, wire real sessions, migrate `bootstrap-tasks.md`), one design and plan.
+1. The owner reviews the slice 6 design and plan and merges the BOOT-048 PR.
+2. Execute the plan, native, one PR at a time: BOOT-049 (the owner assigns), BOOT-050 (access requests), BOOT-051 (deciding and joining), BOOT-052 (`PLAN.md` and the loop).
+3. The first day on the real board (plan Task 10).
 
 ## Waiting on the owner
 
-- Merge the BOOT-047 PR (**Squash and merge**; agents never merge, and a hook blocks it).
+- Review the plan and merge the BOOT-048 PR (**Squash and merge**; agents never merge).
 - Decide the three design findings on the task page that contradict the mockup (above).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
@@ -45,7 +46,7 @@
 
 Default execution mode is **native**: Claude does the tasks itself with `superpowers:executing-plans`, then independent review of the branch (on the slice 5 UI points: two reviews, the `unslop` design audit and then the `reviewer` agent, see the plan's "Closing a point"). Subagent-driven only if the owner asks.
 
-1. Read this file, then `CLAUDE.md`, then the stage 1 design and the current slice's plan in `docs/superpowers/plans/` (slice 5: `2026-12-03-stage-1-slice-5-ui-redesign.md`, its "Demo server" and "Closing a point" sections; slice 6 has no plan yet).
+1. Read this file, then `CLAUDE.md`, then the stage 1 design and the current slice's plan in `docs/superpowers/plans/` (slice 5: `2026-12-03-stage-1-slice-5-ui-redesign.md`, its "Demo server" and "Closing a point" sections; slice 6: `2026-12-07-stage-1-slice-6-dogfood.md`).
 2. Run `gh pr list` to see what the owner merged. Start every new task from `origin/main` in its own worktree (`git worktree add ../Kairos-wt/<ID> -b <branch> origin/main`). Push with `git push -u origin <branch>`.
 3. Rulings still in force: **pnpm only** for JavaScript/TypeScript, **uv** for Python (prefix `C:\Users\nebur\AppData\Local\Microsoft\WinGet\Links` on PATH when `uv` is not found); dev dependency `httpx2`, not `httpx`; TypeScript stays on 5.x (`openapi-typescript` crashes on 7); use Git Bash for `curl`; the project hooks block `npm`, force-push, `git add .` and `gh pr merge`; a test folder must never be called `http` or `mcp` (it shadows the library).
 4. The stage 0 ledger (git-ignored scratch) is at `D:\FuckEstudios\Idiomas\Kairos-wt\stage0\.superpowers\sdd\2026-11-26-stage-0-foundations\progress.md`; it holds the deferred minor findings.
