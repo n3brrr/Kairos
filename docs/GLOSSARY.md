@@ -24,6 +24,7 @@ The UI and the code use the same English term. The Spanish column only maps the 
 | Subagent (`Subagent`) | Subagente | An agent's helper inside its session, for large tasks. By default it shares its session's connection and is recorded only as attribution (`via`); with a token of its own (`token issue --via NAME`) the server knows it is a subagent. A subagent of the orchestrator is an agent for every write, so it can never run an orchestrator-only action; it reads what its session reads. |
 | Proposal (status `proposed`) | Propuesta | A task created by an agent, waiting for triage. |
 | Approval request (`ApprovalRequest`) | Solicitud de aprobación | A PR-like request with description and reason. The human decides it. |
+| Access request (`AccessRequest`) | Solicitud de acceso | An agent asks for a profile (an **enrolment**, from a session with no token yet) or for more task types or projects. Nothing is granted until the owner approves it (ADR-0009). |
 | Assignment (`Assignment`) | Asignación | Task ↔ agent relation. An agent has one in-progress task. |
 | History (`events` log) | Historial | Immutable, append-only record of every change. |
 | Event chain (`verify`) | Cadena de eventos | Each event stores the hash of the previous one, so an edited or removed event is detectable. `python -m kairos.features.history` recomputes it. |

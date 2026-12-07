@@ -54,6 +54,7 @@ Default execution mode is **native**: Claude does the tasks itself with `superpo
 
 ## Open risks
 
+- **Deferred from the BOOT-050 review:** the reserved ids `owner` and `system` are matched with their exact case and only at the access door (the orchestrator's `register_agent` still accepts them); an expired enrolment leaves no event; after the owner registers by hand an id with a request waiting, that agent's `request_access` answers "already waiting" until the request expires or is rejected.
 - **Deferred from the BOOT-049 review:** after a refused assignment, the message stays when a poll moves the task on; "Remove" is enabled again for the moment between the answer and the next read; after assigning or removing, the keyboard focus falls to the page and success is not announced; the agent selector lists every agent and lets the server refuse one out of scope; untested: cancelling the removal dialog and a refused removal.
 - **Deferred from the point 6 review (BOOT-034):** an agent registered with the id `owner` would show its comments as "You" (the id is not reserved; the history uses the actor's kind and is safe); the page shows a saved title until the next poll lands (the cache is only invalidated); the comments list is not cut off and is polled; two refusals have no test (`HistoryQueries.check` for a non-owner, `TaskQueries.comments` for an agent); "a drag does not open the page" is checked only by `pnpm e2e`; the generated schema lists defaults for the edit fields that the server never applies.
 

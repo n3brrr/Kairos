@@ -19,7 +19,7 @@ Under ADR-0005 the owner registers a profile, issues a token and copies the secr
 ## Consequences
 
 - No secret is copied by hand and none is shown in a session transcript.
-- **Any process on this computer can file a request**, with any id and scope it likes, including `orchestrator`. It gains nothing unless the owner approves, so the card must show the kind, the scope and the code. Five junk requests block new ones for up to an hour.
+- **Any process on this computer can file a request**, with any id and scope it likes, including `orchestrator`. It gains nothing unless the owner approves, so the card must show the kind, the scope and the code. It can also keep the door shut: five junk requests block new ones, they can be filed again as soon as they expire, and one id can be held that way indefinitely. The owner can then reject them in the app, or register the agent and issue its token the old way. Its refusals differ, so a caller can also learn which agent ids exist.
 - Each accepted request adds an event to a history that cannot be trimmed.
 - A subagent that shares its session's connection can call `request_access` as the session (ADR-0008); the owner's approval is still required.
 - The secret now lives in a file of the owner's user account; any process of that user can read it, which is the same limit ADR-0005 already states for tokens.
