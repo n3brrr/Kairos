@@ -296,3 +296,10 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] Columns that grow with the window (244 to 320 px); one shadow under the dragged card and the refusal bar; "Waiting for your approval" amber and "Blocked by" neutral grey; the two faintest text greys merged.
   - [x] Spec §9 amended and `theme.test.ts` pins each change; `python tools/check.py` and `pnpm e2e` pass.
   - [ ] The owner looks at the demo and merges the PR.
+
+## BOOT-048 — Slice 6 design and plan (dogfood)
+- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-048-slice-6-design` · **Depends on:** BOOT-047
+- **Criteria:**
+  - [x] Design in `docs/superpowers/specs/`, approved by the owner.
+  - [x] Plan in `docs/superpowers/plans/`, split into BOOT-049 to BOOT-052.
+  - [ ] The owner reviews the plan and merges the PR.

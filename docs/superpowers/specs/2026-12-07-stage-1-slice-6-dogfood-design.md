@@ -1,6 +1,6 @@
 # Stage 1, slice 6: dogfood
 
-**Date:** 2026-12-07 · **Status:** proposed, waiting for the owner's approval · **Size:** project
+**Date:** 2026-12-07 · **Status:** approved by the owner (2026-12-07) · **Size:** project
 
 ## Intent
 
@@ -39,13 +39,13 @@ Reach the stage 1 milestone: Kairos's own work is tracked in Kairos by real Clau
 
 A request asks for a profile or for more permissions. The owner decides it in the Dashboard's "Needs you".
 
-- **New agent (no token yet).** A repo command generates a secret, stores it locally in a git-ignored place, and sends agent id, kind (`agent` or `orchestrator`), task types, projects (may be empty) and the secret's hash. It prints a short code derived from the hash, never the secret. The card shows the same code.
+- **New agent (no token yet).** A repo command generates a secret, stores it in a file outside the repo, and sends agent id, kind (`agent` or `orchestrator`), task types, projects (may be empty) and the secret's hash. It prints a short code derived from the hash, never the secret. The card shows the same code.
 - **Existing agent.** An MCP tool, with its token, asks for more projects or task types.
 - **Approval** creates the profile and its token, or widens the profile, in one transaction, with events. **Rejection** needs a note and grants nothing. The owner approves what is shown or rejects it.
 - **The unidentified door** is one new route on the `/api` allow-list. It only creates a pending request. It refuses a request carrying a browser `Origin`, an id that already exists or is reserved (`owner`, `system`), and more than 5 pending requests; a pending request expires after 1 hour (my numbers).
 - **Rules live in `domain/`**; needs a migration and an ADR (it changes how identity is issued, ADR-0005).
 
-**To measure first (spike):** where the command can store the secret so that `.mcp.json` picks up `KAIROS_TOKEN` in the next session without the owner copying it. If nowhere works, the fallback is a local file and one line that loads it before starting `claude`; the owner is told before building on it.
+**Where the secret lives** (changed while planning, flagged to the owner with the plan). The orchestrator and the `builder` share one repo folder, so any secret picked up automatically from the project would make one overwrite the other. Each agent's secret goes to its own file under the owner's home folder (`~/.kairos/`), and the owner starts a session with `python tools/kairos_agent.py start <id>`, which sets `KAIROS_TOKEN` and runs `claude`. This is the fallback the design foresaw; no spike is needed, because passing the variable from the parent process is already verified (ADR-0005).
 
 ## 2. A new project reaches its proposer
 
