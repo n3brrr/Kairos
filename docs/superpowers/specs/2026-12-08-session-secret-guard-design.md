@@ -1,6 +1,6 @@
 # Keep Claude Code sessions away from other agents' access
 
-**Date:** 2026-12-08 · **Status:** waiting for the owner's approval · **Size:** small change
+**Date:** 2026-12-08 · **Status:** approved by the owner (2026-12-08) · **Size:** small change
 
 ## Intent
 

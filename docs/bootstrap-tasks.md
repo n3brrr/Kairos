@@ -319,8 +319,15 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner merges the PR.
 
 ## BOOT-051 — Deciding and joining
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-051-decide-and-join` · **Depends on:** BOOT-050
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-051-decide-and-join` · **Depends on:** BOOT-050
 - **Criteria:**
   - [x] Plan Tasks 7 and 8, test-first; `python tools/check.py` and `pnpm e2e` pass.
   - [x] A design audit and an independent review with their findings handled.
+  - [x] The owner merges the PR.
+
+## BOOT-054 — Keep sessions away from other agents' access
+- **Type:** chore · **Status:** `in_review` · **Branch:** `chore/BOOT-054-secret-guard` · **Depends on:** BOOT-051
+- **Criteria:**
+  - [x] The design approved by the owner; the guard built test-first; `python tools/check.py` passes; ADR-0010.
+  - [ ] An independent review with its findings handled.
   - [ ] The owner merges the PR.

@@ -16,6 +16,8 @@
     ],
     "deny": [
       "Bash(gh pr merge*)",
+      "Read(~/.kairos/**)",
+      "Edit(~/.kairos/**)",
       "Read(./.env)",
       "Read(./.env.local)",
       "Read(./.env.development)",
@@ -31,6 +33,15 @@
           {
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/tools/hooks/guard_bash.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Read|Grep|Glob|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/tools/hooks/guard_secrets.py\""
           }
         ]
       },
