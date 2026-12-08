@@ -180,3 +180,15 @@ def test_no_agent_file_carries_a_token_or_its_own_mcp_server():
         text = path.read_text(encoding="utf-8")
         assert "mcpServers" not in text and "KAIROS_TOKEN" not in text, path
         assert not re.search(r"kai_[A-Za-z0-9_-]{20,}", text), path
+
+
+def test_the_secrets_guard_runs_before_shells_and_file_tools():
+    settings = json.loads((CLAUDE / "settings.json").read_text(encoding="utf-8"))
+    [group] = [
+        group
+        for group in settings["hooks"]["PreToolUse"]
+        if any("guard_secrets.py" in hook["command"] for hook in group["hooks"])
+    ]
+    for tool in ("Bash", "PowerShell", "Read", "Grep", "Glob", "Edit", "Write"):
+        assert re.fullmatch(group["matcher"], tool), tool
+    assert {"Read(~/.kairos/**)", "Edit(~/.kairos/**)"} <= set(settings["permissions"]["deny"])

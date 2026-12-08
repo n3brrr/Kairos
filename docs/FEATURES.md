@@ -43,6 +43,7 @@ Value and cost scale: `L` (low), `M` (medium), `H` (high).
 | IDEA-23 | Batch triage of proposed tasks | M | M | 2 | postponed: after the slice 5 Dashboard |
 | IDEA-24 | The full dependency chain of a blocked task | M | M | 2 | postponed: after the slice 5 Dashboard |
 | IDEA-25 | Throughput, cycle time and cumulative flow (needs an aggregate route) | M | H | 3 | postponed: the event read caps at 200 |
+| IDEA-26 | Run agent sessions in WSL2 or a container, with no access to the owner's home folder or to Docker (a real boundary; ADR-0010) | H | M | 4 | proposed: needs a spike first |
 
 ## Pass log
 
@@ -52,3 +53,4 @@ Value and cost scale: `L` (low), `M` (medium), `H` (high).
 | 2026-11-26 | Claude | IDEA-15 and IDEA-16, from the answers about custom fields and subagents. |
 | 2026-12-03 | Claude | IDEA-17 and IDEA-18, from the differences between the owner's mockup and the product. |
 | 2026-12-04 | Owner and Claude | IDEA-19 to IDEA-25, the extras of the Dashboard review left out of slice 5. Its shortcuts proposal is already IDEA-04 and IDEA-05. |
+| 2026-12-08 | Owner and Claude | IDEA-26, left out when the owner chose guards for the agents' secrets. |
