@@ -44,6 +44,7 @@ _COMPOSE_VALUE_OPTIONS = {
     "--parallel",
 }
 _EXEC_VALUE_OPTIONS = {"-e", "--env", "-u", "--user", "-w", "--workdir", "--env-file", "--index"}
+_GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree"}
 _HISTORY = ["python", "-m", "kairos.features.history"]
 
 
@@ -78,7 +79,10 @@ def _only_verifies(args: list[str]) -> bool:
         if ">" in word or "<" in word:  # a redirection ends the command
             command = command[:index]
             break
-    return command == _HISTORY
+    options = command[len(_HISTORY) :]
+    return command[: len(_HISTORY)] == _HISTORY and (
+        not options or (len(options) == 2 and options[0] == "--data-dir")
+    )
 
 
 def _check_docker(args: list[str], compose: bool) -> str | None:
@@ -95,7 +99,10 @@ def _check_docker(args: list[str], compose: bool) -> str | None:
     sub, rest = args[0], args[1:]
     if sub == "volume":
         return None  # removing one is `guard_bash`'s rule; listing one reads no data
-    if any("kairos-data" in word for word in rest):
+    borrows = any(word.startswith("--volumes-from") for word in rest)
+    if any("kairos-data" in word for word in rest) or (
+        borrows and any("kairos" in word for word in rest)
+    ):
         return _CONTAINER
     if sub not in ("exec", "cp", "run"):
         return None
@@ -115,7 +122,8 @@ def _check_shell(command: str, depth: int = 0) -> str | None:
         program = words[0].rsplit("/", 1)[-1].lower().removesuffix(".exe")
         rest = words[1:]
         # Text about the folder, not a way into it.
-        if (program == "git" and rest[:1] in (["commit"], ["grep"])) or (
+        sub = _after_options(rest, _GIT_VALUE_OPTIONS)[:1]
+        if (program == "git" and sub in (["commit"], ["grep"])) or (
             program == "gh" and rest[:1] in (["pr"], ["issue"])
         ):
             continue

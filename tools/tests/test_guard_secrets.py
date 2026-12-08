@@ -65,6 +65,9 @@ def no_kairos_home(monkeypatch: pytest.MonkeyPatch) -> None:
             "docker compose exec kairos sh"
         ),
         shell("docker compose exec kairos python -m kairos.features.history.__main__ x"),
+        shell("docker run --rm --volumes-from kairos-kairos-1 alpine tar cf - /data"),
+        shell("docker run --volumes-from=kairos-kairos-1 alpine ls /data"),
+        shell("git -C ../x show HEAD && cat ~/.kairos/agents/a.json"),
     ],
 )
 def test_refused(payload: dict[str, Any]) -> None:
@@ -102,6 +105,10 @@ def test_refused(payload: dict[str, Any]) -> None:
         {"tool_name": "Bash"},
         {"tool_name": "Read", "tool_input": {"file_path": 3}},
         {},
+        shell("git -C ../Kairos-wt/x commit -m 'docs: note ~/.kairos/ guard'"),
+        shell("git -c user.name=x --no-pager grep '.kairos/' docs"),
+        shell("docker compose exec kairos python -m kairos.features.history --data-dir /data"),
+        shell("docker run --rm --volumes-from other-db alpine ls /data"),
     ],
 )
 def test_allowed(payload: dict[str, Any]) -> None:

@@ -329,5 +329,5 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
 - **Type:** chore · **Status:** `in_review` · **Branch:** `chore/BOOT-054-secret-guard` · **Depends on:** BOOT-051
 - **Criteria:**
   - [x] The design approved by the owner; the guard built test-first; `python tools/check.py` passes; ADR-0010.
-  - [ ] An independent review with its findings handled.
+  - [x] An independent review with its findings handled.
   - [ ] The owner merges the PR.
