@@ -333,7 +333,13 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner merges the PR.
 
 ## BOOT-052 — The plan file and the loop
-- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-052-plan-and-loop` · **Depends on:** BOOT-051
+- **Type:** docs · **Status:** `done` · **Branch:** `docs/BOOT-052-plan-and-loop` · **Depends on:** BOOT-051
 - **Criteria:**
   - [x] Plan Task 9; `python tools/check.py` passes.
+  - [x] The owner merges the PR.
+
+## BOOT-056 — The secrets guard refuses acts, not mentions
+- **Type:** fix · **Status:** `in_review` · **Branch:** `fix/BOOT-056-guard-mentions` · **Depends on:** BOOT-054
+- **Criteria:**
+  - [x] Test-first; `python tools/check.py` passes; ADR-0011.
   - [ ] The owner merges the PR.

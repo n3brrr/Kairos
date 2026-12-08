@@ -28,8 +28,15 @@ _CONTAINER = "the Kairos container holds the real board: the owner runs this in 
 _FOLDER = re.compile(r"(?<!\w)\.kairos(?![\w.-])", re.IGNORECASE)
 # A use of the variable (`$X`, `${X}`, `%X%`, `$env:X`), not an assignment to it.
 _VARIABLE = re.compile(r"(?:\$\{?|\$env:|%)KAIROS_HOME(?![\w])(?!\s*=)", re.IGNORECASE)
-_START_COMMAND = re.compile(r"kairos_agent(?:\.py)?\s+start\b")
 _SHELLS = {"bash", "sh", "zsh", "pwsh", "powershell", "cmd"}
+_RUNNERS = {"python", "python3", "py", "uv", "env", "winpty"}
+_PRINTERS = {"echo", "printf", "write-host", "write-output"}
+_SEARCHERS = {"grep", "egrep", "fgrep", "rg", "findstr", "select-string"}
+_SEARCH_VALUE_OPTIONS = {"-A", "-B", "-C", "-m", "-g", "--glob", "-t", "--type"}
+_HERE_DOCUMENT = re.compile(r"(?<!<)<<(?!<)-?[ \t]*(['\"]?)([A-Za-z_]\w*)\1")
+_HERE_STRING = re.compile(r"@(['\"])\r?\n.*?\r?\n\1@", re.DOTALL)
+# A shell named as a program on the opening line, not the end of a file name like `x.sh`.
+_FEEDS_SHELL = re.compile(r"(?<![\w.-])(?:bash|sh|zsh|pwsh|powershell)(?![\w.-])")
 _DOCKER_VALUE_OPTIONS = {"-H", "--host", "--context", "--config", "-l", "--log-level"}
 _COMPOSE_VALUE_OPTIONS = {
     "-f",
@@ -44,7 +51,6 @@ _COMPOSE_VALUE_OPTIONS = {
     "--parallel",
 }
 _EXEC_VALUE_OPTIONS = {"-e", "--env", "-u", "--user", "-w", "--workdir", "--env-file", "--index"}
-_GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree"}
 _HISTORY = ["python", "-m", "kairos.features.history"]
 
 
@@ -114,22 +120,86 @@ def _check_docker(args: list[str], compose: bool) -> str | None:
     return _CONTAINER
 
 
+def _name(word: str) -> str:
+    return word.rsplit("/", 1)[-1].lower().removesuffix(".exe")
+
+
+def _without_data(command: str) -> str:
+    """The command without its here-documents and here-strings: text, not commands.
+
+    One that feeds a shell stays, and so does one that is never closed."""
+    command = _HERE_STRING.sub("''", command)
+    lines = command.split("\n")
+    kept: list[str] = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        kept.append(line)
+        index += 1
+        opened = _HERE_DOCUMENT.search(line)
+        if opened is None or _FEEDS_SHELL.search(line):
+            continue
+        for end in range(index, len(lines)):
+            if lines[end].strip() == opened.group(2):
+                index = end + 1
+                break
+    return "\n".join(kept)
+
+
+def _paths(program: str, words: list[str]) -> list[str]:
+    """The words of a command that may name what it opens, leaving out what is only text."""
+    rest = words[1:]
+    if program in _PRINTERS:
+        found: list[str] = []
+        for index, word in enumerate(rest):
+            redirected = ">" in word or (index > 0 and rest[index - 1].endswith(">"))
+            if redirected or "$(" in word:
+                found.append(word)
+        return found
+    if program not in _SEARCHERS:
+        return words
+    found = []
+    pattern_given = any(word in ("-e", "--regexp") for word in rest)
+    index = 0
+    while index < len(rest):
+        word = rest[index]
+        if word in ("-e", "--regexp"):
+            index += 2
+            continue
+        if word in _SEARCH_VALUE_OPTIONS:
+            index += 2
+            continue
+        if not word.startswith("-"):
+            if pattern_given:
+                found.append(word)
+            pattern_given = True  # the first plain word is what to look for
+        index += 1
+    return found
+
+
+def _starts_an_agent(words: list[str]) -> bool:
+    """Whether the command runs `kairos_agent.py start`, rather than talks about it."""
+    for index, word in enumerate(words[:-1]):
+        if _name(word) == "kairos_agent.py" and words[index + 1] == "start":
+            runs = index == 0 or _name(words[0]) in _RUNNERS
+            asks_help = words[index + 2 : index + 3] in (["-h"], ["--help"])
+            return runs and not asks_help
+    return False
+
+
 def _check_shell(command: str, depth: int = 0) -> str | None:
-    for segment in _segments(_slashes(command.replace("\\\n", " "))):
+    for segment in _segments(_slashes(_without_data(command).replace("\\\n", " "))):
         words = _words(segment)
         if not words:
             continue
-        program = words[0].rsplit("/", 1)[-1].lower().removesuffix(".exe")
+        program = _name(words[0])
         rest = words[1:]
-        # Text about the folder, not a way into it.
-        sub = _after_options(rest, _GIT_VALUE_OPTIONS)[:1]
-        if (program == "git" and sub in (["commit"], ["grep"])) or (
-            program == "gh" and rest[:1] in (["pr"], ["issue"])
-        ):
+        # Messages and searches of the history: they write about the folder, never open it.
+        if program in ("git", "gh"):
             continue
-        text = " ".join(segment)
-        if _START_COMMAND.search(text):
+        if _starts_an_agent(words):
             return _START
+        text = " ".join([*segment[: len(segment) - len(words)], *_paths(program, words)])
         if _VARIABLE.search(text) or _reaches_secrets(text):
             return _SECRETS
         reason: str | None = None
