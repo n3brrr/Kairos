@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-08 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5, BOOT-049 to BOOT-051, BOOT-053 and BOOT-054 (the secrets guard, [ADR-0010](adr/0010-guard-sessions-from-other-agents-access.md), seen refusing in a live session) are in `main` (up to PR #64). BOOT-052 (`PLAN.md`, the `sync-plan` skill and the working loop) waits for the owner's merge. Only the first day on the real board remains.
+**Last updated:** 2026-12-08 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5, BOOT-049 to BOOT-051, BOOT-053 and BOOT-054 (the secrets guard, [ADR-0010](adr/0010-guard-sessions-from-other-agents-access.md), seen refusing in a live session) and BOOT-052 (`PLAN.md`, the `sync-plan` skill and the working loop) are in `main` (up to PR #65). BOOT-056 (the guard refuses acts, not mentions, [ADR-0011](adr/0011-guard-acts-not-mentions.md)) waits for the owner's merge. Only the first day on the real board remains.
 
 ## Where we are
 
@@ -32,12 +32,12 @@
 
 ## Next (in order)
 
-1. The owner merges the BOOT-052 PR.
+1. The owner merges the BOOT-056 PR.
 2. The first day on the real board (plan Task 10 and the design's "The first day"), with the owner: it is also the acceptance test of stage 1.
 
 ## Waiting on the owner
 
-- Merge the BOOT-052 PR (**Squash and merge**; agents never merge).
+- Merge the BOOT-056 PR (**Squash and merge**; agents never merge).
 - Decide the three design findings on the task page that contradict the mockup (above).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
@@ -53,7 +53,7 @@ Default execution mode is **native**: Claude does the tasks itself with `superpo
 
 ## Open risks
 
-- **Deferred from the BOOT-054 review:** the guard also refuses ordinary text that names the folder or `start` (`grep`/`rg` from a shell, `git log --grep`, `echo`, `start --help`); an unquoted `pwsh -c docker …` passes; it imports two private helpers of `guard_bash.py`, and with `PYTHONSAFEPATH` set it would fail open; it starts a Python process on every file tool call.
+- **Deferred from the BOOT-054 review:** an unquoted `pwsh -c docker …` passes; it imports two private helpers of `guard_bash.py`, and with `PYTHONSAFEPATH` set it would fail open; it starts a Python process on every file tool call.
 - **Deferred from the BOOT-051 review:** `join` tells servers apart only by URL, so a demo run on port 8000 could replace a working secret of an id it does not have; a `5xx` reads "Refused" with exit `1`; `start` says nothing when the secret was made for another server (the session then gets `401`); the CLAUDE.md exit codes do not mention that `start` returns `claude`'s own; one failed list hides the sidebar badge; the demo's access request expires an hour after seeding, so `pnpm e2e` needs a fresh seed; the card shows the request's age, not when it expires.
 - **Agent secrets and the container are guarded, not isolated (ADR-0010):** the hook stops a session that lost track, not one that sets out to get through. IDEA-26 would be the boundary.
 - **Deferred from the BOOT-050 review:** the reserved ids `owner` and `system` are matched with their exact case and only at the access door (the orchestrator's `register_agent` still accepts them); an expired enrolment leaves no event; after the owner registers by hand an id with a request waiting, that agent's `request_access` answers "already waiting" until the request expires or is rejected.
