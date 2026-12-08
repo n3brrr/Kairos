@@ -29,6 +29,11 @@ export function ProposalItem({
       itemKey={decision.key}
       actions={actions}
       details={() => <RequestDetails decision={decision} project={project} />}
+      impact={
+        proposal.kind === "open_project" && (
+          <p className="req-holds">{words.gives(proposal.requested_by)}</p>
+        )
+      }
       head={
         <>
           <span className="chip kind">{words.kinds.project}</span>

@@ -27,7 +27,8 @@ export function Item({
   /** The short quote and one piece of evidence: the full text replaces them. */
   preview: ReactNode;
   impact?: ReactNode;
-  details: () => ReactNode;
+  /** Left out when the item already shows all there is: then there is nothing to open. */
+  details?: () => ReactNode;
   meta: readonly (string | false | null | undefined)[];
   actions: ReactNode;
 } & Opening) {
@@ -40,17 +41,19 @@ export function Item({
       </div>
       {!open && preview}
       {impact}
-      <button
-        type="button"
-        className="req-toggle"
-        aria-expanded={open}
-        aria-controls={open ? panel : undefined}
-        onClick={onToggle}
-      >
-        <Icon name="chevron" />
-        {open ? words.hide : words.show}
-      </button>
-      {open && (
+      {details && (
+        <button
+          type="button"
+          className="req-toggle"
+          aria-expanded={open}
+          aria-controls={open ? panel : undefined}
+          onClick={onToggle}
+        >
+          <Icon name="chevron" />
+          {open ? words.hide : words.show}
+        </button>
+      )}
+      {details && open && (
         <div id={panel} className="req-details">
           {details()}
         </div>

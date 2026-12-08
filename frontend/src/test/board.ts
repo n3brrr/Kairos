@@ -13,6 +13,7 @@ export type Approval = Schemas["ApprovalResponse"];
 export type Proposal = Schemas["ProposalResponse"];
 export type Epic = Schemas["EpicResponse"];
 export type Token = Schemas["TokenResponse"];
+export type Access = Schemas["AccessRequestResponse"];
 
 export const LONG_TITLE =
   `Investigate why the nightly export ${"keeps timing out ".repeat(40)}`.trim();
@@ -118,6 +119,21 @@ export const PROPOSALS: Proposal[] = [
   },
 ];
 
+export const ACCESS: Access[] = [
+  {
+    id: "acc_1",
+    kind: "enrol",
+    agent_id: "builder",
+    agent_kind: "agent",
+    task_types: ["bug", "chore"],
+    project_ids: ["kairos"],
+    requested_at: "2026-12-07T10:00:00Z",
+    state: "pending",
+    note: null,
+    code: "A1B2C3",
+  },
+];
+
 /** The `mockFetch` routes of a board; pass empty lists for an empty board. */
 export function boardRoutes(
   board: {
@@ -128,6 +144,7 @@ export function boardRoutes(
     proposals?: Proposal[];
     epics?: Epic[];
     tokens?: Token[];
+    access?: Access[];
     events?: components["schemas"]["EventResponse"][];
   } = {},
 ): Record<string, Reply> {
@@ -140,6 +157,7 @@ export function boardRoutes(
     "GET /api/epics": { json: board.epics ?? EPICS },
     "GET /api/tokens": { json: board.tokens ?? [] },
     "GET /api/events": { json: board.events ?? [] },
+    "GET /api/access-requests": { json: board.access ?? [] },
   };
 }
 

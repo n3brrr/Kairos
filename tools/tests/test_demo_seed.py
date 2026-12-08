@@ -13,6 +13,7 @@ from kairos.domain.actor import Actor, ActorKind
 from kairos.domain.approval import RequestKind
 from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.status import Status
+from kairos.features.access.service import AccessService
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.repository import OWNER_ID
 from kairos.features.auth.service import AuthService, LoggedIn
@@ -82,6 +83,14 @@ def test_there_are_two_pending_requests_and_one_pending_proposal(seeded: Path):
     ]
     proposals = RegistryService(engine, system_clock, uuid_ids).pending_project_proposals(OWNER)
     assert len(proposals) == 1
+    engine.dispose()
+
+
+def test_one_agent_waits_to_join(seeded: Path):
+    engine = _engine(seeded)
+    pending = AccessService(engine, system_clock, uuid_ids).pending(OWNER)
+    assert not isinstance(pending, Rejected)
+    assert [(r.agent_id, r.agent_kind) for r in pending] == [("builder", ActorKind.AGENT)]
     engine.dispose()
 
 

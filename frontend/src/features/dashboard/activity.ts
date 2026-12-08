@@ -33,7 +33,8 @@ const list = (value: unknown): string[] =>
 function counts(event: Event, task: Task | undefined): boolean {
   if (event.type === "gate_overridden") return true;
   if (event.actor_kind !== "agent" && event.actor_kind !== "orchestrator") return false;
-  if (event.type === "approval_requested" || event.type === "project_proposed") return false;
+  const asks = ["approval_requested", "project_proposed", "access_requested"];
+  if (asks.includes(event.type)) return false;
   return !(event.type === "item_created" && task?.status === "proposed");
 }
 

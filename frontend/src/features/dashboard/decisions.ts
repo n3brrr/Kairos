@@ -6,10 +6,11 @@ type Schemas = components["schemas"];
 type Task = Schemas["TaskResponse"];
 type Approval = Schemas["ApprovalResponse"];
 type Proposal = Schemas["ProposalResponse"];
+type Access = Schemas["AccessRequestResponse"];
 
 type Shared = {
   key: string;
-  /** The task or the project it is about. */
+  /** The task, the project or the agent it is about. */
   subject: string;
   /** The open tasks that wait for it. */
   holds: Task[];
@@ -21,13 +22,14 @@ export type TaskDecision = Shared & {
   task: Task | undefined;
 };
 export type ProjectDecision = Shared & { kind: "project"; proposal: Proposal };
-export type Decision = TaskDecision | ProjectDecision;
+export type AccessDecision = Shared & { kind: "access"; access: Access };
+export type Decision = TaskDecision | ProjectDecision | AccessDecision;
 
 const PRIORITIES: readonly Schemas["Priority"][] = ["P0", "P1", "P2", "P3"];
 
-// After the priorities: a task the list does not have, then a project.
+// After the priorities: a task the list does not have, then a project or an access request.
 function rank(decision: Decision): number {
-  if (decision.kind === "project") return PRIORITIES.length + 1;
+  if (decision.kind === "project" || decision.kind === "access") return PRIORITIES.length + 1;
   return decision.task ? PRIORITIES.indexOf(decision.task.priority) : PRIORITIES.length;
 }
 
@@ -38,6 +40,7 @@ export function decisions(
   approvals: readonly Approval[],
   proposals: readonly Proposal[],
   tasks: readonly Task[],
+  access: readonly Access[] = [],
 ): Decision[] {
   const groups = blockerGroups(tasks);
   const requests: Decision[] = approvals.map((request) => ({
@@ -57,7 +60,15 @@ export function decisions(
     at: proposal.requested_at ?? null,
     proposal,
   }));
-  return [...requests, ...projects].sort(
+  const agents: Decision[] = access.map((one) => ({
+    key: `access:${one.id}`,
+    kind: "access",
+    subject: one.agent_id,
+    holds: [],
+    at: one.requested_at,
+    access: one,
+  }));
+  return [...requests, ...projects, ...agents].sort(
     (a, b) => b.holds.length - a.holds.length || rank(a) - rank(b) || asked(a) - asked(b),
   );
 }

@@ -2,7 +2,13 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "wouter";
 import { blockedTasks, blockerGroups, pendingCount, slots } from "../../api/derive";
-import { useAgents, useApprovals, useProposals, useTasks } from "../../api/queries";
+import {
+  useAccessRequests,
+  useAgents,
+  useApprovals,
+  useProposals,
+  useTasks,
+} from "../../api/queries";
 import { shortId, timeAgo } from "../../lib/format";
 import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
@@ -81,27 +87,35 @@ export function Stats() {
   const agents = useAgents();
   const approvals = useApprovals();
   const proposals = useProposals();
+  const access = useAccessRequests();
   const resolutions = useTodaysResolutions();
   const now = useNow();
   return (
     <section className="stats" aria-label={words.label}>
-      <Stat name={words.waiting} status="in_review" href="#needs" queries={[approvals, proposals]}>
+      <Stat
+        name={words.waiting}
+        status="in_review"
+        href="#needs"
+        queries={[approvals, proposals, access]}
+      >
         {() => {
           const requests = approvals.data ?? [];
           const pending = proposals.data ?? [];
+          const joining = access.data ?? [];
           const of = (kind: string) => requests.filter((request) => request.kind === kind).length;
-          const asked = [...requests, ...pending]
+          const asked = [...requests, ...pending, ...joining]
             .flatMap((item) => (item.requested_at ? [item.requested_at] : []))
             .sort((a, b) => Date.parse(a) - Date.parse(b));
           const parts = [
             of("delivery") > 0 && words.deliveries(of("delivery")),
             of("cancellation") > 0 && words.cancellations(of("cancellation")),
             pending.length > 0 && words.projects(pending.length),
+            joining.length > 0 && words.access(joining.length),
             asked[0] && words.oldest(timeAgo(asked[0], now)),
           ].filter(Boolean);
           return (
             <>
-              <Value>{pendingCount(requests, pending)}</Value>
+              <Value>{pendingCount(requests, pending, joining)}</Value>
               <Foot>
                 {parts.length === 0 && words.nothingWaiting}
                 {parts.map((part, at) => (

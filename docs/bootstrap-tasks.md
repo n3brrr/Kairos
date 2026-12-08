@@ -312,8 +312,15 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner looks at it and merges the PR.
 
 ## BOOT-050 — Access requests
-- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-050-access-requests` · **Depends on:** BOOT-049
+- **Type:** feat · **Status:** `done` · **Branch:** `feat/BOOT-050-access-requests` · **Depends on:** BOOT-049
 - **Criteria:**
   - [x] Plan Tasks 3 to 6, test-first; `python tools/check.py` passes; ADR-0009.
   - [x] An independent review with its findings handled.
+  - [x] The owner merges the PR.
+
+## BOOT-051 — Deciding and joining
+- **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-051-decide-and-join` · **Depends on:** BOOT-050
+- **Criteria:**
+  - [x] Plan Tasks 7 and 8, test-first; `python tools/check.py` and `pnpm e2e` pass.
+  - [x] A design audit and an independent review with their findings handled.
   - [ ] The owner merges the PR.

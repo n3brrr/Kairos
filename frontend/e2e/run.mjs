@@ -281,7 +281,7 @@ const scenarios = {
     const figures = page.getByRole("region", { name: stats.label });
     const figure = (name) => figures.getByRole("group", { name, exact: true });
     // The `board` scenario runs first and moves tasks: only what it leaves alone is pinned.
-    await visible(figure(stats.waiting).getByText("3", { exact: true }), "three decisions wait");
+    await visible(figure(stats.waiting).getByText("4", { exact: true }), "four decisions wait");
     await visible(figure(stats.blocked).getByText(stats.holdsUp("t06", 2)), "t06 holds up two");
     await visible(figure(stats.running).getByText(stats.slots(2, 5)), "the slots in use");
     const card = (name) => page.getByRole("region", { name, exact: true });
@@ -484,6 +484,13 @@ const scenarios = {
     const project = item(needs.openProject("Sandbox"));
     await project.getByRole("button", { name: needs.act.approve, exact: true }).click();
     await project.waitFor({ state: "detached" });
+
+    const joining = item(needs.access.enrol.agent("builder"));
+    await visible(joining.getByText("ABABAB"), "the code the terminal printed");
+    await shot(page, "28b-access-request", { fullPage: true });
+    await page.waitForTimeout(600);
+    await joining.getByRole("button", { name: needs.act.approve, exact: true }).click();
+    await joining.waitFor({ state: "detached" });
     await visible(list.getByText(needs.none), "nothing waits");
     const projects = page.getByRole("region", { name: messages.shell.projects });
     await visible(projects.getByRole("link", { name: /Sandbox/ }), "the project exists");
