@@ -326,8 +326,14 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
   - [x] The owner merges the PR.
 
 ## BOOT-054 — Keep sessions away from other agents' access
-- **Type:** chore · **Status:** `in_review` · **Branch:** `chore/BOOT-054-secret-guard` · **Depends on:** BOOT-051
+- **Type:** chore · **Status:** `done` · **Branch:** `chore/BOOT-054-secret-guard` · **Depends on:** BOOT-051
 - **Criteria:**
   - [x] The design approved by the owner; the guard built test-first; `python tools/check.py` passes; ADR-0010.
   - [x] An independent review with its findings handled.
+  - [x] The owner merges the PR.
+
+## BOOT-052 — The plan file and the loop
+- **Type:** docs · **Status:** `in_review` · **Branch:** `docs/BOOT-052-plan-and-loop` · **Depends on:** BOOT-051
+- **Criteria:**
+  - [x] Plan Task 9; `python tools/check.py` passes.
   - [ ] The owner merges the PR.

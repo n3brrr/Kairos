@@ -44,16 +44,29 @@ Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 
 `.mcp.json` points Claude Code at `http://127.0.0.1:8000/mcp` with `Authorization: Bearer ${KAIROS_TOKEN}`. To connect a session, the short way: run `join` above (or ask a session to, which uses the `join-kairos` skill), approve the card in "Needs you", then run `start`. The manual way still works: register the agent profile (owner, `POST /api/agents`), run the token command above in the container and copy the secret it prints **once**, start Claude Code with `KAIROS_TOKEN` set to it, and check `claude mcp list` (a missing variable shows as a failed server with a `Missing environment variables` warning; a wrong or revoked token as `HTTP 401`). A project `.mcp.json` server needs approval the first time (the interactive prompt, or `--settings` with `{"enabledMcpjsonServers": ["kairos"]}` for an unattended run). The agent then has these tools: `get_context`, `list_my_tasks`, `get_task`, `start_task`, `release_task`, `comment_task`, `update_task`, `attach_evidence`, `submit_for_review`, `propose_task`, `request_cancellation`, `add_subtask`, `move_subtask` and `request_access`. The orchestrator session (`claude --agent orchestrator`, its own token) also has the `orchestrator_*` tools: `orchestrator_list_tasks`, `orchestrator_list_agents`, `orchestrator_list_projects`, `orchestrator_list_proposals`, `orchestrator_assign_task`, `orchestrator_unassign_task`, `orchestrator_triage_task`, `orchestrator_add_dependency`, `orchestrator_remove_dependency`, `orchestrator_create_epic`, `orchestrator_register_agent`, `orchestrator_propose_project` and `orchestrator_propose_project_status`; the other agents are never shown them, and the domain refuses every `orchestrator_*` write from an agent or from a token issued with `--via` (a read answers with what that caller may see). There is no tool to approve, cancel, delete or resolve anything. A subagent shares its session's connection unless the owner gives it a token of its own (an opt-in recipe in ADR-0008). For an unattended `claude -p` smoke call, run it from **another folder** with `--mcp-config <file> --strict-mcp-config`: inside this repo the `Stop` hook below asks the headless session to update `docs/STATUS.md`, and it does.
 
+## The working loop (`builder`)
+
+One worker, the `builder` profile, carries the tasks: a session started with `python tools/kairos_agent.py start builder`. It works only on what the owner asks for.
+
+1. `get_context`. Resume the task in progress, if there is one; otherwise take the assigned `ready` task the owner means and `start_task` it.
+2. Branch and worktree as in "Git flow", with the task's id: `<type>/KAI-<n>-<slug>` (`feature` → `feat`, `bug` → `fix`, `chore` → `chore`, `research` → `docs`). A task created in the app has no `KAI` number: use the first 8 characters of its id.
+3. Do the work, test-first. Put what the owner should know in `comment_task` or the working notes; `request_access` if the task needs a project or type you lack.
+4. `attach_evidence` for every criterion (command output, a link), open the pull request, then `submit_for_review` with a summary that links it.
+5. Stop there: the owner approves the task and merges the pull request.
+
+`PLAN.md` feeds the board through the `sync-plan` skill. The orchestrator triages and assigns, only when the owner writes to it.
+
 ## Claude Code project configuration (`.claude/`)
 
 - **Hooks** (`tools/hooks/`, unit-tested, wired in `.claude/settings.json`): `guard_bash.py` blocks force-push, push to `main`, `git add .`/`-A`, `--no-verify`, `reset --hard`, `gh pr merge`, `npm`/`npx`/`yarn`, and Docker commands that delete volumes; `format_on_edit.py` formats edited files with the same config as `check`; `status_reminder.py` (Stop) reminds you to update `docs/STATUS.md` when code is newer than it; `guard_orchestrator.py` denies a subagent any `orchestrator_*` tool and any Bash that names `KAIROS_TOKEN` or calls `/mcp` by URL (it keys on `agent_id` in the hook payload); `guard_secrets.py` refuses **every** session reaching `~/.kairos/` (or `KAIROS_HOME`), running `kairos_agent.py start`, or getting into the Kairos container or its volume (only the history check is allowed there): the owner runs those in their own terminal. It is a mitigation, not a boundary (ADR-0010).
-- **Agents** (`.claude/agents/`): `orchestrator` (run as `claude --agent orchestrator`; it lists the `orchestrator_*` tools and may spawn only `backend`, `bugs`, `frontend` and `reviewer`), `backend`, `frontend`, `bugs`, `reviewer` (read-only); each has an explicit `tools` allowlist, and no agent file carries a token or an `mcpServers` entry. **Rules** (`.claude/rules/`) are path-scoped to `backend/**`, `frontend/**` and `docs/**`. **Skills:** `update-status`, `new-adr`, `join-kairos`.
+- **Agents** (`.claude/agents/`): `orchestrator` (run as `claude --agent orchestrator`; it lists the `orchestrator_*` tools and may spawn only `backend`, `bugs`, `frontend` and `reviewer`), `backend`, `frontend`, `bugs`, `reviewer` (read-only); each has an explicit `tools` allowlist, and no agent file carries a token or an `mcpServers` entry. **Rules** (`.claude/rules/`) are path-scoped to `backend/**`, `frontend/**` and `docs/**`. **Skills:** `update-status`, `new-adr`, `join-kairos`, `sync-plan`.
 - A structural test (`tools/tests/test_claude_config.py`) runs inside `check`.
 
 ## Planned repo map (what already exists is marked)
 
 ```
 CLAUDE.md                ✓  this file
+PLAN.md                  ✓  work planned in text, synced with the board
 docs/                    ✓  context, status, roadmap, ADRs, specs, plans
 .claude/                 ✓  agents/ · skills/ · rules/ · settings.json
 .mcp.json                ✓  Kairos connected to itself                    (stage 1)
@@ -88,7 +101,7 @@ Dockerfile · compose.yaml ✓  a single container
 The skill assumes one person and a long-lived `dev` branch. Several agents work in parallel here, so:
 
 - **Trunk-based.** `main` is always stable. Never commit or push directly to `main`. **There is no `dev`.**
-- **One short-lived branch per task**, created from `origin/main`: `<type>/<ID>-<slug>`. Example: `feat/KAI-12-approval-queue`. Before Kairos exists the ID is `BOOT-<n>` (see `docs/bootstrap-tasks.md`). Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`.
+- **One short-lived branch per task**, created from `origin/main`: `<type>/<ID>-<slug>`. Example: `feat/KAI-12-approval-queue`. The ID is the Kairos task's, `KAI-<n>`; work done outside the board keeps `BOOT-<n>` (see `docs/bootstrap-tasks.md`). Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`.
 - **One worktree per agent**, never a shared folder: `git worktree add ../Kairos-wt/<ID> -b <branch> origin/main`. The `Kairos-wt/` folder is a sibling of the repo, outside it.
 - **Commits:** Conventional Commits in English, imperative, ≤72 characters, atomic. `git add <file>` by name, never `git add .`. Never `--no-verify`.
 - **Keep the branch current** with `git merge origin/main`; do not rebase a published branch.

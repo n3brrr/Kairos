@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-08 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5 and BOOT-049 to BOOT-051 and BOOT-053 are in `main` (up to PR #63). BOOT-054 (the guard that keeps sessions away from other agents' access, [ADR-0010](adr/0010-guard-sessions-from-other-agents-access.md), [design](superpowers/specs/2026-12-08-session-secret-guard-design.md)) waits for the owner's merge.
+**Last updated:** 2026-12-08 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5, BOOT-049 to BOOT-051, BOOT-053 and BOOT-054 (the secrets guard, [ADR-0010](adr/0010-guard-sessions-from-other-agents-access.md), seen refusing in a live session) are in `main` (up to PR #64). BOOT-052 (`PLAN.md`, the `sync-plan` skill and the working loop) waits for the owner's merge. Only the first day on the real board remains.
 
 ## Where we are
 
@@ -32,13 +32,12 @@
 
 ## Next (in order)
 
-1. The owner merges the BOOT-054 PR.
-2. BOOT-052 (`PLAN.md`, its `sync-plan` skill and the working loop, plan Task 9).
-3. The first day on the real board (plan Task 10).
+1. The owner merges the BOOT-052 PR.
+2. The first day on the real board (plan Task 10 and the design's "The first day"), with the owner: it is also the acceptance test of stage 1.
 
 ## Waiting on the owner
 
-- Merge the BOOT-054 PR (**Squash and merge**; agents never merge).
+- Merge the BOOT-052 PR (**Squash and merge**; agents never merge).
 - Decide the three design findings on the task page that contradict the mockup (above).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
