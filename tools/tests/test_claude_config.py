@@ -192,3 +192,13 @@ def test_the_secrets_guard_runs_before_shells_and_file_tools():
     for tool in ("Bash", "PowerShell", "Read", "Grep", "Glob", "Edit", "Write"):
         assert re.fullmatch(group["matcher"], tool), tool
     assert {"Read(~/.kairos/**)", "Edit(~/.kairos/**)"} <= set(settings["permissions"]["deny"])
+
+
+def test_the_plan_file_and_the_skills_of_the_working_loop_exist():
+    for name in ("join-kairos", "sync-plan"):
+        meta = _frontmatter(CLAUDE / "skills" / name / "SKILL.md")
+        assert meta["name"] == name and meta["description"]
+    plan = (ROOT / "PLAN.md").read_text(encoding="utf-8")
+    # The example entry is fenced, so a first sync does not import it.
+    unfenced = re.sub(r"```.*?```", "", plan, flags=re.DOTALL)
+    assert not re.search(r"^## ", unfenced, flags=re.MULTILINE)

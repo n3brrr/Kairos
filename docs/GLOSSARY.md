@@ -31,6 +31,8 @@ The UI and the code use the same English term. The Spanish column only maps the 
 | Single door | Puerta única | Every entry point goes through the same use cases with an `Actor`. |
 | Review pass | Pasada | A round of improvement proposals; see `FEATURES.md`. |
 | Dogfooding | Dogfooding | Kairos manages its own development. |
+| Plan file (`PLAN.md`) | Archivo de plan | Work planned in text at the repo root. New entries enter Kairos as proposals; after that the board is the truth. |
+| Builder (`builder`) | Constructor | The one agent profile that carries the tasks. |
 | Runner | Runner | Host process that launches Claude Code agents (stage 4). |
 | Decision (`Decision`: `Allowed` or `Rejected`) | Decisión | What a domain function returns: `Allowed` carries the new state and the events to record; `Rejected` carries a stable code and a message. No exceptions for expected rejections. |
 | Rejection code (`RejectionCode`) | Código de rechazo | Stable reason why an action was refused (not permitted, invalid transition, queue full…). |
