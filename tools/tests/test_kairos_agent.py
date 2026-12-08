@@ -212,3 +212,50 @@ def test_start_without_a_secret_or_without_claude(
     _join(server, "builder")
     monkeypatch.setattr(kairos_agent.shutil, "which", lambda name: None)
     assert kairos_agent.main(["start", "builder"]) == 2
+
+
+def test_nothing_is_asked_when_the_secret_cannot_be_saved(server: Stub, home: Path) -> None:
+    home.write_text("a file where the folder should be", encoding="utf-8")
+
+    assert _join(server, "builder") == 2
+
+    assert server.posts == []
+
+
+def test_a_refusal_leaves_no_secret_behind(server: Stub, home: Path) -> None:
+    server.status = 409
+
+    assert _join(server, "builder") == 1
+
+    assert list((home / "agents").iterdir()) == []
+
+
+def test_an_accepted_secret_is_kept_when_it_cannot_take_its_name(
+    server: Stub, home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def locked(self: Path, target: Path) -> Path:
+        raise PermissionError("locked")
+
+    monkeypatch.setattr(Path, "replace", locked)
+
+    assert _join(server, "builder") == 2
+
+    draft = home / "agents" / "builder.tmp"
+    secret = json.loads(draft.read_text(encoding="utf-8"))["secret"]
+    assert hashlib.sha256(secret.encode()).hexdigest() == server.posts[0]["token_hash"]
+    said = capsys.readouterr()
+    assert str(draft) in said.err
+    assert secret not in said.out + said.err
+
+
+def test_a_home_written_with_a_tilde_is_the_user_folder(
+    server: Stub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(tmp_path / "user"))
+    monkeypatch.setenv("KAIROS_HOME", "~/keys")
+    monkeypatch.chdir(tmp_path)
+
+    assert _join(server, "builder") == 0
+
+    assert (tmp_path / "user" / "keys" / "agents" / "builder.json").exists()

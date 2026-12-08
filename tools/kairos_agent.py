@@ -32,7 +32,7 @@ _AGENT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 
 def _secret_file(agent_id: str) -> Path:
     home = os.environ.get("KAIROS_HOME") or Path.home() / ".kairos"
-    return Path(home) / "agents" / f"{agent_id}.json"
+    return Path(home).expanduser() / "agents" / f"{agent_id}.json"
 
 
 def _read(path: Path) -> dict[str, str] | None:
@@ -43,14 +43,12 @@ def _read(path: Path) -> dict[str, str] | None:
         return None
 
 
-def _write(path: Path, content: dict[str, str]) -> None:
-    """Whole or not at all, and readable by the owner only where the system has file modes."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    draft = path.with_suffix(".tmp")
+def _write(draft: Path, content: dict[str, str]) -> None:
+    """A new file, readable by the owner only where the system has file modes."""
+    draft.parent.mkdir(parents=True, exist_ok=True)
     draft.unlink(missing_ok=True)
     with os.fdopen(os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
         json.dump(content, file)
-    draft.replace(path)
 
 
 def _words(value: str) -> list[str]:
@@ -95,8 +93,16 @@ def join(args: argparse.Namespace) -> int:
         "project_ids": _words(args.projects),
         "token_hash": hashlib.sha256(secret.encode()).hexdigest(),
     }
+    # Saved before it is asked for: a request whose secret was lost could still be approved.
+    draft = path.with_suffix(".tmp")
     try:
-        answer = _post(url, body)
+        _write(draft, {"id": agent_id, "secret": secret, "kind": kind, "url": url})
+    except OSError as failure:
+        return _refused(f"Cannot save the secret, so nothing was asked: {failure}", 2)
+    accepted = False
+    try:
+        code = str(json.loads(_post(url, body))["code"])
+        accepted = True
     except urllib.error.HTTPError as refusal:
         try:
             message = str(json.loads(refusal.read())["message"])
@@ -105,11 +111,15 @@ def join(args: argparse.Namespace) -> int:
         return _refused(f"Refused: {message}")
     except (urllib.error.URLError, OSError) as failure:
         return _refused(f"Cannot reach Kairos at {url}: {failure}", 2)
-    try:
-        code = str(json.loads(answer)["code"])
     except (ValueError, KeyError, TypeError):
         return _refused(f"{url} did not answer like Kairos.")
-    _write(path, {"id": agent_id, "secret": secret, "kind": kind, "url": url})
+    finally:
+        if not accepted:
+            draft.unlink(missing_ok=True)
+    try:
+        draft.replace(path)
+    except OSError as failure:
+        return _refused(f"Sent (code {code}), but rename {draft} to {path.name}: {failure}", 2)
     print(f"Request sent. Code: {code}")
     print("Approve it in Kairos within an hour (the card shows the same code), then run:")
     print(f"  python tools/kairos_agent.py start {agent_id}")
