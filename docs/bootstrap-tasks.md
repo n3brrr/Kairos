@@ -322,5 +322,5 @@ Statuses: `ready` · `in_progress` · `in_review` · `done`. IDs: `BOOT-nn`.
 - **Type:** feat · **Status:** `in_review` · **Branch:** `feat/BOOT-051-decide-and-join` · **Depends on:** BOOT-050
 - **Criteria:**
   - [x] Plan Tasks 7 and 8, test-first; `python tools/check.py` and `pnpm e2e` pass.
-  - [ ] A design audit and an independent review with their findings handled.
+  - [x] A design audit and an independent review with their findings handled.
   - [ ] The owner merges the PR.

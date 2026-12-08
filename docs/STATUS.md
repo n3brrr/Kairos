@@ -2,7 +2,7 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-07 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5, the slice 6 [design](superpowers/specs/2026-12-07-stage-1-slice-6-dogfood-design.md) and [plan](superpowers/plans/2026-12-07-stage-1-slice-6-dogfood.md), BOOT-049 (the owner assigns) and BOOT-053 are in `main` (up to PR #61). BOOT-050 (access requests, plan Tasks 3 to 6, [ADR-0009](adr/0009-agents-request-their-own-access.md)) waits for the owner's merge.
+**Last updated:** 2026-12-08 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5, the slice 6 [design](superpowers/specs/2026-12-07-stage-1-slice-6-dogfood-design.md) and [plan](superpowers/plans/2026-12-07-stage-1-slice-6-dogfood.md), BOOT-049, BOOT-053 and BOOT-050 (access requests, [ADR-0009](adr/0009-agents-request-their-own-access.md)) are in `main` (up to PR #62). BOOT-051 (deciding in "Needs you" and `tools/kairos_agent.py join`/`start`, plan Tasks 7 and 8) waits for the owner's merge.
 
 ## Where we are
 
@@ -32,13 +32,13 @@
 
 ## Next (in order)
 
-1. The owner merges the BOOT-050 PR.
-2. BOOT-051 (deciding in "Needs you" and the `join`/`start` command, plan Tasks 7 and 8), then BOOT-052 (`PLAN.md` and the loop).
+1. The owner merges the BOOT-051 PR.
+2. BOOT-052 (`PLAN.md`, its `sync-plan` skill and the working loop, plan Task 9).
 3. The first day on the real board (plan Task 10).
 
 ## Waiting on the owner
 
-- Merge the BOOT-050 PR (**Squash and merge**; agents never merge).
+- Merge the BOOT-051 PR (**Squash and merge**; agents never merge).
 - Decide the three design findings on the task page that contradict the mockup (above).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
@@ -54,6 +54,8 @@ Default execution mode is **native**: Claude does the tasks itself with `superpo
 
 ## Open risks
 
+- **Deferred from the BOOT-051 review:** `join` tells servers apart only by URL, so a demo run on port 8000 could replace a working secret of an id it does not have; a `5xx` reads "Refused" with exit `1`; `start` says nothing when the secret was made for another server (the session then gets `401`); the CLAUDE.md exit codes do not mention that `start` returns `claude`'s own; one failed list hides the sidebar badge; the demo's access request expires an hour after seeding, so `pnpm e2e` needs a fresh seed; the card shows the request's age, not when it expires.
+- **Secrets under `~/.kairos/`** are readable by any process of the owner's user, so one agent session can read another's (ADR-0009); the skill says never to, and no hook enforces it.
 - **Deferred from the BOOT-050 review:** the reserved ids `owner` and `system` are matched with their exact case and only at the access door (the orchestrator's `register_agent` still accepts them); an expired enrolment leaves no event; after the owner registers by hand an id with a request waiting, that agent's `request_access` answers "already waiting" until the request expires or is rejected.
 - **Deferred from the BOOT-049 review:** after a refused assignment, the message stays when a poll moves the task on; "Remove" is enabled again for the moment between the answer and the next read; after assigning or removing, the keyboard focus falls to the page and success is not announced; the agent selector lists every agent and lets the server refuse one out of scope; untested: cancelling the removal dialog and a refused removal.
 - **Deferred from the point 6 review (BOOT-034):** an agent registered with the id `owner` would show its comments as "You" (the id is not reserved; the history uses the actor's kind and is safe); the page shows a saved title until the next poll lands (the cache is only invalidated); the comments list is not cut off and is polled; two refusals have no test (`HistoryQueries.check` for a non-owner, `TaskQueries.comments` for an agent); "a drag does not open the page" is checked only by `pnpm e2e`; the generated schema lists defaults for the edit fields that the server never applies.
