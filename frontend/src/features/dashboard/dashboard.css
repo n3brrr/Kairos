@@ -475,6 +475,34 @@ a.stat-body:hover {
   color: var(--text-soft);
 }
 
+.chip.orchestrator {
+  color: var(--p1);
+  background: var(--p1-tint);
+  border-radius: var(--r-chip);
+}
+
+.req-asked {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--size-control);
+}
+
+.req-asked > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.req-asked dt {
+  color: var(--text-dim);
+}
+
+.req-asked dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .req-meta {
   color: var(--text-dim);
 }

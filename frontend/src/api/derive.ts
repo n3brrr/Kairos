@@ -108,6 +108,7 @@ export function blockerGroups(tasks: readonly Task[]): BlockerGroup[] {
 export function pendingCount(
   approvals: readonly Schemas["ApprovalResponse"][],
   proposals: readonly Schemas["ProposalResponse"][],
+  access: readonly Schemas["AccessRequestResponse"][],
 ): number {
-  return approvals.length + proposals.length;
+  return approvals.length + proposals.length + access.length;
 }

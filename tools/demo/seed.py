@@ -21,6 +21,7 @@ from kairos.domain.decision import Allowed, Rejected
 from kairos.domain.model import Criterion, Evidence, EvidenceKind, Priority, Subtask, Task
 from kairos.domain.registry import Epic, Project
 from kairos.domain.status import ProjectStatus, Status, SubtaskStatus
+from kairos.features.access.service import AccessService
 from kairos.features.auth.hasher import PasswordHasher
 from kairos.features.auth.service import OWNER_ACTOR, AuthService
 from kairos.features.registry.service import RegistryService
@@ -67,6 +68,7 @@ def seed(data_dir: Path, *, hasher: PasswordHasher | None = None) -> int:
         _board(tasks)
         _pending_decisions(registry, tasks)
         _tokens(TokenService(engine, system_clock, uuid_ids))
+        _access_request(AccessService(engine, system_clock, uuid_ids))
     except SystemExit as stopped:
         raise SystemExit(f"{stopped} {data_dir} is half-seeded: delete it and run again.") from None
     finally:
@@ -94,6 +96,15 @@ def _tokens(tokens: TokenService) -> None:
     _ok(tokens.issue(OWNER_ACTOR, "a1"))
     old = _ok(tokens.issue(OWNER_ACTOR, "a2"))
     _ok(tokens.revoke(OWNER_ACTOR, old.token_id))
+
+
+def _access_request(access: AccessService) -> None:
+    """A new agent waiting to join. It expires an hour after seeding, like any other."""
+    _ok(
+        access.request_enrolment(
+            "builder", ActorKind.AGENT, frozenset({"bug", "chore"}), frozenset({KAIROS}), "ab" * 32
+        )
+    )
 
 
 def _task(

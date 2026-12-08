@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { pendingCount } from "../../api/derive";
 import {
+  useAccessRequests,
   useApprovals,
   useProjects,
   useProposals,
+  useResolveAccess,
   useResolveApproval,
   useResolveProposal,
   useTasks,
 } from "../../api/queries";
 import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
+import { AccessItem } from "./AccessItem";
 import { ApprovalItem } from "./ApprovalItem";
 import { Block } from "./Block";
 import { ConfirmCancel } from "./ConfirmCancel";
@@ -33,6 +36,7 @@ const FILTERS = Object.keys(words.filters) as Filter[];
 export function NeedsYou({ target }: { target: Target | null }) {
   const approvals = useApprovals();
   const proposals = useProposals();
+  const access = useAccessRequests();
   // Titles, priorities and names: the list stands without them.
   const tasks = useTasks();
   const projects = useProjects();
@@ -54,6 +58,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
   const actions = useActions<Decision>();
   const resolveApproval = useResolveApproval();
   const resolveProposal = useResolveProposal();
+  const resolveAccess = useResolveAccess();
   const [asking, setAsking] = useState<{ what: "cancel" | "reject"; on: Decision } | null>(null);
 
   // By request, so that a refused or reopened rejection still has its words.
@@ -62,12 +67,18 @@ export function NeedsYou({ target }: { target: Target | null }) {
   const land = useLanding("needs");
   const settle = useSettle();
 
-  const live = decisions(approvals.data ?? [], proposals.data ?? [], tasks.data ?? []);
+  const live = decisions(
+    approvals.data ?? [],
+    proposals.data ?? [],
+    tasks.data ?? [],
+    access.data ?? [],
+  );
   const present = new Set(live.map((one) => one.key));
   const held = useHeldOrder(actions.withRefused(live), asking !== null);
   const every = held.items;
   // A task cannot be approved blind: what it holds up and what it delivered are in that list.
-  const unread = (one: Decision) => one.kind !== "project" && tasks.data === undefined;
+  const onTask = (one: Decision) => one.kind !== "project" && one.kind !== "access";
+  const unread = (one: Decision) => onTask(one) && tasks.data === undefined;
 
   async function resolve(one: Decision, approve: boolean, note?: string) {
     const body = note === undefined ? { approve } : { approve, note };
@@ -78,10 +89,11 @@ export function NeedsYou({ target }: { target: Target | null }) {
         one,
         every.findIndex((other) => other.key === one.key),
         approve ? words.act.notApproved : words.act.notRejected,
-        () =>
-          one.kind === "project"
-            ? resolveProposal(one.proposal.id, body)
-            : resolveApproval(one.subject, body),
+        () => {
+          if (one.kind === "project") return resolveProposal(one.proposal.id, body);
+          if (one.kind === "access") return resolveAccess(one.access.id, body);
+          return resolveApproval(one.subject, body);
+        },
       ),
     );
     if (!taken) return;
@@ -152,8 +164,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
 
   const found = every.filter((one) => filter === "all" || one.kind === filter);
   const shown = all ? found : found.slice(0, SHOWN);
-  const first = (taskId: string) =>
-    every.find((one) => one.kind !== "project" && one.subject === taskId);
+  const first = (taskId: string) => every.find((one) => onTask(one) && one.subject === taskId);
 
   // A jump from a side card: show every request, past the limit if need be, then go there once.
   useEffect(() => {
@@ -169,13 +180,20 @@ export function NeedsYou({ target }: { target: Target | null }) {
   });
 
   const projectOf = (one: Decision) => {
+    if (one.kind === "access") return undefined;
     const id = one.kind === "project" ? one.subject : one.task?.project_id;
     return projects.data?.find((project) => project.id === id);
   };
-  const listFor = (kind: Filter) => (kind === "project" ? proposals : approvals);
-  // "Nothing" only when both lists answered and both are empty.
+  const listFor = (kind: Filter) => {
+    if (kind === "project") return proposals;
+    return kind === "access" ? access : approvals;
+  };
+  // "Nothing" only when every list answered and every one is empty.
   const nothing =
-    approvals.data?.length === 0 && proposals.data?.length === 0 && every.length === 0;
+    approvals.data?.length === 0 &&
+    proposals.data?.length === 0 &&
+    access.data?.length === 0 &&
+    every.length === 0;
 
   return (
     <>
@@ -187,10 +205,10 @@ export function NeedsYou({ target }: { target: Target | null }) {
         title={dashboard.needsYou}
         count={
           <span className="block-count">
-            {pendingCount(approvals.data ?? [], proposals.data ?? [])}
+            {pendingCount(approvals.data ?? [], proposals.data ?? [], access.data ?? [])}
           </span>
         }
-        queries={[approvals, proposals]}
+        queries={[approvals, proposals, access]}
         partial
       >
         {() =>
@@ -216,7 +234,14 @@ export function NeedsYou({ target }: { target: Target | null }) {
               )}
               <div className="reqs" {...held.holds}>
                 {shown.map((one) =>
-                  one.kind === "project" ? (
+                  one.kind === "access" ? (
+                    <AccessItem
+                      key={one.key}
+                      decision={one}
+                      actions={buttons(one)}
+                      {...opening(one.key)}
+                    />
+                  ) : one.kind === "project" ? (
                     <ProposalItem
                       key={one.key}
                       decision={one}
@@ -255,7 +280,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
           )
         }
       </Block>
-      {asking?.what === "cancel" && asking.on.kind !== "project" && (
+      {asking?.what === "cancel" && asking.on.kind === "cancellation" && (
         <ConfirmCancel
           id={asking.on.subject}
           title={asking.on.task?.title ?? ""}

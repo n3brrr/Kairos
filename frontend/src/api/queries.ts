@@ -111,6 +111,14 @@ export function useProposals() {
   });
 }
 
+export function useAccessRequests() {
+  return useQuery({
+    queryKey: ["access"],
+    queryFn: () => unwrap(api.GET("/api/access-requests")),
+    ...usePolled(),
+  });
+}
+
 export function useEpics() {
   return useQuery({
     queryKey: ["epics"],
@@ -285,8 +293,30 @@ export function useResolveProposal() {
   );
 }
 
+export function useResolveAccess() {
+  return useCallback(
+    (requestId: string, body: components["schemas"]["ResolveRequest"]) =>
+      unwrap(
+        api.POST("/api/access-requests/{request_id}/resolve", {
+          params: { path: { request_id: requestId } },
+          body,
+        }),
+      ),
+    [],
+  );
+}
+
 // Everything a decision can change on screen.
-const DECIDED = ["approvals", "proposals", "tasks", "projects", "events"];
+const DECIDED = [
+  "approvals",
+  "proposals",
+  "access",
+  "tasks",
+  "projects",
+  "agents",
+  "tokens",
+  "events",
+];
 
 /** Read again what a decision may have changed, whether the server took it or not. */
 export function useRefreshDecided() {

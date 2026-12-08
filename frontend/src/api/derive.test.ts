@@ -1,4 +1,4 @@
-import { AGENTS, APPROVALS, PROPOSALS, TASKS, task } from "../test/board";
+import { ACCESS, AGENTS, APPROVALS, PROPOSALS, TASKS, task } from "../test/board";
 import {
   agentActivity,
   blockedTasks,
@@ -65,7 +65,9 @@ it("lists the open tasks that an open blocker still blocks", () => {
 });
 
 it("adds the pending requests and proposals", () => {
-  expect(pendingCount(APPROVALS, PROPOSALS)).toBe(APPROVALS.length + PROPOSALS.length);
+  expect(pendingCount(APPROVALS, PROPOSALS, ACCESS)).toBe(
+    APPROVALS.length + PROPOSALS.length + ACCESS.length,
+  );
 });
 
 describe("agent slots and blockers", () => {

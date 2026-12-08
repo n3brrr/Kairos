@@ -1,7 +1,14 @@
 import { type ReactNode, useId, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { agentActivity, pendingCount } from "../../api/derive";
-import { useAgents, useApprovals, useProjects, useProposals, useTasks } from "../../api/queries";
+import {
+  useAccessRequests,
+  useAgents,
+  useApprovals,
+  useProjects,
+  useProposals,
+  useTasks,
+} from "../../api/queries";
 import { shortId } from "../../lib/format";
 import { initials } from "../../lib/identity";
 import { agentsPath, projectPath } from "../../lib/paths";
@@ -47,8 +54,11 @@ export function Sidebar({
   const [logoutFailed, setLogoutFailed] = useState(false);
   const approvals = useApprovals();
   const proposals = useProposals();
+  const access = useAccessRequests();
   const pending =
-    approvals.data && proposals.data ? pendingCount(approvals.data, proposals.data) : 0;
+    approvals.data && proposals.data && access.data
+      ? pendingCount(approvals.data, proposals.data, access.data)
+      : 0;
   const sections = sectionsAt(location);
 
   function logout() {

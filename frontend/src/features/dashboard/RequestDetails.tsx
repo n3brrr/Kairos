@@ -57,7 +57,7 @@ export function RequestDetails({
   project,
   unread = false,
 }: {
-  decision: Decision;
+  decision: Exclude<Decision, { kind: "access" }>;
   /** The task list has not been read: only what the request itself says can be shown. */
   unread?: boolean;
   project?: Schemas["ProjectResponse"];
