@@ -62,7 +62,7 @@
   flex: 0 1 22px;
 }
 
-.agents-table .progress {
-  width: 96px;
+.agents-table .meter {
+  flex-wrap: wrap;
   max-width: 100%;
 }

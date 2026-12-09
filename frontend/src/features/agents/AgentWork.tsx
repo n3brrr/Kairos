@@ -7,7 +7,7 @@ import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
 import { Id } from "../../ui/chips";
-import { Progress } from "../../ui/Progress";
+import { Meter } from "../../ui/Meter";
 
 type Schemas = components["schemas"];
 
@@ -23,7 +23,7 @@ function Slots({ used, limit }: { used: number; limit: number }) {
   return (
     <>
       {limit > MOST_MARKS ? (
-        <Progress value={used} max={limit} label={label} />
+        <Meter done={used} total={limit} label={label} />
       ) : (
         <div className="slots" role="img" aria-label={label}>
           {Array.from({ length: limit }, (_, at) => (
