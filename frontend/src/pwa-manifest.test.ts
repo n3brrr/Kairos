@@ -1,10 +1,10 @@
-import { manifest, navigateFallbackDenylist } from "./pwa-manifest";
+import { manifest, navigateFallbackDenylist, precachePatterns } from "./pwa-manifest";
 
 it("declares an installable desktop manifest", () => {
   expect(manifest.display).toBe("standalone");
   expect(manifest.start_url).toBe("/");
-  expect(manifest.theme_color).toBe("#0B0C10");
-  expect(manifest.background_color).toBe("#0B0C10");
+  expect(manifest.theme_color).toBe("#0b0b0c");
+  expect(manifest.background_color).toBe("#0b0b0c");
   expect(manifest.icons?.map((i) => i.sizes)).toEqual(
     expect.arrayContaining(["192x192", "512x512"]),
   );
@@ -23,4 +23,10 @@ describe("service worker navigation fallback", () => {
   it.each(["/", "/boards/1", "/apiary", "/documents"])("still serves the app for %s", (path) => {
     expect(denied(path)).toBe(false);
   });
+});
+
+it("precaches the fonts, so the pixel face is there offline", () => {
+  const [pattern = ""] = precachePatterns;
+  expect(pattern).toContain("woff");
+  expect(pattern).toContain("woff2");
 });

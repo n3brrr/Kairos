@@ -2,7 +2,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { manifest, navigateFallbackDenylist } from "./src/pwa-manifest.ts";
+import { manifest, navigateFallbackDenylist, precachePatterns } from "./src/pwa-manifest.ts";
 
 // Where `pnpm dev` sends `/api`: the backend on 8000 unless `KAIROS_API_TARGET` says otherwise.
 // The UI demo runs its scratch backend on 8001, so a demo can never reach the real container.
@@ -13,7 +13,11 @@ const apiTarget = env?.KAIROS_API_TARGET ?? "http://127.0.0.1:8000";
 export default defineConfig({
   plugins: [
     react(),
-    VitePWA({ registerType: "autoUpdate", manifest, workbox: { navigateFallbackDenylist } }),
+    VitePWA({
+      registerType: "autoUpdate",
+      manifest,
+      workbox: { globPatterns: precachePatterns, navigateFallbackDenylist },
+    }),
   ],
   server: { proxy: { "/api": apiTarget, "/mcp": apiTarget } },
   test: {
