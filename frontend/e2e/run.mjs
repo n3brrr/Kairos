@@ -60,11 +60,11 @@ const scenarios = {
     const submit = page.getByRole("button", { name: login.submit });
     await password.waitFor();
     await shot(page, "01-login");
-    // Under the pointer the primary button stays blue, a shade darker.
+    // Under the pointer the primary button stays filled, in white (there is no blue).
     await submit.hover();
     await page.waitForTimeout(300);
     const fill = await submit.evaluate((button) => getComputedStyle(button).backgroundColor);
-    check(fill === "rgb(0, 98, 204)", `the hovered primary button keeps its fill (${fill})`);
+    check(fill === "rgb(255, 255, 255)", `the hovered primary button keeps its fill (${fill})`);
     await password.fill("not-the-password");
     await submit.click();
     await page.getByRole("alert").waitFor();
