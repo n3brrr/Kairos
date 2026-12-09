@@ -2,7 +2,7 @@
 
 The look and behavior of every Kairos screen: dark, monochrome, drawn with dots. The owner approved it on 2026-12-09 ([ADR-0012](../adr/0012-pointillist-design-system.md)). **Read this before writing or changing any UI.**
 
-**State of the app:** slice 1 of the [migration](#migration) is done (tokens, fonts, buttons, fields, tables, focus, reduced motion); old token names live on as aliases and the screens, shared pieces and shell still have the previous look until slices 2 to 5. Any new UI follows this document.
+**State of the app:** slices 1 and 2 of the [migration](#migration) are done (tokens and base elements; chips, avatar, meter, dialog, toast, tooltip, banner, shell, page header, search palette, login); old token names live on as aliases, and the Dashboard, Kanban, task page, Agents and Others keep the previous layout until slices 3 to 5. Any new UI follows this document.
 
 ## Source of truth
 
@@ -110,7 +110,7 @@ Reuse before creating. Class names are the mock's; in the app keep one component
 | Status | `.st.<status>` (with word), `.sd.<status>` (dot only) | See below | `ui/chips.tsx` `StatusChip` |
 | Tag | `.tag.kind`, `.tag.lbl` (dotted), `.tag.need` (amber) | | request kinds, labels |
 | Count | `.count`, `.count.waiting`; `.badge` in the sidebar | | counts, `.nav-badge` |
-| Meter | `.meter > i(.on)` | Dots for criteria and queue slots; replaces bars | `ui/Progress.tsx` (keep its `role="progressbar"`) |
+| Meter | `.meter > i(.on)` | Dots for criteria and queue slots; replaces bars | `ui/Meter.tsx` (keeps `role="progressbar"`; done) |
 | Avatar | `.avatar`, `.avatar.working` | Dotted circle with initials; green dot when working. Projects use it too, with no color | `ui/Avatar.tsx` |
 | Statistic | `a.panel.stat > .name + .digits + .small` | Lifts 2 px on hover | `dashboard/Stats.tsx` |
 | Task dots | `.taskdots > span > a.sd` | One link per task, grouped by status; pointing at the legend dims the rest | `dashboard/StatusBar.tsx` |
