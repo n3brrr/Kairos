@@ -9,6 +9,7 @@ This folder is the **project's memory**: what to read to resume work without rel
 | [`FEATURES.md`](FEATURES.md) | Improvement ideas and the log of review passes. | **Append-only**; ideas change status, they are never deleted. |
 | [`GLOSSARY.md`](GLOSSARY.md) | Domain vocabulary (with a Spanish column for the owner's chat). | Extended when a new term appears. |
 | [`bootstrap-tasks.md`](bootstrap-tasks.md) | Tasks until Kairos can track them itself. | Migrated into Kairos in stage 1, then kept as history. |
+| [`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md) | Look, components and motion of every screen, with its approved mock. | Changed in the same PR as the UI it describes. |
 | [`adr/`](adr/) | Architecture decisions and their reasons. | One ADR per decision. Accepted ones are not edited; they are superseded. |
 | [`superpowers/specs/`](superpowers/specs/) | Approved designs (output of brainstorming). | One per large feature. |
 | [`superpowers/plans/`](superpowers/plans/) | Implementation plans (output of writing-plans). | One per spec. |

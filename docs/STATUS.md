@@ -2,7 +2,9 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work.
 
-**Last updated:** 2026-12-08 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5, BOOT-049 to BOOT-051, BOOT-053 and BOOT-054 (the secrets guard, [ADR-0010](adr/0010-guard-sessions-from-other-agents-access.md), seen refusing in a live session) and BOOT-052 (`PLAN.md`, the `sync-plan` skill and the working loop) are in `main` (up to PR #65). BOOT-056 (the guard refuses acts, not mentions, [ADR-0011](adr/0011-guard-acts-not-mentions.md)) waits for the owner's merge. Only the first day on the real board remains.
+**Last updated:** 2026-12-09 · **Phase:** stage 1, slice 6 (dogfood). Slices 1 to 5, BOOT-049 to BOOT-051, BOOT-053 and BOOT-054 (the secrets guard, [ADR-0010](adr/0010-guard-sessions-from-other-agents-access.md), seen refusing in a live session) and BOOT-052 (`PLAN.md`, the `sync-plan` skill and the working loop) are in `main` (up to PR #65). BOOT-056 (the guard refuses acts, not mentions, [ADR-0011](adr/0011-guard-acts-not-mentions.md)) waits for the owner's merge. Only the first day on the real board remains.
+
+**New UI design approved (BOOT-055, [ADR-0012](adr/0012-pointillist-design-system.md)):** [`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md) and its mock in `design/2026-12-09-ui-system/`. Docs only: the app keeps the old look until the migration is planned and built (five slices, listed there). The three task page design findings under "Its reviews" are moot under the new design.
 
 ## Where we are
 
@@ -38,7 +40,7 @@
 ## Waiting on the owner
 
 - Merge the BOOT-056 PR (**Squash and merge**; agents never merge).
-- Decide the three design findings on the task page that contradict the mockup (above).
+- Merge the BOOT-055 PR (design system docs), then say when to plan the UI migration.
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")

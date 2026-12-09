@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kairos mock · Task</title>
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/kairos.css"><script src="assets/kairos.js"></script></head>
+<body>
+<div class="frame">
+<aside data-shell="kanban"></aside>
+<main>
+  <div class="page-bar"><span><a href="kanban.html" style="color:var(--dim)">Kanban</a> / <a href="board.html" style="color:var(--dim)">Kairos</a> / <span class="mono" style="color:var(--text)" id="crumb"></span></span><div class="line"><a class="btn ghost" href="board.html">Back to board</a><button class="btn" id="more" aria-label="More actions">···</button></div></div>
+  <div class="banner" id="request" hidden></div>
+  <header class="title" data-ribbon><p class="mono" id="kicker"></p><h1><button class="editable" id="title" data-tip="Edit title" style="font:inherit"></button></h1></header>
+  <div class="two">
+    <div class="stack">
+      <section class="panel" aria-label="Properties"><div class="head"><h2>Properties</h2></div><div class="body props" id="props"></div></section>
+      <section class="panel"><div class="head"><h2>Description</h2></div><div class="body" id="description"></div></section>
+      <section class="panel"><div class="head"><h2>Acceptance criteria</h2><span class="note" id="met"></span></div><div id="criteria"></div></section>
+      <section class="panel"><div class="head"><h2>Subtasks</h2></div><p class="row empty">No subtasks.</p></section>
+      <section class="panel"><div class="head"><h2>Comments</h2></div><div id="comments"><p class="row empty">No comments yet.</p></div>
+        <form class="body form" id="comment" style="padding-top:12px"><textarea class="field" aria-label="Write a comment" placeholder="Write a comment…"></textarea><div class="actions"><span class="hint push" style="margin-right:auto"><kbd>Ctrl</kbd> <kbd>Enter</kbd> sends</span><button class="btn sm primary" disabled>Comment</button></div></form></section>
+    </div>
+    <div class="stack">
+      <section class="panel" aria-label="History"><div class="head"><h2>History</h2><button class="btn sm ghost" id="verify" style="color:var(--green)">✓ Chain verified</button></div><ol class="timeline" id="history"></ol><p class="row small dim">Append-only. Each event stores the hash of the one before it.</p></section>
+      <section class="panel" aria-label="Epic tree"><div class="head"><h2>Epic tree</h2></div><div id="epics"></div></section>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+const { $, $$, esc, STATUS, st, prio, avatar, meter, link, url } = K;
+const t = { ...(K.task(new URLSearchParams(location.search).get('id')) || K.task('t06')) };
+$('#crumb').textContent = t.id;
+$('#kicker').textContent = `${t.id} · ${t.type}`;
+$('#title').textContent = t.title;
+document.title = `Kairos mock · ${t.id}`;
+let hash = 151;
+const log = (text, status = '') => {
+  hash += 1;
+  const li = document.createElement('li');
+  li.className = 'row enter';
+  li.style.display = 'grid';
+  li.innerHTML = `<span style="display:grid;place-items:center"><span class="sd ${status}"></span></span><span class="small">${esc(text)}<br><span class="mono dim">#${hash} · ${(hash * 40503 % 65536).toString(16).padStart(4, '0')}…</span></span><time class="small dim">now</time>`;
+  $('#history').prepend(li);
+};
+['You created it', 'You moved it to Ready', 'You assigned it to a1', 'You moved it to In progress', 'a1 attached evidence'].forEach((x) => log(x));
+
+/* inline edit: click, type, Enter or Save, Escape leaves it */
+function editable(trigger, { value, multiline, onSave }) {
+  trigger.onclick = () => {
+    const form = document.createElement('form');
+    form.className = 'form enter';
+    form.style.width = '100%';
+    form.innerHTML = `${multiline ? '<textarea class="field"></textarea>' : '<input class="field">'}<div class="actions"><button type="button" class="btn sm ghost">Cancel</button><button class="btn sm primary">Save</button></div>`;
+    const field = form.querySelector('.field');
+    field.value = value();
+    trigger.hidden = true;
+    trigger.after(form);
+    field.focus();
+    const close = () => { form.remove(); trigger.hidden = false; trigger.focus(); };
+    form.querySelector('[type="button"]').onclick = close;
+    form.onkeydown = (e) => { if (e.key === 'Escape') close(); };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!field.value.trim()) return;
+      await K.busy(form.querySelector('.primary'), 350);
+      onSave(field.value.trim());
+      close();
+      trigger.classList.add('flash');
+      log('You edited it');
+      K.toast('Saved');
+    };
+  };
+}
+editable($('#title'), { value: () => t.title, onSave: (v) => { t.title = v; $('#title').textContent = v; } });
+$('#title').style.fontFamily = 'var(--display)';
+
+let description = `Demo task ${t.id}.`;
+$('#description').innerHTML = `<button class="editable soft" id="desc" data-tip="Edit description">${esc(description)}</button>`;
+editable($('#desc'), { value: () => description, multiline: true, onSave: (v) => { description = v; $('#desc').textContent = v; } });
+
+function props() {
+  const blocks = K.TASKS.filter((x) => x.blocked === t.id);
+  const open = !['done', 'cancelled'].includes(t.status);
+  $('#props').innerHTML = `
+    <span>Status</span><span>${st(t.status)}${open ? '<button class="btn sm ghost" id="move">Move to…</button>' : ''}</span>
+    <span>Priority</span><span><select class="field" id="prio" aria-label="Priority" style="width:auto;min-height:30px;padding:0 8px">${[0, 1, 2, 3].map((p) => `<option value="${p}" ${p === t.prio ? 'selected' : ''}>P${p}</option>`).join('')}</select>${t.prio < 2 ? prio(t.prio) : ''}</span>
+    <span>Assignee</span><span id="assignee">${t.agent ? `${avatar(t.agent)}${t.agent}<button class="btn sm ghost" id="remove">Remove</button>` : `<select class="field" id="agent" aria-label="Agent to assign" style="width:auto;min-height:30px;padding:0 8px"><option value="">Choose an agent…</option><option>a1</option><option>a2</option></select><button class="btn sm" id="assign" disabled>Assign</button>`}</span>
+    <span>Epic</span><span>${t.epic || '<span class="dim">None</span>'}</span>
+    <span>Labels</span><span>${t.labels.map((l) => `<span class="tag lbl">${esc(l)}</span>`).join('') || '<span class="dim">None</span>'}</span>
+    <span>Dates</span><span>${t.due ? `Due ${t.due}` : '<span class="dim">No dates</span>'}</span>
+    <span>Blocks</span><span>${blocks.map((b) => `<span class="line">${link(b)}</span>`).join('') || '<span class="dim">None</span>'}</span>
+    <span>Blocked by</span><span>${t.blocked ? `<span class="line">${link(K.task(t.blocked))}</span>` : '<span class="dim">None</span>'}</span>`;
+  $('#prio').onchange = (e) => { t.prio = Number(e.target.value); props(); log('You edited priority'); K.toast(`${t.id} is now P${t.prio}`); };
+  const move = $('#move');
+  if (move) move.onclick = () => K.menu(move, Object.keys(STATUS).filter((s) => s !== t.status && s !== 'cancelled').map((s) => [`Move to ${STATUS[s]}`, () => setStatus(s)]));
+  const select = $('#agent');
+  if (select) {
+    select.onchange = () => { $('#assign').disabled = !select.value; };
+    $('#assign').onclick = async (e) => { await K.busy(e.target, 350); t.agent = select.value; props(); $('#assignee').classList.add('flash'); log(`You assigned it to ${t.agent}`); };
+  }
+  const remove = $('#remove');
+  if (remove) remove.onclick = async () => {
+    if (!(await K.ask({ title: `Remove ${t.agent} from ${t.id}?`, body: '<label>Why?<textarea class="field" name="why"></textarea></label>', ok: 'Remove assignee', tone: 'danger', needs: 'why' }))) return;
+    log(`You unassigned it from ${t.agent}`);
+    t.agent = null;
+    props();
+  };
+}
+function setStatus(s) {
+  t.status = s;
+  props();
+  log(`You moved it to ${STATUS[s]}`, s);
+  K.toast(`${t.id} was moved to ${STATUS[s]}`);
+}
+props();
+
+$('#more').onclick = (e) => K.menu(e.currentTarget, [
+  ['Copy task id', () => { navigator.clipboard?.writeText(t.id).catch(() => {}); K.toast(`Copied ${t.id}`); }],
+  ['Cancel task', async () => {
+    if (!(await K.ask({ title: `Cancel ${t.id}?`, body: '<label>Why? (optional)<textarea class="field" name="why"></textarea></label>', ok: 'Cancel the task', cancel: 'Keep the task', tone: 'danger' }))) return;
+    setStatus('cancelled');
+  }],
+]);
+
+const criteria = Array.from({ length: t.total }, (_, i) => ({ text: `Criterion ${i + 1} of ${t.id}`, met: i < t.met }));
+$('#met').textContent = t.total ? `${t.met} of ${t.total} met` : '';
+$('#criteria').innerHTML = criteria.map((c) => `<div class="row"><div class="line"><span class="sd ${c.met ? 'done' : ''}"></span><span>${c.text}</span><span class="push small dim">${c.met ? 'Met' : 'Not met'}</span></div>${c.met ? `<details><summary>Command output · a1</summary><div class="inset mono" style="margin-top:8px">${t.id === 't08' ? 'uv run pytest tests/rest -q: 214 passed' : 'curl -i /login: 200, no second redirect'}</div></details>` : '<span class="small dim">No evidence yet.</span>'}</div>`).join('') || '<p class="row empty">No acceptance criteria.</p>';
+
+const ask = { t06: ['cancellation', 'a1 asks you to cancel this task', 'The redirect is already fixed upstream.'], t08: ['delivery', 'a1 asks you to approve this delivery', 'Five requests a minute per token; the sixth answers 429 with Retry-After.'] }[t.id];
+if (ask) {
+  const [kind, head, quote] = ask;
+  const bar = $('#request');
+  bar.hidden = false;
+  bar.innerHTML = `<span class="sd in_review"></span><div class="grow"><strong style="color:var(--text)">${head}</strong><br><span class="small soft">“${quote}” · 1 min ago</span></div><button class="btn" id="no">${kind === 'delivery' ? 'Request changes' : 'Reject'}</button><button class="btn ${kind === 'delivery' ? 'primary' : 'danger'}" id="yes">${kind === 'delivery' ? 'Approve' : 'Approve cancellation'}</button>`;
+  const settle = async (button, yes) => {
+    await K.busy(button);
+    K.burst(button, yes ? '#3fb574' : '#f2a83b');
+    await K.leave(bar);
+    $('#pending').textContent = 3;
+    log(`You ${yes ? 'approved' : 'rejected'} the request`);
+    if (yes) setStatus(kind === 'delivery' ? 'done' : 'cancelled');
+    else if (kind === 'delivery') setStatus('in_progress');
+  };
+  $('#yes').onclick = async (e) => {
+    const button = e.target;
+    if (kind === 'cancellation' && !(await K.ask({ title: `Cancel ${t.id} “${t.title}”?`, body: '<p class="soft">t11 and t12 will no longer be blocked by it.</p>', ok: 'Approve cancellation', cancel: 'Keep the task', tone: 'danger' }))) return;
+    settle(button, true);
+  };
+  $('#no').onclick = async (e) => {
+    const button = e.target;
+    if (await K.ask({ title: kind === 'delivery' ? `Request changes on ${t.id}` : `Reject the cancellation of ${t.id}`, body: '<label>Why<textarea class="field" name="why" placeholder="Why? The agent reads this."></textarea></label>', ok: kind === 'delivery' ? 'Send back' : 'Reject', cancel: 'Back', needs: 'why' })) settle(button, false);
+  };
+}
+
+const area = $('#comment textarea');
+const send = $('#comment button');
+let said = 0;
+area.oninput = () => { send.disabled = !area.value.trim(); };
+area.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !send.disabled) $('#comment').requestSubmit(); };
+$('#comment').onsubmit = async (e) => {
+  e.preventDefault();
+  await K.busy(send, 350);
+  if (!said) $('#comments').innerHTML = '';
+  said += 1;
+  const row = document.createElement('div');
+  row.className = 'row enter';
+  row.innerHTML = `<span class="small dim">You · just now</span><p>${esc(area.value.trim())}</p>`;
+  $('#comments').append(row);
+  area.value = '';
+  send.disabled = true;
+  log('You commented');
+};
+
+$('#verify').onclick = async (e) => {
+  const b = e.currentTarget;
+  await K.busy(b, 700);
+  K.burst(b, '#3fb574');
+  K.toast('Chain verified');
+};
+
+$('#epics').innerHTML = ['Owner UI', 'Dogfood'].map((name) => `<div class="row"><details ${t.epic === name ? 'open' : ''}><summary>${name} · ${K.TASKS.filter((x) => x.epic === name).length}</summary><div class="stack" style="gap:6px;margin-top:8px">${K.TASKS.filter((x) => x.epic === name).map((x) => `<div class="line" ${x.id === t.id ? 'aria-current="true" style="box-shadow:inset 2px 0 0 var(--text);padding-left:8px"' : ''}><span class="sd ${x.status}"></span>${link(x)}</div>`).join('')}</div></details></div>`).join('');
+</script>
+</body>
+</html>
