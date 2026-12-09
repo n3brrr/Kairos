@@ -8,14 +8,14 @@
 
 - Kairos is running in Docker on `127.0.0.1:8000` (healthy). Whether its board is still empty has not been checked: step 1 of `FIRST-DAY.md` says to look before going on.
 - `builder-kairos` asked for a profile (types bug, chore, feature, research; no project, because `kairos` is not open yet) and waits for the owner's approval in "Needs you". A profile called `builder` already exists.
-- **UI redesign, top priority:** the owner approved the pointillist design system ([`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md), [ADR-0012](adr/0012-pointillist-design-system.md), mock in `design/2026-12-09-ui-system/`; BOOT-055). Its [plan](superpowers/plans/2026-12-09-ui-redesign-pointillist.md) (five slices, five PRs) is in `main`; no UI code is migrated yet, the app keeps the old look. The `builder` takes the slices from `PLAN.md` (P0 entries) once BOOT-058 is merged.
+- **UI redesign, top priority:** the owner approved the pointillist design system ([`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md), [ADR-0012](adr/0012-pointillist-design-system.md), mock in `design/2026-12-09-ui-system/`; BOOT-055). Its [plan](superpowers/plans/2026-12-09-ui-redesign-pointillist.md) (five slices, five PRs) is in `main`; **slice 1 (tokens, fonts, base elements, service worker fonts) is built on branch `feat/BOOT-062-ui-foundations`, PR open**; the screens keep the old look through token aliases until slices 2 to 5. `pnpm e2e` was not run for slice 1 (needs the demo servers and a Chromium install).
 - Also in `main`: the [spec for compact MCP answers](superpowers/specs/2026-12-09-compact-mcp-answers-design.md) (no plan or code yet). Open: BOOT-058 (`PLAN.md` with the redesign slices and two backend optimizations).
 - Token cost: the startup docs were the biggest fixed cost, so the long history and the deferred findings moved out of this file. A second step, not started, would make the MCP tools answer less (every write returns the whole task, and the list tools return every task with its evidence); it needs a spec and a plan.
 
 ## Next (in order)
 
 1. The first day on the real board ([`FIRST-DAY.md`](FIRST-DAY.md)), with the owner: it is also the acceptance test of stage 1.
-2. The UI redesign, slice 1 (plan Tasks 1 to 3), then slices 2 to 5 in order. It goes before everything else.
+2. The UI redesign: merge slice 1, then slices 2 to 5 in order (plan Tasks 4 to 14). It goes before everything else.
 3. Two backend optimizations, each its own PR (`PLAN.md`), and compact MCP answers (its spec is approved; the plan is next).
 
 ## Waiting on the owner
