@@ -6,7 +6,12 @@ import { headId } from "./headId";
 const words = messages.dashboard.needs.details;
 
 /** Whether an item is open, and the way to change it. The list keeps it, so a poll does not. */
-export type Opening = { open: boolean; onToggle: () => void };
+export type Opening = {
+  open: boolean;
+  onToggle: () => void;
+  /** `leave` once the server took the request; `shake` once it refused. */
+  fx?: "leave" | "shake" | undefined;
+};
 
 /** One request: its head, what was said and shown, and who asked. */
 export function Item({
@@ -20,6 +25,7 @@ export function Item({
   actions,
   open,
   onToggle,
+  fx,
 }: {
   id?: string;
   itemKey: string;
@@ -35,7 +41,12 @@ export function Item({
   const panel = useId();
   return (
     // Focusable from a script only: a side card sends the reader here.
-    <article id={id} className="req" tabIndex={-1} aria-labelledby={headId(itemKey)}>
+    <article
+      id={id}
+      className={fx ? `req ${fx}` : "req"}
+      tabIndex={-1}
+      aria-labelledby={headId(itemKey)}
+    >
       <div id={headId(itemKey)} className="req-head">
         {head}
       </div>

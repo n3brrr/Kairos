@@ -11,13 +11,17 @@ import {
   useTasks,
 } from "../../api/queries";
 import { shortId } from "../../lib/format";
+import { prefersReducedMotion } from "../../lib/motion";
 import { messages } from "../../messages";
+import { burst } from "../../ui/dots/burst";
+import { useToast } from "../../ui/Toast";
 import { AccessItem } from "./AccessItem";
 import { ApprovalItem } from "./ApprovalItem";
 import { Block } from "./Block";
 import { ConfirmCancel } from "./ConfirmCancel";
 import { type Decision, decisions } from "./decisions";
 import { headId } from "./headId";
+import type { Opening } from "./Item";
 import { ProposalItem } from "./ProposalItem";
 import { RejectNote } from "./RejectNote";
 import { requestAnchor, type Target } from "./reveal";
@@ -30,6 +34,9 @@ import { Verdict } from "./Verdict";
 const { dashboard } = messages;
 const words = dashboard.needs;
 const SHOWN = 5;
+// As long as the leaving animation in `dashboard.css`.
+const LEAVE_MS = 360;
+const SHAKE_MS = 360;
 type Filter = keyof typeof words.filters;
 const FILTERS = Object.keys(words.filters) as Filter[];
 
@@ -44,8 +51,22 @@ export function NeedsYou({ target }: { target: Target | null }) {
   const [all, setAll] = useState(false);
   const handled = useRef(0);
   // By request, not by place: a poll that reorders the list leaves each one as it was.
+  const actions = useActions<Decision>();
+  const toast = useToast();
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
-  const opening = (key: string) => ({
+  const [shaking, setShaking] = useState<ReadonlySet<string>>(new Set());
+  // A request the server took leaves when its animation is over and the lists no longer have it
+  // (or have been read again and still do): never before, or it would come back for a moment.
+  const leaves = useRef(new Map<string, { at: number; slid: boolean; refreshed: boolean }>());
+  const [, setTicks] = useState(0);
+  const clearShake = (key: string) =>
+    setShaking((last) => {
+      const next = new Set(last);
+      next.delete(key);
+      return next;
+    });
+  const opening = (key: string): Opening => ({
+    fx: actions.leaving(key) ? "leave" : shaking.has(key) ? "shake" : undefined,
     open: opened.has(key),
     onToggle: () =>
       setOpened((last) => {
@@ -55,7 +76,6 @@ export function NeedsYou({ target }: { target: Target | null }) {
       }),
   });
 
-  const actions = useActions<Decision>();
   const resolveApproval = useResolveApproval();
   const resolveProposal = useResolveProposal();
   const resolveAccess = useResolveAccess();
@@ -63,7 +83,6 @@ export function NeedsYou({ target }: { target: Target | null }) {
 
   // By request, so that a refused or reopened rejection still has its words.
   const drafts = useRef(new Map<string, string>());
-  const [said, setSaid] = useState("");
   const land = useLanding("needs");
   const settle = useSettle();
 
@@ -74,6 +93,14 @@ export function NeedsYou({ target }: { target: Target | null }) {
     access.data ?? [],
   );
   const present = new Set(live.map((one) => one.key));
+  useEffect(() => {
+    for (const [key, leave] of leaves.current) {
+      if (!leave.slid || !(leave.refreshed || !present.has(key))) continue;
+      leaves.current.delete(key);
+      actions.endLeaving(key);
+      land(leave.at);
+    }
+  });
   const held = useHeldOrder(actions.withRefused(live), asking !== null);
   const every = held.items;
   // A task cannot be approved blind: what it holds up and what it delivered are in that list.
@@ -83,7 +110,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
   async function resolve(one: Decision, approve: boolean, note?: string) {
     const body = note === undefined ? { approve } : { approve, note };
     const at = found.findIndex((other) => other.key === one.key);
-    setSaid("");
+    clearShake(one.key);
     const taken = await settle.hold(() =>
       actions.run(
         one,
@@ -94,22 +121,48 @@ export function NeedsYou({ target }: { target: Target | null }) {
           if (one.kind === "access") return resolveAccess(one.access.id, body);
           return resolveApproval(one.subject, body);
         },
+        // The server has taken it: only now does anything celebrate.
+        () => {
+          drafts.current.delete(one.key);
+          const tone = approve ? "ok" : "error";
+          toast.show(
+            (approve ? words.act.approved : words.act.rejected)(shortId(one.subject)),
+            tone,
+          );
+          const origin = document.getElementById(headId(one.key))?.closest("article");
+          const where = origin?.querySelector<HTMLElement>(".req-actions") ?? origin;
+          if (where) burst(where as HTMLElement, tone);
+          const leave = { at, slid: false, refreshed: false };
+          leaves.current.set(one.key, leave);
+          setTimeout(
+            () => {
+              leave.slid = true;
+              setTicks((last) => last + 1);
+            },
+            prefersReducedMotion() ? 0 : LEAVE_MS,
+          );
+        },
       ),
     );
-    if (!taken) return;
-    drafts.current.delete(one.key);
-    setSaid((approve ? words.act.approved : words.act.rejected)(shortId(one.subject)));
-    land(at);
+    const leave = leaves.current.get(one.key);
+    if (leave) {
+      leave.refreshed = true;
+      setTicks((last) => last + 1);
+    }
+    if (!taken && !prefersReducedMotion()) {
+      setShaking((last) => new Set(last).add(one.key));
+      setTimeout(() => clearShake(one.key), SHAKE_MS);
+    }
   }
 
   const buttons = (one: Decision) => {
-    const busy = actions.busy(one.key);
+    const busy = actions.busy(one.key) || actions.leaving(one.key);
     const blind = unread(one);
     // `aria-disabled`, not `disabled`: the focus stays on the button while the server answers.
     return (
       <Verdict
         failure={actions.failure(one.key)}
-        gone={!present.has(one.key)}
+        gone={!present.has(one.key) && !actions.leaving(one.key)}
         onDismiss={() => {
           actions.dismiss(one.key);
           land(found.findIndex((other) => other.key === one.key));
@@ -126,7 +179,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
         </button>
         <button
           type="button"
-          className="btn small primary"
+          className={`btn small ${one.kind === "cancellation" ? "danger" : "primary"}`}
           aria-disabled={busy || blind || (one.kind !== "cancellation" && settle.busy) || undefined}
           aria-describedby={headId(one.key)}
           onClick={() => {
@@ -197,9 +250,6 @@ export function NeedsYou({ target }: { target: Target | null }) {
 
   return (
     <>
-      <p role="status" className="sr-only">
-        {said}
-      </p>
       <Block
         id="needs"
         title={dashboard.needsYou}

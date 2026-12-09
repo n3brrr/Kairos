@@ -281,7 +281,10 @@ const scenarios = {
     const figures = page.getByRole("region", { name: stats.label });
     const figure = (name) => figures.getByRole("group", { name, exact: true });
     // The `board` scenario runs first and moves tasks: only what it leaves alone is pinned.
-    await visible(figure(stats.waiting).getByText("4", { exact: true }), "four decisions wait");
+    await visible(
+      figure(stats.waiting).getByRole("img", { name: "4", exact: true }),
+      "four decisions wait",
+    );
     await visible(figure(stats.blocked).getByText(stats.holdsUp("t06", 2)), "t06 holds up two");
     await visible(figure(stats.running).getByText(stats.slots(2, 5)), "the slots in use");
     const card = (name) => page.getByRole("region", { name, exact: true });

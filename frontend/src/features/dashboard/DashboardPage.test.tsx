@@ -77,7 +77,7 @@ it("counts what waits, what is blocked, what runs and what is done", async () =>
   open();
   await within(await stats()).findByText(dashboard.stats.approvedToday("1"));
   const waiting = await stat(dashboard.stats.waiting);
-  expect(waiting).toHaveTextContent("3");
+  expect(within(waiting).getByRole("img", { name: "3" })).toBeInTheDocument();
   expect(waiting).toHaveTextContent("1 delivery · 1 cancellation · 1 project · oldest 18 min ago");
   expect(within(waiting).getByRole("link")).toHaveAttribute("href", "#needs");
   const blocked = await stat(dashboard.stats.blocked);
@@ -87,7 +87,7 @@ it("counts what waits, what is blocked, what runs and what is done", async () =>
   expect(running).toHaveTextContent(dashboard.stats.slots(1, 3));
   expect(within(running).getByRole("link")).toHaveAttribute("href", "/agents");
   const done = await stat(dashboard.stats.done);
-  expect(done).toHaveTextContent("1");
+  expect(within(done).getByRole("img", { name: "1" })).toBeInTheDocument();
   expect(within(done).queryByRole("link")).not.toBeInTheDocument();
 });
 
@@ -117,7 +117,7 @@ it("says zero plainly on an empty board", async () => {
   expect(await within(blocked).findByText(dashboard.stats.nothingBlocked)).toBeInTheDocument();
   expect(await stat(dashboard.stats.running)).toHaveTextContent(dashboard.stats.slots(0, 0));
   const waiting = await stat(dashboard.stats.waiting);
-  expect(waiting).toHaveTextContent("0");
+  expect(within(waiting).getByRole("img", { name: "0" })).toBeInTheDocument();
   expect(waiting).not.toHaveTextContent("oldest");
   const bar = await region(dashboard.tasksByStatus);
   expect(within(bar).getByText(dashboard.noTasks)).toBeInTheDocument();
@@ -127,7 +127,7 @@ it("says zero plainly on an empty board", async () => {
 it("leaves out only the note when the events cannot be read", async () => {
   open({ "GET /api/events": { status: 500, text: "boom" } });
   const done = await stat(dashboard.stats.done);
-  expect(await within(done).findByText("1")).toBeInTheDocument();
+  expect(await within(done).findByRole("img", { name: "1" })).toBeInTheDocument();
   expect(done).not.toHaveTextContent("approved today");
 });
 
@@ -141,7 +141,7 @@ it("counts as blocked only a task whose blocker is still open", async () => {
   ];
   open({ ...boardRoutes({ tasks }) });
   const blocked = await stat(dashboard.stats.blocked);
-  expect(await within(blocked).findByText("2")).toBeInTheDocument();
+  expect(await within(blocked).findByRole("img", { name: "2" })).toBeInTheDocument();
 });
 
 it("draws the tasks by status with their total and the active projects", async () => {

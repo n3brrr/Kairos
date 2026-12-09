@@ -63,3 +63,12 @@ it("is a no-op without a provider, so a lone component still renders", () => {
   click("push Saved");
   expect(screen.queryByText("Saved")).not.toBeInTheDocument();
 });
+
+it("has its status region before anything is said, so a screen reader hears the first one", () => {
+  render(
+    <ToastProvider>
+      <Pusher />
+    </ToastProvider>,
+  );
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+});

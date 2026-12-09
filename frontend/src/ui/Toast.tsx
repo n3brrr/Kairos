@@ -47,16 +47,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={value}>
       {children}
-      {items.length > 0 && (
-        <div className="toasts" role="status">
-          {items.map((item) => (
-            <div key={item.id} className={item.leaving ? "toast out" : "toast"}>
-              <span className={`sd toast-${item.tone}`} aria-hidden="true" />
-              {item.message}
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Mounted before anything is said: a live region made together with its text is not read. */}
+      <div className="toasts" role="status">
+        {items.map((item) => (
+          <div key={item.id} className={item.leaving ? "toast out" : "toast"}>
+            <span className={`sd toast-${item.tone}`} aria-hidden="true" />
+            {item.message}
+          </div>
+        ))}
+      </div>
     </Context.Provider>
   );
 }

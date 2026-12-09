@@ -203,7 +203,7 @@ it("shows the proposed tasks, outside the count of what waits", async () => {
   expect(card.getByText(/a1 · 1 criterion · Kairos/)).toBeInTheDocument();
   expect((await region(dashboard.needsYou)).queryByText("Dark mode")).not.toBeInTheDocument();
   const waitingFigure = within(await screen.findByRole("group", { name: dashboard.stats.waiting }));
-  expect(await waitingFigure.findByText("3")).toBeInTheDocument();
+  expect(await waitingFigure.findByRole("img", { name: "3" })).toBeInTheDocument();
 });
 
 it("accepts a proposed task to the backlog", async () => {

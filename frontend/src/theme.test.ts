@@ -455,7 +455,7 @@ describe("keyboard and contrast", () => {
 
   it("edges an empty slot at 3:1 or better against the panel", () => {
     expect(contrast(variable("dim") ?? "", variable("s1") ?? "")).toBeGreaterThanOrEqual(3);
-    expect(dashboard).toMatch(/\.slots i\s*\{[^}]*border: 1px solid var\(--slot-edge\)/);
+    expect(dashboard).toMatch(/\.slots i\s*\{[^}]*border: 1px solid var\(--dim\)/);
   });
 });
 

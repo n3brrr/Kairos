@@ -14,6 +14,8 @@ export function useActions<T extends { key: string }>() {
   const sending = useRef(new Set<string>());
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [failures, setFailures] = useState<ReadonlyMap<string, Failure<T>>>(new Map());
+  // Taken by the server and on its way out: it stays in place until its leaving animation ends.
+  const [leaving, setLeaving] = useState<ReadonlyMap<string, Failure<T>>>(new Map());
 
   const dismiss = (key: string) =>
     setFailures((last) => {
@@ -32,6 +34,11 @@ export function useActions<T extends { key: string }>() {
     at: number,
     refusal: (message: string) => string,
     send: () => Promise<unknown>,
+    /**
+     * Called the moment the server has taken it, before the lists refresh. The item then stays
+     * in its place, leaving, until `endLeaving` says it may go.
+     */
+    onTaken?: () => void,
   ): Promise<boolean> {
     if (sending.current.has(item.key)) return false;
     sending.current.add(item.key);
@@ -39,6 +46,11 @@ export function useActions<T extends { key: string }>() {
     dismiss(item.key);
     try {
       await send();
+      // Before the lists refresh, so that the item does not vanish before it can leave.
+      if (onTaken) {
+        setLeaving((last) => new Map(last).set(item.key, { item, text: "", at }));
+        onTaken();
+      }
       return true;
     } catch (failure) {
       if (!(failure instanceof ApiProblem)) throw failure;
@@ -54,11 +66,21 @@ export function useActions<T extends { key: string }>() {
     }
   }
 
-  /** The list as it is, with each refused item it no longer has back in its place. */
+  /** The item has finished leaving: let it go. */
+  const endLeaving = (key: string) =>
+    setLeaving((last) => {
+      const next = new Map(last);
+      next.delete(key);
+      return next;
+    });
+
+  /** The list as it is, with each refused or leaving item it no longer has back in its place. */
   function withRefused(items: readonly T[]): T[] {
     const present = new Set(items.map((item) => item.key));
     const all = [...items];
-    const gone = [...failures.values()].filter(({ item }) => !present.has(item.key));
+    const gone = [...failures.values(), ...leaving.values()].filter(
+      ({ item }) => !present.has(item.key),
+    );
     for (const { item, at } of gone.sort((a, b) => a.at - b.at)) all.splice(at, 0, item);
     return all;
   }
@@ -68,6 +90,8 @@ export function useActions<T extends { key: string }>() {
     refuse,
     dismiss,
     withRefused,
+    endLeaving,
+    leaving: (key: string) => leaving.has(key),
     busy: (key: string) => busy.has(key),
     failure: (key: string) => failures.get(key)?.text,
   };

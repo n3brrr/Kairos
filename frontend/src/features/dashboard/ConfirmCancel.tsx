@@ -34,7 +34,7 @@ export function ConfirmCancel({
         <button type="button" className="btn ghost" onClick={onClose}>
           {words.keep}
         </button>
-        <button type="button" className="btn primary" onClick={confirm}>
+        <button type="button" className="btn danger" onClick={confirm}>
           {words.approveCancel}
         </button>
       </div>
