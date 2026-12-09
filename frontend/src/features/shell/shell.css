@@ -42,8 +42,8 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  color: var(--on-accent);
-  background: var(--brand-fill);
+  color: var(--text);
+  background: transparent;
   border-radius: var(--r-tile);
 }
 

@@ -57,3 +57,15 @@
   flex: none;
   width: 80px;
 }
+
+.search-group {
+  margin: 0;
+  font-size: var(--size-label);
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.search-results mark {
+  color: var(--s0);
+  background: var(--text);
+}

@@ -102,6 +102,7 @@ export const messages = {
     },
     lockedNoWait: "Too many failed attempts. Try again later.",
     failed: "Could not log in. Try again.",
+    capsLock: "Caps Lock is on.",
   },
   problems: {
     network: "The server cannot be reached.",
@@ -153,6 +154,7 @@ export const messages = {
     placeholder: "Id, title or label",
     results: "Results",
     nothing: "Nothing matches.",
+    waiting: "Waiting for you",
     kinds: { task: "Task", project: "Project", agent: "Agent" },
   },
   statuses,

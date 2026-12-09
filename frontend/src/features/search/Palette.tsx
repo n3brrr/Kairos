@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useLocation } from "wouter";
 import { useAgents, useProjects, useTasks } from "../../api/queries";
 import { shortId } from "../../lib/format";
+import { taskPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { Dialog } from "../../ui/Dialog";
 import { type Result, search } from "./match";
@@ -18,7 +19,13 @@ export function Palette({ onClose }: { onClose: () => void }) {
   const [at, setAt] = useState(0);
   const [, navigate] = useLocation();
   const list = useId();
-  const results = search(query, { tasks, projects, agents });
+  // Before anything is typed: what waits for the owner's decision.
+  const waiting: Result[] = tasks
+    .filter((task) => task.status === "in_review" || task.status === "proposed")
+    .slice(0, 8)
+    .map((task) => ({ kind: "task", id: task.id, title: task.title, href: taskPath(task) }));
+  const typed = query.trim() !== "";
+  const results = typed ? search(query, { tasks, projects, agents }) : waiting;
   // A refresh can shorten the list under the cursor.
   const chosen = Math.min(at, Math.max(0, results.length - 1));
   const optionId = (index: number) => `${list}-${index}`;
@@ -61,6 +68,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
           }
         }}
       />
+      {!typed && waiting.length > 0 && <p className="search-group">{words.waiting}</p>}
       <div id={list} className="search-results" role="listbox" aria-label={words.results}>
         {results.map((result, index) => (
           // biome-ignore lint/a11y/useKeyWithClickEvents: the field holds the focus and the keys.
@@ -76,12 +84,26 @@ export function Palette({ onClose }: { onClose: () => void }) {
             <span className="search-kind">{words.kinds[result.kind]}</span>
             <span className="mono">{result.kind === "agent" ? "" : shortId(result.id)}</span>
             <span className="truncate" title={result.title}>
-              {result.title}
+              <Marked text={result.title} query={query} />
             </span>
           </div>
         ))}
       </div>
       {query.trim() !== "" && results.length === 0 && <p className="muted">{words.nothing}</p>}
     </Dialog>
+  );
+}
+
+/** The text with the first match of the query in a <mark>. */
+function Marked({ text, query }: { text: string; query: string }) {
+  const wanted = query.trim();
+  const at = wanted ? text.toLowerCase().indexOf(wanted.toLowerCase()) : -1;
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark>{text.slice(at, at + wanted.length)}</mark>
+      {text.slice(at + wanted.length)}
+    </>
   );
 }
