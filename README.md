@@ -17,6 +17,8 @@ Kairos runs locally in Docker. Tasks move through explicit statuses, every trans
 
 [Design](docs/superpowers/specs/2026-11-26-kairos-design.md) · [Decisions](docs/adr/) · [Roadmap](docs/ROADMAP.md) · [Current status](docs/STATUS.md)
 
+<img src="docs/images/dashboard.png" alt="The Kairos Dashboard: statistics, what needs the owner, tasks by status, urgent and blocked work, recent activity and epics" width="100%">
+
 </div>
 
 ---
@@ -209,7 +211,7 @@ backend/                 Python backend
 frontend/                React + Vite + TypeScript PWA
   src/api/               Typed API client; schema.d.ts is generated
 tools/                   check.py, type generation and the Claude Code hooks (with tests)
-docs/                    Status, roadmap, ADRs, specs and plans
+docs/                    Status, roadmap, ADRs, specs, plans and screenshots
 .claude/                 Agents, path-scoped rules, skills and hook settings
 .github/                 CI workflow, Dependabot and the pull request template
 Dockerfile · compose.yaml   The single container
