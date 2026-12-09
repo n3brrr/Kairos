@@ -19,6 +19,13 @@ it("shows the way here, the title as the page's heading, the summary and the act
   expect(screen.getByRole("button", { name: "New task" })).toBeInTheDocument();
 });
 
+it("draws a decorative ribbon beside the title, hidden from readers", () => {
+  const { container } = render(<PageHeader crumbs={[{ label: "Kanban" }]} title="Kairos" />);
+  const ribbon = container.querySelector(".page-title canvas");
+  expect(ribbon).toHaveAttribute("aria-hidden", "true");
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Kairos");
+});
+
 it("keeps the whole of a long name within reach of the pointer", () => {
   const title = "x".repeat(10_000);
   render(

@@ -14,8 +14,8 @@ import { initials } from "../../lib/identity";
 import { agentsPath, projectPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { ProjectBadge } from "../../ui/Avatar";
+import { Sphere } from "../../ui/dots/Sphere";
 import { Icon, type IconName } from "../../ui/Icon";
-import { EpicTree } from "./EpicTree";
 import { SyncStatus } from "./SyncStatus";
 
 const { shell } = messages;
@@ -30,17 +30,6 @@ const TABS: readonly { path: string; label: string; icon: IconName }[] = [
 function isActive(tabPath: string, location: string): boolean {
   if (tabPath === "/") return location === "/";
   return location === tabPath || location.startsWith(`${tabPath}/`);
-}
-
-/** Which lists sit under the tabs on this page (design §5.2). */
-function sectionsAt(location: string): { projects: boolean; agents: boolean; others: boolean } {
-  const taskPage = /^\/kanban\/[^/]+\/tasks\//.test(location);
-  const overview = location === "/" || location === agentsPath;
-  return {
-    projects: overview || (isActive("/kanban", location) && !taskPage),
-    agents: overview,
-    others: location === "/others",
-  };
 }
 
 export function Sidebar({
@@ -59,7 +48,6 @@ export function Sidebar({
     approvals.data && proposals.data && access.data
       ? pendingCount(approvals.data, proposals.data, access.data)
       : 0;
-  const sections = sectionsAt(location);
 
   function logout() {
     if (!onLogout) return;
@@ -71,7 +59,7 @@ export function Sidebar({
     <aside className="sidebar surface">
       <div className="brand">
         <span className="brand-tile">
-          <Icon name="brand" stroke={2.2} />
+          <Sphere />
         </span>
         <span className="brand-text">
           <strong>{messages.appName}</strong>
@@ -104,10 +92,8 @@ export function Sidebar({
           </Link>
         ))}
       </nav>
-      {sections.projects && <ProjectsSection />}
-      <EpicTree location={location} />
-      {sections.agents && <AgentsSection />}
-      {sections.others && <OthersSection />}
+      <ProjectsSection />
+      <AgentsSection />
       <div className="side-foot">
         {logoutFailed && <p role="alert">{messages.logoutFailed}</p>}
         <div className="side-foot-row">
@@ -172,21 +158,6 @@ function ProjectsSection() {
           </Link>
         ))
       )}
-    </Section>
-  );
-}
-
-/** The lower section of the Others tab: its one page, and the one that is not built yet. */
-function OthersSection() {
-  return (
-    <Section title={messages.others.section}>
-      <Link href="/others" className="side-link" aria-current="page">
-        <span className="grow">{messages.others.title}</span>
-      </Link>
-      <span className="side-link side-disabled" aria-disabled="true">
-        <span className="grow">{messages.others.settings}</span>
-        <span className="side-meta">{messages.others.later}</span>
-      </span>
     </Section>
   );
 }

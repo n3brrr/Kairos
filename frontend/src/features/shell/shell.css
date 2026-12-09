@@ -10,7 +10,7 @@
   position: sticky;
   top: 16px;
   display: flex;
-  flex: 0 0 248px;
+  flex: 0 0 232px;
   flex-direction: column;
   gap: 24px;
   align-self: flex-start;
@@ -89,14 +89,24 @@
   border-radius: var(--r-nav);
 }
 
+.side-link {
+  text-transform: uppercase;
+  transition:
+    padding var(--fast) var(--ease),
+    background-color var(--fast),
+    color var(--fast);
+}
+
 .side-link:hover {
+  padding-left: 16px;
   color: var(--text);
-  background: var(--fill-2);
+  background: var(--s-hover);
 }
 
 .side-link[aria-current="page"] {
   color: var(--text);
-  background: var(--fill-3);
+  background: var(--s2);
+  box-shadow: inset 2px 0 0 var(--text);
 }
 
 .grow {
@@ -203,12 +213,10 @@
   height: 7px;
   background: var(--ok);
   border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--status-done-tint);
 }
 
 .sync[data-stale] .sync-dot {
   background: var(--warn);
-  box-shadow: 0 0 0 3px var(--status-in_review-tint);
 }
 
 .page-bar {
@@ -284,6 +292,7 @@
   margin: 0;
   font-size: var(--size-title);
   font-weight: 500;
+  text-transform: uppercase;
   line-height: 1.1;
   display: -webkit-box;
   overflow: hidden;
@@ -326,4 +335,44 @@
 
 .epic-name {
   padding: 4px 12px 0;
+}
+
+/* The page title and its ribbon: the dots start where the words end. */
+.title-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp5);
+  min-width: 0;
+}
+
+.title-line canvas {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  color: var(--text);
+}
+
+.brand-tile canvas {
+  display: block;
+  color: var(--text);
+}
+
+/* A page arrives in steps, 45 ms apart; reduced motion drops the animation with all the rest. */
+.frame-main > * {
+  animation: enter var(--slow) var(--ease) backwards;
+}
+
+.frame-main > :nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.frame-main > :nth-child(3) {
+  animation-delay: 90ms;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }

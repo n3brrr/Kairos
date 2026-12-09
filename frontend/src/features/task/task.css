@@ -606,3 +606,17 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* The right column: the epic tree, then the history. */
+.task-side {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: var(--sp4);
+  min-width: 0;
+}
+
+.task-side .history {
+  position: static;
+  max-height: none;
+}
