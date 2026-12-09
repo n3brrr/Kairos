@@ -128,20 +128,16 @@ it("says what each agent is on", async () => {
   expect(idle).toHaveAccessibleName(shell.agentState("a3", "idle", null));
 });
 
-it.each([
-  ["/", [true, true]],
-  ["/kanban", [true, false]],
-  ["/kanban/kairos", [true, false]],
-  ["/kanban/kairos/tasks/t08", [false, false]],
-  ["/others", [false, false]],
-  ["/agents", [true, true]],
-])("shows the lower sections that belong to %s", async (path, [projects, agents]) => {
-  mockFetch(EMPTY_BOARD);
-  frameAt(path);
-  await screen.findByText(/Synced/);
-  expect(screen.queryByRole("region", { name: shell.projects }) !== null).toBe(projects);
-  expect(screen.queryByRole("region", { name: shell.agents }) !== null).toBe(agents);
-});
+it.each(["/", "/kanban", "/kanban/kairos", "/kanban/kairos/tasks/t08", "/others", "/agents"])(
+  "shows the projects and the agents on %s",
+  async (path) => {
+    mockFetch(EMPTY_BOARD);
+    frameAt(path);
+    await screen.findByText(/Synced/);
+    expect(screen.getByRole("region", { name: shell.projects })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: shell.agents })).toBeInTheDocument();
+  },
+);
 
 it("says when there are no projects and no agents", async () => {
   mockFetch(EMPTY_BOARD);
@@ -199,4 +195,43 @@ it("shows the not-found page for an address nobody serves", async () => {
   mockFetch({ ...EMPTY_BOARD, "GET /api/session": { json: SESSION } });
   renderApp("/nowhere");
   expect(await screen.findByText(messages.notFound)).toBeInTheDocument();
+});
+
+describe("the sidebar is the same on every page", () => {
+  const PAGES = ["/", "/kanban", "/agents", "/others", "/kanban/kairos/tasks/t08"];
+
+  it.each(PAGES)(
+    "at %s it has the brand, search, navigation, projects, agents, sync and log out",
+    async (path) => {
+      mockFetch(BOARD);
+      frameAt(path, () => undefined);
+      const side = within(screen.getByRole("complementary"));
+      expect(side.getByText(messages.appName)).toBeInTheDocument();
+      expect(
+        side.getByRole("button", { name: new RegExp(messages.search.button) }),
+      ).toBeInTheDocument();
+      expect(side.getByRole("navigation", { name: shell.mainNav })).toBeInTheDocument();
+      expect(side.getByRole("region", { name: shell.projects })).toBeInTheDocument();
+      expect(side.getByRole("region", { name: shell.agents })).toBeInTheDocument();
+      expect(side.getByRole("button", { name: messages.logout })).toBeInTheDocument();
+      expect(
+        side.queryByRole("region", { name: messages.task.epics.title }),
+      ).not.toBeInTheDocument();
+      await within(region(shell.agents)).findByText("a1");
+    },
+  );
+
+  it("marks the current navigation link with aria-current=page", async () => {
+    mockFetch(BOARD);
+    frameAt("/agents");
+    expect(tab(messages.tabs.agents)).toHaveAttribute("aria-current", "page");
+    await screen.findByText("a1");
+  });
+
+  it("draws its brand sphere on a canvas hidden from readers", () => {
+    mockFetch(EMPTY_BOARD);
+    const { container } = frameAt("/");
+    const sphere = container.querySelector("aside canvas");
+    expect(sphere).toHaveAttribute("aria-hidden", "true");
+  });
 });

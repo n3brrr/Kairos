@@ -4,6 +4,7 @@ import type { components } from "../../api/schema";
 import { shortId } from "../../lib/format";
 import { projectPath } from "../../lib/paths";
 import { messages } from "../../messages";
+import { EpicTree } from "../shell/EpicTree";
 import { Loaded } from "../shell/Loaded";
 import { NotFound } from "../shell/NotFound";
 import { Comments } from "./Comments";
@@ -129,7 +130,10 @@ function TaskView({ task, all }: { task: Task; all: readonly Task[] }) {
           <Subtasks task={task} />
           <Comments taskId={task.id} />
         </article>
-        <History taskId={task.id} />
+        <div className="task-side">
+          <EpicTree projectId={task.project_id} taskId={task.id} />
+          <History taskId={task.id} />
+        </div>
       </div>
     </div>
   );

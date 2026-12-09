@@ -102,6 +102,7 @@ export const messages = {
     },
     lockedNoWait: "Too many failed attempts. Try again later.",
     failed: "Could not log in. Try again.",
+    capsLock: "Caps Lock is on.",
   },
   problems: {
     network: "The server cannot be reached.",
@@ -153,6 +154,7 @@ export const messages = {
     placeholder: "Id, title or label",
     results: "Results",
     nothing: "Nothing matches.",
+    waiting: "Waiting for you",
     kinds: { task: "Task", project: "Project", agent: "Agent" },
   },
   statuses,
@@ -602,10 +604,8 @@ export const messages = {
   },
   others: {
     title: "Agents and tokens",
-    summary: "Who may work in Kairos, and the keys their Claude Code sessions use to connect.",
     section: "Others",
-    settings: "Settings",
-    later: "Later",
+    summary: "Who may work in Kairos, and the keys their Claude Code sessions use to connect.",
     agents: "Agents",
     noAgents: "No agents registered.",
     register: "Register agent",

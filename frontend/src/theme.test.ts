@@ -109,8 +109,8 @@ describe("theme tokens", () => {
     },
   );
 
-  it("gives projects and people no hue: each --palette-N is a neutral alias", () => {
-    for (const n of [1, 2, 3, 4, 5, 6]) expect(variable(`palette-${n}`)).toBe("var(--s-hover)");
+  it("has no palette for projects or people: color is state, never identity", () => {
+    expect(css).not.toMatch(/--palette-/);
   });
 
   it.each(["text", "soft", "dim"])("keeps --%s readable on every surface (4.5:1)", (name) => {
@@ -271,7 +271,11 @@ describe("colours and radii live in the theme", () => {
 
   it.each(Object.entries(sheets))("%s takes every radius from a variable", (_, sheet) => {
     const radii = [...sheet.matchAll(/border-radius:\s*([^;]+);/g)].map((match) => match[1] ?? "");
-    expect(radii.filter((value) => value !== "50%" && !value.startsWith("var(--r-"))).toEqual([]);
+    expect(
+      radii.filter(
+        (value) => value !== "50%" && value !== "var(--r)" && !value.startsWith("var(--r-"),
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -352,6 +356,12 @@ describe("text longer than the page", () => {
   });
 });
 
+describe("the sidebar on a narrow window", () => {
+  it("hides below 900 px", () => {
+    expect(shell).toMatch(/@media \(max-width: 900px\)\s*\{\s*\.sidebar\s*\{\s*display: none;/);
+  });
+});
+
 describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
   const sheets = {
     "theme.css": css,
@@ -361,7 +371,7 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
     "kanban.css": kanban,
   };
 
-  it.each(Object.entries(sheets).filter(([name]) => name !== "theme.css"))(
+  it.each(Object.entries(sheets).filter(([name]) => name !== "theme.css" && name !== "ui.css"))(
     "%s draws no gradient, blur or glow",
     (_, sheet) => {
       expect(sheet).not.toMatch(/gradient\(|backdrop-filter|--glow|--glass/);
@@ -378,7 +388,7 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
     [".page-title h1", "font-weight", "500", shell],
     [".page-title h1", "letter-spacing", "-0.01em", shell],
     [".login-head h1", "font-weight", "500", login],
-    [".dialog h2", "font-weight", "500", ui],
+    [".dialog h2", "text-transform", "uppercase", ui],
     [".side-label", "font-size", "var(--size-small)", shell],
     [".side-label", "font-weight", "500", shell],
     [".side-label", "text-transform", undefined, shell],

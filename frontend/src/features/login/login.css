@@ -31,8 +31,8 @@
   width: 60px;
   height: 60px;
   margin-bottom: 12px;
-  color: var(--on-accent);
-  background: var(--brand-fill);
+  color: var(--text);
+  background: transparent;
   border-radius: var(--r-panel);
 }
 
@@ -96,4 +96,42 @@
   font-size: var(--size-small);
   text-align: center;
   color: var(--text-dim);
+}
+
+.login-head canvas {
+  width: 100%;
+  height: 56px;
+  color: var(--text);
+}
+
+.login-head h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.login-tile canvas {
+  display: block;
+  color: var(--text);
+}
+
+.caps {
+  margin: 0;
+  color: var(--amber);
+}
+
+/* A wrong password: the card shakes once. Reduced motion shortens it to nothing. */
+.shake {
+  animation: shake var(--slow) var(--ease);
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    translate: -6px 0;
+  }
+
+  40%,
+  80% {
+    translate: 6px 0;
+  }
 }

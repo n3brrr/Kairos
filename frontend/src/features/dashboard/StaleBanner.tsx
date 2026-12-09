@@ -10,7 +10,7 @@ export function StaleBanner({ lists }: { lists: readonly UseQueryResult<unknown>
   if (stale.length === 0) return null;
   const since = Math.min(...stale.map((query) => query.dataUpdatedAt));
   return (
-    <div className="stale-banner">
+    <div className="stale-banner banner">
       <p role="status">{dashboard.staleSince(timeOfDay(since))}</p>
       <button
         type="button"

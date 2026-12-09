@@ -81,18 +81,19 @@ describe("the assignee of a ready task", () => {
 describe("a removal being asked about", () => {
   async function askWhileItChanges(change: Partial<typeof CARRIED>) {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    let reads = 0;
+    // The sidebar reads the board too, so the change is set after the dialog is open, not by count.
+    let changed = false;
     const view = page({
       routes: {
         "GET /api/tasks": () => {
-          reads += 1;
-          return { json: [reads > 1 ? { ...CARRIED, ...change } : CARRIED] };
+          return { json: [changed ? { ...CARRIED, ...change } : CARRIED] };
         },
       },
     });
     await userEvent.click(await screen.findByRole("button", { name: words.remove }));
     // The dialog names who is about to be removed.
     expect(await screen.findByRole("dialog")).toHaveAccessibleName(words.removeTitle("a1", "t08"));
+    changed = true;
     await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
     return view;
   }

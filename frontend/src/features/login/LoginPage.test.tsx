@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { api, setCsrfToken } from "../../api/client";
 import { messages } from "../../messages";
@@ -227,4 +227,45 @@ it("disables the button while the login is pending", async () => {
   expect(
     await screen.findByRole("navigation", { name: messages.shell.mainNav }),
   ).toBeInTheDocument();
+});
+
+describe("the login's small signs", () => {
+  const logged = () =>
+    mockFetch({
+      ...EMPTY_BOARD,
+      "GET /api/session": { status: 401, json: NOT_LOGGED },
+      "POST /api/session": {
+        status: 401,
+        json: { code: "invalid_credentials", message: "Wrong password." },
+      },
+    });
+
+  it("warns when Caps Lock is on, and stops when it is off", async () => {
+    logged();
+    renderApp("/");
+    const field = await screen.findByLabelText(messages.login.password);
+    fireEvent.keyDown(field, { key: "a", modifierCapsLock: true });
+    expect(screen.getByRole("status")).toHaveTextContent(messages.login.capsLock);
+    fireEvent.keyUp(field, { key: "a", modifierCapsLock: false });
+    expect(screen.queryByText(messages.login.capsLock)).not.toBeInTheDocument();
+  });
+
+  it("shakes the form on a wrong password, with the same message", async () => {
+    logged();
+    const { container } = renderApp("/");
+    await typePassword("nope");
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages.login.invalid);
+    expect(container.querySelector("form")).toHaveClass("shake");
+    expect(screen.getByLabelText(messages.login.password)).toHaveFocus();
+  });
+
+  it("draws the ribbon on its own line, hidden from readers", async () => {
+    logged();
+    const { container } = renderApp("/");
+    await screen.findByLabelText(messages.login.password);
+    expect(container.querySelector(".login-head canvas.ribbon")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
 });

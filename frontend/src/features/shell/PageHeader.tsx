@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { messages } from "../../messages";
+import { Ribbon } from "../../ui/dots/Ribbon";
 
 export type Crumb = { label: string; href?: string };
 
@@ -43,7 +44,10 @@ export function PageHeader({
         {actions && <div className="page-actions">{actions}</div>}
       </div>
       <header className="page-title">
-        <h1 title={title}>{title}</h1>
+        <div className="title-line">
+          <h1 title={title}>{title}</h1>
+          <Ribbon />
+        </div>
         {summary && <p>{summary}</p>}
       </header>
     </>

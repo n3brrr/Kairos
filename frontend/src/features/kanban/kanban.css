@@ -243,14 +243,6 @@
   color: var(--text-dim);
 }
 
-.card-criteria .progress {
-  width: 32px;
-}
-
-.card-criteria[data-complete="true"] .progress > div {
-  background: var(--ok);
-}
-
 .card-note {
   margin: 0;
   font-size: var(--size-small);

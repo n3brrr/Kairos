@@ -107,14 +107,6 @@
   --p3: var(--soft); /* alias: removed in Task 14 */
   --p3-tint: var(--s2); /* alias: removed in Task 14 */
 
-  /* A project's or an agent's badge gets no hue: color is state, never identity (slice 2 drops these). */
-  --palette-1: var(--s-hover); /* alias: removed in Task 5 */
-  --palette-2: var(--s-hover); /* alias: removed in Task 5 */
-  --palette-3: var(--s-hover); /* alias: removed in Task 5 */
-  --palette-4: var(--s-hover); /* alias: removed in Task 5 */
-  --palette-5: var(--s-hover); /* alias: removed in Task 5 */
-  --palette-6: var(--s-hover); /* alias: removed in Task 5 */
-
   /* One radius: every old one points at it. */
   --r-chip: var(--r); /* alias: removed in Task 14 */
   --r-button: var(--r); /* alias: removed in Task 14 */

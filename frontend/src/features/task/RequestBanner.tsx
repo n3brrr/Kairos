@@ -68,7 +68,7 @@ export function RequestBanner({ task, all }: { task: Task; all: readonly Task[] 
     (other) => other.blocked_by.includes(task.id) && !OPEN.has(other.status),
   );
   return (
-    <section className="request surface" aria-label={words.request} data-kind={request.kind}>
+    <section className="request surface banner" aria-label={words.request} data-kind={request.kind}>
       <span className="request-icon">
         <Icon name={cancellation ? "cross" : "check"} size={16} stroke={2} />
       </span>

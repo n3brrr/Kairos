@@ -1,110 +1,92 @@
+/* Generic chips (request kinds, labels) keep their frame; status and priority have their own. */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 2px 8px;
+  gap: var(--sp2);
+  padding: 2px var(--sp2);
   font-size: var(--size-small);
-  font-weight: 500;
   white-space: nowrap;
 }
 
-.chip.status {
-  padding: 4px 12px;
-  border-radius: var(--r-pill);
+/* Priority: P0 solid red, P1 amber outline, P2 and P3 grey; always with its text. */
+.tag {
+  display: inline-block;
+  flex: none;
+  padding: 0 var(--sp2);
+  font-size: var(--size-label);
+  line-height: 18px;
+  text-transform: uppercase;
+  color: var(--soft);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
 }
 
-.chip .dot {
-  width: 7px;
-  height: 7px;
+.tag.p0 {
+  color: var(--s0);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.tag.p1 {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+/* Status: a shape per status, so color is never the only sign. .st carries the word, .sd is the dot. */
+.st {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp1);
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+  color: var(--soft);
+}
+
+.st::before,
+.sd {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  content: "";
+  border: 1.5px solid var(--soft);
   border-radius: 50%;
 }
 
-.chip.priority {
-  font-weight: 600;
-  border-radius: var(--r-chip);
+.st.proposed::before,
+.sd.proposed {
+  border-style: dotted;
 }
 
-.chip[data-status="proposed"] {
-  color: var(--status-proposed-text);
-  background: var(--status-proposed-tint);
+.st.ready::before,
+.sd.ready {
+  background: var(--text);
+  border-color: var(--text);
 }
 
-.chip[data-status="proposed"] .dot {
-  background: var(--status-proposed);
+.st.in_progress::before,
+.sd.in_progress {
+  background: radial-gradient(circle, var(--green) 1px, transparent 1.4px) 50% 50% / 3px 3px;
+  border-color: var(--green);
 }
 
-.chip[data-status="backlog"] {
-  color: var(--status-backlog-text);
-  background: var(--status-backlog-tint);
+.st.in_review::before,
+.sd.in_review {
+  background: var(--amber);
+  border-color: var(--amber);
 }
 
-.chip[data-status="backlog"] .dot {
-  background: var(--status-backlog);
+.st.done::before,
+.sd.done {
+  background: var(--green);
+  border-color: var(--green);
 }
 
-.chip[data-status="ready"] {
-  color: var(--status-ready-text);
-  background: var(--status-ready-tint);
-}
-
-.chip[data-status="ready"] .dot {
-  background: var(--status-ready);
-}
-
-.chip[data-status="in_progress"] {
-  color: var(--status-in_progress-text);
-  background: var(--status-in_progress-tint);
-}
-
-.chip[data-status="in_progress"] .dot {
-  background: var(--status-in_progress);
-}
-
-.chip[data-status="in_review"] {
-  color: var(--status-in_review-text);
-  background: var(--status-in_review-tint);
-}
-
-.chip[data-status="in_review"] .dot {
-  background: var(--status-in_review);
-}
-
-.chip[data-status="done"] {
-  color: var(--status-done-text);
-  background: var(--status-done-tint);
-}
-
-.chip[data-status="done"] .dot {
-  background: var(--status-done);
-}
-
-.chip[data-status="cancelled"] {
-  color: var(--status-cancelled-text);
-  background: var(--status-cancelled-tint);
-}
-
-.chip[data-status="cancelled"] .dot {
-  background: var(--status-cancelled);
-}
-
-.chip[data-priority="P0"] {
-  color: var(--p0);
-  background: var(--p0-tint);
-}
-
-.chip[data-priority="P1"] {
-  color: var(--p1);
-  background: var(--p1-tint);
-}
-
-.chip[data-priority="P2"] {
-  color: var(--p2);
-  background: var(--p2-tint);
-}
-
-.chip[data-priority="P3"] {
-  color: var(--p3);
-  background: var(--p3-tint);
+.st.cancelled::before,
+.sd.cancelled {
+  background: linear-gradient(45deg, transparent 42%, var(--dim) 42% 58%, transparent 58%);
+  border-color: var(--dim);
 }
 
 /* An id is a button (it copies) that reads as text. */
@@ -121,43 +103,97 @@
 
 .avatar,
 .project-badge {
+  position: relative;
   display: inline-grid;
   flex: none;
   place-items: center;
+  max-width: 100%;
+  overflow: hidden;
   font-size: 10px;
-  font-weight: 600;
+  white-space: nowrap;
+  border: 1px dotted var(--soft);
+  border-radius: 50%;
 }
 
 .avatar {
-  width: 22px;
-  height: 22px;
-  background: var(--fill-3);
-  border-radius: var(--r-avatar);
+  width: 24px;
+  height: 24px;
+  overflow: visible;
 }
 
 .avatar.none {
-  color: var(--text-dim);
+  color: var(--dim);
+  border-color: transparent;
+}
+
+/* Green dot: this agent has a task in progress. */
+.avatar.working::after {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  box-sizing: content-box;
+  width: 7px;
+  height: 7px;
+  content: "";
+  background: var(--green);
+  border: 2px solid var(--s1);
+  border-radius: 50%;
 }
 
 .project-badge {
   width: 18px;
   height: 18px;
-  font-weight: 700;
-  color: var(--ground);
-  border-radius: var(--r-chip);
+  font-size: 9px;
 }
 
-.progress {
-  height: 6px;
-  overflow: hidden;
-  background: var(--line);
-  border-radius: var(--r-pill);
+.meter {
+  display: inline-flex;
+  gap: var(--sp1);
 }
 
-.progress > div {
-  height: 100%;
-  background: var(--accent);
-  border-radius: var(--r-pill);
+.meter i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  transition:
+    background-color var(--base),
+    transform var(--base) var(--ease);
+}
+
+.meter i.on {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+/* Corner dots: every panel and overlay. They sit outside the text, never behind it. */
+.dialog,
+.panel {
+  position: relative;
+}
+
+.dialog::before,
+.panel::before {
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  content: "";
+  background:
+    radial-gradient(circle, var(--text) 2.2px, transparent 2.8px) 0 0 / 6px 6px no-repeat,
+    radial-gradient(circle, var(--text) 2.2px, transparent 2.8px) 100% 0 / 6px 6px no-repeat,
+    radial-gradient(circle, var(--text) 2.2px, transparent 2.8px) 0 100% / 6px 6px no-repeat,
+    radial-gradient(circle, var(--text) 2.2px, transparent 2.8px) 100% 100% / 6px 6px no-repeat;
+  opacity: 0.55;
+  transition:
+    opacity var(--base),
+    inset var(--base) var(--ease);
+}
+
+.dialog:focus-within::before,
+.panel:hover::before,
+.panel:focus-within::before {
+  inset: -5px;
+  opacity: 1;
 }
 
 .dialog-backdrop {
@@ -166,29 +202,124 @@
   z-index: 20;
   display: grid;
   place-items: center;
-  padding: 24px;
-  background: var(--scrim);
+  padding: var(--sp5);
+  overflow: auto;
+  background:
+    radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 8px 8px,
+    var(--scrim);
 }
 
 .dialog {
   display: flex;
   flex-direction: column;
   gap: var(--gap);
-  width: min(480px, 100%);
+  width: min(460px, 100%);
   max-height: 100%;
-  padding: 24px;
-  overflow: auto;
-  border-radius: var(--r-side);
+  padding: var(--sp5);
+  background: var(--s1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  animation: pop var(--base) var(--ease);
 }
 
 .dialog h2 {
   margin: 0;
   font-size: var(--size-section);
-  font-weight: 500;
+  text-transform: uppercase;
 }
 
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--sp2);
+}
+
+.toasts {
+  position: fixed;
+  z-index: 50;
+  right: var(--sp5);
+  bottom: var(--sp5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp2);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--sp3);
+  min-width: 260px;
+  padding: var(--sp3) var(--sp4);
+  background: var(--s1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  box-shadow: var(--lift);
+  animation: slide var(--base) var(--ease);
+  transition:
+    opacity var(--base),
+    translate var(--base);
+}
+
+.toast.out {
+  opacity: 0;
+  translate: 30px 0;
+}
+
+.toast-ok {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.toast-error {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.tipwrap {
+  display: contents;
+}
+
+.tip {
+  position: fixed;
+  z-index: 60;
+  max-width: 280px;
+  padding: var(--sp1) var(--sp2);
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+  color: var(--s0);
+  pointer-events: none;
+  background: var(--text);
+  border-radius: var(--r);
+  animation: pop var(--fast) var(--ease);
+}
+
+/* Amber dotted frame: a request that waits, or data that went stale. */
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp3);
+  padding: var(--sp3) var(--sp4);
+  color: var(--amber);
+  background: var(--s1);
+  border: 1px dotted var(--amber);
+  border-radius: var(--r);
+}
+
+.banner .btn:not(.primary):not(.danger) {
+  color: var(--text);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    translate: 30px 0;
+  }
 }

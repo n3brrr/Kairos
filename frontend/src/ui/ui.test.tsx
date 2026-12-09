@@ -6,17 +6,59 @@ import { Avatar, ProjectBadge } from "./Avatar";
 import { Id, PriorityChip, StatusChip } from "./chips";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
-import { Progress } from "./Progress";
+import { Meter } from "./Meter";
+
+const STATUSES = [
+  "proposed",
+  "backlog",
+  "ready",
+  "in_progress",
+  "in_review",
+  "done",
+  "cancelled",
+] as const;
 
 describe("chips", () => {
-  it("names a status as the catalog does", () => {
-    render(<StatusChip status="in_review" />);
-    expect(screen.getByText(messages.statuses.in_review)).toBeInTheDocument();
+  it.each(STATUSES)("draws %s with its own shape and its name", (status) => {
+    render(<StatusChip status={status} />);
+    const chip = screen.getByRole("img", { name: messages.statuses[status] });
+    expect(chip).toHaveClass("st", status);
+    expect(chip).toHaveTextContent(messages.statuses[status]);
   });
 
-  it("shows a priority", () => {
-    render(<PriorityChip priority="P0" />);
-    expect(screen.getByText("P0")).toBeInTheDocument();
+  it("gives the seven statuses seven different classes", () => {
+    const shapes = STATUSES.map((status) => {
+      const { container, unmount } = render(<StatusChip status={status} />);
+      const shape = container.firstElementChild?.className;
+      unmount();
+      return shape;
+    });
+    expect(new Set(shapes).size).toBe(7);
+  });
+
+  it("keeps the name when the word is left out", () => {
+    render(<StatusChip status="done" label={false} />);
+    const chip = screen.getByRole("img", { name: messages.statuses.done });
+    expect(chip).toHaveClass("sd", "done");
+    expect(chip).not.toHaveTextContent(messages.statuses.done);
+  });
+
+  it.each(["P0", "P1", "P2", "P3"] as const)("shows %s as text", (priority) => {
+    render(<PriorityChip priority={priority} />);
+    expect(screen.getByText(priority)).toHaveClass("tag");
+  });
+
+  it("colors only the urgent priorities", () => {
+    render(
+      <>
+        <PriorityChip priority="P0" />
+        <PriorityChip priority="P1" />
+        <PriorityChip priority="P2" />
+      </>,
+    );
+    expect(screen.getByText("P0")).toHaveClass("p0");
+    expect(screen.getByText("P1")).toHaveClass("p1");
+    expect(screen.getByText("P2")).not.toHaveClass("p0", "p1");
   });
 });
 
@@ -52,6 +94,31 @@ describe("Avatar and badge", () => {
     expect(screen.getByText(messages.noValue)).toBeInTheDocument();
   });
 
+  it("marks who is working with a class, and not by color", () => {
+    render(<Avatar id="backend" working />);
+    expect(screen.getByRole("img", { name: "backend" })).toHaveClass("working");
+  });
+
+  it("never gives two people different hues", () => {
+    render(
+      <>
+        <Avatar id="backend" />
+        <Avatar id="frontend" />
+        <ProjectBadge project={{ id: "a", title: "alpha", area: "x", status: "active" }} />
+        <ProjectBadge project={{ id: "b", title: "beta", area: "x", status: "active" }} />
+      </>,
+    );
+    for (const el of document.querySelectorAll(".avatar, .project-badge")) {
+      expect(el.getAttribute("style")).toBeNull();
+    }
+  });
+
+  it("shows two letters of a very long id and keeps it whole in the name", () => {
+    const id = "x".repeat(200);
+    render(<Avatar id={id} />);
+    expect(screen.getByRole("img", { name: id })).toHaveTextContent(/^XX$/);
+  });
+
   it("badges a project with the first letter of its title", () => {
     render(
       <ProjectBadge
@@ -62,18 +129,26 @@ describe("Avatar and badge", () => {
   });
 });
 
-describe("Progress", () => {
-  const width = () =>
-    (screen.getByRole("progressbar").firstElementChild as HTMLElement).style.width;
+describe("Meter", () => {
+  it("keeps the progressbar role and its values", () => {
+    render(<Meter done={1} total={4} label="criteria" />);
+    const bar = screen.getByRole("progressbar", { name: "criteria" });
+    expect(bar).toHaveAttribute("aria-valuenow", "1");
+    expect(bar).toHaveAttribute("aria-valuemax", "4");
+    expect(bar.querySelectorAll("i")).toHaveLength(4);
+    expect(bar.querySelectorAll("i.on")).toHaveLength(1);
+  });
 
-  it.each([
-    [1, 4, "25%"],
-    [0, 0, "0%"],
-    [9, 3, "100%"],
-  ])("draws %i of %i as %s", (value, max, drawn) => {
-    render(<Progress value={value} max={max} label="criteria" />);
-    expect(screen.getByRole("progressbar", { name: "criteria" })).toBeInTheDocument();
-    expect(width()).toBe(drawn);
+  it("shows an empty meter for 0 of 0, without NaN", () => {
+    render(<Meter done={0} total={0} label="criteria" />);
+    const bar = screen.getByRole("progressbar", { name: "criteria" });
+    expect(bar.querySelectorAll("i")).toHaveLength(0);
+    expect(bar.outerHTML).not.toContain("NaN");
+  });
+
+  it("never lights more dots than there are", () => {
+    render(<Meter done={9} total={3} label="criteria" />);
+    expect(screen.getByRole("progressbar").querySelectorAll("i.on")).toHaveLength(3);
   });
 });
 
@@ -141,4 +216,24 @@ it("draws an icon as thick as asked", () => {
 it("draws an icon that screen readers skip", () => {
   const { container } = render(<Icon name="search" />);
   expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+});
+
+describe("the overlays' look", () => {
+  it("lets a tall dialog scroll inside the window", async () => {
+    const css = (await import("./ui.css?raw")).default;
+    expect(css).toMatch(/\.dialog-backdrop\s*\{[^}]*overflow: auto/);
+  });
+
+  it("gives a dialog and a panel corner dots and a dotted backdrop", async () => {
+    const css = (await import("./ui.css?raw")).default;
+    expect(css).toContain(".dialog::before");
+    expect(css).toContain(".panel::before");
+    expect(css).toMatch(/\.dialog-backdrop\s*\{[^}]*radial-gradient/);
+    expect(css).toMatch(/\.banner\s*\{[^}]*1px dotted var\(--amber\)/);
+  });
+
+  it("uses the same shadow for a toast as for what floats over the board", async () => {
+    const css = (await import("./ui.css?raw")).default;
+    expect(css).toMatch(/\.toast\s*\{[^}]*box-shadow: var\(--lift\)/);
+  });
 });

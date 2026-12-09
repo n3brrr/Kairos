@@ -56,6 +56,28 @@ describe("the search palette", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("opens with what waits for the owner", async () => {
+    open();
+    await ready();
+    await screen.findByText(messages.kanban.overview(2, 9));
+    key();
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options.map((option) => option.textContent)).toEqual(
+      expect.arrayContaining([expect.stringContaining("Rate-limit the token endpoint")]),
+    );
+    expect(screen.getByText(words.waiting)).toBeInTheDocument();
+  });
+
+  it("marks what matched in <mark>", async () => {
+    open();
+    await ready();
+    await screen.findByText(messages.kanban.overview(2, 9));
+    key();
+    type("dark");
+    const option = within(screen.getByRole("listbox")).getAllByRole("option")[0] as HTMLElement;
+    expect(option.querySelector("mark")).toHaveTextContent(/^dark$/i);
+  });
+
   it("writes an agent's id once", async () => {
     open();
     await ready();

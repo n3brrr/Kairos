@@ -1,8 +1,9 @@
-import { type FormEvent, useEffect, useId, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { ApiProblem } from "../../api/problem";
 import { useSession } from "../../api/session";
 import { messages } from "../../messages";
-import { Icon } from "../../ui/Icon";
+import { Ribbon } from "../../ui/dots/Ribbon";
+import { Sphere } from "../../ui/dots/Sphere";
 import "./login.css";
 
 const { login: text } = messages;
@@ -31,6 +32,9 @@ function useSecondsUntil(until: number | null): number {
 export function LoginPage() {
   const { login } = useSession();
   const passwordId = useId();
+  const field = useRef<HTMLInputElement>(null);
+  const [caps, setCaps] = useState(false);
+  const [shaking, setShaking] = useState(false);
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +50,7 @@ export function LoginPage() {
     event.preventDefault();
     setPending(true);
     setError(null);
+    setShaking(false);
     setLockedUntil(null);
     try {
       await login(password);
@@ -54,26 +59,38 @@ export function LoginPage() {
         setLockedUntil(Date.now() + failure.retryAfter * 1000);
       } else {
         setError(messageFor(failure));
+        setShaking(true);
       }
       setPending(false);
+      field.current?.focus();
     }
   }
+
+  // The keyboard says whether Caps Lock is on with every key; there is no event for the toggle.
+  const watchCaps = (event: KeyboardEvent) => setCaps(event.getModifierState("CapsLock"));
 
   const locked = wait > 0;
   return (
     <main className="login">
-      <form onSubmit={submit} className="login-card surface">
+      <form
+        onSubmit={submit}
+        className={shaking ? "login-card surface shake" : "login-card surface"}
+      >
         <div className="login-head">
           <span className="login-tile">
-            <Icon name="brand" size={30} stroke={2} />
+            <Sphere />
           </span>
           <h1>{messages.appName}</h1>
+          <Ribbon />
           <p>{text.subtitle}</p>
         </div>
         <div className="login-field">
           <label htmlFor={passwordId}>{text.password}</label>
           <input
             id={passwordId}
+            ref={field}
+            onKeyDown={watchCaps}
+            onKeyUp={watchCaps}
             className="field"
             type="password"
             autoComplete="current-password"
@@ -82,6 +99,11 @@ export function LoginPage() {
             required
           />
         </div>
+        {caps && (
+          <p role="status" className="hint caps">
+            {text.capsLock}
+          </p>
+        )}
         {locked && (
           // The alert is the part that never changes; the countdown beside it is not re-announced.
           <p className="notice" data-tone="warn">

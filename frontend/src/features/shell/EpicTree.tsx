@@ -5,16 +5,11 @@ import { shortId } from "../../lib/format";
 import { taskPath } from "../../lib/paths";
 import { messages } from "../../messages";
 
-const PATTERN = /^\/kanban\/([^/]+)\/tasks\/([^/?#]+)/;
-
 /** On a task's page: the project's epics and their tasks, with this one marked. */
-export function EpicTree({ location }: { location: string }) {
+export function EpicTree({ projectId, taskId }: { projectId: string; taskId: string }) {
   const heading = useId();
   const epics = useEpics();
   const tasks = useTasks();
-  const match = PATTERN.exec(location);
-  if (!match) return null;
-  const [, projectId, taskId] = match;
   const own = epics.data?.filter((epic) => epic.project_id === projectId) ?? [];
   if (own.length === 0 || !tasks.data) return null;
   return (

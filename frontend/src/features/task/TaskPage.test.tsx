@@ -35,7 +35,8 @@ describe("the page", () => {
     expect(props.getByText(statuses.in_review)).toBeInTheDocument();
     expect(props.getByText("P1")).toBeInTheDocument();
     expect(props.getByText("a1")).toBeInTheDocument();
-    expect(props.getByRole("link", { name: "Owner UI" })).toHaveAttribute(
+    // The epics are read when this page opens, not by the sidebar before it.
+    expect(await props.findByRole("link", { name: "Owner UI" })).toHaveAttribute(
       "href",
       "/kanban/kairos?epic=ui",
     );
@@ -51,6 +52,15 @@ describe("the page", () => {
     );
     expect(main.getByText("Slow down guessing of tokens.")).toBeInTheDocument();
     expect(main.getByText("All criteria have evidence.")).toBeInTheDocument();
+  });
+
+  it("puts the epic tree in the page's right column, not in the sidebar", async () => {
+    open();
+    const main = await page();
+    const tree = await main.findByRole("region", { name: words.epics.title });
+    expect(within(tree).getByText("Owner UI")).toBeInTheDocument();
+    expect(tree.closest("aside")).toBeNull();
+    expect(tree.closest(".task-side")).not.toBeNull();
   });
 
   it("counts the criteria met and shows each one's evidence, or says there is none", async () => {

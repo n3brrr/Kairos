@@ -64,7 +64,9 @@ it("reads an empty scope as none and every type as all", async () => {
   };
   open({ ...boardRoutes({ agents: [wide] }), "GET /api/tokens": { json: [] } });
   renderApp("/others");
-  const row = (await screen.findByText("a3")).closest("tr") as HTMLElement;
+  const row = (await within(await screen.findByRole("main")).findByText("a3")).closest(
+    "tr",
+  ) as HTMLElement;
   const cells = within(row).getAllByRole("cell");
   expect(cells[2]).toHaveTextContent(others.all);
   expect(cells[3]).toHaveTextContent(others.none);
@@ -107,7 +109,7 @@ it("registers an agent and shows its row", async () => {
   await user.clear(dialog.getByLabelText(new RegExp(others.registerForm.limit)));
   await user.type(dialog.getByLabelText(new RegExp(others.registerForm.limit)), "2");
   await user.click(dialog.getByRole("button", { name: others.registerForm.submit }));
-  expect(await screen.findByText("a9")).toBeInTheDocument();
+  expect(await within(await screen.findByRole("main")).findByText("a9")).toBeInTheDocument();
   const post = fetch.calls.find((call) => call.method === "POST");
   expect(await post?.json()).toEqual({
     id: "a9",

@@ -5,18 +5,27 @@ import "./ui.css";
 
 type Schemas = components["schemas"];
 
-export function StatusChip({ status }: { status: Schemas["Status"] }) {
+/** One shape per status, and its name for a reader; `label` is whether the word is drawn too. */
+export function StatusChip({
+  status,
+  label = true,
+}: {
+  status: Schemas["Status"];
+  label?: boolean;
+}) {
+  const name = messages.statuses[status];
   return (
-    <span className="chip status" data-status={status}>
-      <span className="dot" />
-      {messages.statuses[status]}
+    <span className={`${label ? "st" : "sd"} ${status}`} role="img" aria-label={name}>
+      {label ? name : null}
     </span>
   );
 }
 
+/** Urgent priorities are drawn in a signal color; every priority is also text. */
 export function PriorityChip({ priority }: { priority: Schemas["Priority"] }) {
+  const urgent = priority === "P0" ? "p0" : priority === "P1" ? "p1" : "";
   return (
-    <span className="chip priority" data-priority={priority}>
+    <span className={`tag ${urgent}`.trim()} data-priority={priority}>
       {priority}
     </span>
   );

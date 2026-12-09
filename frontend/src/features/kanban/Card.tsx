@@ -11,7 +11,7 @@ import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
 import { Id, PriorityChip, StatusChip } from "../../ui/chips";
 import { Icon } from "../../ui/Icon";
-import { Progress } from "../../ui/Progress";
+import { Meter } from "../../ui/Meter";
 
 type Task = components["schemas"]["TaskResponse"];
 type Status = components["schemas"]["Status"];
@@ -169,7 +169,7 @@ export function CardFace({
         )}
         {total > 0 && (
           <span className="card-criteria" data-complete={met === total}>
-            <Progress value={met} max={total} label={kanban.criteria(met, total)} />
+            <Meter done={met} total={total} label={kanban.criteria(met, total)} />
             {`${met}/${total}`}
           </span>
         )}
