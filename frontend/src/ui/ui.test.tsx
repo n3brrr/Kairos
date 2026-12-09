@@ -217,3 +217,18 @@ it("draws an icon that screen readers skip", () => {
   const { container } = render(<Icon name="search" />);
   expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
 });
+
+describe("the overlays' look", () => {
+  it("gives a dialog and a panel corner dots and a dotted backdrop", async () => {
+    const css = (await import("./ui.css?raw")).default;
+    expect(css).toContain(".dialog::before");
+    expect(css).toContain(".panel::before");
+    expect(css).toMatch(/\.dialog-backdrop\s*\{[^}]*radial-gradient/);
+    expect(css).toMatch(/\.banner\s*\{[^}]*1px dotted var\(--amber\)/);
+  });
+
+  it("uses the same shadow for a toast as for what floats over the board", async () => {
+    const css = (await import("./ui.css?raw")).default;
+    expect(css).toMatch(/\.toast\s*\{[^}]*box-shadow: var\(--lift\)/);
+  });
+});

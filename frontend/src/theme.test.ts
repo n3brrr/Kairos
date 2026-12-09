@@ -382,7 +382,7 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
     [".page-title h1", "font-weight", "500", shell],
     [".page-title h1", "letter-spacing", "-0.01em", shell],
     [".login-head h1", "font-weight", "500", login],
-    [".dialog h2", "font-weight", "500", ui],
+    [".dialog h2", "text-transform", "uppercase", ui],
     [".side-label", "font-size", "var(--size-small)", shell],
     [".side-label", "font-weight", "500", shell],
     [".side-label", "text-transform", undefined, shell],

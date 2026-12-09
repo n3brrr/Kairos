@@ -1,13 +1,6 @@
 .stale-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   padding: 8px 12px;
   font-size: var(--size-control);
-  color: var(--status-in_review-text);
-  background: var(--status-in_review-tint);
-  border-radius: var(--r-notice);
 }
 
 .stale-banner p {

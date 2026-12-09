@@ -1,0 +1,60 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { Tooltip } from "./Tooltip";
+
+beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+it("shows after 350 ms of hover, not before", () => {
+  render(
+    <Tooltip text="Whole title">
+      <a href="/x">Title</a>
+    </Tooltip>,
+  );
+  fireEvent.pointerEnter(screen.getByText("Title"));
+  act(() => vi.advanceTimersByTime(300));
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  act(() => vi.advanceTimersByTime(100));
+  expect(screen.getByRole("tooltip")).toHaveTextContent("Whole title");
+});
+
+it("shows on keyboard focus too, and hides on blur", () => {
+  render(
+    <Tooltip text="Whole title">
+      <button type="button">Title</button>
+    </Tooltip>,
+  );
+  fireEvent.focus(screen.getByRole("button"));
+  act(() => vi.advanceTimersByTime(400));
+  expect(screen.getByRole("tooltip")).toBeInTheDocument();
+  fireEvent.blur(screen.getByRole("button"));
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+});
+
+describe("only when the text is cut", () => {
+  it("shows nothing for text that fits", () => {
+    render(
+      <Tooltip text="Short" onlyWhenCut>
+        <span>Short</span>
+      </Tooltip>,
+    );
+    fireEvent.pointerEnter(screen.getByText("Short"));
+    act(() => vi.advanceTimersByTime(500));
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("shows the whole text when it is cut", () => {
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
+    render(
+      <Tooltip text="A very long title" onlyWhenCut>
+        <span>A very…</span>
+      </Tooltip>,
+    );
+    fireEvent.pointerEnter(screen.getByText("A very…"));
+    act(() => vi.advanceTimersByTime(400));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("A very long title");
+  });
+});
