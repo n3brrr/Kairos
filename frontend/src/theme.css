@@ -107,6 +107,14 @@
   --p3: var(--soft); /* alias: removed in Task 14 */
   --p3-tint: var(--s2); /* alias: removed in Task 14 */
 
+  /* A project's or an agent's badge gets no hue: color is state, never identity (slice 2 drops these). */
+  --palette-1: var(--s-hover); /* alias: removed in Task 5 */
+  --palette-2: var(--s-hover); /* alias: removed in Task 5 */
+  --palette-3: var(--s-hover); /* alias: removed in Task 5 */
+  --palette-4: var(--s-hover); /* alias: removed in Task 5 */
+  --palette-5: var(--s-hover); /* alias: removed in Task 5 */
+  --palette-6: var(--s-hover); /* alias: removed in Task 5 */
+
   /* One radius: every old one points at it. */
   --r-chip: var(--r); /* alias: removed in Task 14 */
   --r-button: var(--r); /* alias: removed in Task 14 */
@@ -336,7 +344,7 @@ select.field {
 .field:focus-visible {
   outline: none;
   border-color: var(--text);
-  box-shadow: 0 0 0 3px var(--line-strong);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
 }
 
 .hint {
@@ -400,6 +408,7 @@ select.field {
 }
 
 .table td {
+  height: 44px;
   padding: var(--sp2) var(--sp3);
   border-top: 1px dotted var(--line-strong);
 }
@@ -575,6 +584,7 @@ select.field {
   *,
   *::before,
   *::after,
+  ::details-content,
   ::backdrop {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

@@ -1,4 +1,5 @@
 import indexHtml from "../index.html?raw";
+import viteConfig from "../vite.config.ts?raw";
 import agents from "./features/agents/agents.css?raw";
 import dashboard from "./features/dashboard/dashboard.css?raw";
 import kanban from "./features/kanban/kanban.css?raw";
@@ -108,8 +109,8 @@ describe("theme tokens", () => {
     },
   );
 
-  it("has no palette for projects or people: color is state, never identity", () => {
-    expect(css).not.toMatch(/--palette-/);
+  it("gives projects and people no hue: each --palette-N is a neutral alias", () => {
+    for (const n of [1, 2, 3, 4, 5, 6]) expect(variable(`palette-${n}`)).toBe("var(--s-hover)");
   });
 
   it.each(["text", "soft", "dim"])("keeps --%s readable on every surface (4.5:1)", (name) => {
@@ -127,6 +128,10 @@ it("loads the theme before any component's stylesheet, so a component can refine
   const theme = main.indexOf('import "./theme.css"');
   expect(theme).toBeGreaterThan(-1);
   expect(theme).toBeLessThan(main.indexOf('from "./App"'));
+});
+
+it("hands the service worker the fonts it must precache", () => {
+  expect(viteConfig).toContain("globPatterns: precachePatterns");
 });
 
 it("loads Departure Mono and JetBrains Mono at weight 400, and no Inter", () => {
@@ -220,6 +225,7 @@ describe("base elements of the design system", () => {
       "#fff",
       "#000",
       "#000",
+      "rgba(255, 255, 255, 0.18)",
     ]);
   });
 });
