@@ -13,7 +13,8 @@ description: Rewrite docs/STATUS.md when a block of work closes. Use at the end 
    - **Where we are:** what exists in `main`, which branches and PRs are open, what is running.
    - **Next (in order):** the concrete next steps.
    - **Waiting on the owner:** merges, approvals and decisions only the owner can make.
-   - **Open risks** and **How to resume** (the resume steps must still be true).
+   - **How to resume** (the resume steps must still be true).
+   Keep the whole file under about 5 KB: it is read on every resume. Do not copy what a block built into it: add a bullet to `docs/HISTORY.md`. Deferred review findings and accepted risks go in `docs/RISKS.md`, not here.
 3. Remove what is no longer true. A stale line is worse than a missing one.
 4. Update `docs/bootstrap-tasks.md` (statuses and criteria) and `docs/ROADMAP.md` if a stage moved.
 5. Write in English. Do not claim anything works unless you ran its verification command in this session.
