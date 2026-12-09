@@ -199,6 +199,10 @@ def test_the_plan_file_and_the_skills_of_the_working_loop_exist():
         meta = _frontmatter(CLAUDE / "skills" / name / "SKILL.md")
         assert meta["name"] == name and meta["description"]
     plan = (ROOT / "PLAN.md").read_text(encoding="utf-8")
-    # The example entry is fenced, so a first sync does not import it.
+    # The example entry in the header is fenced, so a sync does not import it. Real entries are
+    # unfenced `##` headings and are allowed: only the example's heading must stay inside a fence.
+    example = "## Show the open blockers from the server"
+    fenced = re.findall(r"```.*?```", plan, flags=re.DOTALL)
     unfenced = re.sub(r"```.*?```", "", plan, flags=re.DOTALL)
-    assert not re.search(r"^## ", unfenced, flags=re.MULTILINE)
+    assert any(example in block for block in fenced)
+    assert example not in unfenced
