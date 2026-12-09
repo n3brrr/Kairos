@@ -1,131 +1,174 @@
-/* The look of docs/design/2026-12-03-ui-mockup, made flat by the owner on the same day (see the
-   design's amendment). Components use only these variables. */
+/* The pointillist design system: docs/design/DESIGN-SYSTEM.md (ADR-0012). Components use only
+   these variables. The token block is copied verbatim from the document. */
 :root {
   color-scheme: dark;
-
-  --ground: #0b0c10;
-  --panel: #141519;
-  /* A task's card sits a step above its column, as the mockup draws it. */
-  --card: #1f2025;
-  --card-hover: #25262b;
-  --login-error: #ff8a80;
-  --login-warn: #ffc266;
-
-  --fill-1: rgba(255, 255, 255, 0.03);
-  --fill-2: rgba(255, 255, 255, 0.07);
-  --fill-3: rgba(255, 255, 255, 0.1);
-  --fill-button: rgba(255, 255, 255, 0.08);
-  --fill-button-hover: rgba(255, 255, 255, 0.14);
-  --line: rgba(255, 255, 255, 0.08);
-  --line-faint: rgba(255, 255, 255, 0.05);
-  --stroke-strong: rgba(255, 255, 255, 0.12);
-  --field-fill: rgba(0, 0, 0, 0.3);
-  --accent-ring: rgba(10, 132, 255, 0.25);
-  --scrim: rgba(0, 0, 0, 0.55);
-  --brand-fill: var(--accent);
-  --badge-text: #1c1300;
-
-  --text: #f5f5f7;
-  --text-dim: rgba(235, 235, 245, 0.62);
-  --text-soft: rgba(235, 235, 245, 0.72);
-  --accent: #0a84ff;
-  /* The primary button's fill: white text on --accent is below 4.5:1. */
-  --accent-strong: #0071e3;
-  --accent-hover: #0062cc;
-  --on-accent: #ffffff;
-  --link: #f5f5f7;
-  --danger: #ff6961;
-  --warn: #ffb340;
-  /* The one shadow: under what floats over the board (a dragged card, the refusal bar). */
-  --lift: 0 8px 24px rgba(0, 0, 0, 0.4);
-  --ok: #30d158;
-  /* The ring around whatever the keyboard is on. */
-  --focus: #6cb6ff;
-  /* An empty slot of an agent's queue: 3:1 against the panel. */
-  --slot-edge: #6b6c74;
-
-  --status-proposed: #bf5af2;
-  --status-proposed-text: #d48cff;
-  --status-proposed-tint: rgba(191, 90, 242, 0.16);
-  --status-backlog: #8e8e93;
-  --status-backlog-text: rgba(235, 235, 245, 0.75);
-  --status-backlog-tint: rgba(142, 142, 147, 0.18);
-  --status-ready: #64d2ff;
-  --status-ready-text: #64d2ff;
-  --status-ready-tint: rgba(100, 210, 255, 0.13);
-  --status-in_progress: #0a84ff;
-  --status-in_progress-text: #4da3ff;
-  --status-in_progress-tint: rgba(10, 132, 255, 0.18);
-  --status-in_review: #ff9f0a;
-  --status-in_review-text: #ffb340;
-  --status-in_review-tint: rgba(255, 159, 10, 0.16);
-  --status-done: #30d158;
-  --status-done-text: #30d158;
-  --status-done-tint: rgba(48, 209, 88, 0.14);
-  --status-cancelled: #636366;
-  --status-cancelled-text: rgba(235, 235, 245, 0.6);
-  --status-cancelled-tint: rgba(255, 255, 255, 0.06);
-
-  --p0: #ff6961;
-  --p0-tint: rgba(255, 69, 58, 0.16);
-  --p1: #ffb340;
-  --p1-tint: rgba(255, 159, 10, 0.16);
-  --p2: rgba(235, 235, 245, 0.75);
-  --p2-tint: rgba(142, 142, 147, 0.18);
-  --p3: rgba(235, 235, 245, 0.75);
-  --p3-tint: rgba(142, 142, 147, 0.18);
-
-  /* The colors a project's badge or an agent can get. */
-  --palette-1: #0a84ff;
-  --palette-2: #30d158;
-  --palette-3: #ff9f0a;
-  --palette-4: #bf5af2;
-  --palette-5: #64d2ff;
-  --palette-6: #ff6961;
-
-  --r-chip: 6px;
-  --r-button: 10px;
-  --r-avatar: 7px;
-  --r-nav: 9px;
-  --r-tile: 9px;
-  --r-notice: 10px;
-  --r-field: 12px;
-  --r-panel: 18px;
-  --r-side: 20px;
-  --r-card: 26px;
-  --r-pill: 999px;
-
-  --font: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --s0: #0b0b0c; /* page */
+  --s1: #121214; /* panel, sidebar, dialog, menu, toast */
+  --s2: #19191c; /* boxed inside a panel: card, evidence, selected row */
+  --s-hover: #222227;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.3); /* dotted rules, control borders */
+  --dot: rgba(255, 255, 255, 0.1); /* page grid */
+  --text: #f5f5f5; /* text and the primary action */
+  --soft: #c4c4c8; /* secondary text */
+  --dim: #93939a; /* metadata; the faintest text allowed */
+  --amber: #f2a83b; /* waits for the owner */
+  --red: #ff6f82; /* urgent, blocked, destructive, error */
+  --green: #3fb574; /* working, met, done */
+  --r: 2px;
+  --sp1: 4px;
+  --sp2: 8px;
+  --sp3: 12px;
+  --sp4: 16px;
+  --sp5: 24px;
+  --sp6: 32px;
+  --fast: 120ms;
+  --base: 180ms;
+  --slow: 360ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --font: "Departure Mono", ui-monospace, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --size-title: 36px;
-  --size-section: 20px;
-  --size-card: 15px;
-  --size-body: 14px;
+
+  /* Type sizes of the lettering table. */
+  --size-title: 44px;
+  --size-section: 16px;
+  --size-card: 13px;
+  --size-body: 13px;
   --size-control: 13px;
   --size-small: 12px;
   --size-label: 11px;
-
   --gap: 12px;
-  --line-height: 1.45;
+  --line-height: 1.55;
+
+  /* The one shadow: under what floats over the board (a dragged card, the refusal bar). */
+  --lift: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --scrim: rgba(0, 0, 0, 0.7);
+
+  /* Aliases: the names the screens still use, each pointing at its new token
+     (the migration table of the design system). */
+  --ground: var(--s0); /* alias: removed in Task 14 */
+  --panel: var(--s1); /* alias: removed in Task 14 */
+  --card: var(--s2); /* alias: removed in Task 14 */
+  --fill-1: var(--s2); /* alias: removed in Task 14 */
+  --fill-2: var(--s2); /* alias: removed in Task 14 */
+  --card-hover: var(--s-hover); /* alias: removed in Task 14 */
+  --fill-3: var(--s-hover); /* alias: removed in Task 14 */
+  --fill-button: transparent; /* alias: removed in Task 14 */
+  --fill-button-hover: var(--s-hover); /* alias: removed in Task 14 */
+  --field-fill: var(--s0); /* alias: removed in Task 14 */
+  --line-faint: var(--line); /* alias: removed in Task 14 */
+  --stroke-strong: var(--line-strong); /* alias: removed in Task 14 */
+  --text-soft: var(--soft); /* alias: removed in Task 14 */
+  --text-dim: var(--dim); /* alias: removed in Task 14 */
+  --accent: var(--text); /* alias: removed in Task 14 */
+  --accent-strong: var(--text); /* alias: removed in Task 14 */
+  --accent-hover: var(--text); /* alias: removed in Task 14 */
+  --accent-ring: var(--line-strong); /* alias: removed in Task 14 */
+  --focus: var(--text); /* alias: removed in Task 14 */
+  --link: var(--text); /* alias: removed in Task 14 */
+  --brand-fill: var(--text); /* alias: removed in Task 14 */
+  --on-accent: var(--s0); /* alias: removed in Task 14 */
+  --badge-text: var(--s0); /* alias: removed in Task 14 */
+  --warn: var(--amber); /* alias: removed in Task 14 */
+  --danger: var(--red); /* alias: removed in Task 14 */
+  --ok: var(--green); /* alias: removed in Task 14 */
+  --login-error: var(--red); /* alias: removed in Task 14 */
+  --login-warn: var(--amber); /* alias: removed in Task 14 */
+  --slot-edge: var(--dim); /* alias: removed in Task 14 */
+
+  /* Status and priority lose their hues; shapes and text replace them (slice 2). */
+  --status-proposed: var(--soft); /* alias: removed in Task 14 */
+  --status-proposed-text: var(--soft); /* alias: removed in Task 14 */
+  --status-proposed-tint: var(--s2); /* alias: removed in Task 14 */
+  --status-backlog: var(--soft); /* alias: removed in Task 14 */
+  --status-backlog-text: var(--soft); /* alias: removed in Task 14 */
+  --status-backlog-tint: var(--s2); /* alias: removed in Task 14 */
+  --status-ready: var(--text); /* alias: removed in Task 14 */
+  --status-ready-text: var(--text); /* alias: removed in Task 14 */
+  --status-ready-tint: var(--s2); /* alias: removed in Task 14 */
+  --status-in_progress: var(--green); /* alias: removed in Task 14 */
+  --status-in_progress-text: var(--text); /* alias: removed in Task 14 */
+  --status-in_progress-tint: var(--s2); /* alias: removed in Task 14 */
+  --status-in_review: var(--amber); /* alias: removed in Task 14 */
+  --status-in_review-text: var(--amber); /* alias: removed in Task 14 */
+  --status-in_review-tint: var(--s2); /* alias: removed in Task 14 */
+  --status-done: var(--green); /* alias: removed in Task 14 */
+  --status-done-text: var(--text); /* alias: removed in Task 14 */
+  --status-done-tint: var(--s2); /* alias: removed in Task 14 */
+  --status-cancelled: var(--dim); /* alias: removed in Task 14 */
+  --status-cancelled-text: var(--dim); /* alias: removed in Task 14 */
+  --status-cancelled-tint: var(--s2); /* alias: removed in Task 14 */
+  --p0: var(--red); /* alias: removed in Task 14 */
+  --p0-tint: var(--s2); /* alias: removed in Task 14 */
+  --p1: var(--amber); /* alias: removed in Task 14 */
+  --p1-tint: var(--s2); /* alias: removed in Task 14 */
+  --p2: var(--soft); /* alias: removed in Task 14 */
+  --p2-tint: var(--s2); /* alias: removed in Task 14 */
+  --p3: var(--soft); /* alias: removed in Task 14 */
+  --p3-tint: var(--s2); /* alias: removed in Task 14 */
+
+  /* One radius: every old one points at it. */
+  --r-chip: var(--r); /* alias: removed in Task 14 */
+  --r-button: var(--r); /* alias: removed in Task 14 */
+  --r-avatar: var(--r); /* alias: removed in Task 14 */
+  --r-nav: var(--r); /* alias: removed in Task 14 */
+  --r-tile: var(--r); /* alias: removed in Task 14 */
+  --r-notice: var(--r); /* alias: removed in Task 14 */
+  --r-field: var(--r); /* alias: removed in Task 14 */
+  --r-panel: var(--r); /* alias: removed in Task 14 */
+  --r-side: var(--r); /* alias: removed in Task 14 */
+  --r-card: var(--r); /* alias: removed in Task 14 */
+  --r-pill: var(--r); /* alias: removed in Task 14 */
 }
 
 * {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--ground);
   color: var(--text);
-  font-family: var(--font);
-  font-size: var(--size-body);
-  line-height: var(--line-height);
+  font: var(--size-body) / var(--line-height) var(--font);
+  font-synthesis: none;
+  background:
+    radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 20px 20px,
+    var(--s0);
+}
+
+/* The pixel face has one weight: nothing is faked bold. */
+strong,
+b,
+h1,
+h2,
+h3,
+h4,
+th {
+  font-weight: 400;
+}
+
+::selection {
+  color: var(--s0);
+  background: var(--text);
 }
 
 a {
-  color: var(--link);
-  text-decoration: underline;
+  color: var(--text);
+  text-decoration: none;
+  background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--base) var(--ease);
+}
+
+a:hover {
+  background-size: 100% 1px;
+}
+
+a.btn:hover {
+  background-size: 0;
 }
 
 button,
@@ -143,97 +186,163 @@ button {
 /* Waiting, but still holding the focus: it takes no pointer either. */
 button[aria-disabled="true"] {
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.4;
 }
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.4;
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 
 .surface {
-  background: var(--panel);
+  background: var(--s1);
   border: 1px solid var(--line);
 }
 
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--sp2);
   height: 34px;
-  padding: 0 16px;
+  padding: 0 var(--sp4);
   font-size: var(--size-control);
-  font-weight: 500;
+  text-transform: uppercase;
   white-space: nowrap;
-  text-decoration: none;
   color: var(--text);
-  background: var(--fill-button);
-  border: 1px solid var(--stroke-strong);
-  border-radius: var(--r-button);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  transition:
+    background-color var(--fast),
+    border-color var(--fast),
+    color var(--fast),
+    transform var(--fast) var(--ease);
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--fill-button-hover);
+  background: var(--s-hover);
+  border-color: var(--text);
 }
 
-.btn.small {
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn.small,
+.btn.sm {
   height: 30px;
-  padding: 0 12px;
-  font-size: var(--size-small);
+  padding: 0 var(--sp3);
+  font-size: var(--size-label);
 }
 
 .btn.primary {
-  color: var(--on-accent);
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+  color: var(--s0);
+  background: var(--text);
+  border-color: var(--text);
 }
 
 .btn.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: #fff;
+}
+
+.btn.danger {
+  color: var(--red);
+  background: transparent;
+  border-color: var(--red);
+}
+
+.btn.danger:hover:not(:disabled) {
+  color: var(--s0);
+  background: var(--red);
+  border-color: var(--red);
 }
 
 .btn.ghost {
-  color: var(--text-soft);
+  color: var(--soft);
   background: transparent;
   border-color: transparent;
 }
 
 .btn.ghost:hover:not(:disabled) {
   color: var(--text);
-  background: var(--fill-2);
+  background: var(--s-hover);
+  border-color: transparent;
 }
 
-.btn.danger {
-  color: var(--danger);
-  background: transparent;
-  border-color: transparent;
+/* Waiting for the server: the label gives way to a row of scanning dots. */
+.btn.busy {
+  pointer-events: none;
+  color: transparent !important;
+}
+
+.btn.busy::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 6px;
+  content: "";
+  background: radial-gradient(circle, var(--soft) 2.5px, transparent 3px) 0 0 / 10px 6px;
+  transform: translate(-50%, -50%);
+  animation: scan 0.6s steps(3) infinite;
+}
+
+.btn.primary.busy::after {
+  filter: invert(1);
+}
+
+@keyframes scan {
+  from {
+    mask: linear-gradient(#000 0 0) 0 0 / 10px 6px no-repeat;
+  }
+
+  to {
+    mask: linear-gradient(#000 0 0) 30px 0 / 10px 6px no-repeat;
+  }
 }
 
 .field {
   width: 100%;
-  min-height: 42px;
-  padding: 0 16px;
-  background: var(--field-fill);
-  border: 1px solid var(--stroke-strong);
-  border-radius: var(--r-field);
+  min-height: 38px;
+  padding: var(--sp2) var(--sp3);
+  background: var(--s0);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  transition:
+    border-color var(--fast),
+    box-shadow var(--base) var(--ease);
+}
+
+.field:hover {
+  border-color: var(--soft);
 }
 
 textarea.field {
-  padding: 12px 16px;
+  min-height: 76px;
   resize: vertical;
+}
+
+select.field {
+  cursor: pointer;
 }
 
 .field:focus-visible {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-ring);
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px var(--line-strong);
+}
+
+.hint {
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+  color: var(--dim);
 }
 
 .mono {
@@ -248,20 +357,51 @@ textarea.field {
 }
 
 .table th {
-  padding: 8px 12px;
-  font-size: var(--size-small);
-  font-weight: 500;
+  padding: var(--sp2) var(--sp3);
+  font-size: var(--size-label);
   text-align: left;
-  color: var(--text-dim);
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.table th button {
+  display: inline-flex;
+  gap: var(--sp1);
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  background: none;
+  border: 0;
+}
+
+.table th button:hover,
+.table th[aria-sort] button {
+  color: var(--text);
+}
+
+.table th[aria-sort="ascending"] button::after {
+  content: "↑";
+}
+
+.table th[aria-sort="descending"] button::after {
+  content: "↓";
+}
+
+.table tbody tr {
+  transition:
+    background-color var(--fast),
+    box-shadow var(--fast);
 }
 
 .table tbody tr:hover {
-  background: var(--fill-1);
+  background: var(--s2);
+  box-shadow: inset 2px 0 0 var(--text);
 }
 
 .table td {
-  padding: 12px;
-  border-top: 1px solid var(--line);
+  padding: var(--sp2) var(--sp3);
+  border-top: 1px dotted var(--line-strong);
 }
 
 .sr-only {
@@ -275,23 +415,23 @@ textarea.field {
 
 .empty {
   margin: 0;
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 [role="alert"] {
   margin: 0;
-  color: var(--danger);
+  color: var(--red);
 }
 
 .loading {
   padding: calc(var(--gap) * 2);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .muted {
   margin: 0;
   overflow-wrap: anywhere;
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 /* The read-only previews, until each is replaced by its screen. */
@@ -300,7 +440,7 @@ textarea.field {
   flex-direction: column;
   gap: var(--gap);
   padding: 20px;
-  border-radius: var(--r-panel);
+  border-radius: var(--r);
 }
 
 .panel h2 {
@@ -308,8 +448,7 @@ textarea.field {
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: var(--size-card);
-  font-weight: 500;
+  font-size: var(--size-section);
   overflow-wrap: anywhere;
 }
 
@@ -322,7 +461,7 @@ textarea.field {
   font-size: var(--size-control);
   font-variant-numeric: tabular-nums;
   list-style: none;
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .counts li[data-zero="false"] {
@@ -330,7 +469,7 @@ textarea.field {
 }
 
 .counts li[data-zero="true"] {
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .counts li[data-status]::before {
@@ -387,9 +526,9 @@ textarea.field {
   min-width: 0;
   padding: 12px;
   overflow-wrap: anywhere;
-  background: var(--fill-1);
+  background: var(--s2);
   border: 1px solid var(--line);
-  border-radius: var(--r-field);
+  border-radius: var(--r);
 }
 
 .item-head,
@@ -405,8 +544,9 @@ textarea.field {
 }
 
 .assignee {
+  font-family: var(--font-mono);
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 /* One line, cut with an ellipsis; the element's title attribute holds the full text. */
@@ -419,14 +559,27 @@ textarea.field {
 .badge {
   align-self: flex-start;
   padding: 2px 8px;
-  font-size: var(--size-small);
-  font-weight: 500;
-  color: var(--warn);
-  background: var(--status-in_review-tint);
-  border-radius: var(--r-chip);
+  font-size: var(--size-label);
+  color: var(--amber);
+  background: var(--s2);
+  border-radius: var(--r);
 }
 
 .side-link.side-disabled {
-  color: var(--text-dim);
+  color: var(--dim);
   pointer-events: none;
+}
+
+/* Reduced motion stops everything: no animation, no transition, no scrolling glide. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
