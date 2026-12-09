@@ -2,7 +2,7 @@
 
 The look and behavior of every Kairos screen: dark, monochrome, drawn with dots. The owner approved it on 2026-12-09 ([ADR-0012](../adr/0012-pointillist-design-system.md)). **Read this before writing or changing any UI.**
 
-**State of the app:** `frontend/` still has the previous look. [Migration](#migration) says how to move it. Any new UI follows this document.
+**State of the app:** slice 1 of the [migration](#migration) is done (tokens, fonts, buttons, fields, tables, focus, reduced motion); old token names live on as aliases and the screens, shared pieces and shell still have the previous look until slices 2 to 5. Any new UI follows this document.
 
 ## Source of truth
 

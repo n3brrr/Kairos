@@ -1,6 +1,6 @@
 import type { ManifestOptions } from "vite-plugin-pwa";
 
-const DARK = "#0B0C10";
+const DARK = "#0b0b0c";
 
 export const manifest: Partial<ManifestOptions> = {
   name: "Kairos",
@@ -16,6 +16,9 @@ export const manifest: Partial<ManifestOptions> = {
     { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
   ],
 };
+
+// What the service worker precaches: the app's files and its fonts.
+export const precachePatterns: string[] = ["**/*.{js,css,html,svg,woff,woff2}"];
 
 // Backend URLs the service worker must never answer with the app page when the browser
 // navigates to them (otherwise an installed PWA hides the API's JSON 404 and its docs).

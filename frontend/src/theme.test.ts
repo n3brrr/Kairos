@@ -1,4 +1,5 @@
 import indexHtml from "../index.html?raw";
+import viteConfig from "../vite.config.ts?raw";
 import agents from "./features/agents/agents.css?raw";
 import dashboard from "./features/dashboard/dashboard.css?raw";
 import kanban from "./features/kanban/kanban.css?raw";
@@ -10,42 +11,68 @@ import main from "./main.tsx?raw";
 import css from "./theme.css?raw";
 import ui from "./ui/ui.css?raw";
 
-const STATUSES = ["proposed", "backlog", "ready", "in_progress", "in_review", "done", "cancelled"];
+/** The token block of docs/design/DESIGN-SYSTEM.md, verbatim. */
+const TOKENS: Record<string, string> = {
+  s0: "#0b0b0c",
+  s1: "#121214",
+  s2: "#19191c",
+  "s-hover": "#222227",
+  line: "rgba(255, 255, 255, 0.1)",
+  "line-strong": "rgba(255, 255, 255, 0.3)",
+  dot: "rgba(255, 255, 255, 0.1)",
+  text: "#f5f5f5",
+  soft: "#c4c4c8",
+  dim: "#93939a",
+  amber: "#f2a83b",
+  red: "#ff6f82",
+  green: "#3fb574",
+  r: "2px",
+  sp1: "4px",
+  sp2: "8px",
+  sp3: "12px",
+  sp4: "16px",
+  sp5: "24px",
+  sp6: "32px",
+  fast: "120ms",
+  base: "180ms",
+  slow: "360ms",
+  ease: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+  font: '"Departure Mono", ui-monospace, monospace',
+  "font-mono": '"JetBrains Mono", ui-monospace, monospace',
+};
 
-const VARIABLES = [
-  "ground",
-  "panel",
-  "fill-1",
-  "fill-2",
-  "fill-3",
-  "line",
-  "text",
-  "text-dim",
-  "text-soft",
-  "accent-hover",
-  "fill-button",
-  "fill-button-hover",
-  "accent",
-  "accent-strong",
-  "link",
-  "danger",
-  "warn",
-  "ok",
-  ...STATUSES.flatMap((status) => [
-    `status-${status}`,
-    `status-${status}-text`,
-    `status-${status}-tint`,
-  ]),
-  ...[0, 1, 2, 3].flatMap((n) => [`p${n}`, `p${n}-tint`]),
-  "r-button",
-  "r-chip",
-  "r-field",
-  "r-panel",
-  "r-side",
-  "r-pill",
-  "font",
-  "font-mono",
-];
+/** The migration table of the design system: each old name and the token it now points at. */
+const ALIASES: Record<string, string> = {
+  ground: "s0",
+  panel: "s1",
+  card: "s2",
+  "fill-1": "s2",
+  "fill-2": "s2",
+  "card-hover": "s-hover",
+  "fill-3": "s-hover",
+  "fill-button-hover": "s-hover",
+  "stroke-strong": "line-strong",
+  "text-soft": "soft",
+  "text-dim": "dim",
+  accent: "text",
+  "accent-strong": "text",
+  "accent-hover": "text",
+  focus: "text",
+  warn: "amber",
+  danger: "red",
+  ok: "green",
+  "r-chip": "r",
+  "r-button": "r",
+  "r-avatar": "r",
+  "r-nav": "r",
+  "r-tile": "r",
+  "r-notice": "r",
+  "r-field": "r",
+  "r-panel": "r",
+  "r-side": "r",
+  "r-card": "r",
+  "r-pill": "r",
+};
 
 const variable = (name: string): string | undefined =>
   new RegExp(`^\\s*--${name}:\\s*([^;]+);`, "m").exec(css)?.[1]?.trim();
@@ -63,19 +90,37 @@ const contrast = (a: string, b: string): number => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-describe("theme", () => {
-  it.each(VARIABLES)("defines --%s", (name) => {
-    expect(variable(name)).toBeTruthy();
+describe("theme tokens", () => {
+  it.each(Object.entries(TOKENS))("--%s is %s", (name, value) => {
+    expect(variable(name)).toBe(value);
   });
 
-  it("uses the mockup's ground and accent", () => {
-    expect(variable("ground")?.toLowerCase()).toBe("#0b0c10");
-    expect(variable("accent")?.toLowerCase()).toBe("#0a84ff");
-    expect(variable("accent-strong")?.toLowerCase()).toBe("#0071e3");
+  it.each(Object.entries(ALIASES))("keeps the old --%s as an alias of --%s", (old, token) => {
+    expect(variable(old)).toBe(`var(--${token})`);
   });
 
-  it("keeps white text on the primary button readable", () => {
-    expect(contrast("#ffffff", variable("accent-strong") ?? "#ffffff")).toBeGreaterThanOrEqual(4.5);
+  it.each(["status", "p0", "p1", "p2", "p3"])(
+    "--%s-* and --p* names hold no hue of their own",
+    (prefix) => {
+      const values = [
+        ...css.matchAll(new RegExp(`^\\s*--${prefix}[a-z_-]*:\\s*([^;]+);`, "gm")),
+      ].map((match) => match[1]?.trim() ?? "");
+      expect(values.filter((value) => !value.startsWith("var(--"))).toEqual([]);
+    },
+  );
+
+  it("gives projects and people no hue: each --palette-N is a neutral alias", () => {
+    for (const n of [1, 2, 3, 4, 5, 6]) expect(variable(`palette-${n}`)).toBe("var(--s-hover)");
+  });
+
+  it.each(["text", "soft", "dim"])("keeps --%s readable on every surface (4.5:1)", (name) => {
+    for (const surface of ["s0", "s1", "s2"]) {
+      expect(contrast(variable(name) ?? "", variable(surface) ?? "")).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps the primary button's letters readable on its fill", () => {
+    expect(contrast(variable("s0") ?? "", variable("text") ?? "")).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -83,6 +128,17 @@ it("loads the theme before any component's stylesheet, so a component can refine
   const theme = main.indexOf('import "./theme.css"');
   expect(theme).toBeGreaterThan(-1);
   expect(theme).toBeLessThan(main.indexOf('from "./App"'));
+});
+
+it("hands the service worker the fonts it must precache", () => {
+  expect(viteConfig).toContain("globPatterns: precachePatterns");
+});
+
+it("loads Departure Mono and JetBrains Mono at weight 400, and no Inter", () => {
+  expect(main).toContain('"@fontsource/departure-mono/400.css"');
+  expect(main).toContain('"@fontsource/jetbrains-mono/400.css"');
+  expect(main).not.toMatch(/inter/i);
+  expect(main).not.toMatch(/jetbrains-mono\/(500|600|700)/);
 });
 
 /** The declarations of the rule written exactly with this selector. */
@@ -98,40 +154,85 @@ function declarations(sheet: string, selector: string): Record<string, string> {
   );
 }
 
-describe("the primary button under the pointer", () => {
-  const hover = ".btn.primary:hover:not(:disabled)";
-
-  it("stays filled with the accent, a darker shade of it", () => {
-    expect(declarations(css, hover).background).toBe("var(--accent-hover)");
-    expect(declarations(css, hover).filter).toBeUndefined();
+describe("base elements of the design system", () => {
+  it("draws the dot grid over the page surface", () => {
+    const body = declarations(css, "body").background ?? "";
+    expect(body).toContain("radial-gradient(var(--dot) 1px");
+    expect(body).toContain("20px 20px");
+    expect(body).toContain("var(--s0)");
   });
 
-  it("keeps its white text readable", () => {
-    expect(contrast("#ffffff", variable("accent-hover") ?? "#ffffff")).toBeGreaterThanOrEqual(4.5);
+  it("has one weight and no faked bold", () => {
+    expect(declarations(css, "body")["font-synthesis"]).toBe("none");
+  });
+
+  it("draws one focus ring: 2 px, the text color, 2 px away", () => {
+    const ring = declarations(css, ":focus-visible");
+    expect(ring.outline).toBe("2px solid var(--text)");
+    expect(ring["outline-offset"]).toBe("2px");
+  });
+
+  it("stops every animation and transition under reduced motion", () => {
+    const block =
+      /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    expect(block).toContain("animation-duration: 0.01ms !important");
+    expect(block).toContain("animation-iteration-count: 1 !important");
+    expect(block).toContain("transition-duration: 0.01ms !important");
+  });
+
+  it.each([
+    ".btn",
+    ".btn.primary",
+    ".btn.danger",
+    ".btn.ghost",
+    ".btn.sm",
+    ".btn.busy",
+    ".field",
+    ".field:focus-visible",
+    ".table",
+    ".table th button",
+    '.table th[aria-sort="ascending"] button::after',
+    ".table tbody tr:hover",
+  ])("defines %s", (selector) => {
+    expect(Object.keys(declarations(css, selector))).not.toHaveLength(0);
+  });
+
+  it("makes the primary button the text color with the page color on it", () => {
+    const rule = declarations(css, ".btn.primary");
+    expect(rule.color).toBe("var(--s0)");
+    expect(rule.background).toBe("var(--text)");
+  });
+
+  it("has a white-edged ring on a focused field", () => {
+    const rule = declarations(css, ".field:focus-visible");
+    expect(rule["border-color"]).toBe("var(--text)");
+    expect(rule["box-shadow"]).toContain("3px");
+  });
+
+  it("rules tables with dots and writes headers in capitals by CSS", () => {
+    expect(declarations(css, ".table td")["border-top"]).toBe("1px dotted var(--line-strong)");
+    expect(declarations(css, ".table th")["text-transform"]).toBe("uppercase");
+  });
+
+  it("underlines a link by growing a line from the left, not at rest", () => {
+    expect(declarations(css, "a")["text-decoration"]).toBe("none");
+    expect(declarations(css, "a:hover")["background-size"]).toBe("100% 1px");
+  });
+
+  it("uses only variables in its rules, apart from the token block", () => {
+    const rules = css.slice(css.indexOf("\n}\n") + 3);
+    expect(rules.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([
+      "#fff",
+      "#000",
+      "#000",
+      "rgba(255, 255, 255, 0.18)",
+    ]);
   });
 });
 
 describe("values taken from the mockup", () => {
   it.each([
-    ["text-soft", "rgba(235, 235, 245, 0.72)"],
-    ["fill-button", "rgba(255, 255, 255, 0.08)"],
-    ["fill-button-hover", "rgba(255, 255, 255, 0.14)"],
-  ])("--%s is %s", (name, value) => {
-    expect(variable(name)).toBe(value);
-  });
-
-  it.each([
-    [".btn", "background", "var(--fill-button)", css],
-    [".btn:hover:not(:disabled)", "background", "var(--fill-button-hover)", css],
-    [".btn.ghost", "color", "var(--text-soft)", css],
-    [".btn.ghost:hover:not(:disabled)", "color", "var(--text)", css],
-    [".btn.ghost:hover:not(:disabled)", "background", "var(--fill-2)", css],
-    [".table th", "font-size", "var(--size-small)", css],
-    [".table th", "font-weight", "500", css],
-    [".table th", "text-transform", undefined, css],
-    [".table tbody tr:hover", "background", "var(--fill-1)", css],
     [".side-link", "color", "var(--text-soft)", shell],
-    [".brand-text strong", "font-weight", "600", shell],
     ['.side-foot [role="alert"]', "font-size", "var(--size-small)", shell],
     [".login-field label", "color", "var(--text-soft)", login],
     [".login-card .notice", "color", "var(--login-error)", login],
@@ -146,8 +247,8 @@ describe("values taken from the mockup", () => {
   });
 
   it.each([
-    ["login-error", "#ff8a80"],
-    ["login-warn", "#ffc266"],
+    ["login-error", "var(--red)"],
+    ["login-warn", "var(--amber)"],
   ])("--%s is %s", (name, value) => {
     expect(variable(name)).toBe(value);
   });
@@ -187,14 +288,6 @@ describe("the board, as the mockup draws it", () => {
 });
 
 describe("the design audit of the board", () => {
-  it.each([
-    ["card", "#1f2025"],
-    ["card-hover", "#25262b"],
-    ["line-faint", "rgba(255, 255, 255, 0.05)"],
-  ])("--%s is %s", (name, value) => {
-    expect(variable(name)).toBe(value);
-  });
-
   it.each([
     [".card", "background", "var(--card)", kanban],
     [".card:hover", "background", "var(--card-hover)", kanban],
@@ -237,7 +330,7 @@ describe("the design audit of the board", () => {
     [".counts", "font-variant-numeric", "tabular-nums", css],
     [".side-meta", "font-variant-numeric", "tabular-nums", shell],
     [".counts li[data-status]::before", "border-radius", "50%", css],
-    ['.counts li[data-zero="true"]', "color", "var(--text-dim)", css],
+    ['.counts li[data-zero="true"]', "color", "var(--dim)", css],
     ['.counts li[data-zero="false"]', "color", "var(--text)", css],
   ])("%s { %s: %s }", (selector, property, value, sheet) => {
     expect(declarations(sheet, selector)[property]).toBe(value);
@@ -268,24 +361,15 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
     "kanban.css": kanban,
   };
 
-  it.each(Object.entries(sheets))("%s draws no gradient, blur or glow", (_, sheet) => {
-    expect(sheet).not.toMatch(/gradient\(|backdrop-filter|--glow|--glass/);
-  });
+  it.each(Object.entries(sheets).filter(([name]) => name !== "theme.css"))(
+    "%s draws no gradient, blur or glow",
+    (_, sheet) => {
+      expect(sheet).not.toMatch(/gradient\(|backdrop-filter|--glow|--glass/);
+    },
+  );
 
   it.each([
-    ["panel", "#141519"],
-    ["line", "rgba(255, 255, 255, 0.08)"],
-    ["brand-fill", "var(--accent)"],
-    ["link", "#f5f5f7"],
-    ["size-title", "36px"],
-    ["r-button", "10px"],
-  ])("--%s is %s", (name, value) => {
-    expect(variable(name)).toBe(value);
-  });
-
-  it.each([
-    ["body", "background", "var(--ground)", css],
-    [".surface", "background", "var(--panel)", css],
+    [".surface", "background", "var(--s1)", css],
     [".surface", "border", "1px solid var(--line)", css],
     [".surface", "box-shadow", undefined, css],
     [".login", "background", "var(--ground)", login],
@@ -294,7 +378,6 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
     [".page-title h1", "font-weight", "500", shell],
     [".page-title h1", "letter-spacing", "-0.01em", shell],
     [".login-head h1", "font-weight", "500", login],
-    [".panel h2", "font-weight", "500", css],
     [".dialog h2", "font-weight", "500", ui],
     [".side-label", "font-size", "var(--size-small)", shell],
     [".side-label", "font-weight", "500", shell],
@@ -302,18 +385,15 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
     [".side-label", "letter-spacing", undefined, shell],
     [".sidebar", "gap", "24px", shell],
     [".side-label", "padding", "0 12px 8px", shell],
-    ["a", "color", "var(--link)", css],
-    ["a", "text-decoration", "underline", css],
-    [".btn", "border-radius", "var(--r-button)", css],
+    [".btn", "border-radius", "var(--r)", css],
     [".login-submit", "border-radius", "var(--r-button)", login],
   ])("%s { %s: %s }", (selector, property, value, sheet) => {
     expect(Object.keys(declarations(sheet, selector))).not.toHaveLength(0);
     expect(declarations(sheet, selector)[property]).toBe(value);
   });
 
-  it("has one dim text grey: the fainter one was merged into it", () => {
+  it("has one dim text grey", () => {
     expect(css).not.toContain("--text-faint");
-    expect(variable("text-dim")).toBe("rgba(235, 235, 245, 0.62)");
   });
 
   it("keeps colour for the urgent priorities: P2 and P3 are the same grey", () => {
@@ -359,15 +439,12 @@ describe("no third party at runtime", () => {
 describe("keyboard and contrast", () => {
   it("draws one focus ring on every control", () => {
     const ring = /(?:^|\n):focus-visible\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(ring).toContain("outline: 2px solid var(--focus);");
+    expect(ring).toContain("outline: 2px solid var(--text);");
     expect(ring).toContain("outline-offset: 2px;");
-    expect(variable("focus")).toBeDefined();
   });
 
   it("edges an empty slot at 3:1 or better against the panel", () => {
-    expect(contrast(variable("slot-edge") ?? "", variable("panel") ?? "")).toBeGreaterThanOrEqual(
-      3,
-    );
+    expect(contrast(variable("dim") ?? "", variable("s1") ?? "")).toBeGreaterThanOrEqual(3);
     expect(dashboard).toMatch(/\.slots i\s*\{[^}]*border: 1px solid var\(--slot-edge\)/);
   });
 });
