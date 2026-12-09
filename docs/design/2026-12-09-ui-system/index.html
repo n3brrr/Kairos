@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kairos mock · Foundations</title>
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/kairos.css"><script src="assets/kairos.js"></script>
+<style>
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--sp3)}
+.swatch i{display:block;height:56px;border:1px solid var(--line-strong);margin-bottom:6px}
+.demo{display:flex;flex-wrap:wrap;gap:var(--sp3);align-items:center}
+</style></head>
+<body>
+<div class="frame">
+<aside data-shell="foundations"></aside>
+<main>
+  <div class="page-bar"><span>Mock / <span style="color:var(--text)">Foundations</span></span></div>
+  <header class="title" data-ribbon><h1>Style system</h1><p>Palette, components and motion. Approve this first, then each tab.</p></header>
+
+  <section class="panel"><div class="head"><h2>Tabs to approve</h2><span class="note" id="progress"></span></div><div id="approve"></div></section>
+
+  <section class="panel"><div class="head"><h2>Surfaces</h2><span class="note">Three levels. Hover is a state, not a level.</span></div><div class="body swatches" data-colors="--s0:Page,--s1:Panel and overlay,--s2:Inside a panel,--s-hover:Hover"></div></section>
+  <section class="panel"><div class="head"><h2>Ink and signals</h2><span class="note">Color means state. It is never decoration.</span></div><div class="body swatches" data-colors="--text:Text and primary action,--soft:Secondary text,--dim:Metadata,--amber:Waits for you,--red:Urgent or destructive,--green:Working or done"></div></section>
+
+  <section class="panel"><div class="head"><h2>Type</h2></div>
+    <div class="row"><span style="font:400 44px var(--display)">PAGE TITLE 44</span></div>
+    <div class="row"><span style="font:400 16px var(--display)">PANEL TITLE 16</span></div>
+    <div class="row">Body 13, in sentence case. <span class="small dim">Small text 12, in JetBrains Mono.</span></div>
+    <div class="row mono">t08 · uv run pytest -q · ids and evidence in JetBrains Mono</div></section>
+
+  <section class="panel"><div class="head"><h2>Buttons</h2><span class="note">One primary per decision; destructive is red</span></div>
+    <div class="body demo"><button class="btn primary" data-demo>Approve</button><button class="btn">Secondary</button><button class="btn danger">Approve cancellation</button><button class="btn ghost">Ghost</button><button class="btn" disabled>Disabled</button><button class="btn sm">Small</button></div></section>
+
+  <section class="panel"><div class="head"><h2>Controls</h2></div><div class="body demo">
+    <input class="field" style="width:220px" placeholder="Text field" aria-label="Text field">
+    <select class="field" style="width:160px" aria-label="Select"><option>Created</option><option>Priority</option></select>
+    <label class="toggle"><input type="checkbox">Blocked only</label>
+    <div class="seg" id="demo-seg" role="group" aria-label="Example"><button aria-pressed="true" data-v="a">Board</button><button aria-pressed="false" data-v="b">Table</button><button aria-pressed="false" data-v="c">By agent</button></div>
+  </div></section>
+
+  <section class="panel"><div class="head"><h2>Status, priority and progress</h2><span class="note">Shape tells status apart without color</span></div>
+    <div class="body stack"><div class="legend" id="statuses"></div><div class="demo"><span class="tag p0">P0</span><span class="tag p1">P1</span><span class="tag">P2</span><span class="tag kind">Delivery</span><span class="tag lbl">label</span><span class="tag need">Needs you</span><span class="meter"><i class="on"></i><i class="on"></i><i></i></span><span class="avatar working">A1</span><span class="inset mono">evidence: 214 passed</span></div></div></section>
+
+  <section class="panel"><div class="head"><h2>Motion</h2><span class="note">All of it stops under “reduce motion”</span></div>
+    <table><thead><tr><th>Token</th><th>Time</th><th>Use it for</th></tr></thead><tbody>
+      <tr><td class="mono">--fast</td><td>120 ms</td><td>Hover, press, focus: everything clickable</td></tr>
+      <tr><td class="mono">--base</td><td>180 ms</td><td>Something appears or switches: dialog, menu, toast, tab marker, details</td></tr>
+      <tr><td class="mono">--slow</td><td>360 ms</td><td>Page entrance, dot numerals, an item leaving a list</td></tr>
+      <tr><td class="mono">loops</td><td>—</td><td>Only while something is loading</td></tr>
+    </tbody></table>
+    <div class="body demo" style="padding-top:12px"><button class="btn sm" id="d-toast">Toast</button><button class="btn sm" id="d-dialog">Dialog</button><button class="btn sm" id="d-burst">Decision burst</button><button class="btn sm" id="d-digits">Dot numerals</button><button class="btn sm" id="d-busy">Busy button</button><span class="digits" id="number" style="color:var(--amber)"></span></div></section>
+
+  <section class="panel"><div class="head"><h2>Page states</h2></div>
+    <div class="row"><span class="small dim">Loading</span><span class="skeleton"></span><span class="skeleton" style="width:60%"></span></div>
+    <div class="row"><span class="small dim">Empty</span><p class="empty">Nothing here. Agents are working.</p></div>
+    <div class="row"><span class="small dim">Could not load</span><div class="line"><p class="error">Could not load: Epics.</p><button class="btn sm">Retry</button></div></div>
+    <div class="row"><span class="small dim">Stale data</span><div class="banner"><span>Not refreshed since 14:32. What you see may be out of date.</span><button class="btn sm">Retry</button></div></div></section>
+</main>
+</div>
+<script>
+const { $, $$ } = K;
+$$('[data-colors]').forEach((box) => {
+  const css = getComputedStyle(document.documentElement);
+  box.innerHTML = box.dataset.colors.split(',').map((pair) => { const [v, use] = pair.split(':'); return `<button class="swatch editable" data-copy="${css.getPropertyValue(v).trim()}" data-tip="Copy value" style="cursor:copy"><i style="background:var(${v})"></i><span class="mono">${v}</span><br><span class="mono dim">${css.getPropertyValue(v).trim()}</span><br><span class="small soft">${use}</span></button>`; }).join('');
+});
+$$('[data-copy]').forEach((s) => { s.onclick = () => { navigator.clipboard?.writeText(s.dataset.copy).catch(() => {}); K.toast(`Copied ${s.dataset.copy}`); }; });
+$('#statuses').innerHTML = Object.keys(K.STATUS).map(K.st).join('');
+K.seg($('#demo-seg'), () => {});
+let n = 4;
+K.digits($('#number'), n);
+$('#d-digits').onclick = () => { n = (n + 3) % 10; K.digits($('#number'), n); };
+$('#d-toast').onclick = () => K.toast('Approved t08');
+$('#d-dialog').onclick = () => K.ask({ title: 'Cancel t06?', body: '<p class="soft">t11 and t12 will no longer be blocked by it.</p>', ok: 'Cancel the task', cancel: 'Keep the task', tone: 'danger' });
+$('#d-burst').onclick = (e) => K.burst(e.target, '#3fb574');
+$('#d-busy').onclick = (e) => K.busy(e.target, 1200);
+$('[data-demo]').onclick = (e) => K.burst(e.target);
+
+// the owner's approval, kept in this browser only
+const pages = [['index', 'Foundations', 'Palette, type, components, motion'], ['login', 'Login', 'Wrong password, lock, Caps Lock, entry'], ['dashboard', 'Dashboard', 'Decide, filter, proposals, status dots'], ['kanban', 'Kanban', 'Project list'], ['board', 'Board, table, by agent', 'Drag, gates, filter, sort, new task'], ['task', 'Task page', 'Inline edit, move, assign, comment, history'], ['agents', 'Agents', 'Who carries what'], ['others', 'Others', 'Register, issue and revoke tokens']];
+const KEY = 'kairos-mock-approved';
+let approved = [];
+try { approved = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+$('#approve').innerHTML = pages.map(([id, name, what]) => `<div class="row" style="flex-direction:row;align-items:center"><a href="${id}.html" style="min-width:190px">${name}</a><span class="small dim grow">${what}</span><label class="toggle"><input type="checkbox" value="${id}" ${approved.includes(id) ? 'checked' : ''}>Approved</label></div>`).join('');
+const progress = () => { $('#progress').textContent = `${approved.length} of ${pages.length} approved`; };
+$('#approve').addEventListener('change', () => {
+  approved = $$('#approve :checked').map((i) => i.value);
+  try { localStorage.setItem(KEY, JSON.stringify(approved)); } catch {}
+  progress();
+});
+progress();
+</script>
+</body>
+</html>

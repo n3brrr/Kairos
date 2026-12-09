@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kairos mock · Login</title>
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/kairos.css"><script src="assets/kairos.js"></script></head>
+<body>
+<main style="min-height:100vh;max-width:none;align-items:center;justify-content:center">
+  <header class="title" style="min-height:0;align-items:center"><h1 style="font-size:55px;letter-spacing:.2em">KAIROS</h1></header>
+  <div class="title" data-ribbon style="width:min(720px,100%);min-height:72px"></div>
+  <form class="panel form" id="login" style="width:min(380px,100%);padding:32px">
+    <p class="soft" style="text-align:center">Sign in as the owner</p>
+    <label>Password<input class="field" type="password" id="password" autocomplete="off" autofocus></label>
+    <p class="error" role="alert" id="error" hidden></p>
+    <p class="small" style="color:var(--amber)" id="caps" hidden>Caps Lock is on.</p>
+    <button class="btn primary" id="submit" disabled>Sign in</button>
+    <p class="small dim" style="text-align:center">Only on this computer · localhost</p>
+  </form>
+  <p class="small dim">Mock: the password is <span class="mono">demo</span>; five wrong tries show the lock.</p>
+</main>
+<script>
+const { $ } = K;
+const field = $('#password'), button = $('#submit'), error = $('#error'), form = $('#login');
+let tries = 0;
+field.addEventListener('input', () => { button.disabled = !field.value; error.hidden = true; });
+field.addEventListener('keyup', (e) => { $('#caps').hidden = !e.getModifierState?.('CapsLock'); });
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await K.busy(button, 600);
+  if (field.value === 'demo') {
+    K.burst(button, '#3fb574');
+    await K.wait(450);
+    location.href = 'dashboard.html';
+    return;
+  }
+  tries += 1;
+  form.classList.remove('shake');
+  form.getBoundingClientRect();
+  form.classList.add('shake');
+  error.hidden = false;
+  if (tries < 5) { error.textContent = 'That password is not right. Try again.'; field.select(); return; }
+  let left = 15;
+  field.disabled = button.disabled = true;
+  const tick = () => {
+    error.textContent = `Too many attempts. Try again in ${left} s.`;
+    if (left-- === 0) { field.disabled = false; error.hidden = true; field.value = ''; field.focus(); tries = 0; return; }
+    setTimeout(tick, 1000);
+  };
+  tick();
+});
+</script>
+</body>
+</html>

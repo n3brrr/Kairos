@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kairos mock · Kanban</title>
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/kairos.css"><script src="assets/kairos.js"></script></head>
+<body>
+<div class="frame">
+<aside data-shell="kanban"></aside>
+<main>
+  <div class="page-bar"><span>Kairos / <span style="color:var(--text)">Kanban</span></span></div>
+  <header class="title" data-ribbon><h1>Kanban</h1><p>2 projects · 26 tasks</p></header>
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(380px,1fr))" id="projects"></div>
+</main>
+</div>
+<script>
+const { $, STATUS } = K;
+$('#projects').innerHTML = [['Kairos', 'Development · Active', 'board.html'], ['Lab', 'Research · Paused', 'kanban.html']].map(([name, note, href]) => {
+  const mine = K.TASKS.filter((t) => t.project === name);
+  return `<a class="panel stat" href="${href}" data-enter style="background-image:none">
+    <span class="line"><span class="avatar">${name[0]}</span><strong style="font:400 20px var(--display)">${name}</strong><span class="push dim">${mine.length} tasks →</span></span>
+    <span class="small dim">${note}</span>
+    <span class="taskdots" style="gap:8px">${Object.keys(STATUS).map((s) => `<span style="gap:4px">${mine.filter((t) => t.status === s).map((t) => `<span class="sd ${s}" data-tip="${t.id} · ${STATUS[s]}"></span>`).join('')}</span>`).join('')}</span>
+    <span class="legend">${Object.keys(STATUS).map((s) => `<span class="st ${s}">${STATUS[s]} ${mine.filter((t) => t.status === s).length}</span>`).join('')}</span>
+  </a>`;
+}).join('');
+</script>
+</body>
+</html>

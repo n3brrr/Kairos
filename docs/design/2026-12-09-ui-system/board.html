@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kairos mock · Board</title>
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/kairos.css"><script src="assets/kairos.js"></script></head>
+<body>
+<div class="frame">
+<aside data-shell="kanban"></aside>
+<main>
+  <div class="page-bar"><span><a href="kanban.html" style="color:var(--dim)">Kanban</a> / <span style="color:var(--text)">Kairos</span></span><button class="btn primary" id="new">+ New task</button></div>
+  <header class="title" data-ribbon><h1>Kairos</h1><p class="small">Area <span class="soft">Development</span> · Status <span style="color:var(--green)">Active</span> · <span id="total"></span> tasks · 2 epics</p></header>
+  <div class="line wrap">
+    <div class="seg" id="views" role="group" aria-label="Views"><button aria-pressed="true" data-v="board">Board</button><button aria-pressed="false" data-v="table">Table</button><button aria-pressed="false" data-v="agents">By agent</button></div>
+    <span class="push small dim">Updated 3 s ago</span>
+    <button class="btn sm" id="filter-button" aria-expanded="false">Filter</button>
+    <label class="line small dim">Sort <select class="field" id="sort" style="width:auto;min-height:30px;padding:0 8px"><option value="id">Created</option><option value="prio">Priority</option><option value="due">Due date</option><option value="title">Title</option></select></label>
+  </div>
+  <div class="panel" id="filters" hidden>
+    <div class="body line wrap" style="padding-top:12px">
+      <span class="small dim">Priority</span><label class="toggle"><input type="checkbox" name="prio" value="0">P0</label><label class="toggle"><input type="checkbox" name="prio" value="1">P1</label><label class="toggle"><input type="checkbox" name="prio" value="2">P2</label>
+      <span class="small dim">Assignee</span><label class="toggle"><input type="checkbox" name="agent" value="a1">a1</label><label class="toggle"><input type="checkbox" name="agent" value="a2">a2</label><label class="toggle"><input type="checkbox" name="agent" value="none">Unassigned</label>
+      <label class="toggle"><input type="checkbox" name="blocked" value="1">Blocked only</label>
+      <button class="btn sm ghost push" id="clear">Clear</button>
+    </div>
+  </div>
+  <div id="view"></div>
+  <p class="small dim">Drag a card to another column, or focus it and press <kbd>Space</kbd>, then <kbd>←</kbd> <kbd>→</kbd> and <kbd>Space</kbd>. <kbd>Esc</kbd> leaves it where it was.</p>
+  <p class="sr-live small dim" aria-live="polite" id="live"></p>
+</main>
+</div>
+<script>
+const { $, $$, esc, STATUS, link, prio, st, meter, avatar, url } = K;
+const COLUMNS = ['proposed', 'backlog', 'ready', 'in_progress', 'in_review', 'done'];
+const tasks = K.TASKS.filter((t) => t.project === 'Kairos').map((t) => ({ ...t }));
+let view = 'board', showCancelled = false, doneLimit = 4, sortKey = 'id', sortDir = 1;
+
+const matches = (t) => {
+  const pick = (n) => $$(`#filters [name="${n}"]:checked`).map((i) => i.value);
+  const p = pick('prio'), a = pick('agent');
+  return (!p.length || p.includes(String(t.prio))) && (!a.length || a.includes(t.agent || 'none')) && (!pick('blocked').length || t.blocked);
+};
+const sorted = (list) => [...list].sort((a, b) => sortDir * String(a[sortKey] ?? '').localeCompare(String(b[sortKey] ?? ''), 'en', { numeric: true }));
+
+const card = (t) => `<article class="card" draggable="true" tabindex="0" data-id="${t.id}" aria-roledescription="card">
+  <div class="line"><span class="id">${t.id}</span><span class="push">${prio(t.prio)}</span></div>
+  <strong><a href="${url(t)}">${esc(t.title)}</a></strong>
+  ${t.status === 'in_review' ? '<span class="tag need" style="align-self:flex-start">Waiting for your approval</span>' : ''}
+  ${t.blocked ? `<span class="tag" style="align-self:flex-start;color:var(--red);border-color:var(--red)">Blocked by ${t.blocked}</span>` : ''}
+  ${t.labels.length ? `<div class="line wrap">${t.labels.map((l) => `<span class="tag lbl">${esc(l)}</span>`).join('')}</div>` : ''}
+  <div class="line">${t.agent ? `${avatar(t.agent)}<span class="small soft">${t.agent}</span>` : ''}<span class="push">${meter(t.met, t.total)}</span></div>
+</article>`;
+
+function render() {
+  const shown = sorted(tasks.filter(matches));
+  const active = $$('#filters :checked').length;
+  $('#filter-button').textContent = active ? `Filter · ${active}` : 'Filter';
+  $('#total').textContent = tasks.length;
+  const box = $('#view');
+  if (!shown.length) { box.innerHTML = '<div class="panel"><p class="row empty">No task matches this filter.</p></div>'; return; }
+  if (view === 'board') {
+    const cancelled = shown.filter((t) => t.status === 'cancelled');
+    box.innerHTML = `<div class="board">${COLUMNS.map((s) => {
+      const list = shown.filter((t) => t.status === s);
+      const visible = s === 'done' ? list.slice(0, doneLimit) : list;
+      return `<section class="panel column" data-s="${s}"><h2><span class="sd ${s}"></span>${STATUS[s]}<span class="push dim small">${list.length}</span></h2>${visible.map(card).join('')}${list.length > visible.length ? `<button class="btn sm ghost" data-more>${list.length - visible.length} more</button>` : ''}${s === 'backlog' || s === 'proposed' ? '<button class="btn sm ghost" data-new style="border:1px dotted var(--line-strong)">+ New</button>' : ''}</section>`;
+    }).join('')}${showCancelled ? `<section class="panel column" data-s="cancelled"><h2><span class="sd cancelled"></span>Cancelled<button class="btn sm ghost push" data-strip>Collapse</button></h2>${cancelled.map(card).join('')}</section>` : `<button class="strip" data-strip>Cancelled · ${cancelled.length}</button>`}</div>`;
+    if (showCancelled) $('.board').style.gridTemplateColumns = 'repeat(7,minmax(170px,1fr))';
+  } else if (view === 'table') {
+    const th = (k, name) => `<th ${sortKey === k ? `aria-sort="${sortDir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-sort="${k}">${name}${sortKey === k ? (sortDir > 0 ? ' ↑' : ' ↓') : ''}</button></th>`;
+    box.innerHTML = `<div class="panel enter"><table><thead><tr>${th('id', 'Id')}${th('title', 'Title')}${th('status', 'Status')}${th('prio', 'Priority')}${th('agent', 'Assignee')}<th>Criteria</th><th>Labels</th>${th('due', 'Due')}</tr></thead><tbody>${shown.map((t) => `<tr><td class="id">${t.id}</td><td><a href="${url(t)}">${esc(t.title)}</a></td><td>${st(t.status)}</td><td>${prio(t.prio)}</td><td>${t.agent ? `<span class="line">${avatar(t.agent)}${t.agent}</span>` : '<span class="dim">—</span>'}</td><td>${meter(t.met, t.total) || '<span class="dim">—</span>'}</td><td>${t.labels.map((l) => `<span class="tag lbl">${esc(l)}</span> `).join('')}</td><td class="small">${t.due || '<span class="dim">—</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  } else {
+    box.innerHTML = `<div class="stats enter" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:start">${['a1', 'a2', null].map((a) => {
+      const mine = shown.filter((t) => t.agent === a && t.status !== 'done' && t.status !== 'cancelled');
+      return `<section class="panel"><div class="head"><h2>${a ? avatar(a) : ''}${a || 'Unassigned'}</h2><span class="count">${mine.length}</span></div>${mine.map((t) => `<div class="row"><div class="line">${prio(t.prio)}${link(t)}</div>${st(t.status)}</div>`).join('') || '<p class="row empty">None.</p>'}</section>`;
+    }).join('')}</div>`;
+  }
+}
+
+/* moving a card: the gates of the mock */
+const refusalFor = (t, to) => {
+  if (to === 'cancelled') return null;
+  if (['ready', 'in_progress', 'in_review', 'done'].includes(to) && !t.total) return 'no_acceptance_criteria';
+  if (['in_progress', 'in_review', 'done'].includes(to) && t.blocked) return 'blocked_by_dependency';
+  if (['in_review', 'done'].includes(to) && t.met < t.total) return 'criteria_without_evidence';
+  return null;
+};
+async function move(id, to) {
+  const t = tasks.find((x) => x.id === id);
+  if (!t || t.status === to) return;
+  const from = t.status;
+  const gate = refusalFor(t, to);
+  t.status = to;
+  render();
+  const el = () => $(`.card[data-id="${id}"]`);
+  el()?.classList.add('flash');
+  if (!gate) { K.toast(`${id} was moved to ${STATUS[to]}`); return; }
+  await K.wait(350);
+  t.status = from;
+  render();
+  el()?.classList.add('shake');
+  $('#refusal')?.remove();
+  const bar = document.createElement('div');
+  bar.id = 'refusal';
+  bar.className = 'banner enter';
+  bar.setAttribute('role', 'alert');
+  bar.style.cssText = 'position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.5)';
+  bar.innerHTML = `<span>${id} went back to ${STATUS[from]} · <span class="mono">gate · ${gate}</span></span><button class="btn sm">Move anyway…</button><button class="btn sm ghost">Dismiss</button>`;
+  document.body.append(bar);
+  const [anyway, dismiss] = $$('button', bar);
+  dismiss.onclick = () => bar.remove();
+  anyway.onclick = async () => {
+    bar.remove();
+    const form = await K.ask({ title: `Move ${id} to ${STATUS[to]} anyway`, body: `<p class="small dim">gate · ${gate}</p><label>Reason<textarea class="field" name="why"></textarea></label>`, ok: 'Move', cancel: 'Leave it where it is', needs: 'why' });
+    if (!form) return;
+    t.status = to;
+    render();
+    el()?.classList.add('flash');
+    K.toast(`${id} was moved to ${STATUS[to]}`);
+  };
+}
+
+const view$ = $('#view');
+let dragged = null;
+view$.addEventListener('dragstart', (e) => { const c = e.target.closest('.card'); if (!c) return; dragged = c.dataset.id; e.dataTransfer.setData('text/plain', dragged); setTimeout(() => c.classList.add('dragging'), 0); });
+view$.addEventListener('dragend', () => { $$('.card.dragging').forEach((c) => c.classList.remove('dragging')); $$('.column.over').forEach((c) => c.classList.remove('over')); });
+view$.addEventListener('dragover', (e) => { const col = e.target.closest('.column'); if (!col) return; e.preventDefault(); $$('.column').forEach((c) => c.classList.toggle('over', c === col)); });
+view$.addEventListener('drop', (e) => { const col = e.target.closest('.column'); if (!col) return; e.preventDefault(); move(dragged, col.dataset.s); });
+
+let picked = null;
+view$.addEventListener('keydown', (e) => {
+  const c = e.target.closest('.card');
+  if (!c || (e.target !== c)) return;
+  const cols = $$('.column').map((x) => x.dataset.s);
+  const t = tasks.find((x) => x.id === c.dataset.id);
+  const mark = () => $$('.column').forEach((x) => x.classList.toggle('over', picked && x.dataset.s === picked.to));
+  if (e.key === ' ') {
+    e.preventDefault();
+    if (!picked) { picked = { id: t.id, to: t.status }; c.classList.add('picked'); $('#live').textContent = `Picked up ${t.id}.`; mark(); return; }
+    const { id, to } = picked;
+    picked = null; mark(); c.classList.remove('picked');
+    $('#live').textContent = `${id} was dropped on ${STATUS[to]}.`;
+    move(id, to).then(() => $(`.card[data-id="${id}"]`)?.focus());
+  } else if (picked && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault();
+    picked.to = cols[Math.max(0, Math.min(cols.length - 1, cols.indexOf(picked.to) + (e.key === 'ArrowRight' ? 1 : -1)))];
+    $('#live').textContent = `${picked.id} is over ${STATUS[picked.to]}.`; mark();
+  } else if (picked && e.key === 'Escape') {
+    $('#live').textContent = `${picked.id} stays where it was.`; picked = null; c.classList.remove('picked'); mark();
+  }
+});
+view$.addEventListener('click', (e) => {
+  if (e.target.closest('[data-more]')) { doneLimit = 99; render(); }
+  if (e.target.closest('[data-strip]')) { showCancelled = !showCancelled; render(); }
+  if (e.target.closest('[data-new]')) newTask();
+  const s = e.target.closest('[data-sort]');
+  if (s) { sortDir = sortKey === s.dataset.sort ? -sortDir : 1; sortKey = s.dataset.sort; render(); }
+});
+
+async function newTask() {
+  const form = await K.ask({ title: 'New task', ok: 'Create task', cancel: 'Close', needs: 'title', body: '<label>Title<input class="field" name="title" autofocus></label><div class="line"><label class="grow">Type<select class="field" name="type"><option>Feature</option><option>Bug</option><option>Chore</option><option>Research</option></select></label><label class="grow">Priority<select class="field" name="prio"><option value="2">P2</option><option value="0">P0</option><option value="1">P1</option><option value="3">P3</option></select></label></div><label>Description<textarea class="field" name="description"></textarea></label>' });
+  if (!form) return;
+  const id = `t${27 + tasks.filter((t) => t.fresh).length}`;
+  tasks.push({ id, fresh: true, status: 'backlog', title: form.get('title').trim(), prio: Number(form.get('prio')), agent: null, met: 0, total: 0, labels: [], due: '' });
+  render();
+  $(`.card[data-id="${id}"]`)?.classList.add('flash');
+  K.toast(`Created ${id}`);
+}
+
+$('#new').onclick = newTask;
+$('#filter-button').onclick = (e) => { const box = $('#filters'); box.hidden = !box.hidden; box.classList.add('enter'); e.target.setAttribute('aria-expanded', !box.hidden); };
+$('#filters').addEventListener('change', render);
+$('#clear').onclick = () => { $$('#filters input').forEach((i) => { i.checked = false; }); render(); };
+$('#sort').onchange = (e) => { sortKey = e.target.value; sortDir = 1; render(); };
+K.seg($('#views'), (v) => { view = v; render(); });
+render();
+$$('.column').forEach((c, i) => { c.classList.add('enter'); c.style.setProperty('--i', i); });
+if (location.hash === '#new') addEventListener('DOMContentLoaded', newTask);
+</script>
+</body>
+</html>

@@ -6,7 +6,8 @@ A **precise, governed** task board for one person and their Claude Code agents. 
 
 1. `docs/STATUS.md`: where we are and what comes next. **Rewrite it when you close each block of work.** Keep it short. History is in `docs/HISTORY.md` and deferred findings in `docs/RISKS.md`: open them only when you need them.
 2. `docs/superpowers/specs/`: the current design. `docs/adr/`: decisions and their reasons. `docs/GLOSSARY.md`: vocabulary.
-3. To propose improvements: `docs/FEATURES.md` (it explains the "review passes").
+3. Before any UI work: `docs/design/DESIGN-SYSTEM.md` (the approved look, its components and the migration).
+4. To propose improvements: `docs/FEATURES.md` (it explains the "review passes").
 
 ## How we work (superpowers)
 

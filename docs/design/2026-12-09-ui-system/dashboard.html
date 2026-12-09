@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kairos mock · Dashboard</title>
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/kairos.css"><script src="assets/kairos.js"></script></head>
+<body>
+<div class="frame">
+<aside data-shell="dashboard"></aside>
+<main>
+  <div class="page-bar"><span>Kairos / <span style="color:var(--text)">Dashboard</span></span><div class="line"><a class="btn" href="board.html">Open board</a><a class="btn primary" href="board.html#new">+ New task</a></div></div>
+  <header class="title" data-ribbon><h1>Dashboard</h1></header>
+
+  <section class="stats" aria-label="Statistics">
+    <a class="panel stat" href="#needs" style="color:var(--amber)"><span class="name">Waiting for you</span><span class="digits" data-n="4" id="n-wait"></span><span class="small dim" id="wait-foot">1 delivery · 1 cancellation · 1 project · 1 access request</span></a>
+    <a class="panel stat" href="#blocked" style="color:var(--red)"><span class="name">Blocked</span><span class="digits" data-n="2" id="n-blocked"></span><span class="small dim">t06 holds up 2</span></a>
+    <a class="panel stat" href="agents.html" style="color:var(--text)"><span class="name">In progress</span><span class="digits" data-n="2"></span><span class="line"><span class="meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><span class="small dim">2 of 5 agent slots in use</span></span></a>
+    <a class="panel stat" href="board.html" style="color:var(--green)"><span class="name">Done</span><span class="digits" data-n="12" id="n-done"></span><span class="small dim"><span id="today">12</span> approved today</span></a>
+  </section>
+
+  <div class="two">
+    <div class="stack">
+      <section class="panel" id="needs" aria-label="Needs you">
+        <div class="head"><h2>Needs you <span class="count waiting" id="needs-count">4</span></h2>
+          <div class="seg" id="filter" role="group" aria-label="Filter requests"><button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="delivery">Deliveries</button><button aria-pressed="false" data-v="cancel">Cancellations</button><button aria-pressed="false" data-v="project">Projects</button><button aria-pressed="false" data-v="access">Access</button></div></div>
+        <div id="requests"></div>
+        <p class="empty row" id="no-requests" hidden></p>
+      </section>
+      <section class="panel" aria-label="Tasks by status">
+        <div class="head"><h2>Tasks by status</h2><span class="note">26 tasks · 1 active project · one dot is one task</span></div>
+        <div class="body stack"><div class="taskdots" id="dots"></div><div class="legend" id="legend"></div></div>
+      </section>
+      <section class="panel" aria-label="Proposed tasks">
+        <div class="head"><h2>Proposed tasks <span class="count" id="prop-count">2</span></h2><span class="note">Agent ideas, not yet on the backlog</span></div>
+        <div id="proposed"></div>
+      </section>
+      <section class="panel" aria-label="Recent activity">
+        <div class="head"><h2>Recent activity</h2><span class="note">What agents did, and gates you overrode</span></div>
+        <ol class="timeline" id="feed"></ol>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="panel" aria-label="Urgent"><div class="head"><h2>Urgent <span class="count">2</span></h2><span class="note">P0, P1 and due dates</span></div><div id="urgent"></div></section>
+      <section class="panel" id="blocked" aria-label="Blocked"><div class="head"><h2>Blocked <span class="count">2</span></h2><span class="note">Grouped by blocker</span></div><div id="tree"></div></section>
+      <section class="panel" aria-label="Not with an agent yet"><div class="head"><h2>Not with an agent yet</h2><span class="note">No criteria, or no agent</span></div><div id="unstarted"></div></section>
+      <section class="panel" aria-label="Epics"><div class="head"><h2>Epics</h2></div>
+        <div class="row"><div class="line"><a href="board.html">Owner UI</a><span class="push dim small">0 of 6 done</span></div><span class="meter"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="small dim">Kairos · 4 backlog, 2 of them blocked · 1 ready · 1 in review</span></div>
+        <div class="row"><div class="line"><a href="board.html">Dogfood</a><span class="push dim small">12 of 13 done</span></div><span class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span class="small dim">Kairos · 1 in progress</span></div>
+      </section>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+const { $, $$, esc, task, link, prio, st, url } = K;
+$$('.digits').forEach((d) => K.digits(d, d.dataset.n));
+
+const REQUESTS = [
+  { k: 'cancel', kind: 'Cancellation', task: 't06', quote: 'The redirect is already fixed upstream.', evidence: 'Criterion 1 of t06 · command output from a1\ncurl -i /login: 200, no second redirect', note: 'Holds up t11 and t12. A cancelled task no longer blocks them.', meta: 'a1 · 12 min ago · in progress for 17 min · 1 of 1 criteria met' },
+  { k: 'delivery', kind: 'Delivery', task: 't08', quote: 'Five requests a minute per token; the sixth answers 429 with Retry-After.', evidence: 'Criterion 1 of t08 · command output from a1\nuv run pytest tests/rest -q: 214 passed', meta: 'a1 · 18 min ago · 3 of 3 criteria met' },
+  { k: 'project', kind: 'Project', id: 'sandbox', title: 'Open project “Sandbox”', quote: 'A scratch project to try ideas without touching the real boards.', evidence: 'docs/superpowers/specs/sandbox.md', note: 'Approving also gives o1 access to this project.', meta: 'o1 · 11 min ago · 1 file · Research' },
+  { k: 'access', kind: 'Access', id: 'builder', title: 'New agent “builder”', evidence: 'Projects     kairos\nTask types   bug, chore\nCode         ABABAB', meta: 'just now' },
+];
+$('#requests').innerHTML = REQUESTS.map((r) => {
+  const t = r.task && task(r.task);
+  return `<article class="row" data-k="${r.k}" data-id="${r.task || r.id}">
+    <div class="line wrap"><span class="tag kind">${r.kind}</span>${t ? `${prio(t.prio)}<span class="id">${t.id}</span><a href="${url(t)}">${t.title}</a>` : `<strong>${r.title}</strong>`}</div>
+    ${r.quote ? `<p class="soft small">“${r.quote}”</p>` : ''}
+    <div class="inset mono" style="white-space:pre-wrap">${r.evidence}</div>
+    ${r.note ? `<p class="small">${r.note}</p>` : ''}
+    ${t ? `<details><summary>Show everything</summary><div class="inset small" style="margin-top:8px">Task description: Demo task ${t.id}.<br>Subtasks: none. Working notes: none.</div></details>` : ''}
+    <div class="line wrap"><span class="small dim">${r.meta}</span><div class="actions push"><button class="btn sm" data-a="no">Reject</button><button class="btn sm ${r.k === 'cancel' ? 'danger' : 'primary'}" data-a="yes">${r.k === 'cancel' ? 'Approve cancellation' : 'Approve'}</button></div></div>
+  </article>`;
+}).join('');
+
+let waiting = REQUESTS.length;
+let filter = 'all';
+const showRequests = () => {
+  const rows = $$('#requests > article');
+  rows.forEach((r) => { r.hidden = filter !== 'all' && r.dataset.k !== filter; });
+  const empty = $('#no-requests');
+  empty.hidden = rows.some((r) => !r.hidden);
+  empty.textContent = filter === 'all' ? 'Nothing here. Agents are working.' : 'Nothing of this kind is waiting.';
+};
+K.seg($('#filter'), (v) => { filter = v; showRequests(); });
+
+$('#requests').addEventListener('click', async (e) => {
+  const button = e.target.closest('[data-a]');
+  if (!button) return;
+  const row = button.closest('article');
+  const { id, k } = row.dataset;
+  const yes = button.dataset.a === 'yes';
+  if (!yes) {
+    const form = await K.ask({ title: `Reject the request of ${id}`, body: '<label>Why<textarea class="field" name="why" placeholder="Why? The agent reads this."></textarea></label>', ok: 'Reject', cancel: 'Back', tone: 'danger', needs: 'why' });
+    if (!form) return;
+  } else if (k === 'cancel') {
+    const form = await K.ask({ title: `Cancel ${id} “${task(id).title}”?`, body: '<p class="soft">t11 and t12 will no longer be blocked by it.</p>', ok: 'Approve cancellation', cancel: 'Keep the task', tone: 'danger' });
+    if (!form) return;
+  }
+  await K.busy(button);
+  K.burst(button, yes ? '#3fb574' : '#ff6f82');
+  K.toast(`${yes ? 'Approved' : 'Rejected'} ${id}`, yes ? 'var(--green)' : 'var(--red)');
+  await K.leave(row);
+  waiting -= 1;
+  $('#needs-count').textContent = waiting;
+  $('#pending').textContent = waiting;
+  $('#pending').hidden = waiting === 0;
+  K.digits($('#n-wait'), waiting);
+  $('#wait-foot').textContent = waiting ? `${waiting} waiting` : 'Nothing is waiting';
+  if (yes && k === 'delivery') { K.digits($('#n-done'), 13); $('#today').textContent = '13'; }
+  if (yes && k === 'cancel') { K.digits($('#n-blocked'), 0); $('#tree').innerHTML = '<p class="row empty">Nothing is blocked.</p>'; }
+  showRequests();
+});
+
+const order = ['proposed', 'backlog', 'ready', 'in_progress', 'in_review', 'done', 'cancelled'];
+$('#dots').innerHTML = order.map((s) => `<span data-s="${s}">${K.TASKS.filter((t) => t.status === s).map((t) => `<a class="sd ${s}" href="${url(t)}" data-tip="${t.id} · ${esc(t.title)}" aria-label="${t.id}, ${K.STATUS[s]}"></a>`).join('')}</span>`).join('');
+$('#legend').innerHTML = order.map((s) => `<button class="btn sm ghost" data-s="${s}">${st(s)} <b>${K.TASKS.filter((t) => t.status === s).length}</b></button>`).join('');
+// pointing at a legend entry dims the other statuses
+const focusStatus = (s) => $$('#dots > span').forEach((g) => { g.style.opacity = !s || g.dataset.s === s ? 1 : 0.18; g.style.transition = 'opacity var(--base)'; });
+$$('#legend button').forEach((b) => { b.onpointerenter = b.onfocus = () => focusStatus(b.dataset.s); b.onpointerleave = b.onblur = () => focusStatus(null); });
+
+let proposals = 2;
+$('#proposed').innerHTML = ['t01', 't26'].map((id) => `<article class="row" data-id="${id}"><div class="line">${st('proposed')}${prio(2)}${link(task(id))}</div><div class="line"><span class="small dim">a1 · 1 criterion · Kairos</span><div class="actions push"><button class="btn sm ghost" data-a="no">Discard</button><button class="btn sm" data-a="yes">Accept to backlog</button></div></div></article>`).join('');
+$('#proposed').addEventListener('click', async (e) => {
+  const button = e.target.closest('[data-a]');
+  if (!button) return;
+  const row = button.closest('article');
+  const yes = button.dataset.a === 'yes';
+  if (!yes && !(await K.ask({ title: `Discard ${row.dataset.id}?`, body: '<label>Reason<textarea class="field" name="why"></textarea></label>', ok: 'Discard', tone: 'danger', needs: 'why' }))) return;
+  await K.busy(button, 300);
+  if (yes) K.burst(button);
+  K.toast(yes ? `Accepted ${row.dataset.id} to the backlog` : `Discarded ${row.dataset.id}`);
+  await K.leave(row);
+  proposals -= 1;
+  $('#prop-count').textContent = proposals;
+  if (!proposals) $('#proposed').innerHTML = '<p class="row empty">No proposed tasks.</p>';
+});
+
+const feed = [['A1', 'a1 attached evidence to', 't06', '1 min ago'], ['A1', 'a1 sent', 't08', '18 min ago', 'to review'], ['A1', 'a1 started', 't08', '19 min ago'], ['★', 'You overrode 2 gates on', 't25', '1 h ago'], ['★', 'You overrode 2 gates on', 't24', '1 h ago']];
+$('#feed').innerHTML = feed.map(([who, what, id, when, after = '']) => `<li class="row" style="display:grid"><span class="avatar">${who}</span><span class="small">${what} <a class="mono" href="${url(task(id))}">${id}</a> ${after}<br><span class="dim">${esc(task(id).title)}</span></span><time class="small dim">${when}</time></li>`).join('');
+
+const urgent = (id, note) => { const t = task(id); return `<div class="row"><div class="line">${prio(t.prio)}${link(t)}</div><div class="line">${st(t.status)}<span class="small dim grow">${note}</span>${['t06', 't08'].includes(id) ? '<a class="tag need" href="#needs">Needs you ↑</a>' : ''}</div></div>`; };
+$('#urgent').innerHTML = urgent('t06', 'a1') + urgent('t02', 'Unassigned · due 11 Dec') + '<p class="label row" style="flex-direction:row">Also overdue or due within 7 days</p>' + urgent('t07', 'a2 · overdue since 6 Dec') + urgent('t08', 'a1 · due 9 Dec');
+$('#tree').innerHTML = `<div class="row"><div class="line">${link(task('t06'))}</div><div class="line">${st('in_progress')}<span class="small dim">holds up 2</span></div><div style="margin-left:6px;padding-left:14px;border-left:2px dotted var(--red)"><div class="line" style="height:30px">${link(task('t11'))}</div><div class="line" style="height:30px">${link(task('t12'))}</div></div></div>`;
+const group = (name, ids) => `<div class="row"><p class="small soft">${name} · ${ids.length}</p>${ids.map((id) => `<div class="line">${link(task(id))}${task(id).project === 'Lab' ? '<span class="small dim push">Lab is paused</span>' : ''}</div>`).join('')}</div>`;
+$('#unstarted').innerHTML = group('No acceptance criteria', ['t03', 't04']) + group('Ready, with no agent', ['t05', 't14']);
+</script>
+</body>
+</html>

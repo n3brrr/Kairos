@@ -8,19 +8,20 @@
 
 - Kairos is running in Docker on `127.0.0.1:8000` (healthy). Whether its board is still empty has not been checked: step 1 of `FIRST-DAY.md` says to look before going on.
 - `builder-kairos` asked for a profile (types bug, chore, feature, research; no project, because `kairos` is not open yet) and waits for the owner's approval in "Needs you". A profile called `builder` already exists.
-- Open work in progress, none of it in `main`: BOOT-058 (`PLAN.md` filled with the open work, a local branch) and BOOT-059 (this slimming of the startup docs).
+- **UI redesign, top priority:** the owner approved the pointillist design system ([`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md), [ADR-0012](adr/0012-pointillist-design-system.md), mock in `design/2026-12-09-ui-system/`; BOOT-055). Its [plan](superpowers/plans/2026-12-09-ui-redesign-pointillist.md) (five slices, five PRs) is in `main`; no UI code is migrated yet, the app keeps the old look. The `builder` takes the slices from `PLAN.md` (P0 entries) once BOOT-058 is merged.
+- Also in `main`: the [spec for compact MCP answers](superpowers/specs/2026-12-09-compact-mcp-answers-design.md) (no plan or code yet). Open: BOOT-058 (`PLAN.md` with the redesign slices and two backend optimizations).
 - Token cost: the startup docs were the biggest fixed cost, so the long history and the deferred findings moved out of this file. A second step, not started, would make the MCP tools answer less (every write returns the whole task, and the list tools return every task with its evidence); it needs a spec and a plan.
 
 ## Next (in order)
 
 1. The first day on the real board ([`FIRST-DAY.md`](FIRST-DAY.md)), with the owner: it is also the acceptance test of stage 1.
-2. Compact MCP answers (a small spec, then a plan): minimal replies to writes, a summary view for lists.
+2. The UI redesign, slice 1 (plan Tasks 1 to 3), then slices 2 to 5 in order. It goes before everything else.
+3. Two backend optimizations, each its own PR (`PLAN.md`), and compact MCP answers (its spec is approved; the plan is next).
 
 ## Waiting on the owner
 
 - Approve the `builder-kairos` card in "Needs you", then run `python tools/kairos_agent.py start builder-kairos` in their own terminal.
-- Merge the BOOT-059 PR (**Squash and merge**; agents never merge).
-- Decide the three design findings on the task page that contradict the mockup: section headings at weight 500 instead of 600, the property icons (keep only those the mockup draws), and the request banner with a `--line` border so only Approve carries the blue.
+- Merge the BOOT-055 and BOOT-058 PRs (**Squash and merge**; agents never merge).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kairos mock · Others</title>
+<link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/kairos.css"><script src="assets/kairos.js"></script></head>
+<body>
+<div class="frame">
+<aside data-shell="others"></aside>
+<main>
+  <div class="page-bar"><span>Others / <span style="color:var(--text)">Agents and tokens</span></span></div>
+  <header class="title" data-ribbon><h1>Agents and tokens</h1><p>Who may work in Kairos, and the keys their Claude Code sessions use to connect.</p></header>
+  <div><div class="seg" id="section" role="group" aria-label="Others"><button aria-pressed="true" data-v="access">Agents and tokens</button><button aria-pressed="false" data-v="settings">Settings · Later</button></div></div>
+  <div class="stack" id="access">
+    <section class="panel"><div class="head"><h2>Agents</h2><button class="btn sm" id="register">Register agent</button></div>
+      <table><thead><tr><th>Agent</th><th>Kind</th><th>Task types</th><th>Projects</th><th>Queue</th><th>Active tokens</th></tr></thead><tbody id="agents"></tbody></table></section>
+    <section class="panel"><div class="head"><h2>Tokens</h2><button class="btn sm primary" id="issue">Issue token</button></div>
+      <table><thead><tr><th>Handle</th><th>Agent</th><th>Via</th><th>Created</th><th>Last used</th><th>State</th><th><span class="dim">Action</span></th></tr></thead><tbody id="tokens"></tbody></table></section>
+  </div>
+  <div class="panel" id="settings" hidden><p class="row empty">Settings come later.</p></div>
+</main>
+</div>
+<script>
+const { $, $$, esc, avatar } = K;
+const agents = [['o1', 'orchestrator', 'bug, chore, feature, research', 'Kairos, Lab', 'none', 0], ['a1', 'agent', 'bug, chore, feature, research', 'Kairos, Lab', '1 of 3', 1], ['a2', 'agent', 'bug, chore', 'Kairos', '1 of 2', 0]];
+const agentRow = ([id, kind, types, projects, queue, n]) => `<tr data-id="${esc(id)}"><td><span class="line">${avatar(id)}${esc(id)}</span></td><td>${kind}</td><td>${types}</td><td>${projects}</td><td>${queue}</td><td data-n>${n}</td></tr>`;
+const tokenRow = (handle, agent, via, used, active) => `<tr data-handle="${handle}" data-agent="${esc(agent)}" ${active ? '' : 'class="dim"'}><td class="mono">${handle}</td><td>${esc(agent)}</td><td>${esc(via || '—')}</td><td>just now</td><td>${used}</td><td><span class="st ${active ? 'done' : 'cancelled'}">${active ? 'Active' : 'Revoked'}</span></td><td>${active ? `<button class="btn sm danger" data-revoke aria-label="Revoke ${handle}">Revoke</button>` : ''}</td></tr>`;
+$('#agents').innerHTML = agents.map(agentRow).join('');
+$('#tokens').innerHTML = tokenRow('tok_a4e4', 'a1', '', 'Never', true) + tokenRow('tok_8d22', 'a2', '', 'Never', false);
+const count = (agent, by) => { const cell = $(`#agents tr[data-id="${agent}"] [data-n]`); if (cell) { cell.textContent = Number(cell.textContent) + by; cell.classList.add('flash'); } };
+
+K.seg($('#section'), (v) => { $('#access').hidden = v !== 'access'; $('#settings').hidden = v !== 'settings'; });
+
+$('#register').onclick = async () => {
+  const form = await K.ask({ title: 'Register agent', ok: 'Register', needs: 'id', body: '<label>Agent id<input class="field" name="id" autofocus></label><label>Kind<select class="field" name="kind"><option value="agent">Agent</option><option value="orchestrator">Orchestrator</option></select></label><span class="small soft">Task types</span><div class="checks">' + ['bug', 'chore', 'feature', 'research'].map((x) => `<label class="toggle"><input type="checkbox" name="types" value="${x}" checked>${x}</label>`).join('') + '</div><span class="small soft">Projects</span><div class="checks"><label class="toggle"><input type="checkbox" name="projects" value="Kairos" checked>Kairos</label><label class="toggle"><input type="checkbox" name="projects" value="Lab">Lab</label></div><label>Queue limit<input class="field" type="number" name="limit" value="1" min="1" max="1000"><span class="hint">From 1 to 1000.</span></label>' });
+  if (!form) return;
+  const id = form.get('id').trim();
+  if (agents.some((a) => a[0] === id)) { K.toast(`${id} is already registered`, 'var(--red)'); return; }
+  const row = [id, form.get('kind'), esc(form.getAll('types').join(', ')) || 'none', esc(form.getAll('projects').join(', ')) || 'none', `0 of ${Number(form.get('limit'))}`, 0];
+  agents.push(row);
+  $('#agents').insertAdjacentHTML('beforeend', agentRow(row));
+  $('#agents').lastElementChild.classList.add('flash', 'enter');
+  K.toast(`Registered ${id}`);
+};
+
+$('#issue').onclick = async () => {
+  const form = await K.ask({ title: 'Issue token', ok: 'Issue', body: `<label>Agent<select class="field" name="agent">${agents.map((a) => `<option>${esc(a[0])}</option>`).join('')}</select></label><label>Via (optional)<input class="field" name="via"><span class="hint">The subagent this token speaks for. Leave empty for the session's own.</span></label>` });
+  if (!form) return;
+  const agent = form.get('agent'), via = form.get('via').trim();
+  const handle = `tok_${Math.random().toString(16).slice(2, 6)}`;
+  const secret = `kairos_demo_${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 12)}`;
+  const shown = K.ask({ title: `Token issued for ${agent}`, ok: 'Done', cancel: '', body: `<p style="color:var(--amber)" class="small">Copy it now. Kairos keeps only its hash, so it cannot be shown again.</p><div class="inset mono" aria-label="New token">${secret}</div><button type="button" class="btn sm" id="copy">Copy</button><p class="hint">Start Claude Code with KAIROS_TOKEN set to it, then check claude mcp list.</p>` });
+  $('#copy').onclick = async (e) => {
+    const b = e.target;
+    try { await navigator.clipboard.writeText(secret); b.textContent = '✓ Copied'; K.burst(b, '#3fb574'); } catch { b.textContent = 'The browser refused. Select the text and copy it yourself.'; }
+  };
+  $('#tokens').insertAdjacentHTML('afterbegin', tokenRow(handle, agent, via, 'Never', true));
+  $('#tokens').firstElementChild.classList.add('flash', 'enter');
+  count(agent, 1);
+  await shown;
+};
+
+$('#tokens').addEventListener('click', async (e) => {
+  const button = e.target.closest('[data-revoke]');
+  if (!button) return;
+  const row = button.closest('tr');
+  const { handle, agent } = row.dataset;
+  if (!(await K.ask({ title: `Revoke ${handle}?`, body: `<p class="soft">${esc(agent)} will be refused on its next request. This cannot be undone.</p>`, ok: 'Revoke', cancel: 'Keep it', tone: 'danger' }))) return;
+  await K.busy(button, 350);
+  row.className = 'dim flash';
+  row.cells[5].innerHTML = '<span class="st cancelled">Revoked</span>';
+  row.cells[6].innerHTML = '';
+  count(agent, -1);
+  K.toast(`Revoked ${handle}`, 'var(--red)');
+});
+</script>
+</body>
+</html>
