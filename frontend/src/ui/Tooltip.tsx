@@ -24,14 +24,15 @@ export function Tooltip({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const cut = () => {
-    const target = host.current?.firstElementChild ?? host.current;
+    const target = host.current?.firstElementChild;
     return !!target && target.scrollWidth > target.clientWidth;
   };
   const arm = () => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       if (onlyWhenCut && !cut()) return;
-      const box = host.current?.getBoundingClientRect();
+      // The wrapper has no box of its own (display: contents): the child is what is pointed at.
+      const box = host.current?.firstElementChild?.getBoundingClientRect();
       setAt({ x: box?.left ?? 0, y: (box?.bottom ?? 0) + 6 });
     }, DELAY_MS);
   };
@@ -50,6 +51,7 @@ export function Tooltip({
       onPointerLeave={disarm}
       onFocus={arm}
       onBlur={disarm}
+      onKeyDown={(event) => event.key === "Escape" && disarm()}
     >
       {children}
       {at &&

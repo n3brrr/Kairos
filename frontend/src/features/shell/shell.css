@@ -357,6 +357,13 @@
   color: var(--text);
 }
 
+/* No mobile design exists (a desktop PWA): a narrow window gives the page all of its width. */
+@media (max-width: 900px) {
+  .sidebar {
+    display: none;
+  }
+}
+
 /* A page arrives in steps, 45 ms apart; reduced motion drops the animation with all the rest. */
 .frame-main > * {
   animation: enter var(--slow) var(--ease) backwards;

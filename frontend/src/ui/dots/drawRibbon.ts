@@ -77,7 +77,7 @@ export function drawRibbon(canvas: HTMLCanvasElement, opts: { startX: number }):
       const u = rnd(i);
       const spread = (rnd(i + 7000) - 0.5) * 2;
       const thick = 4 + 20 * Math.abs(Math.sin(u * 7 + 1));
-      const x = u * w + opts.startX * 0;
+      const x = opts.startX + u * Math.max(0, w - opts.startX);
       const y = h / 2 + Math.sin(u * 11) * h * 0.24 + spread ** 3 * thick;
       return {
         hx: x,

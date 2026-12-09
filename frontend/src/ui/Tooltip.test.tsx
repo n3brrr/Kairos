@@ -33,6 +33,33 @@ it("shows on keyboard focus too, and hides on blur", () => {
   expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
 });
 
+it("goes away on Escape", () => {
+  render(
+    <Tooltip text="Whole title">
+      <button type="button">Title</button>
+    </Tooltip>,
+  );
+  fireEvent.focus(screen.getByRole("button"));
+  act(() => vi.advanceTimersByTime(400));
+  fireEvent.keyDown(screen.getByRole("button"), { key: "Escape" });
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+});
+
+it("sits under the child it describes, not at the corner of the window", () => {
+  render(
+    <Tooltip text="Whole title">
+      <button type="button">Title</button>
+    </Tooltip>,
+  );
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+    left: 120,
+    bottom: 80,
+  } as DOMRect);
+  fireEvent.focus(screen.getByRole("button"));
+  act(() => vi.advanceTimersByTime(400));
+  expect(screen.getByRole("tooltip")).toHaveStyle({ left: "120px", top: "86px" });
+});
+
 describe("only when the text is cut", () => {
   it("shows nothing for text that fits", () => {
     render(

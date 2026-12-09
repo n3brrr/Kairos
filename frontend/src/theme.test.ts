@@ -356,6 +356,12 @@ describe("text longer than the page", () => {
   });
 });
 
+describe("the sidebar on a narrow window", () => {
+  it("hides below 900 px", () => {
+    expect(shell).toMatch(/@media \(max-width: 900px\)\s*\{\s*\.sidebar\s*\{\s*display: none;/);
+  });
+});
+
 describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
   const sheets = {
     "theme.css": css,

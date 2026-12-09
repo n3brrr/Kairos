@@ -203,6 +203,7 @@
   display: grid;
   place-items: center;
   padding: var(--sp5);
+  overflow: auto;
   background:
     radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 8px 8px,
     var(--scrim);

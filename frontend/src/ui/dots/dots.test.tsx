@@ -55,13 +55,21 @@ describe("canvas pieces without a 2D context", () => {
 });
 
 describe("reduced motion", () => {
-  it("adds no node for a burst", () => {
-    reduceMotion(true);
+  it("adds dots for a burst, and none under reduced motion", () => {
+    // jsdom has no Element.animate: without it every dot would be removed at once.
+    HTMLElement.prototype.animate = vi.fn(() => ({}) as Animation);
     const origin = document.createElement("button");
     document.body.append(origin);
+    reduceMotion(false);
+    burst(origin, "ok");
+    expect(document.body.querySelectorAll("i").length).toBeGreaterThan(0);
+    for (const dot of document.body.querySelectorAll("i")) dot.remove();
+    reduceMotion(true);
     burst(origin, "ok");
     expect(document.body.querySelectorAll("i")).toHaveLength(0);
     origin.remove();
+    // biome-ignore lint/performance/noDelete: restoring the jsdom default
+    delete (HTMLElement.prototype as { animate?: unknown }).animate;
   });
 
   it("starts no animation frame for the ribbon", () => {

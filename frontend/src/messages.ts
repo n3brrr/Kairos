@@ -604,10 +604,8 @@ export const messages = {
   },
   others: {
     title: "Agents and tokens",
-    summary: "Who may work in Kairos, and the keys their Claude Code sessions use to connect.",
     section: "Others",
-    settings: "Settings",
-    later: "Later",
+    summary: "Who may work in Kairos, and the keys their Claude Code sessions use to connect.",
     agents: "Agents",
     noAgents: "No agents registered.",
     register: "Register agent",

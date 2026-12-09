@@ -26,7 +26,7 @@ describe("chips", () => {
     expect(chip).toHaveTextContent(messages.statuses[status]);
   });
 
-  it("gives the seven statuses seven different shapes", () => {
+  it("gives the seven statuses seven different classes", () => {
     const shapes = STATUSES.map((status) => {
       const { container, unmount } = render(<StatusChip status={status} />);
       const shape = container.firstElementChild?.className;
@@ -113,7 +113,7 @@ describe("Avatar and badge", () => {
     }
   });
 
-  it("cuts a very long id with an ellipsis and keeps it whole in the name", () => {
+  it("shows two letters of a very long id and keeps it whole in the name", () => {
     const id = "x".repeat(200);
     render(<Avatar id={id} />);
     expect(screen.getByRole("img", { name: id })).toHaveTextContent(/^XX$/);
@@ -219,6 +219,11 @@ it("draws an icon that screen readers skip", () => {
 });
 
 describe("the overlays' look", () => {
+  it("lets a tall dialog scroll inside the window", async () => {
+    const css = (await import("./ui.css?raw")).default;
+    expect(css).toMatch(/\.dialog-backdrop\s*\{[^}]*overflow: auto/);
+  });
+
   it("gives a dialog and a panel corner dots and a dotted backdrop", async () => {
     const css = (await import("./ui.css?raw")).default;
     expect(css).toContain(".dialog::before");
