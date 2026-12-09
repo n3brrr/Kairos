@@ -89,7 +89,7 @@ it("moves the focus to the next request after a decision, and says what happened
   await user.click(within(item).getByRole("button", { name: verbs.approve }));
   await waitFor(() => expect(document.getElementById("req-t06")).toHaveFocus());
   // Beside the card, not in it: it is there before and after the list.
-  expect(screen.getByText(verbs.approved("t08"))).toHaveAttribute("role", "status");
+  expect(screen.getByText(verbs.approved("t08")).closest("[role=status]")).not.toBeNull();
 });
 
 it("keeps the note of a rejection the server refused", async () => {

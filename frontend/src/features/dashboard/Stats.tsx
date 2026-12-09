@@ -12,6 +12,7 @@ import {
 import { shortId, timeAgo } from "../../lib/format";
 import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
+import { DotDigits } from "../../ui/dots/DotDigits";
 import { Failed } from "./Block";
 import { EVENT_CAP, useTodaysResolutions } from "./lists";
 
@@ -22,13 +23,14 @@ const MOST_MARKS = 40;
 
 function Stat({
   name,
-  status,
+  tone,
   href,
   queries,
   children,
 }: {
   name: string;
-  status?: string;
+  /** What the figure means, as a color: it waits (amber), is stuck (red), runs or is done. */
+  tone?: "waiting" | "blocked" | "running" | "done";
   /** Where the figure leads; a figure with nowhere to go does not look clickable. */
   href?: string;
   queries: readonly UseQueryResult<unknown>[];
@@ -39,7 +41,6 @@ function Stat({
   const body = (
     <>
       <span className="stat-label">
-        {status && <span className="sw" data-status={status} />}
         {name}
         {ready && href && (
           // Down to a block of this page, or across to another one.
@@ -68,16 +69,14 @@ function Stat({
   }
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset is for form fields.
-    <div className="stat surface" role="group" aria-label={name}>
+    <div className="stat panel" data-tone={tone} role="group" aria-label={name}>
       {tile}
       {failed.length > 0 && <Failed title={name} queries={failed} />}
     </div>
   );
 }
 
-const Value = ({ children }: { children: ReactNode }) => (
-  <span className="stat-value">{children}</span>
-);
+const Value = ({ children }: { children: number }) => <DotDigits value={children} />;
 const Foot = ({ children }: { children: ReactNode }) => (
   <span className="stat-foot">{children}</span>
 );
@@ -94,7 +93,7 @@ export function Stats() {
     <section className="stats" aria-label={words.label}>
       <Stat
         name={words.waiting}
-        status="in_review"
+        tone="waiting"
         href="#needs"
         queries={[approvals, proposals, access]}
       >
@@ -130,7 +129,7 @@ export function Stats() {
           );
         }}
       </Stat>
-      <Stat name={words.blocked} href="#blocked" queries={[tasks]}>
+      <Stat name={words.blocked} tone="blocked" href="#blocked" queries={[tasks]}>
         {() => {
           const [first] = blockerGroups(tasks.data ?? []);
           return (
@@ -145,7 +144,7 @@ export function Stats() {
           );
         }}
       </Stat>
-      <Stat name={words.running} status="in_progress" href="/agents" queries={[tasks, agents]}>
+      <Stat name={words.running} tone="running" href="/agents" queries={[tasks, agents]}>
         {() => {
           const { used, total } = slots(agents.data ?? [], tasks.data ?? []);
           return (
@@ -164,7 +163,7 @@ export function Stats() {
           );
         }}
       </Stat>
-      <Stat name={words.done} status="done" queries={[tasks]}>
+      <Stat name={words.done} tone="done" queries={[tasks]}>
         {() => {
           const events = resolutions.data;
           const approved = events?.filter(

@@ -11,13 +11,17 @@ import {
   useTasks,
 } from "../../api/queries";
 import { shortId } from "../../lib/format";
+import { prefersReducedMotion } from "../../lib/motion";
 import { messages } from "../../messages";
+import { burst } from "../../ui/dots/burst";
+import { useToast } from "../../ui/Toast";
 import { AccessItem } from "./AccessItem";
 import { ApprovalItem } from "./ApprovalItem";
 import { Block } from "./Block";
 import { ConfirmCancel } from "./ConfirmCancel";
 import { type Decision, decisions } from "./decisions";
 import { headId } from "./headId";
+import type { Opening } from "./Item";
 import { ProposalItem } from "./ProposalItem";
 import { RejectNote } from "./RejectNote";
 import { requestAnchor, type Target } from "./reveal";
@@ -30,6 +34,9 @@ import { Verdict } from "./Verdict";
 const { dashboard } = messages;
 const words = dashboard.needs;
 const SHOWN = 5;
+// As long as the leaving animation in `dashboard.css`.
+const LEAVE_MS = 240;
+const SHAKE_MS = 360;
 type Filter = keyof typeof words.filters;
 const FILTERS = Object.keys(words.filters) as Filter[];
 
@@ -44,8 +51,18 @@ export function NeedsYou({ target }: { target: Target | null }) {
   const [all, setAll] = useState(false);
   const handled = useRef(0);
   // By request, not by place: a poll that reorders the list leaves each one as it was.
+  const actions = useActions<Decision>();
+  const toast = useToast();
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
-  const opening = (key: string) => ({
+  const [shaking, setShaking] = useState<ReadonlySet<string>>(new Set());
+  const clearShake = (key: string) =>
+    setShaking((last) => {
+      const next = new Set(last);
+      next.delete(key);
+      return next;
+    });
+  const opening = (key: string): Opening => ({
+    fx: actions.leaving(key) ? "leave" : shaking.has(key) ? "shake" : undefined,
     open: opened.has(key),
     onToggle: () =>
       setOpened((last) => {
@@ -55,7 +72,6 @@ export function NeedsYou({ target }: { target: Target | null }) {
       }),
   });
 
-  const actions = useActions<Decision>();
   const resolveApproval = useResolveApproval();
   const resolveProposal = useResolveProposal();
   const resolveAccess = useResolveAccess();
@@ -63,7 +79,6 @@ export function NeedsYou({ target }: { target: Target | null }) {
 
   // By request, so that a refused or reopened rejection still has its words.
   const drafts = useRef(new Map<string, string>());
-  const [said, setSaid] = useState("");
   const land = useLanding("needs");
   const settle = useSettle();
 
@@ -83,7 +98,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
   async function resolve(one: Decision, approve: boolean, note?: string) {
     const body = note === undefined ? { approve } : { approve, note };
     const at = found.findIndex((other) => other.key === one.key);
-    setSaid("");
+    clearShake(one.key);
     const taken = await settle.hold(() =>
       actions.run(
         one,
@@ -94,22 +109,41 @@ export function NeedsYou({ target }: { target: Target | null }) {
           if (one.kind === "access") return resolveAccess(one.access.id, body);
           return resolveApproval(one.subject, body);
         },
+        // The server has taken it: only now does anything celebrate.
+        () => {
+          drafts.current.delete(one.key);
+          const tone = approve ? "ok" : "error";
+          toast.show(
+            (approve ? words.act.approved : words.act.rejected)(shortId(one.subject)),
+            tone,
+          );
+          const origin = document.getElementById(headId(one.key))?.closest("article");
+          const where = origin?.querySelector<HTMLElement>(".req-actions") ?? origin;
+          if (where) burst(where as HTMLElement, tone);
+          setTimeout(
+            () => {
+              actions.endLeaving(one.key);
+              land(at);
+            },
+            prefersReducedMotion() ? 0 : LEAVE_MS,
+          );
+        },
       ),
     );
-    if (!taken) return;
-    drafts.current.delete(one.key);
-    setSaid((approve ? words.act.approved : words.act.rejected)(shortId(one.subject)));
-    land(at);
+    if (!taken && !prefersReducedMotion()) {
+      setShaking((last) => new Set(last).add(one.key));
+      setTimeout(() => clearShake(one.key), SHAKE_MS);
+    }
   }
 
   const buttons = (one: Decision) => {
-    const busy = actions.busy(one.key);
+    const busy = actions.busy(one.key) || actions.leaving(one.key);
     const blind = unread(one);
     // `aria-disabled`, not `disabled`: the focus stays on the button while the server answers.
     return (
       <Verdict
         failure={actions.failure(one.key)}
-        gone={!present.has(one.key)}
+        gone={!present.has(one.key) && !actions.leaving(one.key)}
         onDismiss={() => {
           actions.dismiss(one.key);
           land(found.findIndex((other) => other.key === one.key));
@@ -126,7 +160,7 @@ export function NeedsYou({ target }: { target: Target | null }) {
         </button>
         <button
           type="button"
-          className="btn small primary"
+          className={`btn small ${one.kind === "cancellation" ? "danger" : "primary"}`}
           aria-disabled={busy || blind || (one.kind !== "cancellation" && settle.busy) || undefined}
           aria-describedby={headId(one.key)}
           onClick={() => {
@@ -197,9 +231,6 @@ export function NeedsYou({ target }: { target: Target | null }) {
 
   return (
     <>
-      <p role="status" className="sr-only">
-        {said}
-      </p>
       <Block
         id="needs"
         title={dashboard.needsYou}
