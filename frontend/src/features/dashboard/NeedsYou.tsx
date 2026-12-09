@@ -35,7 +35,7 @@ const { dashboard } = messages;
 const words = dashboard.needs;
 const SHOWN = 5;
 // As long as the leaving animation in `dashboard.css`.
-const LEAVE_MS = 240;
+const LEAVE_MS = 360;
 const SHAKE_MS = 360;
 type Filter = keyof typeof words.filters;
 const FILTERS = Object.keys(words.filters) as Filter[];
@@ -55,6 +55,10 @@ export function NeedsYou({ target }: { target: Target | null }) {
   const toast = useToast();
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   const [shaking, setShaking] = useState<ReadonlySet<string>>(new Set());
+  // A request the server took leaves when its animation is over and the lists no longer have it
+  // (or have been read again and still do): never before, or it would come back for a moment.
+  const leaves = useRef(new Map<string, { at: number; slid: boolean; refreshed: boolean }>());
+  const [, setTicks] = useState(0);
   const clearShake = (key: string) =>
     setShaking((last) => {
       const next = new Set(last);
@@ -89,6 +93,14 @@ export function NeedsYou({ target }: { target: Target | null }) {
     access.data ?? [],
   );
   const present = new Set(live.map((one) => one.key));
+  useEffect(() => {
+    for (const [key, leave] of leaves.current) {
+      if (!leave.slid || !(leave.refreshed || !present.has(key))) continue;
+      leaves.current.delete(key);
+      actions.endLeaving(key);
+      land(leave.at);
+    }
+  });
   const held = useHeldOrder(actions.withRefused(live), asking !== null);
   const every = held.items;
   // A task cannot be approved blind: what it holds up and what it delivered are in that list.
@@ -120,16 +132,23 @@ export function NeedsYou({ target }: { target: Target | null }) {
           const origin = document.getElementById(headId(one.key))?.closest("article");
           const where = origin?.querySelector<HTMLElement>(".req-actions") ?? origin;
           if (where) burst(where as HTMLElement, tone);
+          const leave = { at, slid: false, refreshed: false };
+          leaves.current.set(one.key, leave);
           setTimeout(
             () => {
-              actions.endLeaving(one.key);
-              land(at);
+              leave.slid = true;
+              setTicks((last) => last + 1);
             },
             prefersReducedMotion() ? 0 : LEAVE_MS,
           );
         },
       ),
     );
+    const leave = leaves.current.get(one.key);
+    if (leave) {
+      leave.refreshed = true;
+      setTicks((last) => last + 1);
+    }
     if (!taken && !prefersReducedMotion()) {
       setShaking((last) => new Set(last).add(one.key));
       setTimeout(() => clearShake(one.key), SHAKE_MS);

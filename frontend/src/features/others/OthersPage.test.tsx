@@ -1,4 +1,4 @@
-import { act, screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { POLL_MS } from "../../api/queries";
 import { messages } from "../../messages";
@@ -159,7 +159,10 @@ it("keeps the data and says so when a later poll fails", async () => {
   renderApp("/others");
   expect(await screen.findByText("o1", { selector: ".who" })).toBeInTheDocument();
   await act(() => vi.advanceTimersByTimeAsync(POLL_MS));
-  expect(await screen.findByRole("status")).toBeInTheDocument();
+  // The toast region is always there, empty: the notice is the one that says something.
+  await waitFor(() =>
+    expect(screen.getAllByRole("status").some((region) => region.textContent !== "")).toBe(true),
+  );
   expect(screen.getByText("o1", { selector: ".who" })).toBeInTheDocument();
 });
 

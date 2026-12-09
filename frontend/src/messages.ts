@@ -353,7 +353,6 @@ export const messages = {
     statusSummary: (tasks: number, projects: number) =>
       `${tasks} ${tasks === 1 ? "task" : "tasks"} · ${projects} active ${projects === 1 ? "project" : "projects"}`,
     noTasks: "0 tasks",
-    barLabel: "Tasks by status, counted in the list below",
     stats: {
       label: "Statistics",
       waiting: "Waiting for you",

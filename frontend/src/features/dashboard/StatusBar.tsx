@@ -44,8 +44,8 @@ export function StatusBar() {
                           key={task.id}
                           className={`sd ${status}`}
                           href={taskPath(task)}
-                          title={`${task.id} · ${task.title}`}
-                          aria-label={`${task.id}, ${messages.statuses[status]}`}
+                          title={`${task.id} · ${task.title} · ${messages.statuses[status]}`}
+                          aria-label={`${task.id}, ${task.title}, ${messages.statuses[status]}`}
                         />
                       ))}
                     </span>

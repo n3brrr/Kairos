@@ -2,7 +2,7 @@
 
 The look and behavior of every Kairos screen: dark, monochrome, drawn with dots. The owner approved it on 2026-12-09 ([ADR-0012](../adr/0012-pointillist-design-system.md)). **Read this before writing or changing any UI.**
 
-**State of the app:** slices 1 and 2 of the [migration](#migration) are done (tokens and base elements; chips, avatar, meter, dialog, toast, tooltip, banner, shell, page header, search palette, login); old token names live on as aliases, and the Dashboard, Kanban, task page, Agents and Others keep the previous layout until slices 3 to 5. Any new UI follows this document.
+**State of the app:** slices 1 to 3 of the [migration](#migration) are done (tokens and base elements; chips, avatar, meter, dialog, toast, tooltip, banner, shell, page header, search palette, login; the Dashboard); old token names live on as aliases, and the Kanban, task page, Agents and Others keep the previous layout until slices 4 and 5. Any new UI follows this document.
 
 ## Source of truth
 

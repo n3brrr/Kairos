@@ -49,6 +49,9 @@ afterEach(() => {
 function watchBursts() {
   Object.defineProperty(Element.prototype, "animate", { value: animate, configurable: true });
 }
+afterEach(() => {
+  Reflect.deleteProperty(Element.prototype, "animate");
+});
 
 describe("the four statistics", () => {
   it("draw their figure with dots, named by the number, and keep their links", async () => {
@@ -70,10 +73,15 @@ describe("tasks by status", () => {
     const links = await block.findAllByRole("link");
     expect(links).toHaveLength(4);
     expect(links.map((link) => link.getAttribute("aria-label"))).toContain(
-      `t08, ${messages.statuses.in_review}`,
+      `t08, Rate limit, ${messages.statuses.in_review}`,
     );
-    const group = (status: string) => links[0]?.closest("[data-status]") && status;
-    expect(group("in_review")).toBeTruthy();
+    for (const one of BOARD.tasks) {
+      const link = links.find((candidate) =>
+        candidate.getAttribute("aria-label")?.startsWith(one.id),
+      );
+      expect(link).toHaveAttribute("href", `/kanban/${one.project_id}/tasks/${one.id}`);
+      expect(link?.closest("[data-status]")).toHaveAttribute("data-status", one.status);
+    }
     const groups = [...document.querySelectorAll<HTMLElement>(".taskdots > [data-status]")];
     expect(groups.length).toBeGreaterThan(1);
     expect(groups.some((one) => one.hasAttribute("data-dim"))).toBe(false);
@@ -153,6 +161,34 @@ describe("a decision", () => {
     await waitFor(() => expect(animate).toHaveBeenCalled());
     expect(await screen.findByText(act.approved("t08"), { selector: ".toast" })).toBeVisible();
     await waitFor(() => expect(article).toHaveClass("leave"));
+  });
+
+  it("keeps a taken request leaving, and lands the focus, when the refresh is slow", async () => {
+    reduceMotion(true);
+    const user = userEvent.setup();
+    let posted = false;
+    let release: () => void = () => {};
+    open({
+      "POST /api/approvals/t08/resolve": () => {
+        posted = true;
+        return ok;
+      },
+      "GET /api/approvals": () =>
+        posted
+          ? new Promise<Reply>((done) => {
+              release = () => done({ json: [cancellation] });
+            })
+          : { json: [delivery, cancellation] },
+    });
+    const { article, button } = await approve();
+    await user.click(button);
+    await screen.findByText(act.approved("t08"), { selector: ".toast" });
+    await new Promise((done) => setTimeout(done, 100));
+    // Gone from the server's point of view only once the lists say so: it must not come back.
+    expect(article).toHaveClass("leave");
+    release();
+    await waitFor(() => expect(article).not.toBeInTheDocument());
+    await waitFor(() => expect(document.activeElement?.id).toBe("req-t06"));
   });
 
   it("makes no burst with reduced motion, but still toasts", async () => {

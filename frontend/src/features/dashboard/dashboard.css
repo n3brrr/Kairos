@@ -634,7 +634,7 @@ a.stat-body:hover .digits circle.on {
 /* A decision the server took leaves; one it refused shakes. Reduced motion is handled in theme.css. */
 .req.leave {
   pointer-events: none;
-  animation: req-leave var(--base) var(--ease) forwards;
+  animation: req-leave var(--slow) var(--ease) forwards;
 }
 
 .req.shake {
