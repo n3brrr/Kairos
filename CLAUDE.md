@@ -9,9 +9,9 @@ A **precise, governed** task board for one person and their Claude Code agents. 
 3. Before any UI work: `docs/design/DESIGN-SYSTEM.md` (the approved look, its components and the migration).
 4. To propose improvements: `docs/FEATURES.md` (it explains the "review passes").
 
-## How we work (superpowers)
+## How we work
 
-brainstorming → approved spec → writing-plans → TDD (red/green) → verification before claiming anything is done.
+Approved spec → written plan → test-first (red/green) → verification before claiming anything is done. Specs live in `docs/superpowers/specs/` and plans in `docs/superpowers/plans/` (the folder name is kept for history).
 
 - **No product code without an approved spec and a plan.**
 - Never claim something works without running the verification command and reading its output.
@@ -43,7 +43,7 @@ Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 
 ## Connect an agent (MCP)
 
-`.mcp.json` points Claude Code at `http://127.0.0.1:8000/mcp` with `Authorization: Bearer ${KAIROS_TOKEN}`. To connect a session, the short way: run `join` above (or ask a session to, which uses the `join-kairos` skill), approve the card in "Needs you", then run `start`. The manual way still works: register the agent profile (owner, `POST /api/agents`), run the token command above in the container and copy the secret it prints **once**, start Claude Code with `KAIROS_TOKEN` set to it, and check `claude mcp list` (a missing variable shows as a failed server with a `Missing environment variables` warning; a wrong or revoked token as `HTTP 401`). A project `.mcp.json` server needs approval the first time (the interactive prompt, or `--settings` with `{"enabledMcpjsonServers": ["kairos"]}` for an unattended run). The agent then has these tools: `get_context`, `list_my_tasks`, `get_task`, `start_task`, `release_task`, `comment_task`, `update_task`, `attach_evidence`, `submit_for_review`, `propose_task`, `request_cancellation`, `add_subtask`, `move_subtask` and `request_access`. The orchestrator session (`claude --agent orchestrator`, its own token) also has the `orchestrator_*` tools: `orchestrator_list_tasks`, `orchestrator_list_agents`, `orchestrator_list_projects`, `orchestrator_list_proposals`, `orchestrator_assign_task`, `orchestrator_unassign_task`, `orchestrator_triage_task`, `orchestrator_add_dependency`, `orchestrator_remove_dependency`, `orchestrator_create_epic`, `orchestrator_register_agent`, `orchestrator_propose_project` and `orchestrator_propose_project_status`; the other agents are never shown them, and the domain refuses every `orchestrator_*` write from an agent or from a token issued with `--via` (a read answers with what that caller may see). There is no tool to approve, cancel, delete or resolve anything. A subagent shares its session's connection unless the owner gives it a token of its own (an opt-in recipe in ADR-0008). For an unattended `claude -p` smoke call, run it from **another folder** with `--mcp-config <file> --strict-mcp-config`: inside this repo the `Stop` hook below asks the headless session to update `docs/STATUS.md`, and it does.
+`.mcp.json` points Claude Code at `http://127.0.0.1:8000/mcp` with `Authorization: Bearer ${KAIROS_TOKEN}`. To connect a session, the short way: run `join` above (or ask a session to, which uses the `join-kairos` skill), approve the card in "Needs you", then run `start`. The manual way still works: register the agent profile (owner, `POST /api/agents`), run the token command above in the container and copy the secret it prints **once**, start Claude Code with `KAIROS_TOKEN` set to it, and check `claude mcp list` (a missing variable shows as a failed server with a `Missing environment variables` warning; a wrong or revoked token as `HTTP 401`). A project `.mcp.json` server needs approval the first time (the interactive prompt, or `--settings` with `{"enabledMcpjsonServers": ["kairos"]}` for an unattended run). The agent's tools are defined in `backend/src/kairos/features/mcp/agent_tools.py`; the orchestrator session (`claude --agent orchestrator`, its own token) also has the `orchestrator_*` tools, defined in `orchestrator_tools.py` in the same folder. The other agents are never shown them, and the domain refuses every `orchestrator_*` write from an agent or from a token issued with `--via` (a read answers with what that caller may see). There is no tool to approve, cancel, delete or resolve anything. A subagent shares its session's connection unless the owner gives it a token of its own (an opt-in recipe in ADR-0008). For an unattended `claude -p` smoke call, run it from **another folder** with `--mcp-config <file> --strict-mcp-config`: inside this repo the `Stop` hook below asks the headless session to update `docs/STATUS.md`, and it does.
 
 ## The working loop (`builder`)
 
@@ -60,23 +60,8 @@ One worker, the `builder` profile, carries the tasks: a session started with `py
 ## Claude Code project configuration (`.claude/`)
 
 - **Hooks** (`tools/hooks/`, unit-tested, wired in `.claude/settings.json`): `guard_bash.py` blocks force-push, push to `main`, `git add .`/`-A`, `--no-verify`, `reset --hard`, `gh pr merge`, `npm`/`npx`/`yarn`, and Docker commands that delete volumes; `format_on_edit.py` formats edited files with the same config as `check`; `status_reminder.py` (Stop) reminds you to update `docs/STATUS.md` when code is newer than it; `guard_orchestrator.py` denies a subagent any `orchestrator_*` tool and any Bash that names `KAIROS_TOKEN` or calls `/mcp` by URL (it keys on `agent_id` in the hook payload); `guard_secrets.py` refuses **every** session reaching `~/.kairos/` (or `KAIROS_HOME`), running `kairos_agent.py start`, or getting into the Kairos container or its volume (only the history check is allowed there): the owner runs those in their own terminal. It is a mitigation, not a boundary (ADR-0010).
-- **Agents** (`.claude/agents/`): `orchestrator` (run as `claude --agent orchestrator`; it lists the `orchestrator_*` tools and may spawn only `backend`, `bugs`, `frontend` and `reviewer`), `backend`, `frontend`, `bugs`, `reviewer` (read-only); each has an explicit `tools` allowlist, and no agent file carries a token or an `mcpServers` entry. **Rules** (`.claude/rules/`) are path-scoped to `backend/**`, `frontend/**` and `docs/**`. **Skills:** `update-status`, `new-adr`, `join-kairos`, `sync-plan`.
+- **Agents** (`.claude/agents/`): `orchestrator` (run as `claude --agent orchestrator`; it lists the `orchestrator_*` tools and may spawn only `backend`, `bugs`, `frontend` and `reviewer`), `backend`, `frontend`, `bugs`, `reviewer` (read-only); each has an explicit `tools` allowlist, and no agent file carries a token or an `mcpServers` entry. **Rules** (`.claude/rules/`) are path-scoped to `backend/**`, `frontend/**` and `docs/**`, plus `pstack-repo.md` for `backend/**`, `frontend/**` and `tools/**`. **Skills:** `update-status`, `new-adr`, `join-kairos`, `sync-plan`. `unslop` is a local third-party skill (not tracked by git); a fresh clone does not have it.
 - A structural test (`tools/tests/test_claude_config.py`) runs inside `check`.
-
-## Planned repo map (what already exists is marked)
-
-```
-CLAUDE.md                ✓  this file
-PLAN.md                  ✓  work planned in text, synced with the board
-docs/                    ✓  context, status, roadmap, ADRs, specs, plans
-.claude/                 ✓  agents/ · skills/ · rules/ · settings.json
-.mcp.json                ✓  Kairos connected to itself                    (stage 1)
-backend/                 ✓  Python: domain/ (pure) · features/ · adapters/
-frontend/                ✓  React: api/ · ui/ · lib/ · features/ (shell, login, kanban, search, agents ✓; dashboard ✓; others ✓; task ✓)
-tools/                   ✓  repo tooling: check, type generation, hooks   (stage 0)
-Dockerfile · compose.yaml ✓  a single container
-.github/                    CI, Dependabot, PR template                   (stage 0)
-```
 
 ## Golden rules (non-negotiable)
 

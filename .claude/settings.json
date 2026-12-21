@@ -22,7 +22,9 @@
       "Read(./.env.local)",
       "Read(./.env.development)",
       "Read(./.env.production)",
-      "Read(./.env.test)"
+      "Read(./.env.test)",
+      "Read(./.env.*)",
+      "Read(./**/.env*)"
     ]
   },
   "hooks": {
