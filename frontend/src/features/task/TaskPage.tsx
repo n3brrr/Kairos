@@ -4,6 +4,8 @@ import type { components } from "../../api/schema";
 import { shortId } from "../../lib/format";
 import { projectPath } from "../../lib/paths";
 import { messages } from "../../messages";
+import { Ribbon } from "../../ui/dots/Ribbon";
+import { Panel } from "../../ui/Panel";
 import { EpicTree } from "../shell/EpicTree";
 import { Loaded } from "../shell/Loaded";
 import { NotFound } from "../shell/NotFound";
@@ -15,6 +17,7 @@ import { Properties } from "./Properties";
 import { RequestBanner } from "./RequestBanner";
 import { Subtasks } from "./Subtasks";
 import { TaskMenu } from "./TaskMenu";
+import "../dashboard/dashboard.css";
 import "./task.css";
 
 type Task = components["schemas"]["TaskResponse"];
@@ -67,31 +70,34 @@ function TaskView({ task, all }: { task: Task; all: readonly Task[] }) {
           <TaskMenu task={task} />
         </div>
       </div>
-      <div className="task-layout">
-        <article className="task-main">
-          <RequestBanner task={task} all={all} />
-          <header className="task-title">
-            <span className="mono sub">{`${task.id} · ${messages.kanban.types[task.type as keyof typeof messages.kanban.types] ?? task.type}`}</span>
-            <EditableField<string>
-              label={words.titleLabel}
-              initial={task.title}
-              read={<h1 title={task.title}>{task.title}</h1>}
-              edit={(draft, change, id) => (
-                <input
-                  id={id}
-                  className="field title-field"
-                  aria-label={words.titleLabel}
-                  value={draft}
-                  onChange={(event) => change(event.target.value)}
-                />
-              )}
-              save={async (draft, opened) => {
-                if (draft !== opened) await update(task.id, { title: draft });
-              }}
-            />
-          </header>
+      <RequestBanner task={task} all={all} />
+      <header className="page-title task-title">
+        <span className="mono sub">{`${task.id} · ${messages.kanban.types[task.type as keyof typeof messages.kanban.types] ?? task.type}`}</span>
+        <div className="title-line">
+          <EditableField<string>
+            label={words.titleLabel}
+            initial={task.title}
+            read={<h1 title={task.title}>{task.title}</h1>}
+            edit={(draft, change, id) => (
+              <input
+                id={id}
+                className="field title-field"
+                aria-label={words.titleLabel}
+                value={draft}
+                onChange={(event) => change(event.target.value)}
+              />
+            )}
+            save={async (draft, opened) => {
+              if (draft !== opened) await update(task.id, { title: draft });
+            }}
+          />
+          <Ribbon />
+        </div>
+      </header>
+      <div className="dash-columns">
+        <article className="dash-column">
           <Properties task={task} all={all} epics={epics} />
-          <section aria-label={words.descriptionLabel} className="task-description">
+          <Panel title={words.descriptionLabel}>
             <EditableField<string>
               block
               label={words.descriptionLabel}
@@ -117,22 +123,19 @@ function TaskView({ task, all }: { task: Task; all: readonly Task[] }) {
                 if (draft !== opened) await update(task.id, { description: draft });
               }}
             />
-          </section>
+          </Panel>
           <Criteria task={task} />
           {task.delivery_summary && (
-            <section aria-label={words.deliverySummary} className="task-section">
-              <div className="section-head">
-                <h2>{words.deliverySummary}</h2>
-              </div>
+            <Panel title={words.deliverySummary}>
               <p className="prose">{task.delivery_summary}</p>
-            </section>
+            </Panel>
           )}
           <Subtasks task={task} />
           <Comments taskId={task.id} />
         </article>
-        <div className="task-side">
-          <EpicTree projectId={task.project_id} taskId={task.id} />
+        <div className="dash-column task-side">
           <History taskId={task.id} />
+          <EpicTree projectId={task.project_id} taskId={task.id} />
         </div>
       </div>
     </div>

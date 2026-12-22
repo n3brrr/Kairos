@@ -6,32 +6,19 @@ import { taskPath } from "../../lib/paths";
 import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
-import { Id } from "../../ui/chips";
+import { Id, StatusChip } from "../../ui/chips";
 import { Meter } from "../../ui/Meter";
 
 type Schemas = components["schemas"];
 
 const { agentsPage: words, noValue } = messages;
 
-// More places than this are one continuous meter: the marks would be too thin to count.
-const MOST_MARKS = 8;
-
 const None = () => <span className="none">{noValue}</span>;
 
 function Slots({ used, limit }: { used: number; limit: number }) {
-  const label = words.slotsLabel(used, limit);
   return (
     <>
-      {limit > MOST_MARKS ? (
-        <Meter done={used} total={limit} label={label} />
-      ) : (
-        <div className="slots" role="img" aria-label={label}>
-          {Array.from({ length: limit }, (_, at) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: identical marks in a row.
-            <i key={at} data-on={at < used} />
-          ))}
-        </div>
-      )}
+      <Meter done={used} total={limit} label={words.slotsLabel(used, limit)} />
       <span className="sub">{words.slots(used, limit)}</span>
     </>
   );
@@ -55,7 +42,7 @@ export function AgentWork({
     <tr>
       <td>
         <div className="who">
-          <Avatar id={profile.id} />
+          <Avatar id={profile.id} working={current !== undefined} />
           <div>
             <span className="truncate" title={profile.id}>
               {profile.id}
@@ -68,7 +55,8 @@ export function AgentWork({
         {plans && <span className="muted">{words.plansOnly}</span>}
         {!plans && !current && <None />}
         {current && (
-          <div className="working">
+          <div className="current">
+            <StatusChip status={current.status} label={false} />
             <Id value={current.id} />
             <Link className="truncate" href={taskPath(current)} title={current.title}>
               {current.title}

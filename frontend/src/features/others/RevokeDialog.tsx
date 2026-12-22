@@ -47,12 +47,7 @@ export function RevokeDialog({
         <button type="button" className="btn ghost" onClick={onClose}>
           {others.keep}
         </button>
-        <button
-          type="button"
-          className="btn primary"
-          disabled={sending}
-          onClick={() => void send()}
-        >
+        <button type="button" className="btn danger" disabled={sending} onClick={() => void send()}>
           {others.revoke}
         </button>
       </div>

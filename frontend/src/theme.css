@@ -439,7 +439,7 @@ select.field {
   color: var(--dim);
 }
 
-/* The read-only previews, until each is replaced by its screen. */
+/* The card of every screen: `ui/Panel.tsx`. */
 .panel {
   display: flex;
   flex-direction: column;
@@ -469,50 +469,18 @@ select.field {
   color: var(--dim);
 }
 
+.counts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .counts li[data-zero="false"] {
   color: var(--text);
 }
 
 .counts li[data-zero="true"] {
   color: var(--dim);
-}
-
-.counts li[data-status]::before {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 8px;
-  content: "";
-  background: var(--status-backlog);
-  border-radius: 50%;
-}
-
-.counts li[data-status="proposed"]::before {
-  background: var(--status-proposed);
-}
-
-.counts li[data-status="backlog"]::before {
-  background: var(--status-backlog);
-}
-
-.counts li[data-status="ready"]::before {
-  background: var(--status-ready);
-}
-
-.counts li[data-status="in_progress"]::before {
-  background: var(--status-in_progress);
-}
-
-.counts li[data-status="in_review"]::before {
-  background: var(--status-in_review);
-}
-
-.counts li[data-status="done"]::before {
-  background: var(--status-done);
-}
-
-.counts li[data-status="cancelled"]::before {
-  background: var(--status-cancelled);
 }
 
 .items {

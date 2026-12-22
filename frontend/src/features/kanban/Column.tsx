@@ -37,13 +37,13 @@ export function Column({
   return (
     <section
       ref={setNodeRef}
-      className="column"
+      className="panel surface column"
       aria-label={label}
       data-status={status}
       data-over={isOver}
     >
       <header>
-        <span className="dot" />
+        <span className={`sd ${status}`} aria-hidden="true" />
         <h2>{label}</h2>
         <span className="column-count">{tasks.length}</span>
       </header>

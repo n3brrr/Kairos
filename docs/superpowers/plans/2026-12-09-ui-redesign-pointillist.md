@@ -150,7 +150,7 @@
 
 # Slice 4: Kanban (PR 4)
 
-> **Not taken (owner, 2026-12-22):** the Kanban keeps its design in `main`. Tasks 10 and 11 are not to be done; Task 14 only renames the alias tokens in `kanban.css`.
+> **Not taken (owner, 2026-12-22):** the Kanban keeps its layout in `main`, with the Dashboard's finish (ADR-0013, done in BOOT-069). Tasks 10 and 11 are not to be done.
 
 ### Task 10: Board
 
@@ -175,6 +175,8 @@
 ---
 
 # Slice 5: task page, Agents, Others, cleanup (PR 5)
+
+> **Amended (owner, 2026-12-22, ADR-0013):** the reference is the Dashboard as built, not the mock. Tasks 12 and 13 and the Kanban's finish are one pull request (BOOT-069); Task 14 is another, after it.
 
 ### Task 12: Task page
 
@@ -204,7 +206,7 @@
 - [ ] **Step 1:** Add tests in `theme.test.ts` that read every `*.css` under `frontend/src` as text and fail if: any old alias name is used or defined; any hex or `rgb(`/`rgba(`/`hsl(` literal appears outside the token block of `theme.css` (the rule "use tokens"); any `box-shadow` appears outside the allowed selectors (dragging, hovered card, toast, refusal bar); any `border-radius` other than `var(--r)`, `50%` or `0`; any `filter: blur`, `backdrop-filter` or `linear-gradient(` that does not draw dots, lines or masks (allow-list by selector); any `animation` or `transition` outside `var(--fast|--base|--slow)`.
 - [ ] **Step 2:** Run; expect FAIL on whatever is left.
 - [ ] **Step 3:** Fix each hit; delete the alias block from `theme.css`; update the docs ("State of the app" now says the migration is done).
-- [ ] **Step 4:** `python tools/check.py`, `pnpm e2e`; the owner compares every screenshot with the mock. Open PR 5 (`feat(ui): finish the redesign and pin the design rules (KAI-<n>)`).
+- [ ] **Step 4:** `python tools/check.py`, `pnpm e2e`; the owner compares every screenshot with the Dashboard (ADR-0013). Open PR 5 (`feat(ui): finish the redesign and pin the design rules (KAI-<n>)`).
 
 ---
 

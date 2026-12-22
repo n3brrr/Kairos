@@ -70,7 +70,8 @@ function ProjectCard({ project, tasks }: { project: Project; tasks: Task[] }) {
         {STATUS_ORDER.map((status) => {
           const count = tasks.filter((task) => task.status === status).length;
           return (
-            <li key={status} data-status={status} data-zero={count === 0}>
+            <li key={status} data-zero={count === 0}>
+              <span className={`sd ${status}`} aria-hidden="true" />
               {messages.count(messages.statuses[status], count)}
             </li>
           );

@@ -64,7 +64,9 @@ it("says what each agent works on, for how long, its slots and what it left in r
     "href",
     "/kanban/kairos/tasks/0123456789abcdef0123456789abcdef",
   );
-  expect(screen.getByRole("img", { name: words.slotsLabel(2, 3) }).children).toHaveLength(3);
+  const slots = screen.getByRole("progressbar", { name: words.slotsLabel(2, 3) });
+  expect(slots.children).toHaveLength(3);
+  expect(slots.querySelectorAll(".on")).toHaveLength(2);
 });
 
 it("shows the orchestrator as one that only plans", async () => {
@@ -83,7 +85,7 @@ it("gives no duration without the time, and a dash with nothing to work on", asy
   expect((await rowOf("a1"))[2]).toBe("");
 });
 
-it("draws one continuous meter above eight places", async () => {
+it("keeps one mark per slot, however many there are", async () => {
   const wide: Agent = { ...(AGENTS[1] as Agent), queue_limit: 12 };
   open({ agents: [wide], tasks: BUSY });
   const meter = await screen.findByRole("progressbar", { name: words.slotsLabel(2, 12) });
@@ -95,4 +97,12 @@ it("says when no agent is registered", async () => {
   renderApp("/agents");
   const card = await screen.findByRole("region", { name: words.profiles });
   expect(await within(card).findByText(messages.others.noAgents)).toBeInTheDocument();
+});
+
+it("draws no marks for a queue too long to count, and still says it", async () => {
+  const huge: Agent = { ...(AGENTS[1] as Agent), queue_limit: 1000 };
+  open({ agents: [huge], tasks: BUSY });
+  const meter = await screen.findByRole("progressbar", { name: words.slotsLabel(2, 1000) });
+  expect(meter.children).toHaveLength(0);
+  expect(screen.getByText(words.slots(2, 1000))).toBeInTheDocument();
 });

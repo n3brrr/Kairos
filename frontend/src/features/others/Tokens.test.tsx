@@ -215,6 +215,7 @@ it("asks before revoking, then marks the row", async () => {
   expect(fetch.calls.some((call) => call.url.endsWith("/revoke"))).toBe(false);
   await user.click(screen.getByRole("button", { name: others.revokeLabel("tok_live") }));
   const dialog = within(await screen.findByRole("dialog"));
+  expect(dialog.getByRole("button", { name: others.revoke })).toHaveClass("danger");
   await user.click(dialog.getByRole("button", { name: others.revoke }));
   expect(await screen.findByText(others.revoked)).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: others.revokeLabel("tok_live") })).toBeNull();

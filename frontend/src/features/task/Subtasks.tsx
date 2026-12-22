@@ -1,5 +1,6 @@
 import type { components } from "../../api/schema";
 import { messages } from "../../messages";
+import { Panel } from "../../ui/Panel";
 
 type Task = components["schemas"]["TaskResponse"];
 
@@ -7,23 +8,23 @@ const { task: words } = messages;
 
 export function Subtasks({ task }: { task: Task }) {
   return (
-    <section aria-label={words.subtasks} className="task-section">
-      <div className="section-head">
-        <h2>{words.subtasks}</h2>
-      </div>
+    <Panel title={words.subtasks}>
       {task.subtasks.length === 0 ? (
         <p className="muted">{words.noSubtasks}</p>
       ) : (
-        <ul className="subtasks">
+        <ul className="rows">
           {task.subtasks.map((subtask) => (
-            <li key={subtask.id} className="subtask" data-status={subtask.status}>
-              <span className="subtask-dot" aria-hidden="true" />
-              <span className="subtask-title">{subtask.title}</span>
-              <span className="chip">{words.subtaskStatuses[subtask.status]}</span>
+            <li key={subtask.id}>
+              <div className="line spread">
+                <span className="wrap">{subtask.title}</span>
+                <span className={`st ${subtask.status}`}>
+                  {words.subtaskStatuses[subtask.status]}
+                </span>
+              </div>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </Panel>
   );
 }

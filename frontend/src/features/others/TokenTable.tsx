@@ -40,13 +40,15 @@ export function TokenTable({ tokens }: { tokens: readonly Token[] }) {
                 <td>{timeAgo(token.created_at, now)}</td>
                 <td>{token.last_used_at ? timeAgo(token.last_used_at, now) : words.never}</td>
                 <td>
-                  <span className="chip">{token.revoked_at ? words.revoked : words.active}</span>
+                  <span className={token.revoked_at ? "st cancelled" : "st done"}>
+                    {token.revoked_at ? words.revoked : words.active}
+                  </span>
                 </td>
                 <td>
                   {token.revoked_at === null && (
                     <button
                       type="button"
-                      className="btn ghost small"
+                      className="btn danger small"
                       aria-label={words.revokeLabel(token.id)}
                       onClick={() => setRevoking(token)}
                     >

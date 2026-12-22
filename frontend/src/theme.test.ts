@@ -4,6 +4,7 @@ import agents from "./features/agents/agents.css?raw";
 import dashboard from "./features/dashboard/dashboard.css?raw";
 import kanban from "./features/kanban/kanban.css?raw";
 import login from "./features/login/login.css?raw";
+import others from "./features/others/others.css?raw";
 import search from "./features/search/search.css?raw";
 import shell from "./features/shell/shell.css?raw";
 import taskCss from "./features/task/task.css?raw";
@@ -263,6 +264,8 @@ describe("colours and radii live in the theme", () => {
     "search.css": search,
     "dashboard.css": dashboard,
     "agents.css": agents,
+    "others.css": others,
+    "task.css": taskCss,
   };
 
   it.each(Object.entries(sheets))("%s writes no colour of its own", (_, sheet) => {
@@ -305,16 +308,24 @@ describe("the design audit of the board", () => {
     [".card.lifted", "box-shadow", "var(--lift)", kanban],
     [".refusal", "box-shadow", "var(--lift)", kanban],
     [".card .badge", "color", "var(--text-dim)", kanban],
-    [".card .badge", "background", "var(--fill-2)", kanban],
+    [".card .badge", "background", "var(--fill-3)", kanban],
     [".card .badge.waiting", "color", "var(--status-in_review-text)", kanban],
-    [".card .badge.waiting", "background", "var(--status-in_review-tint)", kanban],
+    [".card .badge.waiting", "background", "var(--fill-3)", kanban],
+    [".card-labels li", "background", "var(--fill-3)", kanban],
+    [".form .check-list label", "flex", "none", others],
     [".cards", "overflow-y", "auto", kanban],
     [".cards", "min-height", "0", kanban],
     [".cards", "scrollbar-width", "none", kanban],
     [".sort-menu select", "background", "var(--panel)", kanban],
     [".sort-menu select", "border", "1px solid transparent", kanban],
     [".card[data-readonly]", "cursor", "default", kanban],
-    [".toolbar", "border-bottom", "1px solid var(--line)", kanban],
+    [".toolbar", "border-bottom", "1px dotted var(--line-strong)", kanban],
+    [".column", "background", "var(--s1)", kanban],
+    [".column h2", "text-transform", "uppercase", kanban],
+    [".board", "margin", "-8px", kanban],
+    [".column h2", "display", "block", kanban],
+    [".task-page .task-title h1", "display", "block", taskCss],
+    [".tree-link .sub", "flex", "none", taskCss],
     [".view-tabs", "margin-right", "auto", kanban],
     [".menu-panel", "grid-template-columns", "repeat(2, minmax(0, 1fr))", kanban],
     [".menu-panel", "right", "0", kanban],
@@ -334,7 +345,6 @@ describe("the design audit of the board", () => {
     [".card-criteria .meter", "flex-wrap", "wrap", kanban],
     [".counts", "font-variant-numeric", "tabular-nums", css],
     [".side-meta", "font-variant-numeric", "tabular-nums", shell],
-    [".counts li[data-status]::before", "border-radius", "50%", css],
     ['.counts li[data-zero="true"]', "color", "var(--dim)", css],
     ['.counts li[data-zero="false"]', "color", "var(--text)", css],
   ])("%s { %s: %s }", (selector, property, value, sheet) => {

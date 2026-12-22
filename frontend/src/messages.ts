@@ -486,6 +486,9 @@ export const messages = {
     moveTo: "Move to…",
     moveToStatus: (status: Schemas["Status"]) => `Move to ${statuses[status]}`,
     cancelTask: "Cancel task",
+    copyId: "Copy task id",
+    copied: "Copied",
+    copyFailed: "Could not copy the id.",
     cancelTitle: (id: string) => `Cancel ${id}?`,
     cancelReason: "Why? (optional)",
     cancelConfirm: "Cancel the task",
@@ -574,7 +577,7 @@ export const messages = {
       note: "Append-only. Each event stores the hash of the one before it.",
       none: "No events yet.",
       failed: "Could not read the history.",
-      stamp: (seq: number, hash: string, when: string) => `#${seq} · ${hash} · ${when}`,
+      stamp: (seq: number, hash: string) => `#${seq} · ${hash}`,
       you: "You",
       via: (who: string, via: string) => `${who} via ${via}`,
       sentence: (type: Schemas["EventType"], who: string, payload: EventPayload): string =>

@@ -30,7 +30,7 @@
 }
 
 .agents-table .who,
-.agents-table .working {
+.agents-table .current {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -51,15 +51,6 @@
 
 .agents-table .none {
   color: var(--text-dim);
-}
-
-/* Every slot is as wide as any other, so two meters can be compared. */
-.agents-table .slots {
-  max-width: 100%;
-}
-
-.agents-table .slots i {
-  flex: 0 1 22px;
 }
 
 .agents-table .meter {

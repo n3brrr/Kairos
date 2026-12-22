@@ -166,7 +166,8 @@ describe("comments", () => {
     open({ comments: SAID });
     const section = within(await screen.findByRole("region", { name: words.comments.title }));
     const items = await section.findAllByRole("listitem");
-    expect(items[0]).toHaveTextContent(`${words.comments.you} · just now`);
+    expect(items[0]).toHaveTextContent(words.comments.you);
+    expect(items[0]).toHaveTextContent("just now");
     expect(items[0]).toHaveTextContent("Keep it a document.");
     expect(items[1]).toHaveTextContent("a1");
   });
@@ -223,7 +224,10 @@ describe("the history", () => {
       "You commented",
       "a1 created it",
     ]);
-    expect(items[0]).toHaveTextContent(words.history.stamp(3, "0003…ab", "just now"));
+    expect(items[0]).toHaveTextContent(words.history.stamp(3, "0003…ab"));
+    expect(items[0]).toHaveTextContent("just now");
+    // A move is marked with the shape of the status it reached.
+    expect(items[0]?.querySelector(".sd")).toHaveClass("in_progress");
     expect(aside.getByText(words.history.note)).toBeInTheDocument();
   });
 

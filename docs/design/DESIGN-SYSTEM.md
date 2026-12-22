@@ -1,21 +1,25 @@
 # Kairos design system
 
-The look and behavior of every Kairos screen: dark, monochrome, drawn with dots. The owner approved it on 2026-12-09 ([ADR-0012](../adr/0012-pointillist-design-system.md)). **Read this before writing or changing any UI.**
+The look and behavior of every Kairos screen: dark, monochrome, drawn with dots. The owner approved the system on 2026-12-09 ([ADR-0012](../adr/0012-pointillist-design-system.md)) and, on 2026-12-22, **the Dashboard as built as its reference for the whole project** ([ADR-0013](../adr/0013-dashboard-is-the-reference-design.md)). **Read this before writing or changing any UI.**
 
-**State of the app:** slices 1 to 3 of the [migration](#migration) are done (tokens and base elements; chips, avatar, meter, dialog, toast, tooltip, banner, shell, page header, search palette, login; the Dashboard); old token names live on as aliases, and the task page, Agents and Others keep the previous layout until slice 5. **The Kanban keeps its present design** (the owner's decision of 2026-12-22): for it, the app wins over `board.html` and `kanban.html`. Any new UI follows this document.
+**State of the app:** every screen follows the Dashboard. The Kanban has its own layout (the one the owner chose on 2026-12-22, not the mock's `board.html` and `kanban.html`) with the Dashboard's finish. What is left is internal: old token names live on as aliases in `theme.css` until plan Task 14.
 
 ## Source of truth
 
-The approved mock is in [`2026-12-09-ui-system/`](2026-12-09-ui-system/). Open `index.html` in a browser and try it.
+1. **The Dashboard as it runs** (`frontend/src/features/dashboard/`; a screenshot is in [`docs/images/dashboard.png`](../images/dashboard.png)). Start the demo (commands in `CLAUDE.md`) and compare with it.
+2. This document.
+3. The mock in [`2026-12-09-ui-system/`](2026-12-09-ui-system/), only for what the Dashboard does not have. Open `index.html` in a browser and try it.
 
 | Need | Look at |
 |---|---|
-| Exact CSS of a component | `2026-12-09-ui-system/assets/kairos.css` |
+| A card, its title, count and note | `src/ui/Panel.tsx`, `.block*` in `dashboard.css` |
+| Rows, evidence, chips, a side list | `.rows`, `.line`, `.req-evidence`, `.chip.kind`, `.group-head` in `dashboard.css` |
+| Two columns | `.dash-columns`, `.dash-column` in `dashboard.css` |
+| CSS of something the Dashboard lacks | `2026-12-09-ui-system/assets/kairos.css` |
 | Exact behavior of a microinteraction | `2026-12-09-ui-system/assets/kairos.js` |
-| How a screen is composed | The page of that screen |
 | Why, and the rules | This document |
 
-- If this document and the mock disagree, **the mock wins**; fix the document in the same pull request.
+- When they disagree, the first in the list wins; fix this document in the same pull request.
 - In `kairos.css` the last two sections ("lettering" and "small text") override font declarations written earlier. Port the **final** values, listed under [Lettering](#lettering).
 - Copy the CSS, not the JavaScript. The mock builds HTML from strings, keeps sample data in memory and imitates the gates; the app uses React, the API and `domain/`.
 - The earlier mocks (`2026-12-03-ui-mockup/`, `2026-12-04-dashboard/`) are history: do not copy from them.
@@ -90,7 +94,7 @@ There is no blue and no purple. The primary action is solid `--text` with `--s0`
 | Main | `max-width:1600px`, 16 px between blocks |
 | Order inside a page | Page bar (breadcrumb, actions), title with ribbon, content |
 | Two columns | `minmax(0,1.7fr) minmax(0,1fr)`; one column below 1280 px |
-| Board | `repeat(6, minmax(160px,1fr)) 44px`: six columns fit at 1440 px, Cancelled is a vertical strip |
+| Board | Columns of 244 to 320 px that scroll sideways, each a panel; Cancelled is a vertical strip |
 | Narrow | Below 900 px the sidebar hides. No mobile design exists (desktop PWA) |
 
 ## Components
@@ -99,22 +103,22 @@ Reuse before creating. Class names are the mock's; in the app keep one component
 
 | Component | Mock markup | Variants and states | App today |
 |---|---|---|---|
-| Panel | `section.panel > .head > h2 + .note`, then `.body` or `.row`s | Corner dots brighten and grow on hover and focus-within | `.surface`, `.panel`, `dashboard/Block.tsx` |
+| Panel | `section.panel > .head > h2 + .note`, then `.body` or `.row`s | Corner dots brighten and grow on hover and focus-within | `ui/Panel.tsx`; `dashboard/Block.tsx` is the same card with loading and Retry |
 | Row | `.row` inside a panel | Dotted top rule; hover `--s2` | list items in each card |
-| Inset (level 2) | `.inset` | 2 px dotted left rule, `--s2` | evidence blocks |
+| Inset (level 2) | `.inset` | `--s2`, a dim line with its origin, then the text in mono | `.req-evidence` |
 | Button | `button.btn` | `.primary`, `.danger`, `.ghost`, `.sm`, `.busy`, `:disabled` | `.btn` in `theme.css` |
 | Field | `.field` on input, select, textarea inside `.form > label` | Focus: white border plus 3 px ring; `.hint`, `.error` | `.field` |
-| Toggle chip | `label.toggle > input[type=checkbox]` | Checked: solid border, filled dot | checkboxes in filters and forms |
-| Segmented control, tabs | `.seg > button[aria-pressed]` plus `.marker` | The marker slides to the pressed button | `kanban/ViewTabs.tsx`, Dashboard filters |
+| Checkbox | `label > input[type=checkbox]` | Native, with `--text` as accent | filters and forms |
+| Segmented control, tabs | `.seg > button[aria-pressed]` | A box each; the pressed one is `--s-hover` | `kanban/ViewTabs.tsx`, Dashboard filters |
 | Priority | `.tag.p0`, `.tag.p1`, `.tag` | P0 solid red, P1 amber outline, P2 and P3 grey | `ui/chips.tsx` `PriorityChip` |
 | Status | `.st.<status>` (with word), `.sd.<status>` (dot only) | See below | `ui/chips.tsx` `StatusChip` |
-| Tag | `.tag.kind`, `.tag.lbl` (dotted), `.tag.need` (amber) | | request kinds, labels |
+| Tag | `.chip.kind`, `.chip.need` (amber) | Filled, no border | request kinds, labels, agent kinds |
 | Count | `.count`, `.count.waiting`; `.badge` in the sidebar | | counts, `.nav-badge` |
 | Meter | `.meter > i(.on)` | Dots for criteria and queue slots; replaces bars | `ui/Meter.tsx` (keeps `role="progressbar"`; done) |
 | Avatar | `.avatar`, `.avatar.working` | Dotted circle with initials; green dot when working. Projects use it too, with no color | `ui/Avatar.tsx` |
 | Statistic | `a.panel.stat > .name + .digits + .small` | Lifts 2 px on hover | `dashboard/Stats.tsx` |
 | Task dots | `.taskdots > span > a.sd` | One link per task, grouped by status; pointing at the legend dims the rest | `dashboard/StatusBar.tsx` |
-| Timeline | `ol.timeline > li.row` | Dotted line joins the marks | `ActivityCard.tsx`, `task/History.tsx` |
+| Timeline | `ol.timeline > li.row` | Rows with a mark, the text and the time at the right; a move is marked with the shape of its status | `ActivityCard.tsx`, `task/History.tsx` |
 | Column, card, strip | `.panel.column`, `article.card`, `button.strip` | `.over`, `.dragging`, `.picked`, `.flash`, `.shake` | `kanban/Column.tsx`, `Card.tsx`, `CancelledColumn.tsx` |
 | Table | `table` | Dotted rules; hover `--s2` with a 2 px white left edge; sortable `th > button` with an arrow and `aria-sort`. An empty cell is a dim `—` | `.table` |
 | Dialog | `dialog > form.dialog-in > h3, fields, .actions` | Dotted backdrop; confirm is disabled until a required note is written; destructive confirm is `.danger` | `ui/Dialog.tsx`: **keep its focus logic**, restyle it |
@@ -171,7 +175,7 @@ Animate only after the server confirms: a motion never claims what has not happe
 ## Screen behavior approved with the mock
 
 - The sidebar is identical everywhere; the epic tree is in the task page's right column.
-- The board fits six columns, with Cancelled as a strip.
+- Cancelled is a strip at the end of the board.
 - Approving a cancellation looks destructive (`.danger`).
 - An unassigned table cell is a dash.
 - Search opens with what waits for the owner.
@@ -193,7 +197,7 @@ Animate only after the server confirms: a motion never claims what has not happe
 3. Give it its states: hover, focus, press, disabled, loading, empty, error.
 4. Put its strings in `src/messages.ts`.
 5. Write the failing test first; assert behavior and roles, not pixels.
-6. Compare it in the browser with the mock (demo commands are in `CLAUDE.md`).
+6. Compare it in the browser with the Dashboard (demo commands are in `CLAUDE.md`).
 7. Add it to the component table here, in the same pull request.
 
 ## Migration
@@ -205,8 +209,8 @@ Product code needs an approved plan first (`CLAUDE.md`). Each slice is its own p
 | 1. Foundations | `pnpm add @fontsource/departure-mono`; drop `@fontsource/inter`; update `main.tsx`, `theme.css` and `theme.test.ts` (it pins the old values); buttons, fields, tables, focus, reduced motion |
 | 2. Shared pieces and shell | `src/ui/` (chips, avatar, meter, dialog, toast, tooltip), sidebar, page header with ribbon, search palette, login |
 | 3. Dashboard | Statistics, "Needs you", task dots, lists, activity |
-| 4. Kanban | Not taken (owner, 2026-12-22): the Kanban keeps its present design |
-| 5. Task, Agents, Others | The rest, then delete unused tokens |
+| 4. Kanban | The mock's layout was not taken; the owner's layout with the Dashboard's finish (BOOT-069) |
+| 5. Task, Agents, Others | Done in the Dashboard's style (BOOT-069); deleting the alias tokens is still to do |
 
 Token mapping for slice 1:
 
