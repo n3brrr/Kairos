@@ -11,7 +11,7 @@ Two costs grow with use, not with what is asked:
 
 ## Design
 
-**`latest_times`: one row per task.** The database picks the newest event: `max(seq)` grouped by `entity_id`, joined back to read its time. With `payload_key`, the filter moves into the query (`json_type(payload, '$.status') IS NOT NULL`). The result is the same dictionary.
+**`latest_times`: one row per task.** The database picks the newest event of each id with one index seek per id (built this way instead of the approved `max(seq)` with `GROUP BY`, which would still walk every index entry of the task). With `payload_key`, the filter moves into the query (`json_type(payload, '$.status') IS NOT NULL`). The result is the same dictionary.
 
 **`save`: the caller says what the task was.** `save(task, before)` receives the task the use case loaded in the same write transaction (`None` when it creates one). The service already has it, so there is no new read. For each part of the task:
 

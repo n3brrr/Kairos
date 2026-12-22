@@ -49,9 +49,9 @@ Cut into six slices, each with its own plan ([decomposition](superpowers/specs/2
 **Closes when:**
 
 - [x] The six slices and the redesign are in `main` (last: PR #96).
-- [ ] Reads cost a fixed number of queries and do not wait for a writer (BOOT-071 merged).
-- [ ] The three small bugs of `PLAN.md` are fixed (BOOT-072 merged).
-- [ ] The MCP tools answer in short (BOOT-074 merged).
+- [x] Reads cost a fixed number of queries and do not wait for a writer (BOOT-071, PR #97, merged 2026-12-22).
+- [x] The three small bugs of `PLAN.md` are fixed (BOOT-072, PR #98, merged 2026-12-22).
+- [x] The MCP tools answer in short (BOOT-074, PR #99, merged 2026-12-22).
 - [ ] Status times and task saves cost what changed (BOOT-075 merged; the owner approved its [design](superpowers/specs/2026-12-22-status-times-and-saves-design.md) on 2026-12-22).
 - [ ] No Dependabot pull request that was open on 2026-12-22 is left: each is merged or closed **(owner)**.
 - [ ] The real container runs the `main` of that moment **(owner)**.

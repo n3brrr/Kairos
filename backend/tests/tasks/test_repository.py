@@ -37,7 +37,7 @@ def make_task(**changes: object) -> Task:
     return replace(base, **changes)  # type: ignore[arg-type]
 
 
-def _seed(conn: Connection) -> Repos:
+def seed_repositories(conn: Connection) -> Repos:
     registry = RegistryRepository(conn)
     registry.save_agent(PROFILE_A1)
     registry.save_agent(PROFILE_A2)
@@ -51,7 +51,7 @@ def _seed(conn: Connection) -> Repos:
 
 @pytest.fixture
 def repos(conn: Connection) -> Repos:
-    return _seed(conn)
+    return seed_repositories(conn)
 
 
 # --- round trip -------------------------------------------------------------------------------
@@ -73,7 +73,7 @@ _subtask = st.builds(
     Subtask, id=_nonblank, title=_text, status=st.sampled_from(list(SubtaskStatus))
 )
 _dates = st.dates(min_value=date(2000, 1, 1), max_value=date(2100, 1, 1))
-_tasks = st.builds(
+saved_tasks = st.builds(
     Task,
     id=st.just("t1"),
     title=_text,
@@ -100,12 +100,12 @@ _tasks = st.builds(
 @settings(
     max_examples=40, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
 )
-@given(task=_tasks)
+@given(task=saved_tasks)
 def test_a_saved_task_comes_back_equal(task: Task):
     engine = make_engine(None)
     upgrade(engine)
     with engine.begin() as conn:
-        tasks, _ = _seed(conn)
+        tasks, _ = seed_repositories(conn)
         tasks.save(task)
         assert tasks.get("t1") == task
     engine.dispose()
