@@ -324,6 +324,10 @@ button:disabled {
   border-color: var(--soft);
 }
 
+.field[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
 textarea.field {
   min-height: 76px;
   resize: vertical;
