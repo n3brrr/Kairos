@@ -14,12 +14,12 @@ from kairos.domain.actor import Actor, ActorKind, AgentProfile, effective_kind
 from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.events import Event, EventType
 from kairos.domain.model import is_blank
+from kairos.domain.registry import refuse_reserved_id
 
 PENDING_LIMIT = 5
 """Enrolments that may wait at once."""
 EXPIRES_AFTER = timedelta(hours=1)
 """How long an enrolment waits. A widening comes from an identified agent and does not expire."""
-RESERVED_IDS = frozenset({"owner", "system"})
 _PROFILE_KINDS = frozenset({ActorKind.AGENT, ActorKind.ORCHESTRATOR})
 _NOBODY_YET = Actor(ActorKind.SYSTEM, "system")
 
@@ -89,8 +89,8 @@ def decide_request_enrolment(
     request: AccessRequest, id_taken: bool, pending_for_id: bool, pending_count: int
 ) -> Event | Rejected:
     """Record a request for a new profile from a caller that has no identity yet."""
-    if request.agent_id in RESERVED_IDS:
-        return Rejected(RejectionCode.FIELD_NOT_ALLOWED, "That agent id is reserved.")
+    if (reserved := refuse_reserved_id(request.agent_id)) is not None:
+        return reserved
     if request.agent_kind not in _PROFILE_KINDS or request.token_hash is None:
         return Rejected(
             RejectionCode.FIELD_NOT_ALLOWED,
