@@ -5,7 +5,7 @@ subtasks, more `items` rows. `save` writes the whole task: the item is upserted 
 are replaced (a task has a handful of them, and the history lives in `events`).
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -63,6 +63,35 @@ def _subtask_row_id(task_id: str, subtask_id: str) -> str:
     return f"{task_id}:{subtask_id}"
 
 
+def _task(
+    row: RowMapping,
+    criteria: tuple[Criterion, ...],
+    subtasks: tuple[Subtask, ...],
+    blocked_by: frozenset[str],
+) -> Task:
+    return Task(
+        id=row["id"],
+        title=row["title"],
+        type=row["type"],
+        project_id=row["project_id"],
+        created_by=row["created_by"],
+        parent_id=row["parent_id"],
+        status=Status(row["status"]),
+        priority=Priority(row["priority"]),
+        description=row["description"],
+        labels=tuple(row["labels"]),
+        start_date=row["start_date"],
+        due_date=row["due_date"],
+        recurrence=row["recurrence"],
+        criteria=criteria,
+        subtasks=subtasks,
+        blocked_by=blocked_by,
+        assignee=row["assignee_id"],
+        delivery_summary=row["delivery_summary"],
+        working_notes=row["working_notes"],
+    )
+
+
 class TaskRepository:
     def __init__(self, conn: Connection) -> None:
         self._conn = conn
@@ -70,12 +99,8 @@ class TaskRepository:
     # --- tasks ---------------------------------------------------------------------------
 
     def get(self, task_id: str) -> Task | None:
-        row = (
-            self._conn.execute(select(items).where(items.c.id == task_id, items.c.kind == "task"))
-            .mappings()
-            .first()
-        )
-        return self._load(row) if row is not None else None
+        found = self._load([items.c.id == task_id])
+        return found[0] if found else None
 
     def list_tasks(
         self,
@@ -84,11 +109,11 @@ class TaskRepository:
         assignee: str | None = None,
         by_priority: bool = False,
     ) -> list[Task]:
-        query = select(items.c.id).where(items.c.kind == "task")
+        wanted: list[ColumnElement[bool]] = []
         if status is not None:
-            query = query.where(items.c.status == status.value)
+            wanted.append(items.c.status == status.value)
         if assignee is not None:
-            query = query.where(items.c.assignee_id == assignee)
+            wanted.append(items.c.assignee_id == assignee)
         # Creation order (rowid) is always the tie-breaker; priority, when asked, goes first.
         order: list[ColumnElement[int]] = [literal_column("items.rowid", type_=Integer)]
         if by_priority:
@@ -98,9 +123,7 @@ class TaskRepository:
                 else_=len(Priority),
             )
             order = [rank, *order]
-        ids = self._conn.execute(query.order_by(*order)).scalars().all()
-        tasks = (self.get(task_id) for task_id in ids)
-        return [task for task in tasks if task is not None]
+        return self._load(wanted, order)
 
     def save(self, task: Task) -> None:
         values: dict[str, object] = {
@@ -164,58 +187,59 @@ class TaskRepository:
                 )
             )
 
-    def _load(self, row: RowMapping) -> Task:
-        task_id: str = row["id"]
+    def _load(
+        self, wanted: Sequence[ColumnElement[bool]], order: Sequence[ColumnElement[int]] = ()
+    ) -> list[Task]:
+        """The tasks that match, whole, in one query per table however many they are."""
         c = self._conn
-        proofs: dict[str, list[Evidence]] = {}
-        evidence_rows = c.execute(
-            select(evidence)
-            .where(evidence.c.task_id == task_id)
-            .order_by(evidence.c.criterion_id, evidence.c.position)
-        ).mappings()
-        for proof in evidence_rows:
-            proofs.setdefault(proof["criterion_id"], []).append(
+        matching = select(items).where(items.c.kind == "task", *wanted)
+        rows = c.execute(matching.order_by(*order)).mappings().all()
+        if not rows:
+            return []
+        ids = matching.with_only_columns(items.c.id)
+        proofs: dict[tuple[str, str], list[Evidence]] = {}
+        for proof in c.execute(
+            select(evidence).where(evidence.c.task_id.in_(ids)).order_by(evidence.c.position)
+        ).mappings():
+            proofs.setdefault((proof["task_id"], proof["criterion_id"]), []).append(
                 Evidence(EvidenceKind(proof["kind"]), proof["content"], proof["added_by"])
             )
-        criteria_rows = c.execute(
-            select(criteria).where(criteria.c.task_id == task_id).order_by(criteria.c.position)
-        ).mappings()
-        blockers = c.execute(
-            select(dependencies.c.blocker_id).where(dependencies.c.task_id == task_id)
-        ).scalars()
-        prefix = _subtask_row_id(task_id, "")
-        subtask_rows = c.execute(
-            select(items)
-            .where(items.c.kind == "subtask", items.c.parent_id == task_id)
-            .order_by(items.c.position)
-        ).mappings()
-        return Task(
-            id=task_id,
-            title=row["title"],
-            type=row["type"],
-            project_id=row["project_id"],
-            created_by=row["created_by"],
-            parent_id=row["parent_id"],
-            status=Status(row["status"]),
-            priority=Priority(row["priority"]),
-            description=row["description"],
-            labels=tuple(row["labels"]),
-            start_date=row["start_date"],
-            due_date=row["due_date"],
-            recurrence=row["recurrence"],
-            criteria=tuple(
-                Criterion(crit["id"], crit["text"], tuple(proofs.get(crit["id"], ())))
-                for crit in criteria_rows
-            ),
-            subtasks=tuple(
-                Subtask(sub["id"].removeprefix(prefix), sub["title"], SubtaskStatus(sub["status"]))
-                for sub in subtask_rows
-            ),
-            blocked_by=frozenset(blockers),
-            assignee=row["assignee_id"],
-            delivery_summary=row["delivery_summary"],
-            working_notes=row["working_notes"],
-        )
+        found_criteria: dict[str, list[Criterion]] = {}
+        for crit in c.execute(
+            select(criteria).where(criteria.c.task_id.in_(ids)).order_by(criteria.c.position)
+        ).mappings():
+            task_id: str = crit["task_id"]
+            attached = tuple(proofs.get((task_id, crit["id"]), ()))
+            found_criteria.setdefault(task_id, []).append(
+                Criterion(crit["id"], crit["text"], attached)
+            )
+        blockers: dict[str, set[str]] = {}
+        for link in c.execute(
+            select(dependencies).where(dependencies.c.task_id.in_(ids))
+        ).mappings():
+            blockers.setdefault(link["task_id"], set()).add(link["blocker_id"])
+        subtasks: dict[str, list[Subtask]] = {}
+        # Aliased: `ids` selects from `items` too.
+        child = items.alias("child")
+        for sub in c.execute(
+            select(child)
+            .where(child.c.kind == "subtask", child.c.parent_id.in_(ids))
+            .order_by(child.c.position)
+        ).mappings():
+            parent: str = sub["parent_id"]
+            subtask_id = sub["id"].removeprefix(_subtask_row_id(parent, ""))
+            subtasks.setdefault(parent, []).append(
+                Subtask(subtask_id, sub["title"], SubtaskStatus(sub["status"]))
+            )
+        return [
+            _task(
+                row,
+                tuple(found_criteria.get(row["id"], ())),
+                tuple(subtasks.get(row["id"], ())),
+                frozenset(blockers.get(row["id"], ())),
+            )
+            for row in rows
+        ]
 
     # --- what the gates, the queue and dependencies need ----------------------------------
 

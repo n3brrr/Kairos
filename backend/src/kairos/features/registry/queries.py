@@ -9,6 +9,7 @@ from datetime import datetime
 
 from sqlalchemy import Engine
 
+from kairos.adapters.db.engine import read_connection
 from kairos.domain.actor import Actor, ActorKind, AgentProfile
 from kairos.domain.events import EventType
 from kairos.domain.registry import Epic, Project
@@ -24,13 +25,13 @@ class RegistryQueries:
         self._engine = engine
 
     def list_projects(self, actor: Actor) -> list[Project]:
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             registry = RegistryRepository(conn)
             own = _own_profile(registry, actor)
             return [p for p in registry.list_projects() if can_view_project(actor, p.id, own)]
 
     def list_epics(self, actor: Actor, project_id: str | None = None) -> list[Epic]:
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             registry = RegistryRepository(conn)
             own = _own_profile(registry, actor)
             epics = registry.list_epics(project_id)
@@ -40,11 +41,11 @@ class RegistryQueries:
         """When each project was last proposed about."""
         if actor.kind is not ActorKind.OWNER:
             return {}
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             return latest_times(conn, EventType.PROJECT_PROPOSED, project_ids)
 
     def list_agents(self, actor: Actor) -> list[AgentProfile]:
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             registry = RegistryRepository(conn)
             return [a for a in registry.list_agents() if can_view_profile(actor, a)]
 
