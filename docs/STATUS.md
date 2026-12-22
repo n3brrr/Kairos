@@ -7,7 +7,7 @@
 ## Where we are
 
 - The six slices of stage 1 and the UI redesign ([ADR-0013](adr/0013-dashboard-is-the-reference-design.md): the Dashboard as built is the reference) are in `main` (up to PR #96).
-- **In review, independent of each other:** BOOT-071 (PR #97, cheap reads that do not wait for a writer), BOOT-072 (PR #98, three small bugs), BOOT-074 (PR #99, compact MCP answers) and BOOT-073 (this goal and these stage gates).
+- **In review, independent of each other:** BOOT-071 (PR #97, cheap reads that do not wait for a writer), BOOT-072 (PR #98, three small bugs), BOOT-074 (PR #99, compact MCP answers) and BOOT-073 (PR #100, this goal and these stage gates).
 - **The first day is not done.** The orchestrator joined and the plan was synced as KAI-1 to KAI-6, but the owner said on 2026-12-22 that those tasks were only a rehearsal. No task has gone all the way to `Done`.
 - The real container (`kairos-kairos-1`, `127.0.0.1:8000`) is running and healthy, and its history check printed `OK: 42 events verified` on 2026-12-22. It still serves a build older than PR #95.
 - **Backups stay in stage 4** (the owner, 2026-12-22): Kairos is not stable enough for daily use yet, so nothing irreplaceable should live only on the board until then.

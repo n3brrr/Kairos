@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 
 from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 from sqlalchemy import Connection, Engine, event
 
 from kairos.adapters.db.engine import make_engine
@@ -101,10 +102,26 @@ def test_a_changed_step_or_blocker_leaves_the_criteria_alone(migrated_engine: En
     assert not [w for w in _save(migrated_engine, after) if w.endswith(("evidence", "criteria"))]
 
 
+def test_criteria_reworded_and_reordered_keep_their_evidence(migrated_engine: Engine):
+    _stored(migrated_engine)
+    one, two = FULL.criteria
+    after = replace(FULL, criteria=(two, replace(one, text="One, reworded")))
+    assert _save(migrated_engine, after) == ["INSERT items", "UPDATE criteria", "UPDATE criteria"]
+
+
+@st.composite
+def _with_few_ids(draw: st.DrawFn) -> Task:
+    """Criterion ids from a small set, so two tasks often share some."""
+    task = draw(saved_tasks)
+    ids = draw(st.permutations("abcd"))
+    renamed = tuple(replace(c, id=i) for c, i in zip(task.criteria, ids, strict=False))
+    return replace(task, criteria=renamed)
+
+
 @settings(
     max_examples=60, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture]
 )
-@given(before=saved_tasks, after=saved_tasks)
+@given(before=_with_few_ids(), after=_with_few_ids())
 def test_any_task_saved_over_any_other_comes_back_equal(before: Task, after: Task):
     engine = make_engine(None)
     upgrade(engine)
