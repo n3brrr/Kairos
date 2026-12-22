@@ -15,21 +15,8 @@ Why and what, in a few lines.
 
 After the sync its heading reads `## KAI-3 · Show the open blockers from the server` and the second line ends with `· status: proposed`. A title cannot contain ` · `, which separates the id from it.
 
-## KAI-1 · Settle the task page's three differences from the mockup
-- type: chore · priority: P2 · status: cancelled
-
-**Moot since [ADR-0013](docs/adr/0013-dashboard-is-the-reference-design.md):** the mockup is no longer the reference. Do not start it.
-
-The point 6 design audit found three places where the task page departs from the owner's mockup: section headings at weight 500 instead of 600, property icons the mockup does not draw, and a request banner whose border is blue instead of `--line`. They wait for the owner's ruling (`docs/STATUS.md`, "Waiting on the owner"). This task applies the ruling, one way or the other, and pins it so it stays.
-
-- [ ] The owner's ruling on each of the three is written in `docs/superpowers/specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md` §9.
-- [ ] Section headings, property icons and the request banner follow that ruling, and a test (`frontend/src/theme.test.ts` or one beside the page) fails if any of the three is reverted.
-- [ ] `python tools/check.py` exits `0`.
-
-## KAI-5 · Filter the board by subtask progress
-- type: feature · priority: P2 · status: cancelled
-
-**Belongs to stage 2: do not start it while stage 1 is open** (`docs/ROADMAP.md`).
+## Filter the board by subtask progress
+- type: feature · priority: P2
 
 Stage 2 (`docs/ROADMAP.md`) still lacks the board filters by subtask status and progress. First slice: progress only, in the three views, through the existing filter menu and the progress the cards already derive in `frontend/src/api/derive.ts`.
 
@@ -38,10 +25,8 @@ Stage 2 (`docs/ROADMAP.md`) still lacks the board filters by subtask status and 
 - [ ] Every new string is in the message catalog, and a test covers each option with a fixture that has all four kinds of task.
 - [ ] `python tools/check.py` exits `0`.
 
-## KAI-6 · Decide how live updates reach the page
-- type: research · priority: P2 · status: cancelled
-
-**Belongs to stage 2: do not start it while stage 1 is open** (`docs/ROADMAP.md`).
+## Decide how live updates reach the page
+- type: research · priority: P2
 
 Stage 2 promises live updates (SSE) in place of the 5 s polling. Before any code, compare Server-Sent Events with keeping the poll behind a shared invalidation signal, against what exists: one process, SQLite, the `events` log, the session cookie and the loopback-only port. The result is an ADR and a short spec.
 
@@ -51,7 +36,7 @@ Stage 2 promises live updates (SSE) in place of the 5 s polling. Before any code
 - [ ] `python tools/check.py` exits `0`.
 
 ## KAI-7 · Bring the README up to date
-- type: chore · priority: P2 · status: in_progress
+- type: chore · priority: P2 · status: done
 
 The README still says that sessions "will connect" over MCP, draws the MCP endpoint as "planned" and describes the UI as half built. All of it works today. A small real task, meant for the first day ([`docs/FIRST-DAY.md`](docs/FIRST-DAY.md), step 6).
 

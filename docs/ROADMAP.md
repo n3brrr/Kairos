@@ -40,7 +40,7 @@ Plan: [`superpowers/plans/2026-11-26-stage-0-foundations.md`](superpowers/plans/
 
 **Milestone:** `check` is green in CI and the spike answers the two questions in ADR-0005.
 
-## Stage 1: "Dogfood-ready" core — 🟦 the open stage
+## Stage 1: "Dogfood-ready" core — ✅ closed by the owner on 2026-12-23
 
 Cut into six slices, each with its own plan ([decomposition](superpowers/specs/2026-11-26-stage-1-decomposition-design.md)): pure domain → persistence and history → REST and owner login → MCP, agents and tokens → the owner's UI → dogfood. All six are built. Slice 5 was widened on 2026-12-03 with work brought forward from stage 2 ([design](superpowers/specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md)), and the whole UI took the Dashboard's design on 2026-12-22 ([ADR-0013](adr/0013-dashboard-is-the-reference-design.md)).
 
@@ -53,13 +53,14 @@ Cut into six slices, each with its own plan ([decomposition](superpowers/specs/2
 - [x] The three small bugs of `PLAN.md` are fixed (BOOT-072, PR #98, merged 2026-12-22).
 - [x] The MCP tools answer in short (BOOT-074, PR #99, merged 2026-12-22).
 - [x] Status times and task saves cost what changed (BOOT-075, PR #101, merged 2026-12-22; [design](superpowers/specs/2026-12-22-status-times-and-saves-design.md) approved by the owner the same day).
-- [ ] No Dependabot pull request that was open on 2026-12-22 is left: each is merged or closed **(owner)**.
-- [ ] The real container runs the `main` of that moment **(owner)**.
-- [ ] The first day is done on the real board with a real task ([`FIRST-DAY.md`](FIRST-DAY.md), step 6): the task is `Done`, its pull request is merged and the history check prints `OK` **(owner)**. What was tried before 2026-12-22 (the orchestrator joining, the plan synced as KAI-1 to KAI-6) was a rehearsal and does not count.
-- [ ] What got in the way that day is written in `FEATURES.md`.
+- [x] No Dependabot pull request that was open on 2026-12-22 is left: each is merged or closed **(owner)**. Evidence: PR #102 merged with the nine updates; #81, #84, #85 and #87 to #92 closed.
+- [x] The real container runs the `main` of that moment **(owner)**. Evidence: image built on 2026-12-22 at 21:30, after PR #102.
+- [x] The first day is done on the real board with a real task ([`FIRST-DAY.md`](FIRST-DAY.md), step 6): the task is `Done`, its pull request is merged and the history check prints `OK` **(owner)**. What was tried before 2026-12-22 (the orchestrator joining, the plan synced as KAI-1 to KAI-6) was a rehearsal and does not count. Evidence: KAI-7, PR #103 merged on 2026-12-23; the approval and the history check were confirmed by the owner that day.
+- [x] What got in the way that day is written in `FEATURES.md` (IDEA-27 and IDEA-28).
 
-## Stage 2: Board and dashboard — ⬜ waits for stage 1
+## Stage 2: Board and dashboard — 🟦 the open stage
 
+- **First, what got in the way on the first day:** a task that reads like a pull request (IDEA-27) and a card that opens from anywhere on it (IDEA-28).
 - Filtering by subtask status and progress % (the other board filters moved to slice 5).
 - Views for hierarchy, dependencies and semantic dates (the model already exists since stage 1).
 - Dashboard items of spec §10 that the mockup leaves out (progress per project, overdue, recent activity) and live updates (SSE).

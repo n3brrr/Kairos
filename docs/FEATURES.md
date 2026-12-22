@@ -44,8 +44,8 @@ Value and cost scale: `L` (low), `M` (medium), `H` (high).
 | IDEA-24 | The full dependency chain of a blocked task | M | M | 2 | postponed: after the slice 5 Dashboard |
 | IDEA-25 | Throughput, cycle time and cumulative flow (needs an aggregate route) | M | H | 3 | postponed: the event read caps at 200 |
 | IDEA-26 | Run agent sessions in WSL2 or a container, with no access to the owner's home folder or to Docker (a real boundary; ADR-0010) | H | M | 4 | proposed: needs a spike first |
-| IDEA-27 | Read a task like a pull request: *What changed / Why / How it was tested* first, in a few short lines, and everything else (description, evidence, history) folded below. The same in "Needs you" and on the task page, so a delivery is reviewed in a moment | H | M | 2 | proposed by the owner after the first day |
-| IDEA-28 | Click anywhere on a card to open its task, not only on the title. Dragging, copying the id and the keyboard keep working | H | L | 2 | proposed by the owner after the first day |
+| IDEA-27 | Read a task like a pull request: *What changed / Why / How it was tested* first, in a few short lines, and everything else (description, evidence, history) folded below. The same in "Needs you" and on the task page, so a delivery is reviewed in a moment | H | M | 2 | accepted: first in stage 2, design before code |
+| IDEA-28 | Click anywhere on a card to open its task, not only on the title. Dragging, copying the id and the keyboard keep working | H | L | 2 | accepted: first in stage 2, design before code |
 
 ## Pass log
 
