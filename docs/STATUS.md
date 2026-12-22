@@ -10,15 +10,14 @@
 - **In review, independent of each other:** BOOT-071 (PR #97, cheap reads that do not wait for a writer), BOOT-072 (PR #98, three small bugs), BOOT-074 (PR #99, compact MCP answers) and BOOT-073 (this goal and these stage gates).
 - **The first day is not done.** The orchestrator joined and the plan was synced as KAI-1 to KAI-6, but the owner said on 2026-12-22 that those tasks were only a rehearsal. No task has gone all the way to `Done`.
 - The real container (`kairos-kairos-1`, `127.0.0.1:8000`) is running and healthy, and its history check printed `OK: 42 events verified` on 2026-12-22. It still serves a build older than PR #95.
+- **Backups stay in stage 4** (the owner, 2026-12-22): Kairos is not stable enough for daily use yet, so nothing irreplaceable should live only on the board until then.
 
 ## Next (in order)
 
 1. **Owner:** merge the pull requests in review.
-2. BOOT-075, the last code planned for stage 1: status times and task saves cost what changed ([design](superpowers/specs/2026-12-22-status-times-and-saves-design.md), approved by the owner on 2026-12-22). It is built on PR #97, so it merges after it.
+2. **Owner:** merge BOOT-075 after #97 and #100, which it is built on: status times and task saves cost what changed ([design](superpowers/specs/2026-12-22-status-times-and-saves-design.md)). It is the last code planned for stage 1. Its migration 0006 adds two indexes when the container starts.
 3. **Owner:** update the real container, then the first day with a real task ([`FIRST-DAY.md`](FIRST-DAY.md)). The task is still to be chosen: a small one from `RISKS.md` would do.
 4. Tick the boxes of stage 1 in `ROADMAP.md` with their evidence. Only when the owner says it is closed does stage 2 start.
-
-- **Backups stay in stage 4** (the owner, 2026-12-22): Kairos is not stable enough for daily use yet, so nothing irreplaceable should live only on the board until then.
 
 ## Waiting on the owner
 
