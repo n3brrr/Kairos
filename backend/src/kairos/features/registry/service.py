@@ -4,6 +4,7 @@ from collections.abc import Callable
 
 from sqlalchemy import Engine
 
+from kairos.adapters.db.engine import read_connection
 from kairos.adapters.runtime import Clock, NewId
 from kairos.domain.actor import Actor, ActorKind, AgentProfile
 from kairos.domain.decision import Rejected
@@ -27,6 +28,7 @@ from kairos.domain.registry import (
 )
 from kairos.domain.status import ProjectStatus
 from kairos.features.history.log import append_events
+from kairos.features.registry.repository import RegistryRepository
 from kairos.features.tasks.unit_of_work import UnitOfWork
 
 
@@ -142,8 +144,8 @@ class RegistryService:
 
     def pending_project_proposals(self, actor: Actor) -> list[ProjectProposal]:
         """What the owner has to decide; the orchestrator sees only its own."""
-        with UnitOfWork(self._engine) as uow:
-            pending = uow.registry.pending_proposals()
+        with read_connection(self._engine) as conn:
+            pending = RegistryRepository(conn).pending_proposals()
         return visible_proposals(actor, pending)
 
     def _store_proposal(
