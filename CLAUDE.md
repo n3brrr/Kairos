@@ -14,6 +14,7 @@ A **precise, governed** task board for one person and their Claude Code agents. 
 Approved spec → written plan → test-first (red/green) → verification before claiming anything is done. Specs live in `docs/superpowers/specs/` and plans in `docs/superpowers/plans/` (the folder name is kept for history).
 
 - **No product code without an approved spec and a plan.**
+- **One stage at a time.** `docs/ROADMAP.md` holds the goal and what closes each stage. Do not spec, plan or build anything of a later stage until every box of the open one is ticked with its evidence; the boxes marked **(owner)** are the owner's to tick.
 - Never claim something works without running the verification command and reading its output.
 
 ## Code status
