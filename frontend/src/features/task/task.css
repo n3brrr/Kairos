@@ -64,7 +64,7 @@
 .editing-problem {
   flex: 1 1 100%;
   font-size: var(--size-small);
-  color: var(--danger);
+  color: var(--red);
 }
 
 .dates-edit {
@@ -78,7 +78,7 @@
   flex-direction: column;
   gap: 4px;
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .prop-value {
@@ -138,7 +138,7 @@
 }
 
 .evidence-link {
-  color: var(--link);
+  color: var(--text);
   text-decoration: underline;
 }
 
@@ -153,7 +153,7 @@
 
 .request-text span {
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .request-actions {
@@ -170,11 +170,11 @@
 }
 
 .chain.ok {
-  color: var(--ok);
+  color: var(--green);
 }
 
 .chain.broken {
-  color: var(--danger);
+  color: var(--red);
 }
 
 .task-menu {
@@ -355,11 +355,11 @@
 
 .menu-item:hover,
 .menu-item:focus-visible {
-  background: var(--fill-2);
+  background: var(--s2);
 }
 
 .menu-item.danger {
-  color: var(--danger);
+  color: var(--red);
 }
 
 .tree-link .sub {

@@ -46,11 +46,11 @@
 .agents-table .sub {
   display: block;
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .agents-table .none {
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .agents-table .meter {

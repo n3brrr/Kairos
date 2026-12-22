@@ -44,81 +44,9 @@
   --lift: 0 8px 24px rgba(0, 0, 0, 0.4);
   --scrim: rgba(0, 0, 0, 0.7);
 
-  /* Aliases: the names the screens still use, each pointing at its new token
-     (the migration table of the design system). */
-  --ground: var(--s0); /* alias: removed in Task 14 */
-  --panel: var(--s1); /* alias: removed in Task 14 */
-  --card: var(--s2); /* alias: removed in Task 14 */
-  --fill-1: var(--s2); /* alias: removed in Task 14 */
-  --fill-2: var(--s2); /* alias: removed in Task 14 */
-  --card-hover: var(--s-hover); /* alias: removed in Task 14 */
-  --fill-3: var(--s-hover); /* alias: removed in Task 14 */
-  --fill-button: transparent; /* alias: removed in Task 14 */
-  --fill-button-hover: var(--s-hover); /* alias: removed in Task 14 */
-  --field-fill: var(--s0); /* alias: removed in Task 14 */
-  --line-faint: var(--line); /* alias: removed in Task 14 */
-  --stroke-strong: var(--line-strong); /* alias: removed in Task 14 */
-  --text-soft: var(--soft); /* alias: removed in Task 14 */
-  --text-dim: var(--dim); /* alias: removed in Task 14 */
-  --accent: var(--text); /* alias: removed in Task 14 */
-  --accent-strong: var(--text); /* alias: removed in Task 14 */
-  --accent-hover: var(--text); /* alias: removed in Task 14 */
-  --accent-ring: var(--line-strong); /* alias: removed in Task 14 */
-  --focus: var(--text); /* alias: removed in Task 14 */
-  --link: var(--text); /* alias: removed in Task 14 */
-  --brand-fill: var(--text); /* alias: removed in Task 14 */
-  --on-accent: var(--s0); /* alias: removed in Task 14 */
-  --badge-text: var(--s0); /* alias: removed in Task 14 */
-  --warn: var(--amber); /* alias: removed in Task 14 */
-  --danger: var(--red); /* alias: removed in Task 14 */
-  --ok: var(--green); /* alias: removed in Task 14 */
-  --login-error: var(--red); /* alias: removed in Task 14 */
-  --login-warn: var(--amber); /* alias: removed in Task 14 */
-  --slot-edge: var(--dim); /* alias: removed in Task 14 */
-
-  /* Status and priority lose their hues; shapes and text replace them (slice 2). */
-  --status-proposed: var(--soft); /* alias: removed in Task 14 */
-  --status-proposed-text: var(--soft); /* alias: removed in Task 14 */
-  --status-proposed-tint: var(--s2); /* alias: removed in Task 14 */
-  --status-backlog: var(--soft); /* alias: removed in Task 14 */
-  --status-backlog-text: var(--soft); /* alias: removed in Task 14 */
-  --status-backlog-tint: var(--s2); /* alias: removed in Task 14 */
-  --status-ready: var(--text); /* alias: removed in Task 14 */
-  --status-ready-text: var(--text); /* alias: removed in Task 14 */
-  --status-ready-tint: var(--s2); /* alias: removed in Task 14 */
-  --status-in_progress: var(--green); /* alias: removed in Task 14 */
-  --status-in_progress-text: var(--text); /* alias: removed in Task 14 */
-  --status-in_progress-tint: var(--s2); /* alias: removed in Task 14 */
-  --status-in_review: var(--amber); /* alias: removed in Task 14 */
-  --status-in_review-text: var(--amber); /* alias: removed in Task 14 */
-  --status-in_review-tint: var(--s2); /* alias: removed in Task 14 */
-  --status-done: var(--green); /* alias: removed in Task 14 */
-  --status-done-text: var(--text); /* alias: removed in Task 14 */
-  --status-done-tint: var(--s2); /* alias: removed in Task 14 */
-  --status-cancelled: var(--dim); /* alias: removed in Task 14 */
-  --status-cancelled-text: var(--dim); /* alias: removed in Task 14 */
-  --status-cancelled-tint: var(--s2); /* alias: removed in Task 14 */
-  --p0: var(--red); /* alias: removed in Task 14 */
-  --p0-tint: var(--s2); /* alias: removed in Task 14 */
-  --p1: var(--amber); /* alias: removed in Task 14 */
-  --p1-tint: var(--s2); /* alias: removed in Task 14 */
-  --p2: var(--soft); /* alias: removed in Task 14 */
-  --p2-tint: var(--s2); /* alias: removed in Task 14 */
-  --p3: var(--soft); /* alias: removed in Task 14 */
-  --p3-tint: var(--s2); /* alias: removed in Task 14 */
-
-  /* One radius: every old one points at it. */
-  --r-chip: var(--r); /* alias: removed in Task 14 */
-  --r-button: var(--r); /* alias: removed in Task 14 */
-  --r-avatar: var(--r); /* alias: removed in Task 14 */
-  --r-nav: var(--r); /* alias: removed in Task 14 */
-  --r-tile: var(--r); /* alias: removed in Task 14 */
-  --r-notice: var(--r); /* alias: removed in Task 14 */
-  --r-field: var(--r); /* alias: removed in Task 14 */
-  --r-panel: var(--r); /* alias: removed in Task 14 */
-  --r-side: var(--r); /* alias: removed in Task 14 */
-  --r-card: var(--r); /* alias: removed in Task 14 */
-  --r-pill: var(--r); /* alias: removed in Task 14 */
+  /* The primary button under the pointer, and the ring of a focused field. */
+  --primary-hover: #fff;
+  --ring: rgba(255, 255, 255, 0.18);
 }
 
 * {
@@ -249,7 +177,7 @@ button:disabled {
 }
 
 .btn.primary:hover:not(:disabled) {
-  background: #fff;
+  background: var(--primary-hover);
 }
 
 .btn.danger {
@@ -300,11 +228,11 @@ button:disabled {
 
 @keyframes scan {
   from {
-    mask: linear-gradient(#000 0 0) 0 0 / 10px 6px no-repeat;
+    mask: linear-gradient(var(--s0) 0 0) 0 0 / 10px 6px no-repeat;
   }
 
   to {
-    mask: linear-gradient(#000 0 0) 30px 0 / 10px 6px no-repeat;
+    mask: linear-gradient(var(--s0) 0 0) 30px 0 / 10px 6px no-repeat;
   }
 }
 
@@ -340,7 +268,7 @@ select.field {
 .field:focus-visible {
   outline: none;
   border-color: var(--text);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 .hint {

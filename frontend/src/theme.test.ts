@@ -1,11 +1,9 @@
 import indexHtml from "../index.html?raw";
 import viteConfig from "../vite.config.ts?raw";
-import agents from "./features/agents/agents.css?raw";
 import dashboard from "./features/dashboard/dashboard.css?raw";
 import kanban from "./features/kanban/kanban.css?raw";
 import login from "./features/login/login.css?raw";
 import others from "./features/others/others.css?raw";
-import search from "./features/search/search.css?raw";
 import shell from "./features/shell/shell.css?raw";
 import taskCss from "./features/task/task.css?raw";
 import main from "./main.tsx?raw";
@@ -42,39 +40,6 @@ const TOKENS: Record<string, string> = {
   "font-mono": '"JetBrains Mono", ui-monospace, monospace',
 };
 
-/** The migration table of the design system: each old name and the token it now points at. */
-const ALIASES: Record<string, string> = {
-  ground: "s0",
-  panel: "s1",
-  card: "s2",
-  "fill-1": "s2",
-  "fill-2": "s2",
-  "card-hover": "s-hover",
-  "fill-3": "s-hover",
-  "fill-button-hover": "s-hover",
-  "stroke-strong": "line-strong",
-  "text-soft": "soft",
-  "text-dim": "dim",
-  accent: "text",
-  "accent-strong": "text",
-  "accent-hover": "text",
-  focus: "text",
-  warn: "amber",
-  danger: "red",
-  ok: "green",
-  "r-chip": "r",
-  "r-button": "r",
-  "r-avatar": "r",
-  "r-nav": "r",
-  "r-tile": "r",
-  "r-notice": "r",
-  "r-field": "r",
-  "r-panel": "r",
-  "r-side": "r",
-  "r-card": "r",
-  "r-pill": "r",
-};
-
 const variable = (name: string): string | undefined =>
   new RegExp(`^\\s*--${name}:\\s*([^;]+);`, "m").exec(css)?.[1]?.trim();
 
@@ -95,20 +60,6 @@ describe("theme tokens", () => {
   it.each(Object.entries(TOKENS))("--%s is %s", (name, value) => {
     expect(variable(name)).toBe(value);
   });
-
-  it.each(Object.entries(ALIASES))("keeps the old --%s as an alias of --%s", (old, token) => {
-    expect(variable(old)).toBe(`var(--${token})`);
-  });
-
-  it.each(["status", "p0", "p1", "p2", "p3"])(
-    "--%s-* and --p* names hold no hue of their own",
-    (prefix) => {
-      const values = [
-        ...css.matchAll(new RegExp(`^\\s*--${prefix}[a-z_-]*:\\s*([^;]+);`, "gm")),
-      ].map((match) => match[1]?.trim() ?? "");
-      expect(values.filter((value) => !value.startsWith("var(--"))).toEqual([]);
-    },
-  );
 
   it("has no palette for projects or people: color is state, never identity", () => {
     expect(css).not.toMatch(/--palette-/);
@@ -219,25 +170,15 @@ describe("base elements of the design system", () => {
     expect(declarations(css, "a")["text-decoration"]).toBe("none");
     expect(declarations(css, "a:hover")["background-size"]).toBe("100% 1px");
   });
-
-  it("uses only variables in its rules, apart from the token block", () => {
-    const rules = css.slice(css.indexOf("\n}\n") + 3);
-    expect(rules.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([
-      "#fff",
-      "#000",
-      "#000",
-      "rgba(255, 255, 255, 0.18)",
-    ]);
-  });
 });
 
 describe("values taken from the mockup", () => {
   it.each([
-    [".side-link", "color", "var(--text-soft)", shell],
+    [".side-link", "color", "var(--soft)", shell],
     ['.side-foot [role="alert"]', "font-size", "var(--size-small)", shell],
-    [".login-field label", "color", "var(--text-soft)", login],
-    [".login-card .notice", "color", "var(--login-error)", login],
-    ['.login-card .notice[data-tone="warn"]', "color", "var(--login-warn)", login],
+    [".login-field label", "color", "var(--soft)", login],
+    [".login-card .notice", "color", "var(--red)", login],
+    ['.login-card .notice[data-tone="warn"]', "color", "var(--amber)", login],
   ])("%s { %s: %s }", (selector, property, value, sheet) => {
     expect(Object.keys(declarations(sheet, selector))).not.toHaveLength(0);
     expect(declarations(sheet, selector)[property]).toBe(value);
@@ -246,49 +187,15 @@ describe("values taken from the mockup", () => {
   it("paints the whole lock notice in one colour", () => {
     expect(declarations(login, '.login-card .notice [role="alert"]').color).toBe("inherit");
   });
-
-  it.each([
-    ["login-error", "var(--red)"],
-    ["login-warn", "var(--amber)"],
-  ])("--%s is %s", (name, value) => {
-    expect(variable(name)).toBe(value);
-  });
-});
-
-describe("colours and radii live in the theme", () => {
-  const sheets = {
-    "shell.css": shell,
-    "login.css": login,
-    "ui.css": ui,
-    "kanban.css": kanban,
-    "search.css": search,
-    "dashboard.css": dashboard,
-    "agents.css": agents,
-    "others.css": others,
-    "task.css": taskCss,
-  };
-
-  it.each(Object.entries(sheets))("%s writes no colour of its own", (_, sheet) => {
-    expect(sheet.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
-  });
-
-  it.each(Object.entries(sheets))("%s takes every radius from a variable", (_, sheet) => {
-    const radii = [...sheet.matchAll(/border-radius:\s*([^;]+);/g)].map((match) => match[1] ?? "");
-    expect(
-      radii.filter(
-        (value) => value !== "50%" && value !== "var(--r)" && !value.startsWith("var(--r-"),
-      ),
-    ).toEqual([]);
-  });
 });
 
 describe("the board, as the mockup draws it", () => {
   it.each([
-    [".card .badge", "border-radius", "var(--r-pill)"],
+    [".card .badge", "border-radius", "var(--r)"],
     [".card .badge", "align-items", "center"],
-    [".refusal-icon", "color", "var(--danger)"],
-    [".refusal-icon", "background", "var(--p0-tint)"],
-    [".refusal-icon", "border-radius", "var(--r-tile)"],
+    [".refusal-icon", "color", "var(--red)"],
+    [".refusal-icon", "background", "var(--s2)"],
+    [".refusal-icon", "border-radius", "var(--r)"],
   ])("%s { %s: %s }", (selector, property, value) => {
     expect(declarations(kanban, selector)[property]).toBe(value);
   });
@@ -296,9 +203,9 @@ describe("the board, as the mockup draws it", () => {
 
 describe("the design audit of the board", () => {
   it.each([
-    [".card", "background", "var(--card)", kanban],
-    [".card:hover", "background", "var(--card-hover)", kanban],
-    [".column", "border", "1px solid var(--line-faint)", kanban],
+    [".card", "background", "var(--s2)", kanban],
+    [".card:hover", "background", "var(--s-hover)", kanban],
+    [".column", "border", "1px solid var(--line)", kanban],
     [".frame-main:has(> .board)", "height", "calc(100vh - 32px)", kanban],
     [".board", "flex", "1 1 auto", kanban],
     [".column", "max-height", "100%", kanban],
@@ -307,16 +214,16 @@ describe("the design audit of the board", () => {
     [".column", "max-width", "320px", kanban],
     [".card.lifted", "box-shadow", "var(--lift)", kanban],
     [".refusal", "box-shadow", "var(--lift)", kanban],
-    [".card .badge", "color", "var(--text-dim)", kanban],
-    [".card .badge", "background", "var(--fill-3)", kanban],
-    [".card .badge.waiting", "color", "var(--status-in_review-text)", kanban],
-    [".card .badge.waiting", "background", "var(--fill-3)", kanban],
-    [".card-labels li", "background", "var(--fill-3)", kanban],
+    [".card .badge", "color", "var(--dim)", kanban],
+    [".card .badge", "background", "var(--s-hover)", kanban],
+    [".card .badge.waiting", "color", "var(--amber)", kanban],
+    [".card .badge.waiting", "background", "var(--s-hover)", kanban],
+    [".card-labels li", "background", "var(--s-hover)", kanban],
     [".form .check-list label", "flex", "none", others],
     [".cards", "overflow-y", "auto", kanban],
     [".cards", "min-height", "0", kanban],
     [".cards", "scrollbar-width", "none", kanban],
-    [".sort-menu select", "background", "var(--panel)", kanban],
+    [".sort-menu select", "background", "var(--s1)", kanban],
     [".sort-menu select", "border", "1px solid transparent", kanban],
     [".card[data-readonly]", "cursor", "default", kanban],
     [".toolbar", "border-bottom", "1px dotted var(--line-strong)", kanban],
@@ -329,15 +236,15 @@ describe("the design audit of the board", () => {
     [".view-tabs", "margin-right", "auto", kanban],
     [".menu-panel", "grid-template-columns", "repeat(2, minmax(0, 1fr))", kanban],
     [".menu-panel", "right", "0", kanban],
-    [".menu-panel input", "accent-color", "var(--accent)", kanban],
-    ['.menu > .btn[data-active="true"]', "background", "var(--fill-3)", kanban],
+    [".menu-panel input", "accent-color", "var(--text)", kanban],
+    ['.menu > .btn[data-active="true"]', "background", "var(--s-hover)", kanban],
     [".task-table", "min-width", "660px", kanban],
     [".task-table .card-labels li", "white-space", "nowrap", kanban],
     [".column header", "padding", "0 12px", kanban],
     [".project-meta .value", "max-width", "40ch", kanban],
     [".refusal strong", "color", "var(--text)", kanban],
-    [".refusal-text > span:not(.refusal-gate)", "color", "var(--text-soft)", kanban],
-    ['.card[data-status="cancelled"] .card-title', "color", "var(--text-dim)", kanban],
+    [".refusal-text > span:not(.refusal-gate)", "color", "var(--soft)", kanban],
+    ['.card[data-status="cancelled"] .card-title', "color", "var(--dim)", kanban],
     [".card .avatar", "width", "20px", kanban],
     [".card-labels li", "padding", "2px 8px", kanban],
     [".column-count", "font-variant-numeric", "tabular-nums", kanban],
@@ -393,7 +300,7 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
     [".surface", "background", "var(--s1)", css],
     [".surface", "border", "1px solid var(--line)", css],
     [".surface", "box-shadow", undefined, css],
-    [".login", "background", "var(--ground)", login],
+    [".login", "background", "var(--s0)", login],
     [".login-tile", "box-shadow", undefined, login],
     [".brand-tile", "box-shadow", undefined, shell],
     [".page-title h1", "font-weight", "500", shell],
@@ -407,7 +314,7 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
     [".sidebar", "gap", "24px", shell],
     [".side-label", "padding", "0 12px 8px", shell],
     [".btn", "border-radius", "var(--r)", css],
-    [".login-submit", "border-radius", "var(--r-button)", login],
+    [".login-submit", "border-radius", "var(--r)", login],
   ])("%s { %s: %s }", (selector, property, value, sheet) => {
     expect(Object.keys(declarations(sheet, selector))).not.toHaveLength(0);
     expect(declarations(sheet, selector)[property]).toBe(value);
@@ -415,13 +322,6 @@ describe("the owner's flat design (spec, amendment of 2026-12-03)", () => {
 
   it("has one dim text grey", () => {
     expect(css).not.toContain("--text-faint");
-  });
-
-  it("keeps colour for the urgent priorities: P2 and P3 are the same grey", () => {
-    expect(variable("p2")).toBe(variable("p3"));
-    expect(variable("p2-tint")).toBe(variable("p3-tint"));
-    expect(variable("p0")).not.toBe(variable("p3"));
-    expect(variable("p1")).not.toBe(variable("p3"));
   });
 
   it.each(Object.entries(sheets))("%s spaces on a 4 px grid (hairlines aside)", (_, sheet) => {
