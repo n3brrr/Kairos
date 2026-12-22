@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from sqlalchemy import text
 
 from kairos.adapters.http.errors import Problem
-from kairos.domain.actor import ActorKind
+from kairos.domain.actor import ActorKind, AgentProfile
 from kairos.domain.decision import Rejected
 from kairos.domain.registry import Project
 from kairos.domain.status import Status
@@ -199,6 +199,31 @@ def test_the_session_registers_an_agent_profile_inside_its_scope_only(live: str,
     other_profile: dict[str, Any] = {**profile, "id": "a7", "kind": "orchestrator"}
     other = call(live, o1, "orchestrator_register_agent", **other_profile)
     assert other.is_error and _problem(other).code == "field_not_allowed"
+
+
+@pytest.mark.parametrize("agent_id", ["owner", "system"])
+def test_no_door_registers_a_reserved_id(live: str, app: FastAPI, agent_id: str):
+    """The tool, REST and the access door give the same refusal and register nothing."""
+    o1 = _ready(live, app)
+    before = _events(app)
+    profile: dict[str, Any] = {
+        "id": agent_id,
+        "kind": "agent",
+        "allowed_task_types": ["chore"],
+        "allowed_project_ids": ["p1"],
+        "queue_limit": 1,
+    }
+    by_tool = call(live, o1, "orchestrator_register_agent", **profile)
+    assert by_tool.is_error
+    by_owner = app.state.registry.register_agent(
+        OWNER, AgentProfile(agent_id, ActorKind.AGENT, frozenset(), frozenset())
+    )
+    asked = app.state.access.request_enrolment(
+        agent_id, ActorKind.AGENT, frozenset(), frozenset(), "a" * 64
+    )
+    assert isinstance(by_owner, Rejected) and by_owner == asked
+    assert (_problem(by_tool).code, _problem(by_tool).message) == (by_owner.code, by_owner.message)
+    assert _events(app) == before
 
 
 # --- proposals reach the owner ------------------------------------------------------------
