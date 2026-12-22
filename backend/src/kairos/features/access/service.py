@@ -6,6 +6,7 @@ token under the hash the request brought: the server never sees the secret (ADR-
 
 from sqlalchemy import Engine
 
+from kairos.adapters.db.engine import read_connection
 from kairos.adapters.runtime import Clock, NewId
 from kairos.domain.access import (
     AccessKind,
@@ -19,6 +20,7 @@ from kairos.domain.actor import Actor, ActorKind, effective_kind
 from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.events import Event
 from kairos.domain.tokens import HANDLE_PREFIX, AgentToken, decide_issue_token
+from kairos.features.access.repository import AccessRepository
 from kairos.features.history.log import append_events
 from kairos.features.tasks.unit_of_work import UnitOfWork
 
@@ -133,8 +135,8 @@ class AccessService:
         if effective_kind(actor) is not ActorKind.OWNER:
             return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner reads these.")
         now = self._clock()
-        with UnitOfWork(self._engine) as uow:
-            return [r for r in uow.access.pending() if not is_expired(r, now)]
+        with read_connection(self._engine) as conn:
+            return [r for r in AccessRepository(conn).pending() if not is_expired(r, now)]
 
     def _handle(self) -> str:
         return _HANDLE + self._new_id()[-16:]

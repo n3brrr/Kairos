@@ -5,6 +5,7 @@ from datetime import datetime
 
 from sqlalchemy import Engine
 
+from kairos.adapters.db.engine import read_connection
 from kairos.domain.actor import Actor, ActorKind
 from kairos.domain.decision import Rejected, RejectionCode
 from kairos.domain.events import EventType
@@ -26,7 +27,7 @@ class TaskQueries:
         self._engine = engine
 
     def get_task(self, actor: Actor, task_id: str) -> Task | Rejected:
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             task = TaskRepository(conn).get(task_id)
         return task if task is not None and can_view_task(actor, task) else _NOT_FOUND
 
@@ -38,7 +39,7 @@ class TaskQueries:
         assignee: str | None = None,
         by_priority: bool = False,
     ) -> list[Task]:
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             tasks = TaskRepository(conn).list_tasks(
                 status=status, assignee=assignee, by_priority=by_priority
             )
@@ -48,28 +49,28 @@ class TaskQueries:
         """The approval queue: for the owner and the orchestrator. Agents see none."""
         if actor.kind not in _QUEUE_VIEWERS:
             return []
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             return TaskRepository(conn).pending_requests()
 
     def request_times(self, actor: Actor, task_ids: Sequence[str]) -> dict[str, datetime]:
         """When each task last asked for the owner's decision."""
         if actor.kind not in _QUEUE_VIEWERS:
             return {}
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             return latest_times(conn, EventType.APPROVAL_REQUESTED, task_ids)
 
     def status_times(self, actor: Actor, task_ids: Sequence[str]) -> dict[str, datetime]:
         """When each task entered its status: its latest move, else its creation."""
         if actor.kind is not ActorKind.OWNER:
             return {}
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             # Projects and epics record `item_created` too and may share the id; theirs has no
             # status.
             created = latest_times(conn, EventType.ITEM_CREATED, task_ids, payload_key="status")
             return created | latest_times(conn, EventType.STATUS_CHANGED, task_ids)
 
     def task_history(self, actor: Actor, task_id: str) -> list[EventRecord] | Rejected:
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             task = TaskRepository(conn).get(task_id)
             if task is None or not can_view_task(actor, task):
                 return _NOT_FOUND
@@ -77,7 +78,7 @@ class TaskQueries:
 
     def comments(self, actor: Actor, task_id: str) -> list[Comment] | Rejected:
         """Oldest first, with `get_task`'s visibility."""
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             repository = TaskRepository(conn)
             task = repository.get(task_id)
             if task is None or not can_view_task(actor, task):

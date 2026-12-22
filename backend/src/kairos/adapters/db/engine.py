@@ -6,15 +6,26 @@ from pathlib import Path
 from sqlalchemy import Connection, Engine, create_engine, event
 from sqlalchemy.pool import ConnectionPoolEntry, StaticPool
 
+_READING = "kairos_reading"
+
+
+def read_connection(engine: Engine) -> Connection:
+    """A connection to read with: it takes no write lock, so it never waits for a writer.
+
+    Its transaction sees one committed state from its first query on. Write through
+    `UnitOfWork`, never through this.
+    """
+    return engine.connect().execution_options(**{_READING: True})
+
 
 def make_engine(
     path: Path | None, *, read_only: bool = False, busy_timeout_ms: int = 5000
 ) -> Engine:
     """Build the engine for the database file at `path`, or a shared in-memory one for `None`.
 
-    Every transaction starts with `BEGIN IMMEDIATE` (ADR-0002), so two writers queue instead of
-    failing half-way. A `read_only` engine only reads: it never sets the journal mode and begins
-    plain transactions.
+    A transaction starts with `BEGIN IMMEDIATE` (ADR-0002), so two writers queue instead of
+    failing half-way, unless it was opened with `read_connection`. A `read_only` engine only
+    reads: it never sets the journal mode and begins plain transactions.
     """
     if path is None:
         engine = create_engine(
@@ -37,7 +48,8 @@ def make_engine(
         cursor.close()
 
     def on_begin(connection: Connection) -> None:
-        connection.exec_driver_sql("BEGIN" if read_only else "BEGIN IMMEDIATE")
+        reading = read_only or connection.get_execution_options().get(_READING, False)
+        connection.exec_driver_sql("BEGIN" if reading else "BEGIN IMMEDIATE")
 
     event.listen(engine, "connect", on_connect)
     event.listen(engine, "begin", on_begin)
