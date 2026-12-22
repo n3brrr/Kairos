@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import FastAPI
 
 from kairos.domain.actor import ActorKind
+from kairos.domain.decision import Rejected
 from kairos.domain.model import Criterion, Subtask, Task
 from kairos.domain.status import Status, SubtaskStatus
 
@@ -99,10 +100,10 @@ def test_a_summary_counts_the_evidence_and_the_open_steps(live: str, app: FastAP
         created_by="owner",
         criteria=(Criterion("c1", "One"), Criterion("c2", "Two")),
         subtasks=tuple(Subtask(f"s{n}", "Step") for n in range(4)),
-        blocked_by=frozenset({"t0"}),
     )
     tasks = app.state.tasks
-    tasks.create_task(OWNER, draft)
+    assert not isinstance(tasks.create_task(OWNER, draft), Rejected)
+    assert not isinstance(tasks.add_dependency(OWNER, "t1", "t0"), Rejected)
     tasks.move_task(OWNER, "t0", Status.CANCELLED, reason="A setup")
     tasks.move_task(OWNER, "t1", Status.READY)
     tasks.assign_task(OWNER, "t1", "a1")

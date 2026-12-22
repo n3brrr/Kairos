@@ -1,6 +1,6 @@
 # Compact MCP answers
 
-**Date:** 2026-12-09 · **Status:** draft, waiting for the owner's approval · **Size:** small change (one slice of backend work, no schema or REST change)
+**Date:** 2026-12-09 · **Status:** approved by the owner; built in BOOT-074 ([plan](../plans/2026-12-22-compact-mcp-answers.md), which lists three corrections) · **Size:** small change (one slice of backend work, no schema or REST change)
 
 ## Intent
 

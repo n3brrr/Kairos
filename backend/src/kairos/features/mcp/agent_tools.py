@@ -2,8 +2,9 @@
 
 A tool is a thin translation: it takes the caller's `Actor` from the door (`current_actor`),
 calls the use case or the query, and answers with the REST response models or, for a write or a
-list of tasks, with the short ones of `summaries.py`. No permission lives here; a task the actor may not see answers exactly like one that does not exist, and there is no
-tool to approve, cancel, delete or resolve anything: those use cases are not an agent's.
+list of tasks, with the short ones of `summaries.py`. No permission lives here; a task the actor
+may not see answers exactly like one that does not exist, and there is no tool to approve, cancel,
+delete or resolve anything: those use cases are not an agent's.
 """
 
 from collections.abc import Callable
