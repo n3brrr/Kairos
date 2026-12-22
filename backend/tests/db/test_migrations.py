@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 
 import pytest
 from alembic.autogenerate import compare_metadata
@@ -7,6 +8,10 @@ from sqlalchemy import Connection, Engine, inspect, text
 
 from kairos.adapters.db.migrate import downgrade, upgrade
 from kairos.adapters.db.schema import metadata
+from kairos.domain.actor import Actor, ActorKind
+from kairos.domain.events import Event, EventType
+from kairos.features.history.log import append_events
+from kairos.features.history.verify import verify_chain
 
 EXPECTED_TABLES = {
     "access_requests",
@@ -104,3 +109,26 @@ def test_downgrade_to_0002_drops_the_owner_and_sessions_tables(migrated_engine: 
     assert _tables(migrated_engine) == EXPECTED_TABLES - dropped
     upgrade(migrated_engine)
     assert _tables(migrated_engine) == EXPECTED_TABLES
+
+
+def test_migration_0006_adds_two_indexes_and_leaves_the_history_alone(migrated_engine: Engine):
+    downgrade(migrated_engine, "0005")
+    owner = Actor(ActorKind.OWNER, "owner")
+    at = datetime(2026, 12, 22, tzinfo=UTC)
+    with migrated_engine.begin() as conn:
+        events = [Event(EventType.STATUS_CHANGED, "t1", owner, {"n": n}) for n in range(3)]
+        ids = iter("abc")
+        append_events(conn, events, at, lambda: next(ids))
+        before = conn.execute(text("SELECT * FROM events ORDER BY seq")).all()
+
+    def indexes() -> set[str | None]:
+        found = inspect(migrated_engine)
+        return {i["name"] for table in ("events", "evidence") for i in found.get_indexes(table)}
+
+    added = {"ix_events_type_entity", "ix_evidence_criterion"}
+    assert not added & indexes()
+    upgrade(migrated_engine)
+    assert added <= indexes()
+    with migrated_engine.connect() as conn:
+        assert conn.execute(text("SELECT * FROM events ORDER BY seq")).all() == before
+        assert verify_chain(conn).ok

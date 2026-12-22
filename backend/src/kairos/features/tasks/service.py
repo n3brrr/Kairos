@@ -79,7 +79,7 @@ class TaskService:
             decision = decide_update_fields(task, actor, changes, self._profile(uow, actor))
             if isinstance(decision, Allowed) and ({"type", "parent_id"} & changes.keys()):
                 decision = self._reference_problem(uow, decision.task) or decision
-            return self._finish(uow, decision)
+            return self._finish(uow, decision, task)
 
     def attach_evidence(
         self, actor: Actor, task_id: str, criterion_id: str, evidence: Evidence
@@ -88,7 +88,9 @@ class TaskService:
             task = self._load(uow, actor, task_id)
             if isinstance(task, Rejected):
                 return self._finish(uow, task)
-            return self._finish(uow, decide_attach_evidence(task, actor, criterion_id, evidence))
+            return self._finish(
+                uow, decide_attach_evidence(task, actor, criterion_id, evidence), task
+            )
 
     def comment(self, actor: Actor, task_id: str, text: str) -> Decision:
         with UnitOfWork(self._engine) as uow:
@@ -96,7 +98,7 @@ class TaskService:
             if isinstance(task, Rejected):
                 return self._finish(uow, task)
             now = self._clock()
-            decision = self._finish(uow, decide_comment(task, actor, text), at=now)
+            decision = self._finish(uow, decide_comment(task, actor, text), task, at=now)
             if isinstance(decision, Allowed):
                 uow.tasks.add_comment(Comment(task_id, actor.id, text, now))
             return decision
@@ -129,7 +131,7 @@ class TaskService:
                 override_reason=override_reason,
                 expected=expected,
             )
-            return self._finish(uow, decision)
+            return self._finish(uow, decision, task)
 
     def assign_task(self, actor: Actor, task_id: str, agent_id: str) -> Decision:
         with UnitOfWork(self._engine) as uow:
@@ -140,14 +142,14 @@ class TaskService:
             if agent is None:
                 return self._finish(uow, _not_found("agent"))
             decision = decide_assign(task, actor, agent, uow.tasks.load(agent_id))
-            return self._finish(uow, decision)
+            return self._finish(uow, decision, task)
 
     def unassign_task(self, actor: Actor, task_id: str, reason: str | None) -> Decision:
         with UnitOfWork(self._engine) as uow:
             task = self._load(uow, actor, task_id)
             if isinstance(task, Rejected):
                 return self._finish(uow, task)
-            return self._finish(uow, decide_unassign(task, actor, reason))
+            return self._finish(uow, decide_unassign(task, actor, reason), task)
 
     # --- dependencies and subtasks --------------------------------------------------------
 
@@ -157,21 +159,23 @@ class TaskService:
             if isinstance(task, Rejected):
                 return self._finish(uow, task)
             blocked_by = uow.tasks.blocked_by_map()
-            return self._finish(uow, decide_add_dependency(task, actor, blocker_id, blocked_by))
+            return self._finish(
+                uow, decide_add_dependency(task, actor, blocker_id, blocked_by), task
+            )
 
     def remove_dependency(self, actor: Actor, task_id: str, blocker_id: str) -> Decision:
         with UnitOfWork(self._engine) as uow:
             task = self._load(uow, actor, task_id)
             if isinstance(task, Rejected):
                 return self._finish(uow, task)
-            return self._finish(uow, decide_remove_dependency(task, actor, blocker_id))
+            return self._finish(uow, decide_remove_dependency(task, actor, blocker_id), task)
 
     def add_subtask(self, actor: Actor, task_id: str, subtask: Subtask) -> Decision:
         with UnitOfWork(self._engine) as uow:
             task = self._load(uow, actor, task_id)
             if isinstance(task, Rejected):
                 return self._finish(uow, task)
-            return self._finish(uow, decide_add_subtask(task, actor, subtask))
+            return self._finish(uow, decide_add_subtask(task, actor, subtask), task)
 
     def move_subtask(
         self,
@@ -187,7 +191,7 @@ class TaskService:
             if isinstance(task, Rejected):
                 return self._finish(uow, task)
             decision = decide_move_subtask(task, actor, subtask_id, target, reason=reason)
-            return self._finish(uow, decision)
+            return self._finish(uow, decision, task)
 
     # --- approval requests ----------------------------------------------------------------
 
@@ -197,7 +201,9 @@ class TaskService:
             if isinstance(task, Rejected):
                 return self._finish(uow, task)
             pending = uow.tasks.get_pending_request(task_id) is not None
-            return self._finish(uow, decide_request_cancellation(task, actor, reason, pending))
+            return self._finish(
+                uow, decide_request_cancellation(task, actor, reason, pending), task
+            )
 
     def resolve_request(
         self, actor: Actor, task_id: str, approve: bool, note: str | None
@@ -212,7 +218,7 @@ class TaskService:
                 return self._finish(uow, rejection)
             ctx = self._gate_context(uow, task, actor)
             return self._finish(
-                uow, decide_resolve_request(task, request, actor, approve, note, ctx)
+                uow, decide_resolve_request(task, request, actor, approve, note, ctx), task
             )
 
     # --- helpers --------------------------------------------------------------------------
@@ -257,14 +263,21 @@ class TaskService:
         )
 
     def _finish(
-        self, uow: UnitOfWork, decision: Decision, *, at: datetime | None = None
+        self,
+        uow: UnitOfWork,
+        decision: Decision,
+        before: Task | None = None,
+        *,
+        at: datetime | None = None,
     ) -> Decision:
-        """Persist an `Allowed` (task, request, events); on a `Rejected`, write nothing."""
+        """Persist an `Allowed` (task, request, events); on a `Rejected`, write nothing.
+
+        `before` is the task as this transaction loaded it; a new task has none."""
         if isinstance(decision, Rejected):
             uow.rollback()
             return decision
         try:
-            uow.tasks.save(decision.task)
+            uow.tasks.save(decision.task, before)
             if decision.request is not None:
                 uow.tasks.save_request(decision.request)
             append_events(uow.conn, decision.events, at or self._clock(), self._new_id)

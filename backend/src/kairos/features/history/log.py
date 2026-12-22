@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import cast
 
-from sqlalchemy import Connection, RowMapping, insert, select
+from sqlalchemy import Connection, RowMapping, func, insert, select
 
 from kairos.adapters.db.schema import events as events_table
 from kairos.adapters.runtime import NewId
@@ -141,16 +141,24 @@ def latest_times(
     *,
     payload_key: str | None = None,
 ) -> dict[str, datetime]:
-    """When each entity last recorded an event of `type`; with `payload_key`, one that has it."""
-    query = (
-        select(events_table.c.entity_id, events_table.c.at, events_table.c.payload)
-        .where(events_table.c.type == type.value, events_table.c.entity_id.in_(entity_ids))
-        .order_by(events_table.c.seq)
+    """When each entity last recorded an event of `type`; with `payload_key`, one that has it.
+
+    One index seek per entity, so the answer costs the same however long its history is.
+    """
+    asked = func.json_each(json.dumps(list(entity_ids))).table_valued("value")
+    past = events_table.alias("past")
+    newest = select(past.c.seq).where(past.c.type == type.value, past.c.entity_id == asked.c.value)
+    if payload_key is not None:
+        newest = newest.where(func.json_type(past.c.payload, f'$."{payload_key}"').is_not(None))
+    query = select(events_table.c.entity_id, events_table.c.at).select_from(
+        asked.join(
+            events_table,
+            events_table.c.seq == newest.order_by(past.c.seq.desc()).limit(1).scalar_subquery(),
+        )
     )
     return {
         cast(str, row.entity_id): datetime.fromisoformat(cast(str, row.at))
         for row in conn.execute(query)
-        if payload_key is None or payload_key in json.loads(cast(str, row.payload))
     }
 
 

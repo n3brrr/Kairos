@@ -126,6 +126,7 @@ evidence = Table(
     ForeignKeyConstraint(["task_id", "criterion_id"], ["criteria.task_id", "criteria.id"]),
     CheckConstraint("kind IN ('text', 'link', 'command_output')", name="ck_evidence_kind"),
 )
+Index("ix_evidence_criterion", evidence.c.task_id, evidence.c.criterion_id, evidence.c.position)
 
 dependencies = Table(
     "dependencies",
@@ -292,3 +293,4 @@ events = Table(
     sqlite_autoincrement=True,
 )
 Index("ix_events_entity", events.c.entity_id, events.c.seq)
+Index("ix_events_type_entity", events.c.type, events.c.entity_id, events.c.seq)

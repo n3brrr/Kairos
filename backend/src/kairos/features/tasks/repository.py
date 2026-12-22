@@ -1,12 +1,12 @@
 """Storing tasks and what hangs from them. Works inside the caller's transaction, never commits.
 
 A task is one `items` row plus rows in `criteria`, `evidence`, `dependencies` and, for its
-subtasks, more `items` rows. `save` writes the whole task: the item is upserted and its children
-are replaced (a task has a handful of them, and the history lives in `events`).
+subtasks, more `items` rows. `save` upserts the item and writes only the children that differ from
+the task it is told was there (evidence is long, and most writes do not touch it).
 """
 
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 
 from sqlalchemy import (
@@ -125,7 +125,9 @@ class TaskRepository:
             order = [rank, *order]
         return self._load(wanted, order)
 
-    def save(self, task: Task) -> None:
+    def save(self, task: Task, before: Task | None = None) -> None:
+        """Store the task. `before` is what this same transaction loaded, and only what differs
+        from it is written; without it everything the task holds is replaced."""
         values: dict[str, object] = {
             "id": task.id,
             "kind": "task",
@@ -148,33 +150,82 @@ class TaskRepository:
         statement = sqlite_insert(items).values(**values)
         changed = {key: statement.excluded[key] for key in values if key not in ("id", "kind")}
         self._conn.execute(statement.on_conflict_do_update(index_elements=["id"], set_=changed))
-        self._replace_children(task)
+        if before is None:
+            self._delete_children(task.id)
+            before = replace(task, criteria=(), subtasks=(), blocked_by=frozenset[str]())
+        self._save_criteria(task.id, before.criteria, task.criteria)
+        if task.blocked_by != before.blocked_by:
+            self._save_blockers(task)
+        if task.subtasks != before.subtasks:
+            self._save_subtasks(task)
 
-    def _replace_children(self, task: Task) -> None:
+    def _delete_children(self, task_id: str) -> None:
         c = self._conn
-        c.execute(delete(evidence).where(evidence.c.task_id == task.id))
-        c.execute(delete(criteria).where(criteria.c.task_id == task.id))
-        c.execute(delete(dependencies).where(dependencies.c.task_id == task.id))
-        c.execute(delete(items).where(items.c.kind == "subtask", items.c.parent_id == task.id))
-        for position, criterion in enumerate(task.criteria):
-            c.execute(
-                insert(criteria).values(
-                    task_id=task.id, id=criterion.id, position=position, text=criterion.text
-                )
-            )
-            for index, proof in enumerate(criterion.evidence):
+        c.execute(delete(evidence).where(evidence.c.task_id == task_id))
+        c.execute(delete(criteria).where(criteria.c.task_id == task_id))
+        c.execute(delete(dependencies).where(dependencies.c.task_id == task_id))
+        c.execute(delete(items).where(items.c.kind == "subtask", items.c.parent_id == task_id))
+
+    def _save_criteria(
+        self, task_id: str, before: tuple[Criterion, ...], after: tuple[Criterion, ...]
+    ) -> None:
+        c = self._conn
+        old = {criterion.id: (n, criterion) for n, criterion in enumerate(before)}
+        for gone in old.keys() - {criterion.id for criterion in after}:
+            self._delete_evidence(task_id, gone)
+            c.execute(delete(criteria).where(criteria.c.task_id == task_id, criteria.c.id == gone))
+        for position, criterion in enumerate(after):
+            was = old.get(criterion.id)
+            if was is None:
                 c.execute(
-                    insert(evidence).values(
-                        task_id=task.id,
-                        criterion_id=criterion.id,
-                        position=index,
-                        kind=proof.kind.value,
-                        content=proof.content,
-                        added_by=proof.added_by,
+                    insert(criteria).values(
+                        task_id=task_id, id=criterion.id, position=position, text=criterion.text
                     )
                 )
+            elif (was[0], was[1].text) != (position, criterion.text):
+                c.execute(
+                    update(criteria)
+                    .where(criteria.c.task_id == task_id, criteria.c.id == criterion.id)
+                    .values(position=position, text=criterion.text)
+                )
+            self._save_evidence(task_id, criterion, was[1].evidence if was is not None else ())
+
+    def _save_evidence(
+        self, task_id: str, criterion: Criterion, before: tuple[Evidence, ...]
+    ) -> None:
+        """Add the new pieces; anything other than an addition rewrites the criterion's list."""
+        kept = len(before)
+        if criterion.evidence[:kept] != before:
+            self._delete_evidence(task_id, criterion.id)
+            kept = 0
+        for position, proof in enumerate(criterion.evidence[kept:], start=kept):
+            self._conn.execute(
+                insert(evidence).values(
+                    task_id=task_id,
+                    criterion_id=criterion.id,
+                    position=position,
+                    kind=proof.kind.value,
+                    content=proof.content,
+                    added_by=proof.added_by,
+                )
+            )
+
+    def _delete_evidence(self, task_id: str, criterion_id: str) -> None:
+        self._conn.execute(
+            delete(evidence).where(
+                evidence.c.task_id == task_id, evidence.c.criterion_id == criterion_id
+            )
+        )
+
+    def _save_blockers(self, task: Task) -> None:
+        c = self._conn
+        c.execute(delete(dependencies).where(dependencies.c.task_id == task.id))
         for blocker in sorted(task.blocked_by):
             c.execute(insert(dependencies).values(task_id=task.id, blocker_id=blocker))
+
+    def _save_subtasks(self, task: Task) -> None:
+        c = self._conn
+        c.execute(delete(items).where(items.c.kind == "subtask", items.c.parent_id == task.id))
         for position, subtask in enumerate(task.subtasks):
             c.execute(
                 insert(items).values(

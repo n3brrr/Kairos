@@ -1,4 +1,5 @@
-from datetime import UTC, datetime
+import sqlite3
+from datetime import UTC, datetime, timedelta
 from itertools import count
 
 import pytest
@@ -7,7 +8,7 @@ from sqlalchemy import Connection
 from kairos.domain.actor import Actor, ActorKind
 from kairos.domain.events import Event, EventType
 from kairos.features.history.hashing import GENESIS_HASH, event_hash
-from kairos.features.history.log import EventRecord, append_events, list_events
+from kairos.features.history.log import EventRecord, append_events, latest_times, list_events
 
 OWNER = Actor(ActorKind.OWNER, "owner")
 AGENT = Actor(ActorKind.AGENT, "a1", via="helper")
@@ -96,3 +97,63 @@ def test_a_rolled_back_transaction_leaves_the_log_empty(conn: Connection):
     (record,) = append_events(conn, [_event()], AT, _ids())
     assert record.seq == 1
     assert record.prev_hash == GENESIS_HASH
+
+
+# --- when each entity last did something ----------------------------------------------------
+
+
+def _moved(entity: str) -> Event:
+    return Event(EventType.STATUS_CHANGED, entity, OWNER, {"to": "ready"})
+
+
+def _steps(conn: Connection, entity: str) -> int:
+    """How many steps SQLite's machine takes to answer: rows it walks, not only rows it returns."""
+    steps = 0
+
+    def step() -> int:
+        nonlocal steps
+        steps += 1
+        return 0
+
+    driver = conn.connection.driver_connection
+    assert isinstance(driver, sqlite3.Connection)
+    driver.set_progress_handler(step, 1)
+    try:
+        assert set(latest_times(conn, EventType.STATUS_CHANGED, [entity])) == {entity}
+    finally:
+        driver.set_progress_handler(None, 1)
+    return steps
+
+
+def test_the_latest_time_costs_the_same_however_long_the_history(conn: Connection):
+    ids = _ids()
+    append_events(conn, [_moved("short"), *(_moved("long") for _ in range(1000))], AT, ids)
+    _steps(conn, "short")  # the first query of a connection also reads the schema
+    assert _steps(conn, "long") == _steps(conn, "short")
+
+
+def test_the_latest_time_is_that_of_the_newest_event_of_the_type(conn: Connection):
+    ids = _ids()
+    for minute, event in enumerate((_moved("t1"), _moved('t"2'), _moved("t1"), _event("t1"))):
+        append_events(conn, [event], AT + timedelta(minutes=minute), ids)
+    asked = ["t1", 't"2', "t1", "nope"]
+    assert latest_times(conn, EventType.STATUS_CHANGED, asked) == {
+        "t1": AT + timedelta(minutes=2),
+        't"2': AT + timedelta(minutes=1),
+    }
+    assert latest_times(conn, EventType.STATUS_CHANGED, []) == {}
+
+
+def test_a_payload_key_skips_the_events_that_do_not_have_it(conn: Connection):
+    ids = _ids()
+    payloads = ({"status": "proposed"}, {"kind": "epic"}, {"kind": "epic", "status": None})
+    for minute, payload in enumerate(payloads[:2]):
+        event = Event(EventType.ITEM_CREATED, "t1", OWNER, payload)
+        append_events(conn, [event], AT + timedelta(minutes=minute), ids)
+    created = EventType.ITEM_CREATED
+    assert latest_times(conn, created, ["t1"], payload_key="status") == {"t1": AT}
+    assert latest_times(conn, created, ["t1"], payload_key="missing") == {}
+    append_events(conn, [Event(created, "t1", OWNER, payloads[2])], AT + timedelta(hours=1), ids)
+    # A key that is there but empty counts as there.
+    late = {"t1": AT + timedelta(hours=1)}
+    assert latest_times(conn, created, ["t1"], payload_key="status") == late
