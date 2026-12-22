@@ -14,12 +14,12 @@ from pydantic import Field
 
 from kairos.adapters.http.edges import CleanText, FreeText, Identifier, Labels
 from kairos.domain.actor import ActorKind, AgentProfile
-from kairos.domain.decision import Decision
 from kairos.domain.registry import Epic, Project, ProjectStatus
 from kairos.domain.status import Status
 from kairos.features.mcp.auth import current_actor
 from kairos.features.mcp.results import unwrap
 from kairos.features.mcp.services import McpServices
+from kairos.features.mcp.summaries import TaskReceipt, TaskSummary, receipt, task_summary
 from kairos.features.registry.api import (
     MAX_QUEUE_LIMIT,
     AgentResponse,
@@ -31,17 +31,18 @@ from kairos.features.registry.api import (
     project_response,
     proposal_response,
 )
-from kairos.features.tasks.api import TaskResponse, task_response
 
 
 def register_orchestrator_tools(server: MCPServer, services: Callable[[], McpServices]) -> None:
     @server.tool()
     def orchestrator_list_tasks(
         status: Status | None = None, assignee: str | None = None
-    ) -> list[TaskResponse]:
-        """Every task you may see, optionally only one status or one assignee."""
+    ) -> list[TaskSummary]:
+        """Every task you may see, optionally only one status or one assignee.
+
+        A summary of each: `get_task` gives one in full."""
         found = services().queries.list_tasks(current_actor.get(), status=status, assignee=assignee)
-        return [task_response(t) for t in found]
+        return [task_summary(t) for t in found]
 
     @server.tool()
     def orchestrator_list_agents() -> list[AgentResponse]:
@@ -65,35 +66,35 @@ def register_orchestrator_tools(server: MCPServer, services: Callable[[], McpSer
     # --- coordinating the board (inside the orchestrator's own scope) --------------------------
 
     @server.tool()
-    def orchestrator_assign_task(task_id: Identifier, agent_id: Identifier) -> TaskResponse:
+    def orchestrator_assign_task(task_id: Identifier, agent_id: Identifier) -> TaskReceipt:
         """Assign a ready task to an agent whose profile holds its type and project and whose
         queue has room. You never assign a task to yourself: the orchestrator carries none."""
-        return _task(services().tasks.assign_task(current_actor.get(), task_id, agent_id))
+        return receipt(services().tasks.assign_task(current_actor.get(), task_id, agent_id))
 
     @server.tool()
-    def orchestrator_unassign_task(task_id: Identifier, reason: CleanText) -> TaskResponse:
+    def orchestrator_unassign_task(task_id: Identifier, reason: CleanText) -> TaskReceipt:
         """Take a ready task away from its assignee, with a reason."""
-        return _task(services().tasks.unassign_task(current_actor.get(), task_id, reason))
+        return receipt(services().tasks.unassign_task(current_actor.get(), task_id, reason))
 
     @server.tool()
     def orchestrator_triage_task(
         task_id: Identifier, to: Status, reason: CleanText | None = None
-    ) -> TaskResponse:
+    ) -> TaskReceipt:
         """Move a task as triage: proposed to backlog, backlog to ready, or a running task back to
         ready (give the reason; it loses its assignee). Cancelling, approving and every other move
         are the owner's."""
         decision = services().tasks.move_task(current_actor.get(), task_id, to, reason=reason)
-        return _task(decision)
+        return receipt(decision)
 
     @server.tool()
-    def orchestrator_add_dependency(task_id: Identifier, blocker_id: Identifier) -> TaskResponse:
+    def orchestrator_add_dependency(task_id: Identifier, blocker_id: Identifier) -> TaskReceipt:
         """Make `task_id` wait for `blocker_id` (a cycle is refused)."""
-        return _task(services().tasks.add_dependency(current_actor.get(), task_id, blocker_id))
+        return receipt(services().tasks.add_dependency(current_actor.get(), task_id, blocker_id))
 
     @server.tool()
-    def orchestrator_remove_dependency(task_id: Identifier, blocker_id: Identifier) -> TaskResponse:
+    def orchestrator_remove_dependency(task_id: Identifier, blocker_id: Identifier) -> TaskReceipt:
         """Stop `task_id` from waiting for `blocker_id`."""
-        return _task(services().tasks.remove_dependency(current_actor.get(), task_id, blocker_id))
+        return receipt(services().tasks.remove_dependency(current_actor.get(), task_id, blocker_id))
 
     @server.tool()
     def orchestrator_create_epic(
@@ -142,8 +143,3 @@ def register_orchestrator_tools(server: MCPServer, services: Callable[[], McpSer
             current_actor.get(), project_id, status, summary, tuple(files)
         )
         return proposal_response(unwrap(decision).proposal)
-
-
-def _task(decision: Decision) -> TaskResponse:
-    """The task a use case decided on, or end the tool call with the refusal."""
-    return task_response(unwrap(decision).task)

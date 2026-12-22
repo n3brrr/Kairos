@@ -72,10 +72,12 @@ def test_an_agent_takes_a_task_from_ready_to_the_owners_review_and_it_is_all_att
         kind="text",
         content="Tests pass.",
     )
-    assert evidence.structured_content["criteria"][0]["evidence"][0]["added_by"] == "a1"
+    assert not evidence.is_error
+    full = call(live, a1, "get_task", task_id="t1").structured_content
+    assert full["criteria"][0]["evidence"][0]["added_by"] == "a1"
     submitted = call(live, a1, "submit_for_review", task_id="t1", summary="Done, see the tests.")
     assert submitted.structured_content["status"] == "in_review"
-    assert submitted.structured_content["delivery_summary"] == "Done, see the tests."
+    assert app.state.queries.get_task(OWNER, "t1").delivery_summary == "Done, see the tests."
     assert [r.task_id for r in app.state.queries.pending_requests(OWNER)] == ["t1"]
 
     approved = app.state.tasks.resolve_request(OWNER, "t1", True, None)
@@ -96,7 +98,8 @@ def test_an_agent_comments_and_edits_what_it_may_and_nothing_else(live: str, app
     call(live, a1, "start_task", task_id="t1")
     assert not call(live, a1, "comment_task", task_id="t1", text="Halfway.").is_error
     notes = call(live, a1, "update_task", task_id="t1", working_notes="Check the cache.")
-    assert notes.structured_content["working_notes"] == "Check the cache."
+    assert not notes.is_error
+    assert app.state.queries.get_task(OWNER, "t1").working_notes == "Check the cache."
     refused = call(live, a1, "update_task", task_id="t1", title="A new title")
     assert refused.is_error and _problem(refused).code == "field_not_allowed"
     nothing = call(live, a1, "update_task", task_id="t1")
@@ -132,8 +135,9 @@ def test_an_agent_proposes_a_task_inside_its_scope_and_not_outside_it(live: str,
     proposal = {"title": "Write the cache docs", "type": "chore", "project_id": "p1"}
     proposed = call(live, a1, "propose_task", task=proposal)
     assert proposed.structured_content["status"] == "proposed"
-    assert proposed.structured_content["created_by"] == "a1"
-    assert len(proposed.structured_content["id"]) >= 16  # the server made the id
+    task_id = proposed.structured_content["id"]
+    assert len(task_id) >= 16  # the server made the id
+    assert app.state.queries.get_task(OWNER, task_id).created_by == "a1"
     outside = call(live, a1, "propose_task", task={**proposal, "type": "feature"})
     assert outside.is_error and _problem(outside).code == "out_of_scope"
 
@@ -160,7 +164,9 @@ def test_an_agent_adds_subtasks_inside_its_own_proposal_and_moves_them_while_wor
         subtask_id="s1",
         title="Outline",
     )
-    assert [s["id"] for s in drafted.structured_content["subtasks"]] == ["s1"]
+    assert not drafted.is_error
+    draft = app.state.queries.get_task(OWNER, proposal.structured_content["id"])
+    assert [s.id for s in draft.subtasks] == ["s1"]
     elsewhere = call(
         live, a1, "add_subtask", task_id="t1", subtask_id="s2", title="Not mine to add"
     )
@@ -169,7 +175,9 @@ def test_an_agent_adds_subtasks_inside_its_own_proposal_and_moves_them_while_wor
     app.state.tasks.add_subtask(OWNER, "t1", Subtask("s9", "Step"))
     call(live, a1, "start_task", task_id="t1")
     moved = call(live, a1, "move_subtask", task_id="t1", subtask_id="s9", to="in_progress")
-    assert moved.structured_content["subtasks"][0]["status"] == "in_progress"
+    assert not moved.is_error
+    step = app.state.queries.get_task(OWNER, "t1").subtasks[0]
+    assert step.status.value == "in_progress"
     closed = call(live, a1, "move_subtask", task_id="t1", subtask_id="s9", to="done")
     assert closed.is_error and _problem(closed).code == "not_permitted"  # only the owner closes
 
