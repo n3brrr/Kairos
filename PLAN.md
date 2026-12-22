@@ -16,7 +16,7 @@ Why and what, in a few lines.
 After the sync its heading reads `## KAI-3 · Show the open blockers from the server` and the second line ends with `· status: proposed`. A title cannot contain ` · `, which separates the id from it.
 
 ## KAI-1 · Settle the task page's three differences from the mockup
-- type: chore · priority: P2 · status: proposed
+- type: chore · priority: P2 · status: cancelled
 
 **Moot since [ADR-0013](docs/adr/0013-dashboard-is-the-reference-design.md):** the mockup is no longer the reference. Do not start it.
 
@@ -27,7 +27,7 @@ The point 6 design audit found three places where the task page departs from the
 - [ ] `python tools/check.py` exits `0`.
 
 ## KAI-5 · Filter the board by subtask progress
-- type: feature · priority: P2 · status: proposed
+- type: feature · priority: P2 · status: cancelled
 
 **Belongs to stage 2: do not start it while stage 1 is open** (`docs/ROADMAP.md`).
 
@@ -39,7 +39,7 @@ Stage 2 (`docs/ROADMAP.md`) still lacks the board filters by subtask status and 
 - [ ] `python tools/check.py` exits `0`.
 
 ## KAI-6 · Decide how live updates reach the page
-- type: research · priority: P2 · status: proposed
+- type: research · priority: P2 · status: cancelled
 
 **Belongs to stage 2: do not start it while stage 1 is open** (`docs/ROADMAP.md`).
 
@@ -50,8 +50,8 @@ Stage 2 promises live updates (SSE) in place of the 5 s polling. Before any code
 - [ ] `docs/ROADMAP.md` links the ADR.
 - [ ] `python tools/check.py` exits `0`.
 
-## Bring the README up to date
-- type: chore · priority: P2
+## KAI-7 · Bring the README up to date
+- type: chore · priority: P2 · status: in_progress
 
 The README still says that sessions "will connect" over MCP, draws the MCP endpoint as "planned" and describes the UI as half built. All of it works today. A small real task, meant for the first day ([`docs/FIRST-DAY.md`](docs/FIRST-DAY.md), step 6).
 
