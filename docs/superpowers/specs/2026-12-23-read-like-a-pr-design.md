@@ -1,6 +1,6 @@
 # A task that reads like a pull request, and a card that opens anywhere
 
-**Date:** 2026-12-23 · **Status:** waiting for the owner's approval · **Ideas:** IDEA-27, IDEA-28 · **Size:** two pull requests, the card first
+**Date:** 2026-12-23 · **Status:** approved by the owner on 2026-12-23; documented only, not to be planned or built until the owner says so · **Ideas:** IDEA-27, IDEA-28 · **Size:** two pull requests, the card first
 
 ![Needs you and the task page](../../design/2026-12-23-read-like-a-pr/mock.png)
 
