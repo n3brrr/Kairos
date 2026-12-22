@@ -3,7 +3,7 @@
 from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import UTC, datetime
-from itertools import product
+from itertools import count, product
 from pathlib import Path
 
 import pytest
@@ -22,11 +22,14 @@ from kairos.domain.model import (
 from kairos.domain.registry import Project
 from kairos.domain.status import Status, SubtaskStatus
 from kairos.features.access.service import AccessService
+from kairos.features.auth.hasher import PasswordHasher
+from kairos.features.auth.service import AuthService, LoggedIn
 from kairos.features.registry.queries import RegistryQueries
 from kairos.features.registry.repository import RegistryRepository
 from kairos.features.registry.service import RegistryService
 from kairos.features.tasks.queries import TaskQueries
 from kairos.features.tasks.repository import TaskRepository
+from kairos.features.tokens.service import Issued, TokenService
 
 OWNER = Actor(ActorKind.OWNER, "owner")
 STATUSES = (Status.PROPOSED, Status.BACKLOG, Status.READY, Status.DONE)
@@ -127,4 +130,25 @@ def test_reads_do_not_wait_for_an_open_write(board: Engine, tmp_path: Path):
         assert AccessService(reader, clock, new_id).pending(OWNER) == []
         writer.commit()
     assert len(TaskQueries(reader).list_tasks(OWNER)) == 51
+    reader.dispose()
+
+
+def test_checking_who_calls_does_not_wait_for_an_open_write(board: Engine, tmp_path: Path):
+    now = datetime(2026, 12, 22, tzinfo=UTC)
+    ids = (f"{n:032d}" for n in count())
+    hasher = PasswordHasher(time_cost=1, memory_cost=8, parallelism=1)
+    reader = make_engine(tmp_path / "kairos.db", busy_timeout_ms=50)
+    auth = AuthService(reader, lambda: now, lambda: next(ids), hasher)
+    tokens = TokenService(reader, lambda: now, lambda: next(ids))
+    auth.create_owner("correct horse battery")
+    login = auth.login("correct horse battery")
+    issued = tokens.issue(OWNER, "a1")
+    assert isinstance(login, LoggedIn) and isinstance(issued, Issued)
+    assert tokens.authenticate(issued.secret) is not None  # the first use is written down
+    with board.connect() as writer:
+        TaskRepository(writer).save(_task(50))
+        assert auth.owner_exists()
+        assert auth.authenticate(login.session_token) is not None
+        assert tokens.authenticate(issued.secret) is not None
+        writer.rollback()
     reader.dispose()
