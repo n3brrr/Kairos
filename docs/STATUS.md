@@ -14,15 +14,16 @@
 ## Next (in order)
 
 1. **Owner:** merge the pull requests in review.
-2. **Owner:** approve or correct the [design for status times and task saves](superpowers/specs/2026-12-22-status-times-and-saves-design.md). A session then builds it (`PLAN.md`): it is the last code of stage 1.
-3. **Owner:** update the real container, then the first day with a real task ([`FIRST-DAY.md`](FIRST-DAY.md)). That design's task is a good candidate.
+2. BOOT-075, the last code planned for stage 1: status times and task saves cost what changed ([design](superpowers/specs/2026-12-22-status-times-and-saves-design.md), approved by the owner on 2026-12-22). It is built on PR #97, so it merges after it.
+3. **Owner:** update the real container, then the first day with a real task ([`FIRST-DAY.md`](FIRST-DAY.md)). The task is still to be chosen: a small one from `RISKS.md` would do.
 4. Tick the boxes of stage 1 in `ROADMAP.md` with their evidence. Only when the owner says it is closed does stage 2 start.
+
+- **Backups stay in stage 4** (the owner, 2026-12-22): Kairos is not stable enough for daily use yet, so nothing irreplaceable should live only on the board until then.
 
 ## Waiting on the owner
 
 - The Dependabot pull requests #81, #84, #85 and #87 to #92: merge or close each.
 - In the app: discard the rehearsal proposals KAI-1 to KAI-6 (KAI-2 to KAI-4 are fixed by BOOT-072, the redesign made KAI-1 moot, KAI-5 and KAI-6 belong to stage 2), and decide on the `builder-kairos` request if it still waits (a profile called `builder` already exists).
-- Kairos has **no backup until stage 4** (IDEA-12), while the real board starts to hold real work in stage 1. Moving it to stage 2 is the owner's call.
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")

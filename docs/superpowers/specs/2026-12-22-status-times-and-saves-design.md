@@ -1,6 +1,6 @@
 # Status times and task saves cost what changed
 
-**Date:** 2026-12-22 · **Status:** draft, waiting for the owner's approval · **Size:** small change (one pull request, backend only, no change of what any route or tool returns)
+**Date:** 2026-12-22 · **Status:** approved by the owner on 2026-12-22 · **Size:** small change (one pull request, backend only, no change of what any route or tool returns)
 
 ## Intent
 
@@ -43,6 +43,6 @@ A wrong `before` would leave stale rows. The write lock is held from the load to
 - The property test above.
 - The migration runs on a database with data, and `python -m kairos.features.history` still prints `OK`.
 
-## What the owner decides
+## What the owner approved
 
-Only one thing is new for the owner: the migration that adds two indexes to the real database. It is reversible and changes no data.
+The design, with the one thing that reaches the real database: the migration that adds two indexes to the real database. It is reversible and changes no data.

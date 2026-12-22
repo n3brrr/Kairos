@@ -90,7 +90,7 @@ Stage 2 promises live updates (SSE) in place of the 5 s polling. Before any code
 ## Make status times and task saves cost what changed
 - type: chore · priority: P1
 
-`latest_times` reads every event of a type for the given tasks and keeps the last in Python, so the Dashboard's and the board's `status_since` get slower as the history grows; `TaskRepository.save` deletes and reinserts all of a task's evidence (up to 50,000 characters each) on every move. The [short design](docs/superpowers/specs/2026-12-22-status-times-and-saves-design.md) waits for the owner's approval; then do both in one pull request.
+`latest_times` reads every event of a type for the given tasks and keeps the last in Python, so the Dashboard's and the board's `status_since` get slower as the history grows; `TaskRepository.save` deletes and reinserts all of a task's evidence (up to 50,000 characters each) on every move. The [short design](docs/superpowers/specs/2026-12-22-status-times-and-saves-design.md) is approved; do both in one pull request.
 
 - [ ] `latest_times` asks the database for one row per task (the newest event) and returns the same dates as before; a test with 1,000 status events for one task reads one row.
 - [ ] Saving a task whose evidence did not change runs no `DELETE` or `INSERT` on `evidence`; a test counts the statements, and a test shows an added, edited and removed piece of evidence is still saved exactly.
