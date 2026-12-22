@@ -5,6 +5,7 @@ import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
 import { Dialog } from "../../ui/Dialog";
 import { Icon } from "../../ui/Icon";
+import { useToast } from "../../ui/Toast";
 import { MoveDialog } from "../kanban/MoveDialog";
 import { RefusalBar } from "../kanban/RefusalBar";
 import { type MoveOptions, type MoveResult, useMoveTask } from "../kanban/useMoveTask";
@@ -28,8 +29,10 @@ export function TaskMenu({ task }: { task: Task }) {
   const [cancelling, setCancelling] = useState(false);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
   const panel = useId();
   const { move } = useMoveTask();
+  const toast = useToast();
 
   useEffect(() => {
     if (!open) return;
@@ -54,10 +57,24 @@ export function TaskMenu({ task }: { task: Task }) {
     if (!result.ok) setRefusal({ ...result, to, options, overriding: false });
   }
 
+  async function copyId() {
+    setOpen(false);
+    // The item goes with the menu: the focus must not fall to the page.
+    opener.current?.focus();
+    try {
+      await navigator.clipboard.writeText(task.id);
+      toast.show(words.copied, "ok");
+    } catch {
+      // No clipboard here, or the browser refused it.
+      toast.show(words.copyFailed, "error");
+    }
+  }
+
   return (
     <>
       <div className="task-menu" ref={menu}>
         <button
+          ref={opener}
           type="button"
           className="btn ghost icon-button"
           aria-label={words.more}
@@ -69,7 +86,15 @@ export function TaskMenu({ task }: { task: Task }) {
           <Icon name="dots" />
         </button>
         {open && (
-          <div id={panel} role="menu" className="menu-panel surface" aria-label={words.more}>
+          <div id={panel} role="menu" className="task-menu-panel surface" aria-label={words.more}>
+            <button
+              type="button"
+              role="menuitem"
+              className="menu-item"
+              onClick={() => void copyId()}
+            >
+              {words.copyId}
+            </button>
             <span className="menu-label">{words.moveTo}</span>
             {STATUS_ORDER.filter((status) => status !== task.status && status !== "cancelled").map(
               (status) => (
@@ -173,7 +198,7 @@ function CancelDialog({
           <button type="button" className="btn ghost" onClick={onClose}>
             {words.cancelKeep}
           </button>
-          <button type="submit" className="btn primary">
+          <button type="submit" className="btn danger">
             {words.cancelConfirm}
           </button>
         </div>

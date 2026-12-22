@@ -6,7 +6,7 @@ import { formatDay, shortId } from "../../lib/format";
 import { projectPath, taskPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { Id, PriorityChip, StatusChip } from "../../ui/chips";
-import { Icon, type IconName } from "../../ui/Icon";
+import { Panel } from "../../ui/Panel";
 import { Assignee } from "./Assignee";
 import { EditableField } from "./EditableField";
 
@@ -17,11 +17,10 @@ type Priority = components["schemas"]["Priority"];
 const { task: words } = messages;
 const PRIORITIES: readonly Priority[] = ["P0", "P1", "P2", "P3"];
 
-function Row({ icon, name, children }: { icon: IconName; name: string; children: ReactNode }) {
+function Row({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="prop">
       <span className="key" data-name={name}>
-        <Icon name={icon} size={14} stroke={2} />
         {name}
       </span>
       <div className="prop-value">{children}</div>
@@ -80,11 +79,11 @@ export function Properties({
   ].filter(Boolean);
 
   return (
-    <section aria-label={words.properties} className="props">
-      <Row icon="dashboard" name={words.keys.status}>
+    <Panel title={words.properties} className="props">
+      <Row name={words.keys.status}>
         <StatusChip status={task.status} />
       </Row>
-      <Row icon="alert" name={words.keys.priority}>
+      <Row name={words.keys.priority}>
         <EditableField<Priority>
           label={words.keys.priority}
           initial={task.priority}
@@ -109,10 +108,10 @@ export function Properties({
           }}
         />
       </Row>
-      <Row icon="person" name={words.keys.assignee}>
+      <Row name={words.keys.assignee}>
         <Assignee task={task} />
       </Row>
-      <Row icon="folder" name={words.keys.epic}>
+      <Row name={words.keys.epic}>
         {task.parent_id === null ? (
           <span className="muted">{words.none}</span>
         ) : (
@@ -124,7 +123,7 @@ export function Properties({
           </Link>
         )}
       </Row>
-      <Row icon="list" name={words.keys.labels}>
+      <Row name={words.keys.labels}>
         <EditableField<string>
           label={words.keys.labels}
           initial={task.labels.join(", ")}
@@ -134,7 +133,7 @@ export function Properties({
             ) : (
               <ul className="labels">
                 {task.labels.map((label) => (
-                  <li key={label} className="chip">
+                  <li key={label} className="chip kind">
                     {label}
                   </li>
                 ))}
@@ -164,7 +163,7 @@ export function Properties({
           }}
         />
       </Row>
-      <Row icon="kanban" name={words.keys.dates}>
+      <Row name={words.keys.dates}>
         <EditableField<Dates>
           label={words.keys.dates}
           initial={{ start: task.start_date ?? "", due: task.due_date ?? "" }}
@@ -206,12 +205,12 @@ export function Properties({
           }}
         />
       </Row>
-      <Row icon="link" name={words.keys.blocks}>
+      <Row name={words.keys.blocks}>
         <TaskLinks tasks={blocks} />
       </Row>
-      <Row icon="lock" name={words.keys.blockedBy}>
+      <Row name={words.keys.blockedBy}>
         <TaskLinks tasks={known} unknown={task.blocked_by.filter((id) => !byId.has(id))} />
       </Row>
-    </section>
+    </Panel>
   );
 }

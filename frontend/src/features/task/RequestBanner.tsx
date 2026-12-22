@@ -5,7 +5,6 @@ import type { components } from "../../api/schema";
 import { shortId, timeAgo } from "../../lib/format";
 import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
-import { Icon } from "../../ui/Icon";
 import { ConfirmCancel } from "../dashboard/ConfirmCancel";
 import { RejectNote } from "../dashboard/RejectNote";
 import { useSettleState } from "../dashboard/useSettle";
@@ -68,10 +67,7 @@ export function RequestBanner({ task, all }: { task: Task; all: readonly Task[] 
     (other) => other.blocked_by.includes(task.id) && !OPEN.has(other.status),
   );
   return (
-    <section className="request surface banner" aria-label={words.request} data-kind={request.kind}>
-      <span className="request-icon">
-        <Icon name={cancellation ? "cross" : "check"} size={16} stroke={2} />
-      </span>
+    <section className="request banner" aria-label={words.request} data-kind={request.kind}>
       <div className="request-text">
         <strong>
           {(cancellation ? words.cancellationAsk : words.deliveryAsk)(request.requested_by)}
@@ -94,7 +90,7 @@ export function RequestBanner({ task, all }: { task: Task; all: readonly Task[] 
         </button>
         <button
           type="button"
-          className="btn primary"
+          className={cancellation ? "btn danger" : "btn primary"}
           aria-disabled={busy || undefined}
           onClick={() => {
             if (busy || !settle.settled()) return;

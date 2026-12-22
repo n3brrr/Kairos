@@ -16,7 +16,7 @@ export function CancelledColumn({ tasks }: { tasks: Task[] }) {
   return (
     <section
       ref={setNodeRef}
-      className={open ? "column" : "column strip"}
+      className={`panel surface column${open ? "" : " strip"}`}
       aria-label={statuses.cancelled}
       data-status="cancelled"
       data-over={isOver}
@@ -24,7 +24,7 @@ export function CancelledColumn({ tasks }: { tasks: Task[] }) {
       {open ? (
         <>
           <header>
-            <span className="dot" />
+            <span className="sd cancelled" aria-hidden="true" />
             <h2>{statuses.cancelled}</h2>
             <span className="column-count">{tasks.length}</span>
             <button type="button" className="btn ghost small" onClick={() => setOpen(false)}>
@@ -39,7 +39,7 @@ export function CancelledColumn({ tasks }: { tasks: Task[] }) {
         </>
       ) : (
         <button type="button" className="strip-open" onClick={() => setOpen(true)}>
-          <span className="dot" />
+          <span className="sd cancelled" aria-hidden="true" />
           <span className="strip-label">{kanban.cancelledStrip(tasks.length)}</span>
         </button>
       )}

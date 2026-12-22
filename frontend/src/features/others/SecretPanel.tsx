@@ -28,16 +28,14 @@ export function SecretPanel({
   }
 
   return (
-    <section className="panel surface secret-panel" aria-label={words.label}>
-      <div className="secret-row">
-        <div>
-          <strong>{words.title(agent)}</strong>
-          <p className="muted">{words.warning}</p>
-        </div>
+    <section className="panel surface block" aria-label={words.label}>
+      <div className="block-head">
+        <h2>{words.title(agent)}</h2>
         <button type="button" className="btn ghost" onClick={onDone}>
           {words.done}
         </button>
       </div>
+      <p className="secret-warning">{words.warning}</p>
       <div className="secret-row">
         <code className="mono">{secret}</code>
         <button type="button" className="btn primary" onClick={() => void copyIt()}>

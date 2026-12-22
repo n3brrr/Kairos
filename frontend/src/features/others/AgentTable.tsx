@@ -3,6 +3,7 @@ import { useProjects, useTasks, useTokens } from "../../api/queries";
 import type { components } from "../../api/schema";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
+import { Meter } from "../../ui/Meter";
 import { ALL_TYPES } from "./RegisterAgentDialog";
 
 type Agent = components["schemas"]["AgentResponse"];
@@ -14,6 +15,15 @@ const scope = (items: readonly string[]) => (items.length > 0 ? items.join(", ")
 function types(agent: Agent): string {
   const held = ALL_TYPES.every((type) => agent.allowed_task_types.includes(type));
   return held ? words.all : scope(agent.allowed_task_types);
+}
+
+function Queue({ used, limit }: { used: number; limit: number }) {
+  return (
+    <span className="queue">
+      <Meter done={used} total={limit} label={messages.agentsPage.slotsLabel(used, limit)} />
+      {words.queue(used, limit)}
+    </span>
+  );
 }
 
 export function AgentTable({ agents }: { agents: readonly Agent[] }) {
@@ -43,16 +53,16 @@ export function AgentTable({ agents }: { agents: readonly Agent[] }) {
                 </span>
               </td>
               <td>
-                <span className="chip">{messages.agentsPage.kind(agent.kind)}</span>
+                <span className="chip kind">{messages.agentsPage.kind(agent.kind)}</span>
               </td>
               <td>{types(agent)}</td>
               <td>{scope(agent.allowed_project_ids.map(title))}</td>
               <td>
                 {agent.kind !== "agent"
                   ? words.none
-                  : tasks.data
-                    ? words.queue(queueUsed(agent.id, tasks.data), agent.queue_limit)
-                    : null}
+                  : tasks.data && (
+                      <Queue used={queueUsed(agent.id, tasks.data)} limit={agent.queue_limit} />
+                    )}
               </td>
               {/* Unread tokens are blank, not zero: zero would be a claim. */}
               <td>

@@ -63,11 +63,46 @@ describe("the page", () => {
     expect(tree.closest(".task-side")).not.toBeNull();
   });
 
+  it("draws every section as the Dashboard draws its cards", async () => {
+    open();
+    const main = await page();
+    await main.findByRole("region", { name: words.epics.title });
+    const regions = [
+      words.properties,
+      words.descriptionLabel,
+      words.criteria,
+      words.deliverySummary,
+      words.subtasks,
+      words.comments.title,
+      words.epics.title,
+    ].map((name) => main.getByRole("region", { name }));
+    for (const card of [
+      ...regions,
+      main.getByRole("complementary", { name: words.history.title }),
+    ]) {
+      expect(card).toHaveClass("panel", "surface", "block");
+    }
+    for (const card of regions) {
+      expect(within(card).getAllByRole("heading", { level: 2 })).toHaveLength(1);
+    }
+  });
+
+  it("tells the status of a subtask and of a task in the tree by its shape", async () => {
+    open();
+    const subtasks = within(await screen.findByRole("region", { name: words.subtasks }));
+    expect(subtasks.getByText(words.subtaskStatuses.in_review)).toHaveClass("st", "in_review");
+    const tree = within(await screen.findByRole("region", { name: words.epics.title }));
+    expect(tree.getByRole("img", { name: statuses.in_review })).toHaveClass("sd", "in_review");
+  });
+
   it("counts the criteria met and shows each one's evidence, or says there is none", async () => {
     open();
     const criteria = within(await screen.findByRole("region", { name: words.criteria }));
     expect(criteria.getByText(words.criteriaMet(1, 2))).toBeInTheDocument();
+    const meter = criteria.getByRole("progressbar", { name: words.criteriaMet(1, 2) });
+    expect(meter).toHaveAttribute("aria-valuenow", "1");
     expect(criteria.getByText("pnpm e2e passed")).toBeInTheDocument();
+    expect(criteria.getByText(words.evidenceBy("Command output", "a1"))).toBeInTheDocument();
     expect(criteria.getByRole("img", { name: words.met })).toBeInTheDocument();
     expect(criteria.getByRole("img", { name: words.notMet })).toBeInTheDocument();
     expect(criteria.getByText(words.noEvidence)).toBeInTheDocument();
@@ -127,7 +162,8 @@ describe("the page", () => {
     expect(web).toHaveAttribute("rel", "noreferrer noopener");
     expect(main.getByText("http:").closest("a")).toBeNull();
     expect(main.getByText("<b>bold</b>")).toBeInTheDocument();
-    expect(container.querySelector("img, b, i")).toBeNull();
+    // The marks of a meter are the page's own `i` elements.
+    expect(container.querySelector("img, b, i:not(.meter i)")).toBeNull();
   });
 });
 
@@ -242,6 +278,28 @@ describe("the menu", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Not so fast.");
   });
 
+  it("copies the whole id and says so", async () => {
+    // `setup` brings a clipboard: jsdom has none.
+    const user = userEvent.setup();
+    open();
+    const items = await menu();
+    await user.click(items.getByRole("menuitem", { name: words.copyId }));
+    expect(await screen.findByText(words.copied)).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe("t08");
+    // The item that had the focus is gone: it goes back to the button that opened the menu.
+    expect(screen.getByRole("button", { name: words.more })).toHaveFocus();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("says when the id could not be copied", async () => {
+    const user = userEvent.setup();
+    open();
+    const items = await menu();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(new Error("denied"));
+    await user.click(items.getByRole("menuitem", { name: words.copyId }));
+    expect(await screen.findByText(words.copyFailed)).toBeInTheDocument();
+  });
+
   it("cancels the task after asking, with the reason if one is given", async () => {
     const { fetched } = open({
       routes: { "POST /api/tasks/t08/move": { json: { ...FULL, status: "cancelled" } } },
@@ -249,6 +307,7 @@ describe("the menu", () => {
     await userEvent.click((await menu()).getByRole("menuitem", { name: words.cancelTask }));
     const dialog = within(await screen.findByRole("dialog"));
     expect(posts(fetched)).toHaveLength(0);
+    expect(dialog.getByRole("button", { name: words.cancelConfirm })).toHaveClass("danger");
     await userEvent.type(dialog.getByRole("textbox"), "No longer needed");
     await userEvent.click(dialog.getByRole("button", { name: words.cancelConfirm }));
     await waitFor(() => expect(posts(fetched)).toHaveLength(1));

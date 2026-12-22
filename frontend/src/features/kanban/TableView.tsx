@@ -41,7 +41,7 @@ export function TableView({
   return (
     <div className="panel surface">
       <div className="table-wrap">
-        <table className="task-table" aria-label={kanban.table.label}>
+        <table className="table task-table" aria-label={kanban.table.label}>
           <thead>
             <tr>
               {COLUMNS.map((key) => (

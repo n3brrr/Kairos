@@ -5,6 +5,7 @@ import { timeAgo } from "../../lib/format";
 import { useNow } from "../../lib/useNow";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
+import { Panel } from "../../ui/Panel";
 
 const { comments: words } = messages.task;
 
@@ -34,33 +35,28 @@ export function Comments({ taskId }: { taskId: string }) {
   }
 
   return (
-    <section aria-label={words.title} className="task-section">
-      <div className="section-head">
-        <h2>{words.title}</h2>
-      </div>
+    <Panel title={words.title}>
       {comments.data === undefined ? (
         <p className="muted">{comments.isError ? words.loadFailed : messages.loading}</p>
       ) : comments.data.length === 0 ? (
         <p className="muted">{words.none}</p>
       ) : (
-        <ul className="comments">
+        <ul className="rows feed">
           {comments.data.map((comment, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: comments are only ever appended.
-            <li key={index} className="comment">
+            <li key={index}>
               <Avatar id={comment.author === "owner" ? words.you : comment.author} />
-              <div>
-                <span className="comment-head">
-                  <strong>{comment.author === "owner" ? words.you : comment.author}</strong>
-                  <span className="muted"> · {timeAgo(comment.at, now)}</span>
-                </span>
-                <p>{comment.text}</p>
+              <div className="what">
+                <span>{comment.author === "owner" ? words.you : comment.author}</span>
+                <p className="comment-text">{comment.text}</p>
               </div>
+              <time dateTime={comment.at}>{timeAgo(comment.at, now)}</time>
             </li>
           ))}
         </ul>
       )}
       <form
-        className="comment-form surface"
+        className="comment-form"
         onSubmit={(event) => {
           event.preventDefault();
           void send();
@@ -71,16 +67,17 @@ export function Comments({ taskId }: { taskId: string }) {
         </label>
         <input
           id="new-comment"
+          className="field"
           type="text"
           placeholder={words.placeholder}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <button type="submit" className="btn primary small" disabled={!body || sending}>
+        <button type="submit" className="btn primary" disabled={!body || sending}>
           {words.submit}
         </button>
       </form>
       {problem && <p role="alert">{words.failed(problem)}</p>}
-    </section>
+    </Panel>
   );
 }
