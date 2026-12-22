@@ -166,12 +166,12 @@ def test_triage_may_free_a_running_task(live: str, app: FastAPI):
 
 def test_the_session_adds_and_removes_a_dependency(live: str, app: FastAPI):
     o1 = _ready(live, app)
-    added = _ok(call(live, o1, "orchestrator_add_dependency", task_id="t1", blocker_id="t2"))
-    assert added["blocked_by"] == ["t2"]
+    _ok(call(live, o1, "orchestrator_add_dependency", task_id="t1", blocker_id="t2"))
+    assert _task(app, "t1").blocked_by == {"t2"}
     cycle = call(live, o1, "orchestrator_add_dependency", task_id="t2", blocker_id="t1")
     assert cycle.is_error
-    removed = _ok(call(live, o1, "orchestrator_remove_dependency", task_id="t1", blocker_id="t2"))
-    assert removed["blocked_by"] == []
+    _ok(call(live, o1, "orchestrator_remove_dependency", task_id="t1", blocker_id="t2"))
+    assert _task(app, "t1").blocked_by == frozenset()
 
 
 def test_the_session_creates_an_epic_only_in_its_own_projects(live: str, app: FastAPI):
