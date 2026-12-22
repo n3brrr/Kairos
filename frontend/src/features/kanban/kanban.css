@@ -19,7 +19,7 @@
 }
 
 .project-meta .value[data-status="active"] {
-  color: var(--ok);
+  color: var(--green);
 }
 
 /* A board page is as tall as the window: the board's sideways scrollbar stays in reach and each
@@ -52,12 +52,12 @@
   max-height: 100%;
   padding: 8px;
   background: var(--s1);
-  border: 1px solid var(--line-faint);
-  border-radius: var(--r-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
 }
 
 .column[data-over="true"] {
-  border-color: var(--accent);
+  border-color: var(--text);
 }
 
 .column header {
@@ -79,7 +79,7 @@
   margin-right: auto;
   font-variant-numeric: tabular-nums;
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .cards {
@@ -101,18 +101,18 @@
   gap: 8px;
   min-width: 0;
   padding: 12px;
-  background: var(--card);
+  background: var(--s2);
   border: 1px solid var(--line);
-  border-radius: var(--r-field);
+  border-radius: var(--r);
   cursor: grab;
   transition:
-    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
 }
 
 .card:hover {
-  background: var(--card-hover);
-  border-color: var(--stroke-strong);
+  background: var(--s-hover);
+  border-color: var(--line-strong);
 }
 
 .card[data-dragging="true"] {
@@ -120,7 +120,7 @@
 }
 
 .card.lifted {
-  border-color: var(--accent);
+  border-color: var(--text);
   box-shadow: var(--lift);
   cursor: grabbing;
 }
@@ -144,7 +144,7 @@
 }
 
 .card[data-status="cancelled"] .card-title {
-  color: var(--text-dim);
+  color: var(--dim);
   text-decoration: line-through;
 }
 
@@ -154,9 +154,9 @@
   gap: 4px;
   max-width: 100%;
   overflow-wrap: anywhere;
-  color: var(--text-dim);
-  background: var(--fill-3);
-  border-radius: var(--r-pill);
+  color: var(--dim);
+  background: var(--s-hover);
+  border-radius: var(--r);
 }
 
 .card .badge svg {
@@ -164,8 +164,8 @@
 }
 
 .card .badge.waiting {
-  color: var(--status-in_review-text);
-  background: var(--fill-3);
+  color: var(--amber);
+  background: var(--s-hover);
 }
 
 .card-labels {
@@ -192,9 +192,9 @@
   padding: 2px 8px;
   font-size: var(--size-label);
   overflow-wrap: anywhere;
-  color: var(--text-soft);
-  background: var(--fill-3);
-  border-radius: var(--r-chip);
+  color: var(--soft);
+  background: var(--s-hover);
+  border-radius: var(--r);
 }
 
 .card-foot .assignee {
@@ -209,7 +209,7 @@
   gap: 8px;
   font-size: var(--size-label);
   font-variant-numeric: tabular-nums;
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 /* Many criteria wrap their dots: they never widen a card. */
@@ -222,7 +222,7 @@
   margin: 0;
   font-size: var(--size-small);
   overflow-wrap: anywhere;
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .column.strip {
@@ -240,10 +240,10 @@
   padding: 16px 0;
   font-size: var(--size-control);
   font-weight: 500;
-  color: var(--text-soft);
+  color: var(--soft);
   background: none;
   border: 0;
-  border-radius: var(--r-panel);
+  border-radius: var(--r);
 }
 
 .strip-label {
@@ -262,9 +262,9 @@
   gap: 16px;
   width: min(640px, 100%);
   padding: 16px;
-  border-color: var(--stroke-strong);
+  border-color: var(--line-strong);
   box-shadow: var(--lift);
-  border-radius: var(--r-panel);
+  border-radius: var(--r);
 }
 
 .refusal[role="alert"] {
@@ -277,9 +277,9 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  color: var(--danger);
-  background: var(--p0-tint);
-  border-radius: var(--r-tile);
+  color: var(--red);
+  background: var(--s2);
+  border-radius: var(--r);
 }
 
 .refusal strong {
@@ -289,7 +289,7 @@
 
 .refusal-text > span:not(.refusal-gate) {
   font-size: var(--size-control);
-  color: var(--text-soft);
+  color: var(--soft);
 }
 
 .refusal-text {
@@ -302,7 +302,7 @@
 }
 
 .refusal-gate {
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .refusal-actions {
@@ -334,7 +334,7 @@
 .form legend {
   padding: 0 0 8px;
   font-size: var(--size-control);
-  color: var(--text-soft);
+  color: var(--soft);
 }
 
 .form input[type="checkbox"] {
@@ -345,7 +345,7 @@
   flex: 1;
   min-width: 0;
   font-size: var(--size-control);
-  color: var(--text-soft);
+  color: var(--soft);
 }
 
 .form .field {
@@ -354,7 +354,7 @@
 }
 
 .form select option {
-  background: var(--panel);
+  background: var(--s1);
 }
 
 .form-row {
@@ -370,15 +370,15 @@
   gap: 8px;
   height: 32px;
   font-size: var(--size-control);
-  color: var(--text-dim);
+  color: var(--dim);
   background: none;
-  border: 1px dotted var(--stroke-strong);
-  border-radius: var(--r-button);
+  border: 1px dotted var(--line-strong);
+  border-radius: var(--r);
 }
 
 .add-card:hover {
   color: var(--text);
-  background: var(--fill-2);
+  background: var(--s2);
 }
 
 /* The row over the three views. */
@@ -404,16 +404,16 @@
   height: 30px;
   padding: 0 12px;
   font-size: var(--size-small);
-  color: var(--text-soft);
+  color: var(--soft);
   background: none;
   border: 1px solid var(--line);
-  border-radius: var(--r-nav);
+  border-radius: var(--r);
 }
 
 .view-tabs a:hover,
 .view-tabs a[aria-current="page"] {
   color: var(--text);
-  background: var(--fill-3);
+  background: var(--s-hover);
 }
 
 .menu {
@@ -422,7 +422,7 @@
 
 .menu > .btn[data-active="true"] {
   color: var(--text);
-  background: var(--fill-3);
+  background: var(--s-hover);
 }
 
 .menu-panel {
@@ -438,7 +438,7 @@
   max-height: calc(100vh - 256px);
   padding: 16px;
   overflow-y: auto;
-  border-radius: var(--r-field);
+  border-radius: var(--r);
 }
 
 .menu-panel fieldset {
@@ -454,7 +454,7 @@
 .menu-panel legend {
   padding: 0 0 4px;
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .menu-panel label {
@@ -467,7 +467,7 @@
 }
 
 .menu-panel input {
-  accent-color: var(--accent);
+  accent-color: var(--text);
 }
 
 /* "Blocked only" and Clear are no field: they take a row of their own. */
@@ -481,7 +481,7 @@
   align-items: center;
   gap: 8px;
   font-size: var(--size-control);
-  color: var(--text-soft);
+  color: var(--soft);
 }
 
 .sort-menu select {
@@ -489,18 +489,18 @@
   padding: 0 8px;
   font: inherit;
   color: var(--text);
-  background: var(--panel);
+  background: var(--s1);
   border: 1px solid transparent;
-  border-radius: var(--r-button);
+  border-radius: var(--r);
 }
 
 .sort-menu select:hover {
-  border-color: var(--stroke-strong);
+  border-color: var(--line-strong);
 }
 
 .updated {
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .panel:has(> .table-wrap) {
@@ -559,7 +559,7 @@
 }
 
 .task-table .cell-none {
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .card[data-readonly] {

@@ -3,7 +3,7 @@
   place-items: center;
   min-height: 100vh;
   padding: 24px;
-  background: var(--ground);
+  background: var(--s0);
 }
 
 /* The one card on the page. */
@@ -14,7 +14,7 @@
   width: 100%;
   max-width: 380px;
   padding: 36px 32px 32px;
-  border-radius: var(--r-card);
+  border-radius: var(--r);
 }
 
 .login-head {
@@ -33,7 +33,7 @@
   margin-bottom: 12px;
   color: var(--text);
   background: transparent;
-  border-radius: var(--r-panel);
+  border-radius: var(--r);
 }
 
 .login-head h1 {
@@ -45,7 +45,7 @@
 
 .login-head p {
   margin: 0;
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .login-field {
@@ -57,7 +57,7 @@
 .login-field label {
   font-size: var(--size-control);
   font-weight: 500;
-  color: var(--text-soft);
+  color: var(--soft);
 }
 
 .login-field .field {
@@ -69,14 +69,14 @@
   margin: 0;
   padding: 12px;
   font-size: var(--size-control);
-  color: var(--login-error);
-  background: var(--p0-tint);
-  border-radius: var(--r-notice);
+  color: var(--red);
+  background: var(--s2);
+  border-radius: var(--r);
 }
 
 .login-card .notice[data-tone="warn"] {
-  color: var(--login-warn);
-  background: var(--status-in_review-tint);
+  color: var(--amber);
+  background: var(--s2);
 }
 
 /* The announced half of the lock notice keeps the notice's colour. */
@@ -88,14 +88,14 @@
   height: 46px;
   font-size: var(--size-card);
   font-weight: 600;
-  border-radius: var(--r-button);
+  border-radius: var(--r);
 }
 
 .login-note {
   margin: 0;
   font-size: var(--size-small);
   text-align: center;
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .login-head canvas {

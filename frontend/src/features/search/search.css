@@ -35,18 +35,18 @@
   padding: 8px 12px;
   font-size: var(--size-control);
   cursor: pointer;
-  border-radius: var(--r-button);
+  border-radius: var(--r);
 }
 
 .search-results [role="option"][aria-selected="true"] {
-  background: var(--fill-3);
+  background: var(--s-hover);
 }
 
 .search-kind {
   flex: none;
   width: 56px;
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .search-results:empty {

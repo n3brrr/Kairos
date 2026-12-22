@@ -95,7 +95,7 @@ a.stat-body:hover .digits circle.on {
 
 .stat-foot {
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .slots {
@@ -154,7 +154,7 @@ a.stat-body:hover .digits circle.on {
 
 .block-note {
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .block-count {
@@ -164,9 +164,9 @@ a.stat-body:hover .digits circle.on {
   height: 20px;
   padding: 0 4px;
   font-size: var(--size-small);
-  color: var(--text-soft);
-  background: var(--fill-2);
-  border-radius: var(--r-chip);
+  color: var(--soft);
+  background: var(--s2);
+  border-radius: var(--r);
 }
 
 .block-failed {
@@ -183,14 +183,14 @@ a.stat-body:hover .digits circle.on {
 
 .block-failed p {
   margin: 0;
-  color: var(--danger);
+  color: var(--red);
 }
 
 .placeholder {
   display: block;
   height: 12px;
-  background: var(--fill-2);
-  border-radius: var(--r-chip);
+  background: var(--s2);
+  border-radius: var(--r);
 }
 
 .by-status {
@@ -269,7 +269,7 @@ a.stat-body:hover .digits circle.on {
 }
 
 .block .rows li:hover {
-  background: var(--fill-1);
+  background: var(--s2);
 }
 
 .line {
@@ -288,7 +288,7 @@ a.stat-body:hover .digits circle.on {
 .block .more {
   margin: 0;
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .group-head {
@@ -299,7 +299,7 @@ a.stat-body:hover .digits circle.on {
   margin: 0;
   font-size: var(--size-small);
   font-weight: 500;
-  color: var(--text-soft);
+  color: var(--soft);
   border-top: 1px dotted var(--line-strong);
 }
 
@@ -312,7 +312,7 @@ a.stat-body:hover .digits circle.on {
 
 .blocker .waiting {
   margin-left: 8px;
-  border-left: 1px solid var(--stroke-strong);
+  border-left: 1px solid var(--line-strong);
 }
 
 @media (max-width: 1279px) {
@@ -351,7 +351,7 @@ a.stat-body:hover .digits circle.on {
 .feed time {
   flex: none;
   font-size: var(--size-small);
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 /* Long text from agents stops at three lines. */
@@ -377,11 +377,11 @@ a.stat-body:hover .digits circle.on {
   gap: 4px;
   padding: 8px;
   margin: 0 -8px;
-  border-radius: var(--r-button);
+  border-radius: var(--r);
 }
 
 .blocker-root:hover {
-  background: var(--fill-1);
+  background: var(--s2);
 }
 
 .blocker .waiting .rows {
@@ -404,20 +404,20 @@ a.stat-body:hover .digits circle.on {
   padding: 4px 12px;
   font: inherit;
   font-size: var(--size-small);
-  color: var(--text-soft);
+  color: var(--soft);
   cursor: pointer;
   background: none;
   border: 1px solid var(--line);
-  border-radius: var(--r-button);
+  border-radius: var(--r);
 }
 
 .seg button:hover {
-  background: var(--fill-2);
+  background: var(--s2);
 }
 
 .seg button[aria-pressed="true"] {
   color: var(--text);
-  background: var(--fill-3);
+  background: var(--s-hover);
 }
 
 .reqs {
@@ -455,14 +455,14 @@ a.stat-body:hover .digits circle.on {
 
 .chip.kind,
 .chip.need {
-  background: var(--fill-3);
-  border-radius: var(--r-chip);
+  background: var(--s-hover);
+  border-radius: var(--r);
 }
 
 .chip.need {
-  color: var(--status-in_review-text);
+  color: var(--amber);
   text-decoration: none;
-  background: var(--status-in_review-tint);
+  background: var(--s2);
 }
 
 .req-quote,
@@ -472,13 +472,13 @@ a.stat-body:hover .digits circle.on {
 }
 
 .req-holds {
-  color: var(--text-soft);
+  color: var(--soft);
 }
 
 .chip.orchestrator {
-  color: var(--p1);
-  background: var(--p1-tint);
-  border-radius: var(--r-chip);
+  color: var(--amber);
+  background: var(--s2);
+  border-radius: var(--r);
 }
 
 .req-asked {
@@ -495,7 +495,7 @@ a.stat-body:hover .digits circle.on {
 }
 
 .req-asked dt {
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .req-asked dd {
@@ -504,7 +504,7 @@ a.stat-body:hover .digits circle.on {
 }
 
 .req-meta {
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .req-meta {
@@ -520,12 +520,12 @@ a.stat-body:hover .digits circle.on {
   font-size: var(--size-small);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  background: var(--fill-1);
-  border-radius: var(--r-button);
+  background: var(--s2);
+  border-radius: var(--r);
 }
 
 .req-evidence .sub {
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .req-toggle {
@@ -537,16 +537,16 @@ a.stat-body:hover .digits circle.on {
   margin-left: -8px;
   font: inherit;
   font-size: var(--size-small);
-  color: var(--text-soft);
+  color: var(--soft);
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: var(--r-button);
+  border-radius: var(--r);
 }
 
 .req-toggle:hover {
   color: var(--text);
-  background: var(--fill-2);
+  background: var(--s2);
 }
 
 .req-toggle[aria-expanded="true"] svg {
@@ -574,7 +574,7 @@ a.stat-body:hover .digits circle.on {
   margin: 0;
   font-size: var(--size-small);
   font-weight: 500;
-  color: var(--text-soft);
+  color: var(--soft);
 }
 
 .req-details ul {
@@ -605,12 +605,12 @@ a.stat-body:hover .digits circle.on {
   flex-basis: 100%;
   order: -1;
   font-size: var(--size-control);
-  color: var(--danger);
+  color: var(--red);
 }
 
 /* A jump from a side card is a scripted focus: it has to show where it landed. */
 .req:focus {
-  background: var(--fill-2);
+  background: var(--s2);
 }
 
 .chip.need:hover {
@@ -623,12 +623,12 @@ a.stat-body:hover .digits circle.on {
   gap: 8px;
   align-items: center;
   font-size: var(--size-control);
-  color: var(--text-soft);
+  color: var(--soft);
 }
 
 #needs .block-count {
-  color: var(--status-in_review-text);
-  background: var(--status-in_review-tint);
+  color: var(--amber);
+  background: var(--s2);
 }
 
 /* A decision the server took leaves; one it refused shakes. Reduced motion is handled in theme.css. */

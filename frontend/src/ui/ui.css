@@ -92,7 +92,7 @@
 /* An id is a button (it copies) that reads as text. */
 .id {
   padding: 0;
-  color: var(--text-dim);
+  color: var(--dim);
   background: none;
   border: 0;
 }
