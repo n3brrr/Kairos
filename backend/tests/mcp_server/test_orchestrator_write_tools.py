@@ -203,7 +203,7 @@ def test_the_session_registers_an_agent_profile_inside_its_scope_only(live: str,
 
 @pytest.mark.parametrize("agent_id", ["owner", "system"])
 def test_no_door_registers_a_reserved_id(live: str, app: FastAPI, agent_id: str):
-    """The tool, REST and the access door give the same refusal and register nothing."""
+    """The tool, the owner and the access door get the same refusal and register nothing."""
     o1 = _ready(live, app)
     before = _events(app)
     profile: dict[str, Any] = {
