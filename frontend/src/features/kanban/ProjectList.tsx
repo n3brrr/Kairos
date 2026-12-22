@@ -72,9 +72,7 @@ function ProjectCard({ project, tasks }: { project: Project; tasks: Task[] }) {
         <Link href={projectPath(project.id)}>{project.title}</Link>
         <span className="project-total">{kanban.holds(tasks.length, null)}</span>
       </h2>
-      <p className="muted truncate" title={project.area}>
-        {kanban.project(project.area, project.status)}
-      </p>
+      <p className="muted">{kanban.project(project.area, project.status)}</p>
       <div className="taskdots" aria-hidden="true">
         {groups.map(
           ({ status, tasks: inGroup }) =>

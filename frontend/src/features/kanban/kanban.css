@@ -442,7 +442,8 @@
   background: var(--s2);
 }
 
-.btn.ghost.add-card {
+.btn.ghost.add-card,
+.btn.ghost.add-card:hover:not(:disabled) {
   flex: none;
   border: 1px dotted var(--line-strong);
 }
@@ -489,7 +490,7 @@
   gap: var(--sp4);
 }
 
-.form label:not(.toggle) {
+.form label:where(:not(.toggle)) {
   display: flex;
   flex: 1;
   flex-direction: column;

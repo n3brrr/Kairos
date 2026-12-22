@@ -304,6 +304,15 @@ describe("the board and its views (design system, slice 4)", () => {
     expect(declarations(sheet, selector)[property]).toBe(value);
   });
 
+  it("leaves the checkbox rows of other forms alone", () => {
+    // Plain `:not(.toggle)` would outrank `.check-list label` (others.css).
+    expect(kanban).toContain(".form label:where(:not(.toggle)) {");
+  });
+
+  it("wraps an unbroken title inside its tooltip", () => {
+    expect(declarations(ui, ".tip")["overflow-wrap"]).toBe("anywhere");
+  });
+
   it("uses no alias token: the Kanban is migrated", () => {
     const used = [...kanban.matchAll(/var\(--([\w-]+)/g)].map((match) => match[1] ?? "");
     expect(used.filter((name) => name in ALIASES || /^(status|p\d|r-)/.test(name))).toEqual([]);

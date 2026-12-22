@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./ui.css";
 
@@ -19,7 +19,7 @@ export function Tooltip({
 }) {
   const host = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  const [at, setAt] = useState<CSSProperties | null>(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -37,7 +37,13 @@ export function Tooltip({
       if (onlyWhenCut && !cut()) return;
       // The wrapper has no box of its own (display: contents): the child is what is pointed at.
       const box = host.current?.firstElementChild?.getBoundingClientRect();
-      setAt({ x: box?.left ?? 0, y: (box?.bottom ?? 0) + 6 });
+      if (!box) return;
+      // At the foot of the window it opens upwards: it cannot be scrolled to.
+      const low = box.bottom > window.innerHeight * 0.7;
+      setAt({
+        left: box.left,
+        ...(low ? { bottom: window.innerHeight - box.top + 6 } : { top: box.bottom + 6 }),
+      });
     }, DELAY_MS);
   };
   const disarm = () => {
@@ -61,7 +67,7 @@ export function Tooltip({
       {children}
       {at &&
         createPortal(
-          <div className="tip" role="tooltip" style={{ left: at.x, top: at.y }}>
+          <div className="tip" role="tooltip" style={at}>
             {text}
           </div>,
           document.body,

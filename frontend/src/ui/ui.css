@@ -413,6 +413,7 @@
   z-index: 60;
   max-width: 280px;
   padding: var(--sp1) var(--sp2);
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--size-small);
   color: var(--s0);
