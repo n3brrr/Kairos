@@ -8,19 +8,18 @@
 
 - The Kairos container (`kairos-kairos-1`, `127.0.0.1:8000`) was **stopped by the owner** on 2026-12-09 while testing; its data is intact in the `kairos-data` volume. Start it with `docker compose up -d --wait` (add `--build` to show the new UI). Whether its board is still empty has not been checked: step 1 of `FIRST-DAY.md` says to look before going on.
 - `builder-kairos` asked for a profile (types bug, chore, feature, research; no project, because `kairos` is not open yet) and waits for the owner's approval in "Needs you". A profile called `builder` already exists.
-- **UI redesign, top priority: the Dashboard is the design of the whole project** (the owner, 2026-12-22; [ADR-0013](adr/0013-dashboard-is-the-reference-design.md), [`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md)). When it and the mock differ, the Dashboard wins. Slices 1 to 3 are in `main` (PRs #73, #74, #77). BOOT-069 brings the task page, Agents, Others and the Kanban's finish to it; the Kanban keeps the layout the owner chose. It is reviewed, with the findings fixed, and waits for the owner's merge. After it, only the internal cleanup is left (plan Task 14).
-- Also in `main`: the [spec for compact MCP answers](superpowers/specs/2026-12-09-compact-mcp-answers-design.md) (no plan or code yet). `PLAN.md` holds the open work: the last step of the redesign and two backend optimizations (BOOT-058, merged). The README shows a Dashboard screenshot (BOOT-064).
+- **UI redesign, top priority: the Dashboard is the design of the whole project** (the owner, 2026-12-22; [ADR-0013](adr/0013-dashboard-is-the-reference-design.md), [`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md)). When it and the mock differ, the Dashboard wins. The redesign is finished and waits for the owner's merge in two pull requests, in this order: BOOT-069 (PR #95; the task page, Agents, Others and the Kanban's finish, with the layout the owner chose) and BOOT-070 (the alias tokens deleted, the rules pinned in `design-rules.test.ts`; no change of look).
+- Also in `main`: the [spec for compact MCP answers](superpowers/specs/2026-12-09-compact-mcp-answers-design.md) (no plan or code yet). `PLAN.md` holds the open work, with two backend optimizations first (BOOT-058, merged). The README shows a Dashboard screenshot (BOOT-064).
 - Token cost: the startup docs were the biggest fixed cost, so the long history and the deferred findings moved out of this file. A second step, not started, would make the MCP tools answer less (every write returns the whole task, and the list tools return every task with its evidence); it needs a spec and a plan.
 
 ## Next (in order)
 
 1. The first day on the real board ([`FIRST-DAY.md`](FIRST-DAY.md)), with the owner: it is also the acceptance test of stage 1.
-2. The UI redesign, last step: plan Task 14, its own PR after BOOT-069. Delete the alias tokens and add the tests that pin the design rules, with no change of look.
-3. Two backend optimizations, each its own PR (`PLAN.md`), and compact MCP answers (its spec is approved; the plan is next).
+2. Two backend optimizations, each its own PR (`PLAN.md`), and compact MCP answers (its spec is approved; the plan is next).
 
 ## Waiting on the owner
 
-- Merge the BOOT-069 pull request (**Squash and merge**), then rebuild the container with `docker compose up -d --wait --build`.
+- Merge PR #95 (BOOT-069), then BOOT-070 (**Squash and merge** both), and rebuild the container with `docker compose up -d --wait --build`.
 - The Dependabot pull requests #80 to #92 are open.
 - Approve the `builder-kairos` card in "Needs you", then run `python tools/kairos_agent.py start builder-kairos` in their own terminal.
 - Discard the proposal for **KAI-1** (the task page's three differences from the old mockup) when it reaches the Dashboard: the new design makes it moot.

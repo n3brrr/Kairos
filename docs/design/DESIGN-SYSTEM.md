@@ -2,7 +2,7 @@
 
 The look and behavior of every Kairos screen: dark, monochrome, drawn with dots. The owner approved the system on 2026-12-09 ([ADR-0012](../adr/0012-pointillist-design-system.md)) and, on 2026-12-22, **the Dashboard as built as its reference for the whole project** ([ADR-0013](../adr/0013-dashboard-is-the-reference-design.md)). **Read this before writing or changing any UI.**
 
-**State of the app:** every screen follows the Dashboard. The Kanban has its own layout (the one the owner chose on 2026-12-22, not the mock's `board.html` and `kanban.html`) with the Dashboard's finish. What is left is internal: old token names live on as aliases in `theme.css` until plan Task 14.
+**State of the app:** the migration is done: every screen follows the Dashboard, and the old token names are gone. The Kanban has its own layout (the one the owner chose on 2026-12-22, not the mock's `board.html` and `kanban.html`) with the Dashboard's finish. `frontend/src/design-rules.test.ts` fails when a stylesheet breaks a rule below.
 
 ## Source of truth
 
@@ -61,6 +61,8 @@ The look and behavior of every Kairos screen: dark, monochrome, drawn with dots.
   --fast: 120ms; --base: 180ms; --slow: 360ms; --ease: cubic-bezier(.2,.7,.2,1);
 }
 ```
+
+`theme.css` also has the type sizes, `--lift` (the one shadow), `--scrim` (behind a dialog), `--primary-hover` and `--ring` (a focused field). One value has one name: no token is an alias of another.
 
 There is no blue and no purple. The primary action is solid `--text` with `--s0` letters.
 
@@ -210,24 +212,4 @@ Product code needs an approved plan first (`CLAUDE.md`). Each slice is its own p
 | 2. Shared pieces and shell | `src/ui/` (chips, avatar, meter, dialog, toast, tooltip), sidebar, page header with ribbon, search palette, login |
 | 3. Dashboard | Statistics, "Needs you", task dots, lists, activity |
 | 4. Kanban | The mock's layout was not taken; the owner's layout with the Dashboard's finish (BOOT-069) |
-| 5. Task, Agents, Others | Done in the Dashboard's style (BOOT-069); deleting the alias tokens is still to do |
-
-Token mapping for slice 1:
-
-| `theme.css` today | Becomes |
-|---|---|
-| `--ground` | `--s0` |
-| `--panel` | `--s1` |
-| `--card`, `--fill-1`, `--fill-2` | `--s2` |
-| `--card-hover`, `--fill-3`, `--fill-button-hover` | `--s-hover` |
-| `--fill-button` | transparent with `--line-strong` border |
-| `--stroke-strong` | `--line-strong` |
-| `--text-soft`, `--text-dim` | `--soft`, `--dim` |
-| `--accent`, `--accent-strong`, `--accent-hover`, `--focus` | `--text` |
-| `--warn`, `--danger`, `--ok` | `--amber`, `--red`, `--green` |
-| `--status-*`, `--p*`, `--palette-*` | Removed: see status shapes and priority |
-| `--r-*` (eleven radii) | `--r` |
-| `--font` | `"Departure Mono"` |
-| `--font-mono` | `"JetBrains Mono"` |
-
-The app already has a message catalog, so the new strings (toasts, Caps Lock, "Copy task id", search hints) go there. The service worker must precache the new font.
+| 5. Task, Agents, Others | Done in the Dashboard's style (BOOT-069); the alias tokens deleted and the rules pinned (BOOT-070) |
