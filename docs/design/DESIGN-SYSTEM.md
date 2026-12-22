@@ -2,7 +2,7 @@
 
 The look and behavior of every Kairos screen: dark, monochrome, drawn with dots. The owner approved it on 2026-12-09 ([ADR-0012](../adr/0012-pointillist-design-system.md)). **Read this before writing or changing any UI.**
 
-**State of the app:** slices 1 to 3 of the [migration](#migration) are done (tokens and base elements; chips, avatar, meter, dialog, toast, tooltip, banner, shell, page header, search palette, login; the Dashboard); old token names live on as aliases, and the Kanban, task page, Agents and Others keep the previous layout until slices 4 and 5. Any new UI follows this document.
+**State of the app:** slices 1 to 3 of the [migration](#migration) are done (tokens and base elements; chips, avatar, meter, dialog, toast, tooltip, banner, shell, page header, search palette, login; the Dashboard); old token names live on as aliases, and the task page, Agents and Others keep the previous layout until slice 5. **The Kanban keeps its present design** (the owner's decision of 2026-12-22): for it, the app wins over `board.html` and `kanban.html`. Any new UI follows this document.
 
 ## Source of truth
 
@@ -205,7 +205,7 @@ Product code needs an approved plan first (`CLAUDE.md`). Each slice is its own p
 | 1. Foundations | `pnpm add @fontsource/departure-mono`; drop `@fontsource/inter`; update `main.tsx`, `theme.css` and `theme.test.ts` (it pins the old values); buttons, fields, tables, focus, reduced motion |
 | 2. Shared pieces and shell | `src/ui/` (chips, avatar, meter, dialog, toast, tooltip), sidebar, page header with ribbon, search palette, login |
 | 3. Dashboard | Statistics, "Needs you", task dots, lists, activity |
-| 4. Kanban | Project list, board, table, by agent, filters, new task, refusal bar |
+| 4. Kanban | Not taken (owner, 2026-12-22): the Kanban keeps its present design |
 | 5. Task, Agents, Others | The rest, then delete unused tokens |
 
 Token mapping for slice 1:

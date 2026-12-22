@@ -331,6 +331,7 @@ describe("the design audit of the board", () => {
     [".card-labels li", "padding", "2px 8px", kanban],
     [".column-count", "font-variant-numeric", "tabular-nums", kanban],
     [".card-criteria", "font-variant-numeric", "tabular-nums", kanban],
+    [".card-criteria .meter", "flex-wrap", "wrap", kanban],
     [".counts", "font-variant-numeric", "tabular-nums", css],
     [".side-meta", "font-variant-numeric", "tabular-nums", shell],
     [".counts li[data-status]::before", "border-radius", "50%", css],

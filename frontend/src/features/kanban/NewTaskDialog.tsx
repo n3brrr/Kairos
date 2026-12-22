@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../../api/client";
 import { ApiProblem, unwrap } from "../../api/problem";
 import { useProjects } from "../../api/queries";
@@ -67,10 +67,17 @@ export function NewTaskDialog({
   }
 
   const problem = create.error instanceof ApiProblem ? create.error : null;
+  const refused = (field: keyof NewTask) => problem?.fields.includes(field) || undefined;
+  const form = useRef<HTMLFormElement>(null);
+  // The button that sent it was disabled meanwhile: the focus goes to what must be corrected.
+  useEffect(() => {
+    if (problem) form.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus();
+  }, [problem]);
 
   return (
     <Dialog title={kanban.newTask} onClose={onClose}>
       <form
+        ref={form}
         className="form"
         onSubmit={(event) => {
           event.preventDefault();
@@ -81,6 +88,7 @@ export function NewTaskDialog({
           {kanban.taskTitle}
           <input
             className="field"
+            aria-invalid={refused("title")}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
@@ -90,6 +98,7 @@ export function NewTaskDialog({
             {kanban.projectField}
             <select
               className="field"
+              aria-invalid={refused("project_id")}
               value={project ?? ""}
               onChange={(event) => setChosen(event.target.value)}
             >
@@ -106,6 +115,7 @@ export function NewTaskDialog({
             {kanban.type}
             <select
               className="field"
+              aria-invalid={refused("type")}
               value={type}
               onChange={(event) => setType(event.target.value)}
             >
@@ -120,6 +130,7 @@ export function NewTaskDialog({
             {kanban.priority}
             <select
               className="field"
+              aria-invalid={refused("priority")}
               value={priority}
               onChange={(event) => setPriority(event.target.value as Schemas["Priority"])}
             >
@@ -136,6 +147,7 @@ export function NewTaskDialog({
           <textarea
             className="field"
             rows={4}
+            aria-invalid={refused("description")}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
           />
@@ -145,7 +157,11 @@ export function NewTaskDialog({
           <button type="button" className="btn ghost" onClick={onClose}>
             {kanban.close}
           </button>
-          <button type="submit" className="btn primary" disabled={!ready}>
+          <button
+            type="submit"
+            className={create.isPending ? "btn primary busy" : "btn primary"}
+            disabled={!ready}
+          >
             {kanban.create}
           </button>
         </div>

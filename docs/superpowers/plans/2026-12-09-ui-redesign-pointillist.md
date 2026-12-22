@@ -150,6 +150,8 @@
 
 # Slice 4: Kanban (PR 4)
 
+> **Not taken (owner, 2026-12-22):** the Kanban keeps its design in `main`. Tasks 10 and 11 are not to be done; Task 14 only renames the alias tokens in `kanban.css`.
+
 ### Task 10: Board
 
 **Files:**

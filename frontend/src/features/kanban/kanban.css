@@ -243,6 +243,12 @@
   color: var(--text-dim);
 }
 
+/* Many criteria wrap their dots: they never widen a card. */
+.card-criteria .meter {
+  flex-wrap: wrap;
+  max-width: 116px;
+}
+
 .card-note {
   margin: 0;
   font-size: var(--size-small);

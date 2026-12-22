@@ -102,19 +102,10 @@ Plan Task 9: the four statistics as dot numerals, "Tasks by status" as one linke
 - [ ] Approving a cancellation uses the destructive button.
 - [ ] `python tools/check.py` exits `0` and `pnpm e2e` passes.
 
-## Redesign the UI, slice 4: Kanban
-- type: feature · priority: P0
-
-Plan Tasks 10 and 11: the six-column board with Cancelled as a strip, cards, the refusal bar, the table, the by-agent view, the project list, the segmented view control, menus and the new task form. After slice 3.
-
-- [ ] The board fits six columns plus the Cancelled strip and a very long title never widens a column or a cell.
-- [ ] Every existing drag, keyboard move, filter, sort and refusal test passes; a refused move shakes the card and shows the refusal bar.
-- [ ] `python tools/check.py` exits `0` and `pnpm e2e` passes.
-
 ## Redesign the UI, slice 5: task page, Agents, Others and cleanup
 - type: feature · priority: P0
 
-Plan Tasks 12 to 14, after slice 4. If the owner has settled "Settle the task page's three differences from the mockup", follow that ruling here.
+Plan Tasks 12 to 14. Slice 4 (Kanban) was not taken: the owner keeps the Kanban's present design (2026-12-22). If the owner has settled "Settle the task page's three differences from the mockup", follow that ruling here.
 
 - [ ] The task page, Agents and Others use the new components; the "Copy task id" menu item works; the secret still appears only in its panel (its existing test passes).
 - [ ] The alias tokens are deleted, and a test fails on any literal color, stray shadow, other radius, or timing outside the tokens in any `*.css`.
