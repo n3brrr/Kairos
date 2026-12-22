@@ -18,6 +18,8 @@ After the sync its heading reads `## KAI-3 · Show the open blockers from the se
 ## KAI-1 · Settle the task page's three differences from the mockup
 - type: chore · priority: P2 · status: proposed
 
+**Moot since [ADR-0013](docs/adr/0013-dashboard-is-the-reference-design.md):** the mockup is no longer the reference. Do not start it.
+
 The point 6 design audit found three places where the task page departs from the owner's mockup: section headings at weight 500 instead of 600, property icons the mockup does not draw, and a request banner whose border is blue instead of `--line`. They wait for the owner's ruling (`docs/STATUS.md`, "Waiting on the owner"). This task applies the ruling, one way or the other, and pins it so it stays.
 
 - [ ] The owner's ruling on each of the three is written in `docs/superpowers/specs/2026-12-03-stage-1-slice-5-ui-redesign-design.md` §9.
@@ -54,6 +56,8 @@ The point 6 design audit found three places where the task page departs from the
 ## KAI-5 · Filter the board by subtask progress
 - type: feature · priority: P2 · status: proposed
 
+**Belongs to stage 2: do not start it while stage 1 is open** (`docs/ROADMAP.md`).
+
 Stage 2 (`docs/ROADMAP.md`) still lacks the board filters by subtask status and progress. First slice: progress only, in the three views, through the existing filter menu and the progress the cards already derive in `frontend/src/api/derive.ts`.
 
 - [ ] The filter menu offers "No subtasks", "Not started", "In progress" and "Complete"; each keeps exactly the matching tasks in the board, table and by-agent views.
@@ -63,6 +67,8 @@ Stage 2 (`docs/ROADMAP.md`) still lacks the board filters by subtask status and 
 
 ## KAI-6 · Decide how live updates reach the page
 - type: research · priority: P2 · status: proposed
+
+**Belongs to stage 2: do not start it while stage 1 is open** (`docs/ROADMAP.md`).
 
 Stage 2 promises live updates (SSE) in place of the 5 s polling. Before any code, compare Server-Sent Events with keeping the poll behind a shared invalidation signal, against what exists: one process, SQLite, the `events` log, the session cookie and the loopback-only port. The result is an ADR and a short spec.
 
@@ -74,7 +80,7 @@ Stage 2 promises live updates (SSE) in place of the 5 s polling. Before any code
 ## Make status times and task saves cost what changed
 - type: chore · priority: P1
 
-`latest_times` reads every event of a type for the given tasks and keeps the last in Python, so the Dashboard's and the board's `status_since` get slower as the history grows; `TaskRepository.save` deletes and reinserts all of a task's evidence (up to 50,000 characters each) on every move. Start with a short design in `docs/superpowers/specs/` for how `save` knows what changed, then do both in one pull request.
+`latest_times` reads every event of a type for the given tasks and keeps the last in Python, so the Dashboard's and the board's `status_since` get slower as the history grows; `TaskRepository.save` deletes and reinserts all of a task's evidence (up to 50,000 characters each) on every move. The [short design](docs/superpowers/specs/2026-12-22-status-times-and-saves-design.md) is approved; do both in one pull request.
 
 - [ ] `latest_times` asks the database for one row per task (the newest event) and returns the same dates as before; a test with 1,000 status events for one task reads one row.
 - [ ] Saving a task whose evidence did not change runs no `DELETE` or `INSERT` on `evidence`; a test counts the statements, and a test shows an added, edited and removed piece of evidence is still saved exactly.
