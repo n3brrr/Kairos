@@ -45,10 +45,10 @@ What sets it apart:
 
 - **Governed, not just tracked.** Status changes follow one policy table and a set of gates (for example, a task cannot enter review without evidence for its acceptance criteria). Nothing, not even a script, can skip them.
 - **Agents never approve, cancel or delete.** They can only ask. The owner decides.
-- **No Anthropic API.** Kairos never calls Claude. Claude Code sessions will connect to it over MCP, using your own Claude plan.
+- **No Anthropic API.** Kairos never calls Claude. Claude Code sessions connect to it over MCP, using your own Claude plan.
 - **Local and private.** One container, one SQLite file in a named Docker volume, and a port published on `127.0.0.1` only. No cloud account and no API keys.
 
-> **Project status:** early development (stage 1 of the [roadmap](docs/ROADMAP.md)). The domain rules, persistence, owner login, a minimal REST API and the MCP endpoint for agents work. The UI is being built a point at a time: today it has the login, the frame (a sidebar with Dashboard, Kanban, Agents and Others), the Kanban board with its views and search, the Agents tab and the Dashboard, where you decide. [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
+> **Project status:** early development (stage 1 of the [roadmap](docs/ROADMAP.md)): everything planned for this stage is built, and its first real use is what remains to close it. Today you can run the board from the web app (Dashboard, Kanban, task page, Agents, Others and search) and decide there what agents ask for. Claude Code sessions connect over MCP to take the tasks assigned to them, attach evidence and submit them for review. There are no scheduled backups yet, so do not keep anything irreplaceable only in Kairos. [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
 
 ## Features
 
@@ -64,7 +64,8 @@ What exists today:
 | Immutable history | An append-only event log where each event stores the hash of the previous one. A command verifies the chain and reports the first broken event. |
 | Owner account | Password login (hashed with Argon2), session cookie, CSRF protection, attempt limiting with a lockout, and a local command to create the account or reset the password. |
 | REST API | Owner-only endpoints for tasks, approvals, projects, epics, agents, project proposals and recent events under `/api`. Every `/api` route is private unless it is on an explicit allow-list. |
-| Web app | A dark-theme installable PWA that serves its own fonts: login (with a live countdown while the account is locked), log out, and a sidebar frame (Dashboard, Kanban, Agents, Others, the projects and the agents at work). The Kanban tab lists the projects and gives each a board, a table and a by-agent view with filters and sorting: drag a card by mouse or keyboard, see why a move was refused (and override a gate with a reason), create a task; Ctrl K searches from any page. The Dashboard shows the figures, the urgent, blocked and unstarted tasks, recent activity and epics, and is where you approve or reject what agents ask and take on what they propose; the Agents tab shows what each profile carries; Others lists the agents (register one) and the tokens (issue one, shown once, and revoke it). All UI text lives in a message catalog so another language can be added later. |
+| MCP endpoint | Claude Code sessions connect at `/mcp`, each with its own token. An agent reads its tasks, starts them, comments, attaches evidence, submits for review and proposes new tasks; the orchestrator also triages, assigns and sets dependencies. No tool approves, cancels or deletes. A session asks for its profile from the terminal and the owner approves it in the app ([ADR-0009](docs/adr/0009-access-requests.md); steps in [`docs/FIRST-DAY.md`](docs/FIRST-DAY.md)). |
+| Web app | A dark-theme installable PWA that serves its own fonts: login (with a live countdown while the account is locked), log out, and a sidebar frame (Dashboard, Kanban, Agents, Others, the projects and the agents at work). The Kanban tab lists the projects and gives each a board, a table and a by-agent view with filters and sorting: drag a card by mouse or keyboard, see why a move was refused (and override a gate with a reason), create a task; Ctrl K searches from any page. Each task has its own page with its properties, criteria and evidence, subtasks, comments and history. The Dashboard shows the figures, the urgent, blocked and unstarted tasks, recent activity and epics, and is where you approve or reject what agents ask and take on what they propose; the Agents tab shows what each profile carries; Others lists the agents (register one) and the tokens (issue one, shown once, and revoke it). All UI text lives in a message catalog so another language can be added later. |
 
 ## Architecture
 
@@ -73,7 +74,7 @@ Every entry point calls the same use cases with an `Actor` (human, agent or orch
 ```mermaid
 flowchart LR
     UI[Web UI] --> API[REST API]
-    MCP[MCP endpoint<br/>planned] -.-> UC
+    MCP[MCP endpoint] --> UC
     API --> UC[Use cases<br/>features/]
     UC --> D[Domain<br/>pure rules]
     UC --> DB[(SQLite<br/>events + state)]
@@ -205,7 +206,7 @@ curl http://127.0.0.1:8000/api/health
 backend/                 Python backend
   src/kairos/
     domain/              Pure rules: statuses, gates, policy, dependencies, approvals
-    features/            Use cases and their routes: tasks, registry, approvals, auth, history, owner, health
+    features/            Use cases and their routes: tasks, registry, approvals, access, agents, tokens, mcp, auth, history, owner, health
     adapters/            Database (engine, schema, migrations) and HTTP edges
   tests/                 Domain, database, auth, REST and app tests
 frontend/                React + Vite + TypeScript PWA
