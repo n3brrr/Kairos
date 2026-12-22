@@ -52,7 +52,7 @@ Cut into six slices, each with its own plan ([decomposition](superpowers/specs/2
 - [x] Reads cost a fixed number of queries and do not wait for a writer (BOOT-071, PR #97, merged 2026-12-22).
 - [x] The three small bugs of `PLAN.md` are fixed (BOOT-072, PR #98, merged 2026-12-22).
 - [x] The MCP tools answer in short (BOOT-074, PR #99, merged 2026-12-22).
-- [ ] Status times and task saves cost what changed (BOOT-075 merged; the owner approved its [design](superpowers/specs/2026-12-22-status-times-and-saves-design.md) on 2026-12-22).
+- [x] Status times and task saves cost what changed (BOOT-075, PR #101, merged 2026-12-22; [design](superpowers/specs/2026-12-22-status-times-and-saves-design.md) approved by the owner the same day).
 - [ ] No Dependabot pull request that was open on 2026-12-22 is left: each is merged or closed **(owner)**.
 - [ ] The real container runs the `main` of that moment **(owner)**.
 - [ ] The first day is done on the real board with a real task ([`FIRST-DAY.md`](FIRST-DAY.md), step 6): the task is `Done`, its pull request is merged and the history check prints `OK` **(owner)**. What was tried before 2026-12-22 (the orchestrator joining, the plan synced as KAI-1 to KAI-6) was a rehearsal and does not count.

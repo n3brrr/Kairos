@@ -49,3 +49,13 @@ Stage 2 promises live updates (SSE) in place of the 5 s polling. Before any code
 - [ ] The spec says which event types are pushed, how the stream is authenticated and checked for `Origin`, and that it carries nothing beyond what the owner's reads already return.
 - [ ] `docs/ROADMAP.md` links the ADR.
 - [ ] `python tools/check.py` exits `0`.
+
+## Bring the README up to date
+- type: chore · priority: P2
+
+The README still says that sessions "will connect" over MCP, draws the MCP endpoint as "planned" and describes the UI as half built. All of it works today. A small real task, meant for the first day ([`docs/FIRST-DAY.md`](docs/FIRST-DAY.md), step 6).
+
+- [ ] The README describes the MCP connection as something that works, in the text and in the architecture diagram.
+- [ ] "Project status" says what the app does today and names no screen as pending that is already built.
+- [ ] `docs/RISKS.md` loses its note about the README diagram.
+- [ ] `python tools/check.py` exits `0`.
