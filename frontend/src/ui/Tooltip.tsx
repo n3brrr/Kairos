@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./ui.css";
 
@@ -19,17 +19,13 @@ export function Tooltip({
 }) {
   const host = useRef<HTMLSpanElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [at, setAt] = useState<CSSProperties | null>(null);
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const cut = () => {
     const target = host.current?.firstElementChild;
-    // Clamped lines are cut in height; a pixel of it is only rounding.
-    return (
-      !!target &&
-      (target.scrollWidth > target.clientWidth || target.scrollHeight > target.clientHeight + 1)
-    );
+    return !!target && target.scrollWidth > target.clientWidth;
   };
   const arm = () => {
     clearTimeout(timer.current);
@@ -37,13 +33,7 @@ export function Tooltip({
       if (onlyWhenCut && !cut()) return;
       // The wrapper has no box of its own (display: contents): the child is what is pointed at.
       const box = host.current?.firstElementChild?.getBoundingClientRect();
-      if (!box) return;
-      // At the foot of the window it opens upwards: it cannot be scrolled to.
-      const low = box.bottom > window.innerHeight * 0.7;
-      setAt({
-        left: box.left,
-        ...(low ? { bottom: window.innerHeight - box.top + 6 } : { top: box.bottom + 6 }),
-      });
+      setAt({ x: box?.left ?? 0, y: (box?.bottom ?? 0) + 6 });
     }, DELAY_MS);
   };
   const disarm = () => {
@@ -59,7 +49,6 @@ export function Tooltip({
       data-tip={text}
       onPointerEnter={arm}
       onPointerLeave={disarm}
-      onPointerDown={disarm}
       onFocus={arm}
       onBlur={disarm}
       onKeyDown={(event) => event.key === "Escape" && disarm()}
@@ -67,7 +56,7 @@ export function Tooltip({
       {children}
       {at &&
         createPortal(
-          <div className="tip" role="tooltip" style={at}>
+          <div className="tip" role="tooltip" style={{ left: at.x, top: at.y }}>
             {text}
           </div>,
           document.body,

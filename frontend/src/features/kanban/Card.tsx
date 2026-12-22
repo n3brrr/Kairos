@@ -10,8 +10,8 @@ import { taskPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
 import { Id, PriorityChip, StatusChip } from "../../ui/chips";
+import { Icon } from "../../ui/Icon";
 import { Meter } from "../../ui/Meter";
-import { Tooltip } from "../../ui/Tooltip";
 
 type Task = components["schemas"]["TaskResponse"];
 type Status = components["schemas"]["Status"];
@@ -50,18 +50,9 @@ export function useBoardFacts(all: readonly Task[]): BoardFacts {
   );
 }
 
-/** A card the server just answered about: taken (`flash`) or refused (`shake`). */
-export type CardFx = { id: string; kind: "flash" | "shake" };
+type Props = { task: Task; readOnly?: boolean; byAgent?: boolean; note?: ReactNode };
 
-type Props = {
-  task: Task;
-  readOnly?: boolean;
-  byAgent?: boolean;
-  note?: ReactNode;
-  fx?: CardFx | null;
-};
-
-export function Card({ task, readOnly = false, byAgent, note, fx }: Props) {
+export function Card({ task, readOnly = false, byAgent, note }: Props) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
     id: task.id,
     data: { status: task.status },
@@ -80,7 +71,6 @@ export function Card({ task, readOnly = false, byAgent, note, fx }: Props) {
       if (Date.now() - letGoAt.current < AFTER_DRAG_MS) event.preventDefault();
     },
   };
-  const state = [isDragging && "dragging", fx?.id === task.id && fx.kind].filter(Boolean);
   return (
     <li>
       <article
@@ -89,8 +79,9 @@ export function Card({ task, readOnly = false, byAgent, note, fx }: Props) {
           setNodeRef(node);
           setActivatorNodeRef(node);
         }}
-        className={["card", ...state].join(" ")}
+        className="card"
         data-status={task.status}
+        data-dragging={isDragging}
         data-readonly={readOnly || undefined}
         aria-label={`${task.id} ${task.title}`}
         {...(readOnly ? {} : attributes)}
@@ -99,30 +90,6 @@ export function Card({ task, readOnly = false, byAgent, note, fx }: Props) {
         <CardFace task={task} note={note} byAgent={byAgent} open={open} />
       </article>
     </li>
-  );
-}
-
-/** The criteria met, as dots and as a figure; nothing for a task that has none. */
-export function Criteria({ task }: { task: Task }) {
-  const { met, total } = criteriaMet(task);
-  if (total === 0) return null;
-  return (
-    <span className="card-criteria">
-      <Meter done={met} total={total} label={kanban.criteria(met, total)} />
-      {`${met}/${total}`}
-    </span>
-  );
-}
-
-export function Labels({ labels }: { labels: readonly string[] }) {
-  return (
-    <ul className="card-labels">
-      {labels.map((label) => (
-        <li key={label} className="tag lbl" title={label}>
-          {label}
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -142,18 +109,17 @@ export function CardFace({
 }) {
   const { statuses, waiting } = useContext(BoardFactsContext);
   const blockers = openBlockers(task, statuses);
+  const { met, total } = criteriaMet(task);
   const title = (
-    <Tooltip text={task.title} onlyWhenCut>
-      <p className="card-title">
-        {open ? (
-          <Link href={open.href} onClick={open.guard}>
-            {task.title}
-          </Link>
-        ) : (
-          task.title
-        )}
-      </p>
-    </Tooltip>
+    <p className="card-title" title={task.title}>
+      {open ? (
+        <Link href={open.href} className="card-link" onClick={open.guard}>
+          {task.title}
+        </Link>
+      ) : (
+        task.title
+      )}
+    </p>
   );
   const name = byAgent ? (
     <span className="card-name">
@@ -181,20 +147,32 @@ export function CardFace({
       </div>
       {title}
       {blockers.length > 0 && (
-        <span className="tag blocked" title={kanban.blockedBy(blockers)}>
+        <span className="badge" title={kanban.blockedBy(blockers)}>
+          <Icon name="lock" size={11} stroke={2.4} />
           {kanban.blockedBy(blockers.slice(0, NAMED).map(shortId), blockers.length - NAMED)}
         </span>
       )}
-      {waiting.has(task.id) && <span className="tag need">{kanban.waitingApproval}</span>}
-      {task.labels.length > 0 && <Labels labels={task.labels} />}
+      {waiting.has(task.id) && <span className="badge waiting">{kanban.waitingApproval}</span>}
+      {task.labels.length > 0 && (
+        <ul className="card-labels">
+          {task.labels.map((label) => (
+            <li key={label}>{label}</li>
+          ))}
+        </ul>
+      )}
       <div className="card-foot">
         {!byAgent && (
           <span className="assignee">
-            {task.assignee && <Avatar id={task.assignee} />}
+            <Avatar id={task.assignee} />
             {task.assignee ?? kanban.unassigned}
           </span>
         )}
-        <Criteria task={task} />
+        {total > 0 && (
+          <span className="card-criteria" data-complete={met === total}>
+            <Meter done={met} total={total} label={kanban.criteria(met, total)} />
+            {`${met}/${total}`}
+          </span>
+        )}
       </div>
       {note}
     </>

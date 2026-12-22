@@ -324,6 +324,10 @@ button:disabled {
   border-color: var(--soft);
 }
 
+.field[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
 textarea.field {
   min-height: 76px;
   resize: vertical;
@@ -414,31 +418,9 @@ select.field {
   white-space: nowrap;
 }
 
-/* Nothing here: a square of dots and one sentence. */
 .empty {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp3);
   margin: 0;
   color: var(--dim);
-}
-
-.empty::before {
-  width: 28px;
-  height: 28px;
-  content: "";
-  background: radial-gradient(circle, var(--line-strong) 1.5px, transparent 2px) 0 0 / 7px 7px;
-}
-
-.error {
-  margin: 0;
-  font-size: var(--size-control);
-  color: var(--red);
-}
-
-.field[aria-invalid="true"] {
-  border-color: var(--red);
 }
 
 [role="alert"] {
@@ -473,6 +455,64 @@ select.field {
   margin: 0;
   font-size: var(--size-section);
   overflow-wrap: anywhere;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--size-control);
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+  color: var(--dim);
+}
+
+.counts li[data-zero="false"] {
+  color: var(--text);
+}
+
+.counts li[data-zero="true"] {
+  color: var(--dim);
+}
+
+.counts li[data-status]::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  content: "";
+  background: var(--status-backlog);
+  border-radius: 50%;
+}
+
+.counts li[data-status="proposed"]::before {
+  background: var(--status-proposed);
+}
+
+.counts li[data-status="backlog"]::before {
+  background: var(--status-backlog);
+}
+
+.counts li[data-status="ready"]::before {
+  background: var(--status-ready);
+}
+
+.counts li[data-status="in_progress"]::before {
+  background: var(--status-in_progress);
+}
+
+.counts li[data-status="in_review"]::before {
+  background: var(--status-in_review);
+}
+
+.counts li[data-status="done"]::before {
+  background: var(--status-done);
+}
+
+.counts li[data-status="cancelled"]::before {
+  background: var(--status-cancelled);
 }
 
 .items {

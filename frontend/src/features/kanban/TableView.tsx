@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { criteriaMet } from "../../api/derive";
 import type { components } from "../../api/schema";
 import type { Sort, SortKey } from "../../lib/boardView";
 import { formatDay } from "../../lib/format";
@@ -6,8 +7,6 @@ import { taskPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { Avatar } from "../../ui/Avatar";
 import { Id, PriorityChip, StatusChip } from "../../ui/chips";
-import { Tooltip } from "../../ui/Tooltip";
-import { Criteria, Labels } from "./Card";
 
 type Task = components["schemas"]["TaskResponse"];
 
@@ -42,7 +41,7 @@ export function TableView({
   return (
     <div className="panel surface">
       <div className="table-wrap">
-        <table className="table task-table" aria-label={kanban.table.label}>
+        <table className="task-table" aria-label={kanban.table.label}>
           <thead>
             <tr>
               {COLUMNS.map((key) => (
@@ -58,39 +57,50 @@ export function TableView({
             </tr>
           </thead>
           <tbody>
-            {tasks.map((task) => (
-              <tr key={task.id}>
-                <td>
-                  <Id value={task.id} />
-                </td>
-                <td className="cell-title">
-                  <Tooltip text={task.title} onlyWhenCut>
-                    <Link href={taskPath(task)}>{task.title}</Link>
-                  </Tooltip>
-                </td>
-                <td>
-                  <StatusChip status={task.status} />
-                </td>
-                <td>
-                  <PriorityChip priority={task.priority} />
-                </td>
-                <td>
-                  {task.assignee ? (
+            {tasks.map((task) => {
+              const { met, total } = criteriaMet(task);
+              return (
+                <tr key={task.id}>
+                  <td>
+                    <Id value={task.id} />
+                  </td>
+                  <td className="cell-title">
+                    <Link href={taskPath(task)} title={task.title}>
+                      {task.title}
+                    </Link>
+                  </td>
+                  <td>
+                    <StatusChip status={task.status} />
+                  </td>
+                  <td>
+                    <PriorityChip priority={task.priority} />
+                  </td>
+                  <td>
                     <span className="assignee">
                       <Avatar id={task.assignee} />
-                      {task.assignee}
+                      {task.assignee ?? kanban.unassigned}
                     </span>
-                  ) : (
-                    <None />
-                  )}
-                </td>
-                <td>{task.criteria.length > 0 ? <Criteria task={task} /> : <None />}</td>
-                <td>{task.labels.length > 0 ? <Labels labels={task.labels} /> : <None />}</td>
-                <td className="cell-figure">
-                  {task.due_date ? formatDay(task.due_date) : <None />}
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="cell-figure">{total > 0 ? `${met}/${total}` : <None />}</td>
+                  <td>
+                    {task.labels.length > 0 ? (
+                      <ul className="card-labels">
+                        {task.labels.map((label) => (
+                          <li key={label} title={label}>
+                            {label}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <None />
+                    )}
+                  </td>
+                  <td className="cell-figure">
+                    {task.due_date ? formatDay(task.due_date) : <None />}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

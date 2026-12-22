@@ -60,22 +60,6 @@ it("sits under the child it describes, not at the corner of the window", () => {
   expect(screen.getByRole("tooltip")).toHaveStyle({ left: "120px", top: "86px" });
 });
 
-it("opens above a child at the foot of the window, so that it is not cut", () => {
-  render(
-    <Tooltip text="Whole title">
-      <button type="button">Title</button>
-    </Tooltip>,
-  );
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
-    left: 120,
-    top: window.innerHeight - 60,
-    bottom: window.innerHeight - 20,
-  } as DOMRect);
-  fireEvent.focus(screen.getByRole("button"));
-  act(() => vi.advanceTimersByTime(400));
-  expect(screen.getByRole("tooltip")).toHaveStyle({ left: "120px", bottom: "66px" });
-});
-
 describe("only when the text is cut", () => {
   it("shows nothing for text that fits", () => {
     render(

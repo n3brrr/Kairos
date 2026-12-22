@@ -11,11 +11,9 @@ import {
   toSearch,
   type ViewState,
 } from "../../lib/boardView";
-import { shortId } from "../../lib/format";
 import { projectPath } from "../../lib/paths";
 import { messages } from "../../messages";
 import { Icon } from "../../ui/Icon";
-import { useToast } from "../../ui/Toast";
 import { Loaded } from "../shell/Loaded";
 import { NotFound } from "../shell/NotFound";
 import { AgentsView } from "./AgentsView";
@@ -48,7 +46,6 @@ export function KanbanPage({ projectId }: { projectId: string }) {
 function ProjectPage({ project }: { project: Project }) {
   const tasks = useTasks();
   const [creating, setCreating] = useState(false);
-  const toast = useToast();
   const newTask = () => setCreating(true);
   const epics = useEpics().data?.filter((epic) => epic.project_id === project.id) ?? [];
   const state = parseViewState(useSearch());
@@ -70,7 +67,7 @@ function ProjectPage({ project }: { project: Project }) {
         }
       />
       <div className="toolbar">
-        <ViewTabs view={state.view} onChange={(view) => show({ ...state, view })} />
+        <ViewTabs projectId={project.id} state={state} />
         <FilterMenu
           filter={state.filter}
           tasks={inProject ?? []}
@@ -86,11 +83,11 @@ function ProjectPage({ project }: { project: Project }) {
           const matching = applySort(applyFilter(own, state.filter, statusesOf(all)), state.sort);
           if (own.length > 0 && matching.length === 0) {
             return (
-              <p className="empty">
-                {messages.kanban.filter.nothing}
+              <p className="muted">
+                {messages.kanban.filter.nothing}{" "}
                 <button
                   type="button"
-                  className="btn ghost sm"
+                  className="btn ghost small"
                   onClick={() => show({ ...state, filter: NO_FILTER })}
                 >
                   {messages.kanban.filter.clear}
@@ -100,7 +97,7 @@ function ProjectPage({ project }: { project: Project }) {
           }
           // The board's empty columns say it themselves; the other two views would be blank.
           if (own.length === 0 && state.view !== "board") {
-            return <p className="empty">{messages.kanban.noTasks}</p>;
+            return <p className="muted">{messages.kanban.noTasks}</p>;
           }
           if (state.view === "table") {
             return (
@@ -115,7 +112,7 @@ function ProjectPage({ project }: { project: Project }) {
             const cancelled = state.filter.status.includes("cancelled");
             const carried = matching.filter((t) => cancelled || t.status !== "cancelled");
             if (carried.length === 0) {
-              return <p className="empty">{messages.kanban.onlyCancelled}</p>;
+              return <p className="muted">{messages.kanban.onlyCancelled}</p>;
             }
             return <AgentsView tasks={carried} />;
           }
@@ -126,10 +123,7 @@ function ProjectPage({ project }: { project: Project }) {
         <NewTaskDialog
           projectId={project.id}
           onClose={() => setCreating(false)}
-          onCreated={(task) => {
-            setCreating(false);
-            toast.show(messages.kanban.created(shortId(task.id)), "ok");
-          }}
+          onCreated={() => setCreating(false)}
         />
       )}
     </>

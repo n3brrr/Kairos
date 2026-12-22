@@ -153,9 +153,7 @@ export function NewTaskDialog({
           />
         </label>
         {problem && (
-          <p role="alert" className="error">
-            {kanban.refused(problem.message, problem.fields)}
-          </p>
+          <p role="alert">{kanban.refused(problem.message, problem.fields)}</p>
         )}
         <div className="dialog-actions">
           <button type="button" className="btn ghost" onClick={onClose}>

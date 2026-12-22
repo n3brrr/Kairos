@@ -105,6 +105,25 @@ it.each<[string, Reply, string]>([
   expect(submit(dialog)).toBeEnabled();
 });
 
+it("marks the first field the server refused and gives it the focus", async () => {
+  const { dialog } = await openDialog({
+    [CREATE]: {
+      status: 422,
+      json: {
+        code: "invalid_request",
+        message: "Not valid.",
+        errors: [{ loc: ["body", "description"] }, { loc: ["body", "title"] }],
+      },
+    },
+  });
+  write(dialog, kanban.taskTitle, "x");
+  await act(async () => fireEvent.click(submit(dialog)));
+  await dialog.findByRole("alert");
+  expect(dialog.getByLabelText(kanban.taskTitle)).toBeInvalid();
+  expect(dialog.getByLabelText(kanban.taskTitle)).toHaveFocus();
+  expect(dialog.getByLabelText(kanban.type)).toBeValid();
+});
+
 it("sends once while the answer is on its way", async () => {
   let release: (reply: Reply) => void = () => {};
   const reply = new Promise<Reply>((resolve) => {

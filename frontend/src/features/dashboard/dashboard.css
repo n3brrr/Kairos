@@ -199,6 +199,53 @@ a.stat-body:hover .digits circle.on {
   gap: 12px;
 }
 
+.taskdots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp3) var(--sp5);
+}
+
+.taskdots > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: 250px;
+  transition: opacity var(--base);
+}
+
+.taskdots > span[data-dim] {
+  opacity: 0.18;
+}
+
+.taskdots .sd {
+  width: 15px;
+  height: 15px;
+  border-width: 2px;
+  transition: transform var(--fast) var(--ease);
+}
+
+.taskdots .sd:hover {
+  transform: scale(1.45);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp2) var(--sp4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.legend .btn {
+  gap: var(--sp2);
+}
+
+.legend b {
+  font-weight: 400;
+  color: var(--text);
+}
+
 /* The rows of the side cards. */
 .block .rows {
   display: flex;

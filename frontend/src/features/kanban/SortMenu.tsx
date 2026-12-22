@@ -11,7 +11,6 @@ export function SortMenu({ sort, onChange }: { sort: Sort; onChange: (sort: Sort
     <label className="sort-menu">
       <span>{words.label}</span>
       <select
-        className="field"
         value={sort.key}
         onChange={(event) => onChange({ key: event.target.value as SortKey, desc: false })}
       >

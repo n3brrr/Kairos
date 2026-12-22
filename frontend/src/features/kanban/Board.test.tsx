@@ -2,7 +2,7 @@ import type { DndContextProps } from "@dnd-kit/core";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { POLL_MS } from "../../api/queries";
 import { messages } from "../../messages";
-import { boardRoutes, TASKS, type Task, task } from "../../test/board";
+import { boardRoutes, LONG_TITLE, TASKS, type Task, task } from "../../test/board";
 import { mockFetch, type Reply } from "../../test/mockFetch";
 import { renderApp, SESSION } from "../../test/renderApp";
 
@@ -137,6 +137,12 @@ describe("the columns", () => {
     expect(other.getByText(kanban.unassigned)).toBeInTheDocument();
   });
 
+  it("cuts a very long title and keeps it whole on hover", async () => {
+    await open({}, [task({ id: "long", title: LONG_TITLE.repeat(14) })]);
+    const title = within(card("long")).getByText(LONG_TITLE.repeat(14)).closest(".card-title");
+    expect(title).toHaveAttribute("title", LONG_TITLE.repeat(14));
+  });
+
   it("renders five hundred cards", async () => {
     const many = Array.from({ length: 500 }, (_, i) => task({ id: `n${i}`, title: `Task ${i}` }));
     await open({}, many);
@@ -154,6 +160,15 @@ describe("the columns", () => {
     fireEvent.click(column("done").getByRole("button", { name: kanban.more(3) }));
     expect(column("done").getAllByRole("article")).toHaveLength(13);
   });
+});
+
+it("draws the lock on a blocked card and the warning on a refusal, as the mockup does", async () => {
+  await open({ "POST /api/tasks/t02/move": refusal(409, "gate_failed", noCriteria) });
+  const blocked = within(card("t11")).getByText(kanban.blockedBy(["t06"]));
+  expect(blocked.querySelector("svg")).not.toBeNull();
+  await drop("t02", "ready");
+  const bar = await screen.findByRole("alert");
+  expect(bar.querySelector(".refusal-icon svg")).not.toBeNull();
 });
 
 describe("ids made by the UI", () => {

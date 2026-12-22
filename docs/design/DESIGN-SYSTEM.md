@@ -2,7 +2,7 @@
 
 The look and behavior of every Kairos screen: dark, monochrome, drawn with dots. The owner approved it on 2026-12-09 ([ADR-0012](../adr/0012-pointillist-design-system.md)). **Read this before writing or changing any UI.**
 
-**State of the app:** slices 1 to 4 of the [migration](#migration) are done (tokens and base elements; chips, avatar, meter, dialog, toast, tooltip, banner, shell, page header, search palette, login; the Dashboard; the Kanban); old token names live on as aliases, and the task page, Agents and Others keep the previous layout until slice 5. Any new UI follows this document.
+**State of the app:** slices 1 to 3 of the [migration](#migration) are done (tokens and base elements; chips, avatar, meter, dialog, toast, tooltip, banner, shell, page header, search palette, login; the Dashboard); old token names live on as aliases, and the task page, Agents and Others keep the previous layout until slice 5. **The Kanban keeps its present design** (the owner's decision of 2026-12-22): for it, the app wins over `board.html` and `kanban.html`. Any new UI follows this document.
 
 ## Source of truth
 
@@ -104,8 +104,8 @@ Reuse before creating. Class names are the mock's; in the app keep one component
 | Inset (level 2) | `.inset` | 2 px dotted left rule, `--s2` | evidence blocks |
 | Button | `button.btn` | `.primary`, `.danger`, `.ghost`, `.sm`, `.busy`, `:disabled` | `.btn` in `theme.css` |
 | Field | `.field` on input, select, textarea inside `.form > label` | Focus: white border plus 3 px ring; `.hint`, `.error` | `.field` |
-| Toggle chip | `label.toggle > input[type=checkbox]` | Checked: solid border, filled dot | `.toggle` in `ui/ui.css`: the board's filters (done); checkboxes in forms |
-| Segmented control, tabs | `.seg > button[aria-pressed]` plus `.marker` | The marker slides to the pressed button | `kanban/ViewTabs.tsx` (done: equal buttons, so the marker needs no measuring), Dashboard filters |
+| Toggle chip | `label.toggle > input[type=checkbox]` | Checked: solid border, filled dot | checkboxes in filters and forms |
+| Segmented control, tabs | `.seg > button[aria-pressed]` plus `.marker` | The marker slides to the pressed button | `kanban/ViewTabs.tsx`, Dashboard filters |
 | Priority | `.tag.p0`, `.tag.p1`, `.tag` | P0 solid red, P1 amber outline, P2 and P3 grey | `ui/chips.tsx` `PriorityChip` |
 | Status | `.st.<status>` (with word), `.sd.<status>` (dot only) | See below | `ui/chips.tsx` `StatusChip` |
 | Tag | `.tag.kind`, `.tag.lbl` (dotted), `.tag.need` (amber) | | request kinds, labels |
@@ -115,14 +115,14 @@ Reuse before creating. Class names are the mock's; in the app keep one component
 | Statistic | `a.panel.stat > .name + .digits + .small` | Lifts 2 px on hover | `dashboard/Stats.tsx` |
 | Task dots | `.taskdots > span > a.sd` | One link per task, grouped by status; pointing at the legend dims the rest | `dashboard/StatusBar.tsx` |
 | Timeline | `ol.timeline > li.row` | Dotted line joins the marks | `ActivityCard.tsx`, `task/History.tsx` |
-| Column, card, strip | `.panel.column`, `article.card`, `button.strip` | `.over`, `.dragging`, `.picked`, `.flash`, `.shake` | `kanban/Column.tsx`, `Card.tsx`, `CancelledColumn.tsx` (done; `.flash` and `.shake` are in `ui/ui.css`) |
+| Column, card, strip | `.panel.column`, `article.card`, `button.strip` | `.over`, `.dragging`, `.picked`, `.flash`, `.shake` | `kanban/Column.tsx`, `Card.tsx`, `CancelledColumn.tsx` |
 | Table | `table` | Dotted rules; hover `--s2` with a 2 px white left edge; sortable `th > button` with an arrow and `aria-sort`. An empty cell is a dim `—` | `.table` |
 | Dialog | `dialog > form.dialog-in > h3, fields, .actions` | Dotted backdrop; confirm is disabled until a required note is written; destructive confirm is `.danger` | `ui/Dialog.tsx`: **keep its focus logic**, restyle it |
 | Menu | `.menu > button` | Opens under its button; Escape and outside click close | `task/TaskMenu.tsx`, filter and sort |
 | Toast | `.toasts[role=status] > .toast` | Slides in, leaves after 3.2 s; green or red dot | new |
 | Tooltip | `[data-tip]` | After 350 ms, on hover and focus; on truncated text only when it is cut | `title` attributes |
 | Banner | `.banner` | Amber dotted border: requests and stale data | `RequestBanner.tsx`, `StaleBanner.tsx` |
-| Refusal bar | `.banner` fixed at the bottom centre | Reason, "Move anyway…", "Dismiss" | `kanban/RefusalBar.tsx` (done) |
+| Refusal bar | `.banner` fixed at the bottom centre | Reason, "Move anyway…", "Dismiss" | `kanban/RefusalBar.tsx` |
 | Search palette | `dialog.palette` | Opens with what waits for the owner; arrows, Enter, Escape; matches in `<mark>` | `search/Palette.tsx` |
 | Loading | `.skeleton` | A sweep across a line of dots | `.loading` |
 | Empty | `p.row.empty` | Dot square and one sentence | `.empty` |
@@ -205,7 +205,7 @@ Product code needs an approved plan first (`CLAUDE.md`). Each slice is its own p
 | 1. Foundations | `pnpm add @fontsource/departure-mono`; drop `@fontsource/inter`; update `main.tsx`, `theme.css` and `theme.test.ts` (it pins the old values); buttons, fields, tables, focus, reduced motion |
 | 2. Shared pieces and shell | `src/ui/` (chips, avatar, meter, dialog, toast, tooltip), sidebar, page header with ribbon, search palette, login |
 | 3. Dashboard | Statistics, "Needs you", task dots, lists, activity |
-| 4. Kanban | Project list, board, table, by agent, filters, new task, refusal bar |
+| 4. Kanban | Not taken (owner, 2026-12-22): the Kanban keeps its present design |
 | 5. Task, Agents, Others | The rest, then delete unused tokens |
 
 Token mapping for slice 1:

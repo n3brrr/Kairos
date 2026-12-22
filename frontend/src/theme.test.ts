@@ -279,43 +279,66 @@ describe("colours and radii live in the theme", () => {
   });
 });
 
-describe("the board and its views (design system, slice 4)", () => {
+describe("the board, as the mockup draws it", () => {
   it.each([
+    [".card .badge", "border-radius", "var(--r-pill)"],
+    [".card .badge", "align-items", "center"],
+    [".refusal-icon", "color", "var(--danger)"],
+    [".refusal-icon", "background", "var(--p0-tint)"],
+    [".refusal-icon", "border-radius", "var(--r-tile)"],
+  ])("%s { %s: %s }", (selector, property, value) => {
+    expect(declarations(kanban, selector)[property]).toBe(value);
+  });
+});
+
+describe("the design audit of the board", () => {
+  it.each([
+    [".card", "background", "var(--card)", kanban],
+    [".card:hover", "background", "var(--card-hover)", kanban],
+    [".column", "border", "1px solid var(--line-faint)", kanban],
     [".frame-main:has(> .board)", "height", "calc(100vh - 32px)", kanban],
     [".board", "flex", "1 1 auto", kanban],
-    [".board", "grid-template-rows", "minmax(0, 1fr)", kanban],
     [".column", "max-height", "100%", kanban],
-    [".column", "min-width", "0", kanban],
+    [".column", "flex", "1 1 244px", kanban],
+    [".column", "min-width", "244px", kanban],
+    [".column", "max-width", "320px", kanban],
+    [".card.lifted", "box-shadow", "var(--lift)", kanban],
+    [".refusal", "box-shadow", "var(--lift)", kanban],
+    [".card .badge", "color", "var(--text-dim)", kanban],
+    [".card .badge", "background", "var(--fill-2)", kanban],
+    [".card .badge.waiting", "color", "var(--status-in_review-text)", kanban],
+    [".card .badge.waiting", "background", "var(--status-in_review-tint)", kanban],
     [".cards", "overflow-y", "auto", kanban],
     [".cards", "min-height", "0", kanban],
-    [".card", "background", "var(--s2)", kanban],
-    [".card", "min-width", "0", kanban],
-    [".card-title", "-webkit-line-clamp", "3", kanban],
-    [".card-title", "overflow-wrap", "anywhere", kanban],
-    [".card-labels li", "text-overflow", "ellipsis", kanban],
-    [".card-criteria .meter", "flex-wrap", "wrap", kanban],
-    [".card.picked", "box-shadow", "var(--lift)", kanban],
-    [".refusal.banner", "box-shadow", "var(--lift)", kanban],
-    [".refusal.banner", "position", "fixed", kanban],
-    [".task-table .cell-title a", "text-overflow", "ellipsis", kanban],
+    [".cards", "scrollbar-width", "none", kanban],
+    [".sort-menu select", "background", "var(--panel)", kanban],
+    [".sort-menu select", "border", "1px solid transparent", kanban],
+    [".card[data-readonly]", "cursor", "default", kanban],
+    [".toolbar", "border-bottom", "1px solid var(--line)", kanban],
+    [".view-tabs", "margin-right", "auto", kanban],
+    [".menu-panel", "grid-template-columns", "repeat(2, minmax(0, 1fr))", kanban],
+    [".menu-panel", "right", "0", kanban],
+    [".menu-panel input", "accent-color", "var(--accent)", kanban],
+    ['.menu > .btn[data-active="true"]', "background", "var(--fill-3)", kanban],
+    [".task-table", "min-width", "660px", kanban],
+    [".task-table .card-labels li", "white-space", "nowrap", kanban],
+    [".column header", "padding", "0 12px", kanban],
     [".project-meta .value", "max-width", "40ch", kanban],
+    [".refusal strong", "color", "var(--text)", kanban],
+    [".refusal-text > span:not(.refusal-gate)", "color", "var(--text-soft)", kanban],
+    ['.card[data-status="cancelled"] .card-title', "color", "var(--text-dim)", kanban],
+    [".card .avatar", "width", "20px", kanban],
+    [".card-labels li", "padding", "2px 8px", kanban],
+    [".column-count", "font-variant-numeric", "tabular-nums", kanban],
+    [".card-criteria", "font-variant-numeric", "tabular-nums", kanban],
+    [".card-criteria .meter", "flex-wrap", "wrap", kanban],
+    [".counts", "font-variant-numeric", "tabular-nums", css],
     [".side-meta", "font-variant-numeric", "tabular-nums", shell],
+    [".counts li[data-status]::before", "border-radius", "50%", css],
+    ['.counts li[data-zero="true"]', "color", "var(--dim)", css],
+    ['.counts li[data-zero="false"]', "color", "var(--text)", css],
   ])("%s { %s: %s }", (selector, property, value, sheet) => {
     expect(declarations(sheet, selector)[property]).toBe(value);
-  });
-
-  it("leaves the checkbox rows of other forms alone", () => {
-    // Plain `:not(.toggle)` would outrank `.check-list label` (others.css).
-    expect(kanban).toContain(".form label:where(:not(.toggle)) {");
-  });
-
-  it("wraps an unbroken title inside its tooltip", () => {
-    expect(declarations(ui, ".tip")["overflow-wrap"]).toBe("anywhere");
-  });
-
-  it("uses no alias token: the Kanban is migrated", () => {
-    const used = [...kanban.matchAll(/var\(--([\w-]+)/g)].map((match) => match[1] ?? "");
-    expect(used.filter((name) => name in ALIASES || /^(status|p\d|r-)/.test(name))).toEqual([]);
   });
 });
 

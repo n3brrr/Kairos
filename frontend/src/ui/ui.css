@@ -32,21 +32,6 @@
   border-color: var(--amber);
 }
 
-/* A label, what waits for the owner, and what holds a task up. */
-.tag.lbl {
-  border-style: dotted;
-}
-
-.tag.need {
-  color: var(--amber);
-  border-color: var(--amber);
-}
-
-.tag.blocked {
-  color: var(--red);
-  border-color: var(--red);
-}
-
 /* Status: a shape per status, so color is never the only sign. .st carries the word, .sd is the dot. */
 .st {
   display: inline-flex;
@@ -102,58 +87,6 @@
 .sd.cancelled {
   background: linear-gradient(45deg, transparent 42%, var(--dim) 42% 58%, transparent 58%);
   border-color: var(--dim);
-}
-
-/* One dot per task, grouped by status, and the words for it. */
-.taskdots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp3) var(--sp5);
-}
-
-.taskdots > span {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp1);
-  max-width: 250px;
-  transition: opacity var(--base);
-}
-
-.taskdots > span[data-dim] {
-  opacity: 0.18;
-}
-
-.taskdots .sd {
-  width: 15px;
-  height: 15px;
-  border-width: 2px;
-  transition: transform var(--fast) var(--ease);
-}
-
-.taskdots .sd:hover {
-  transform: scale(1.45);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp2) var(--sp4);
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.legend .btn {
-  gap: var(--sp2);
-}
-
-.legend b {
-  font-weight: 400;
-  color: var(--text);
-}
-
-.legend li[data-zero="true"] {
-  color: var(--dim);
 }
 
 /* An id is a button (it copies) that reads as text. */
@@ -231,68 +164,6 @@
 .meter i.on {
   background: var(--green);
   border-color: var(--green);
-}
-
-/* A checkbox drawn as a chip: the box itself stays for the keyboard and the reader. */
-.toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp2);
-  max-width: 100%;
-  min-height: 30px;
-  padding: 0 var(--sp3);
-  font-size: var(--size-label);
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-  color: var(--soft);
-  cursor: pointer;
-  user-select: none;
-  border: 1px dotted var(--line-strong);
-  border-radius: var(--r);
-  transition:
-    background-color var(--fast),
-    color var(--fast),
-    border-color var(--fast);
-}
-
-.toggle:hover {
-  border-color: var(--text);
-}
-
-.toggle input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.toggle::before {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  content: "";
-  border: 1px solid currentcolor;
-  border-radius: 50%;
-  transition:
-    background-color var(--fast),
-    transform var(--base) var(--ease);
-}
-
-.toggle:has(:checked) {
-  color: var(--text);
-  background: var(--s2);
-  border-style: solid;
-}
-
-.toggle:has(:checked)::before {
-  background: var(--text);
-  transform: scale(1.25);
-}
-
-.toggle:has(:focus-visible) {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
 }
 
 /* Corner dots: every panel and overlay. They sit outside the text, never behind it. */
@@ -413,7 +284,6 @@
   z-index: 60;
   max-width: 280px;
   padding: var(--sp1) var(--sp2);
-  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--size-small);
   color: var(--s0);
@@ -438,35 +308,6 @@
 
 .banner .btn:not(.primary):not(.danger) {
   color: var(--text);
-}
-
-/* The server's answer on the thing it is about: taken flashes, refused shakes. */
-.flash {
-  animation: flash 900ms var(--ease);
-}
-
-.shake {
-  animation: shake var(--slow) var(--ease);
-}
-
-@keyframes flash {
-  0%,
-  40% {
-    border-color: var(--text);
-    box-shadow: 0 0 0 4px var(--line-strong);
-  }
-}
-
-@keyframes shake {
-  20%,
-  60% {
-    translate: -7px 0;
-  }
-
-  40%,
-  80% {
-    translate: 7px 0;
-  }
 }
 
 @keyframes pop {
