@@ -2,13 +2,13 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work. Keep it short: it is read on every resume. What each block built is in [`HISTORY.md`](HISTORY.md); deferred findings and accepted risks are in [`RISKS.md`](RISKS.md).
 
-**Last updated:** 2026-12-22 · **Phase:** stage 1, slice 6 (dogfood). Everything the code needed is in `main` (up to PR #94): the six slices, access requests, the working loop (`PLAN.md`, `sync-plan`), the session secret guard ([ADR-0010](adr/0010-guard-sessions-from-other-agents-access.md), [ADR-0011](adr/0011-guard-acts-not-mentions.md)) and the owner's first-day guide ([`FIRST-DAY.md`](FIRST-DAY.md)). Only the first day on the real board remains.
+**Last updated:** 2026-12-22 · **Phase:** stage 1, slice 6 (dogfood). Everything the code needed is in `main` (up to PR #95): the six slices, access requests, the working loop (`PLAN.md`, `sync-plan`), the session secret guard ([ADR-0010](adr/0010-guard-sessions-from-other-agents-access.md), [ADR-0011](adr/0011-guard-acts-not-mentions.md)) and the owner's first-day guide ([`FIRST-DAY.md`](FIRST-DAY.md)). Only the first day on the real board remains.
 
 ## Where we are
 
 - The Kairos container (`kairos-kairos-1`, `127.0.0.1:8000`) was **stopped by the owner** on 2026-12-09 while testing; its data is intact in the `kairos-data` volume. Start it with `docker compose up -d --wait` (add `--build` to show the new UI). Whether its board is still empty has not been checked: step 1 of `FIRST-DAY.md` says to look before going on.
 - `builder-kairos` asked for a profile (types bug, chore, feature, research; no project, because `kairos` is not open yet) and waits for the owner's approval in "Needs you". A profile called `builder` already exists.
-- **UI redesign, top priority: the Dashboard is the design of the whole project** (the owner, 2026-12-22; [ADR-0013](adr/0013-dashboard-is-the-reference-design.md), [`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md)). When it and the mock differ, the Dashboard wins. The redesign is finished and waits for the owner's merge in two pull requests, in this order: BOOT-069 (PR #95; the task page, Agents, Others and the Kanban's finish, with the layout the owner chose) and BOOT-070 (the alias tokens deleted, the rules pinned in `design-rules.test.ts`; no change of look).
+- **UI redesign, top priority: the Dashboard is the design of the whole project** (the owner, 2026-12-22; [ADR-0013](adr/0013-dashboard-is-the-reference-design.md), [`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md)). When it and the mock differ, the Dashboard wins. The redesign is finished: every screen is in `main` (last, BOOT-069, PR #95; the Kanban keeps the layout the owner chose). BOOT-070 (PR #96) deletes the alias tokens and pins the rules in `design-rules.test.ts`, with no change of look.
 - Also in `main`: the [spec for compact MCP answers](superpowers/specs/2026-12-09-compact-mcp-answers-design.md) (no plan or code yet). `PLAN.md` holds the open work, with two backend optimizations first (BOOT-058, merged). The README shows a Dashboard screenshot (BOOT-064).
 - Token cost: the startup docs were the biggest fixed cost, so the long history and the deferred findings moved out of this file. A second step, not started, would make the MCP tools answer less (every write returns the whole task, and the list tools return every task with its evidence); it needs a spec and a plan.
 
@@ -19,7 +19,7 @@
 
 ## Waiting on the owner
 
-- Merge PR #95 (BOOT-069), then BOOT-070 (**Squash and merge** both), and rebuild the container with `docker compose up -d --wait --build`.
+- Merge PR #96 (BOOT-070, **Squash and merge**), then rebuild the container with `docker compose up -d --wait --build`.
 - The Dependabot pull requests #80 to #92 are open.
 - Approve the `builder-kairos` card in "Needs you", then run `python tools/kairos_agent.py start builder-kairos` in their own terminal.
 - Discard the proposal for **KAI-1** (the task page's three differences from the old mockup) when it reaches the Dashboard: the new design makes it moot.
