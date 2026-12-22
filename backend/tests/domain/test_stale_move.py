@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from itertools import product
+from typing import cast
 
 import pytest
 
@@ -46,3 +47,11 @@ def test_expecting_any_other_status_is_refused_before_anything_else(status: Stat
         assert refusal.code is RejectionCode.STALE
         assert refusal.message == f"The task is now in {status.value}; reload."
         assert refusal.gates == ()
+
+
+def test_the_expected_status_is_compared_by_value():
+    rebuilt = cast(Status, "ready")  # equal to `Status.READY`, but not the same object
+    assert rebuilt is not Status.READY
+    assert _move(Status.READY, Status.BACKLOG, rebuilt) == _move(Status.READY, Status.BACKLOG, None)
+    refusal = _move(Status.BACKLOG, Status.READY, rebuilt)
+    assert isinstance(refusal, Rejected) and refusal.code is RejectionCode.STALE
