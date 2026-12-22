@@ -6,21 +6,20 @@
 
 ## Where we are
 
-- The six slices of stage 1 and the UI redesign ([ADR-0013](adr/0013-dashboard-is-the-reference-design.md): the Dashboard as built is the reference) are in `main` (up to PR #101): also cheap reads (BOOT-071), three small bugs (BOOT-072), compact MCP answers (BOOT-074), writes that cost what changed (BOOT-075; its migration 0006 adds two indexes when the container starts) and the goal with its stage gates (BOOT-073).
-- **In review:** BOOT-076, the nine Dependabot updates (#81, #84, #85, #87 to #92) in one pull request, at the versions they propose. **All the code planned for stage 1 is built.**
-- **The first day is not done.** The orchestrator joined and the plan was synced as KAI-1 to KAI-6, but the owner said on 2026-12-22 that those tasks were only a rehearsal. No task has gone all the way to `Done`.
-- The real container (`kairos-kairos-1`, `127.0.0.1:8000`) is running and healthy, and its history check printed `OK: 42 events verified` on 2026-12-22. It still serves a build older than PR #95.
+- The six slices of stage 1 and the UI redesign ([ADR-0013](adr/0013-dashboard-is-the-reference-design.md): the Dashboard as built is the reference) are in `main` (up to PR #102): also cheap reads (BOOT-071), three small bugs (BOOT-072), compact MCP answers (BOOT-074), writes that cost what changed (BOOT-075; its migration 0006 adds two indexes when the container starts), the goal with its stage gates (BOOT-073) and the nine dependency updates (BOOT-076). **All the code planned for stage 1 is built**.
+- **The first day is under way.** The rehearsal tasks KAI-1 to KAI-6 are cancelled. The real task is **KAI-7 "Bring the README up to date"** (branch `chore/KAI-7-update-readme`, which also carries the synced `PLAN.md`). No task has gone all the way to `Done` yet.
+- The real container (`kairos-kairos-1`, `127.0.0.1:8000`) is healthy; it was recreated on 2026-12-22 at 21:30, after PR #102 was merged.
 - **Backups stay in stage 4** (the owner, 2026-12-22): Kairos is not stable enough for daily use yet, so nothing irreplaceable should live only on the board until then.
 
 ## Next (in order)
 
-1. **Owner:** merge BOOT-076. Dependabot then closes its nine pull requests by itself; close by hand any that stays open.
-2. **Owner:** update the real container, then the first day with a real task ([`FIRST-DAY.md`](FIRST-DAY.md)). The proposed task is in `PLAN.md`: "Bring the README up to date".
+1. **Owner:** approve KAI-7 in "Needs you", squash-merge its pull request and run the history check ([`FIRST-DAY.md`](FIRST-DAY.md), step 6).
+2. Write what got in the way that day in `FEATURES.md`.
 3. Tick the boxes of stage 1 in `ROADMAP.md` with their evidence. Only when the owner says it is closed does stage 2 start.
 
 ## Waiting on the owner
 
-- In the app: discard the rehearsal proposals KAI-1 to KAI-6 (KAI-2 to KAI-4 are fixed by BOOT-072, the redesign made KAI-1 moot, KAI-5 and KAI-6 belong to stage 2), and decide on the `builder-kairos` request if it still waits (a profile called `builder` already exists).
+- In the app: the delivery of KAI-7, and the `builder-kairos` request if it still waits (a profile called `builder` already exists).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")
