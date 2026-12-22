@@ -44,6 +44,8 @@ Value and cost scale: `L` (low), `M` (medium), `H` (high).
 | IDEA-24 | The full dependency chain of a blocked task | M | M | 2 | postponed: after the slice 5 Dashboard |
 | IDEA-25 | Throughput, cycle time and cumulative flow (needs an aggregate route) | M | H | 3 | postponed: the event read caps at 200 |
 | IDEA-26 | Run agent sessions in WSL2 or a container, with no access to the owner's home folder or to Docker (a real boundary; ADR-0010) | H | M | 4 | proposed: needs a spike first |
+| IDEA-27 | Read a task like a pull request: *What changed / Why / How it was tested* first, in a few short lines, and everything else (description, evidence, history) folded below. The same in "Needs you" and on the task page, so a delivery is reviewed in a moment | H | M | 2 | accepted: first in stage 2, design before code |
+| IDEA-28 | Click anywhere on a card to open its task, not only on the title. Dragging, copying the id and the keyboard keep working | H | L | 2 | accepted: first in stage 2, design before code |
 
 ## Pass log
 
@@ -54,3 +56,4 @@ Value and cost scale: `L` (low), `M` (medium), `H` (high).
 | 2026-12-03 | Claude | IDEA-17 and IDEA-18, from the differences between the owner's mockup and the product. |
 | 2026-12-04 | Owner and Claude | IDEA-19 to IDEA-25, the extras of the Dashboard review left out of slice 5. Its shortcuts proposal is already IDEA-04 and IDEA-05. |
 | 2026-12-08 | Owner and Claude | IDEA-26, left out when the owner chose guards for the agents' secrets. |
+| 2026-12-23 | Owner and Claude | IDEA-27 and IDEA-28, what got in the owner's way on the first day on the real board (KAI-7). |

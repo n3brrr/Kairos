@@ -19,7 +19,7 @@ Approved spec → written plan → test-first (red/green) → verification befor
 
 ## Code status
 
-Stage 1 is built: the pure domain (`backend/src/kairos/domain/`), SQLite persistence with the hash-chained event log, the owner's login, agent tokens, access requests (ADR-0009), the REST surface for the owner, the MCP endpoint at `/mcp` with the agent and orchestrator tools, the Claude Code harness (ADR-0008), and the PWA (Kanban, Dashboard, task page, Agents, Others; look in `docs/design/`). What each slice built is in `docs/HISTORY.md`; where we are now is in `docs/STATUS.md`. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
+Stage 1 is closed (2026-12-23) and stage 2 is open. What is built: the pure domain (`backend/src/kairos/domain/`), SQLite persistence with the hash-chained event log, the owner's login, agent tokens, access requests (ADR-0009), the REST surface for the owner, the MCP endpoint at `/mcp` with the agent and orchestrator tools, the Claude Code harness (ADR-0008), and the PWA (Kanban, Dashboard, task page, Agents, Others; look in `docs/design/`). What each slice built is in `docs/HISTORY.md`; where we are now is in `docs/STATUS.md`. Decided stack (ADR-0001): Python backend (FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, SQLite), React + Vite + TypeScript frontend, one Docker container. **Do not invent commands that are not listed here.**
 
 Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 

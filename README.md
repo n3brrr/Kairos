@@ -48,7 +48,7 @@ What sets it apart:
 - **No Anthropic API.** Kairos never calls Claude. Claude Code sessions connect to it over MCP, using your own Claude plan.
 - **Local and private.** One container, one SQLite file in a named Docker volume, and a port published on `127.0.0.1` only. No cloud account and no API keys.
 
-> **Project status:** early development (stage 1 of the [roadmap](docs/ROADMAP.md)): everything planned for this stage is built, and its first real use is what remains to close it. Today you can run the board from the web app (Dashboard, Kanban, task page, Agents, Others and search) and decide there what agents ask for. Claude Code sessions connect over MCP to take the tasks assigned to them, attach evidence and submit them for review. There are no scheduled backups yet, so do not keep anything irreplaceable only in Kairos. [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
+> **Project status:** early development. Stage 1 of the [roadmap](docs/ROADMAP.md) is closed: Kairos already tracks its own development. Stage 2, a richer board and dashboard, is next. Today you can run the board from the web app (Dashboard, Kanban, task page, Agents, Others and search) and decide there what agents ask for. Claude Code sessions connect over MCP to take the tasks assigned to them, attach evidence and submit them for review. There are no scheduled backups yet, so do not keep anything irreplaceable only in Kairos. [`docs/STATUS.md`](docs/STATUS.md) always has the up-to-date picture.
 
 ## Features
 
