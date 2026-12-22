@@ -17,8 +17,9 @@ import { STATUS_ORDER, usePolling, useTasks } from "../../api/queries";
 import type { components } from "../../api/schema";
 import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
+import { useToast } from "../../ui/Toast";
 import { CancelledColumn } from "./CancelledColumn";
-import { BoardFactsContext, CardFace, useBoardFacts } from "./Card";
+import { BoardFactsContext, CardFace, type CardFx, useBoardFacts } from "./Card";
 import { Column, SHOWN_DONE } from "./Column";
 import { columnKeys } from "./keyboard";
 import { MoveDialog } from "./MoveDialog";
@@ -30,6 +31,9 @@ type Task = components["schemas"]["TaskResponse"];
 type Status = components["schemas"]["Status"];
 
 const { kanban } = messages;
+
+// The longest of the two animations in ui.css (`.flash`).
+const FX_MS = 900;
 
 /** A move the server refused, and what was asked, to ask again with a reason. */
 type Refusal = Extract<MoveResult, { ok: false }> & {
@@ -67,6 +71,14 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
   const [liftedId, setLiftedId] = useState<string | null>(null);
   const [lastMoved, setLastMoved] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
+  // What the server's last answer does to its card, for as long as that animation lasts.
+  const [fx, setFx] = useState<CardFx | null>(null);
+  useEffect(() => {
+    if (!fx) return;
+    const over = setTimeout(() => setFx(null), FX_MS);
+    return () => clearTimeout(over);
+  }, [fx]);
+  const toast = useToast();
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -102,9 +114,17 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
 
   async function send(taskId: string, to: Status, options: MoveOptions) {
     setRefusal(null);
+    setFx(null);
     setLastMoved(taskId);
     const result = await move(taskId, to, options);
-    if (!result.ok) setRefusal({ ...result, taskId, to, options, overriding: false });
+    if (result.ok) {
+      setFx({ id: taskId, kind: "flash" });
+      toast.show(kanban.moved(shortId(taskId), to), "ok");
+      return;
+    }
+    setRefusal({ ...result, taskId, to, options, overriding: false });
+    // A move that only lacks its reason was not refused: the question follows.
+    if (!result.needsReason) setFx({ id: taskId, kind: "shake" });
   }
 
   function letGo({ over }: DragEndEvent) {
@@ -144,7 +164,7 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
         <section className="board" aria-label={kanban.board}>
           {STATUS_ORDER.map((status) =>
             status === "cancelled" ? (
-              <CancelledColumn key={status} tasks={inColumn(status)} />
+              <CancelledColumn key={status} tasks={inColumn(status)} fx={fx} />
             ) : (
               <Column
                 key={status}
@@ -152,6 +172,7 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
                 tasks={inColumn(status)}
                 newest={newestDone}
                 keep={lastMoved}
+                fx={fx}
                 // The owner writes tasks into Backlog; no other column starts one.
                 onNew={status === "backlog" ? onNew : undefined}
               />
@@ -160,7 +181,7 @@ export function Board({ tasks, onNew }: { tasks: Task[]; onNew: () => void }) {
         </section>
         <DragOverlay dropAnimation={null}>
           {inTheAir && (
-            <div className="card lifted" data-status={inTheAir.status}>
+            <div className="card picked" data-status={inTheAir.status}>
               <CardFace task={inTheAir} />
             </div>
           )}

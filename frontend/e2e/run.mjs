@@ -250,8 +250,8 @@ const scenarios = {
       .getByText("Export the board as CSV")
       .waitFor();
     await server(page).settles("t02", "backlog");
-    const views = page.getByRole("navigation", { name: kanban.views.label });
-    await views.getByRole("link", { name: kanban.views.table }).click();
+    const views = page.getByRole("group", { name: kanban.views.label });
+    await views.getByRole("button", { name: kanban.views.table }).click();
     await page.getByRole("table").waitFor();
     check(page.url().includes("priority=P1"), "the table keeps the filter");
     await page.reload();
@@ -262,7 +262,7 @@ const scenarios = {
     await page.getByRole("button", { name: kanban.filter.clear }).click();
     await page.keyboard.press("Escape");
     await shot(page, "20-table");
-    await views.getByRole("link", { name: kanban.views.agents }).click();
+    await views.getByRole("button", { name: kanban.views.agents }).click();
     await page.getByRole("region", { name: "a1", exact: true }).waitFor();
     await shot(page, "21-by-agent");
     await page.keyboard.press("Control+k");

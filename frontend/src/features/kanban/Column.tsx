@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { components } from "../../api/schema";
 import { messages } from "../../messages";
 import { Icon } from "../../ui/Icon";
-import { Card } from "./Card";
+import { Card, type CardFx } from "./Card";
 
 type Task = components["schemas"]["TaskResponse"];
 type Status = components["schemas"]["Status"];
@@ -16,6 +16,7 @@ export function Column({
   tasks,
   newest,
   keep,
+  fx,
   onNew,
 }: {
   status: Status;
@@ -24,6 +25,7 @@ export function Column({
   newest?: ReadonlySet<string>;
   /** A card the owner just moved: it is never folded away. */
   keep: string | null;
+  fx: CardFx | null;
   onNew?: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
@@ -37,29 +39,28 @@ export function Column({
   return (
     <section
       ref={setNodeRef}
-      className="column"
+      className={isOver ? "panel column over" : "panel column"}
       aria-label={label}
       data-status={status}
-      data-over={isOver}
     >
       <header>
-        <span className="dot" />
+        <span className={`sd ${status}`} aria-hidden="true" />
         <h2>{label}</h2>
         <span className="column-count">{tasks.length}</span>
       </header>
       <ul className="cards">
         {shown.map((task) => (
-          <Card key={task.id} task={task} />
+          <Card key={task.id} task={task} fx={fx} />
         ))}
       </ul>
       {shown.length < tasks.length && (
-        <button type="button" className="btn ghost small" onClick={() => setUnfolded(true)}>
+        <button type="button" className="btn ghost sm" onClick={() => setUnfolded(true)}>
           {messages.kanban.more(tasks.length - shown.length)}
         </button>
       )}
       {onNew && (
-        <button type="button" className="add-card" onClick={onNew}>
-          <Icon name="plus" size={16} />
+        <button type="button" className="btn ghost sm add-card" onClick={onNew}>
+          <Icon name="plus" size={14} />
           {messages.kanban.newCard}
         </button>
       )}

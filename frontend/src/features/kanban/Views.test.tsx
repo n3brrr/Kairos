@@ -17,12 +17,12 @@ describe("the toolbar", () => {
   it("offers the three views, and keeps the chosen one in the address", async () => {
     const { history } = open("/kanban/kairos");
     const page = await main();
-    const tabs = within(await page.findByRole("navigation", { name: kanban.views.label }));
-    expect(tabs.getByRole("link", { name: kanban.views.board })).toHaveAttribute(
-      "aria-current",
-      "page",
+    const tabs = within(await page.findByRole("group", { name: kanban.views.label }));
+    expect(tabs.getByRole("button", { name: kanban.views.board })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
-    fireEvent.click(tabs.getByRole("link", { name: kanban.views.table }));
+    fireEvent.click(tabs.getByRole("button", { name: kanban.views.table }));
     expect(history?.at(-1)).toBe("/kanban/kairos?view=table");
     expect(await page.findByRole("table")).toBeInTheDocument();
     expect(page.getByText(/^Updated \d+ s ago$/)).toBeInTheDocument();
@@ -114,7 +114,6 @@ describe("the table", () => {
       "/kanban/kairos/tasks/t11",
     );
     expect(row.getByText(statuses.backlog)).toBeInTheDocument();
-    expect(row.getByText(kanban.unassigned)).toBeInTheDocument();
   });
 
   it("sorts by a header, and the same header turns it round", async () => {

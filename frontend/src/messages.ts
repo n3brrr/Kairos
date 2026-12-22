@@ -438,6 +438,8 @@ export const messages = {
       `Cancelled by ${who}${reason ? ` · ${reason}` : ""}`,
     historyFailed: "Could not read why it was cancelled.",
     wentBack: (id: string, status: Schemas["Status"]) => `${id} went back to ${statuses[status]}`,
+    moved: (id: string, to: Schemas["Status"]) => `${id} was moved to ${statuses[to]}`,
+    created: (id: string) => `Created ${id}`,
     changedMeanwhile: "It changed while you were moving it. It is shown where it is now.",
     gate: (code: string) => `gate · ${code}`,
     moveAnyway: "Move anyway…",

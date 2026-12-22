@@ -2,8 +2,9 @@
 .project-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  font-size: var(--size-control);
+  gap: var(--sp2) var(--sp4);
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
 }
 
 .project-meta > span {
@@ -15,11 +16,184 @@
   display: inline-block;
   max-width: 40ch;
   vertical-align: bottom;
-  color: var(--text);
+  color: var(--soft);
 }
 
 .project-meta .value[data-status="active"] {
-  color: var(--ok);
+  color: var(--green);
+}
+
+/* The list of projects: each card is one link, stretched from its title. */
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: var(--sp4);
+}
+
+.project-card {
+  gap: var(--sp3);
+  padding: var(--sp4);
+  transition:
+    background-color var(--fast),
+    translate var(--base) var(--ease);
+}
+
+.project-card:hover {
+  background: var(--s2);
+  translate: 0 -2px;
+}
+
+.project-card h2 a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.project-card .project-badge {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.project-card > .muted,
+.project-total {
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+}
+
+.project-total {
+  flex: none;
+  margin-left: auto;
+  color: var(--dim);
+}
+
+.project-card .taskdots .sd {
+  width: 9px;
+  height: 9px;
+  border-width: 1.5px;
+}
+
+/* The row over the three views. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp3);
+}
+
+/* Equal buttons, so the marker needs no measuring: it is one of them wide and slides by itself. */
+.view-tabs {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  margin-right: auto;
+  border: 1px dotted var(--line-strong);
+  border-radius: var(--r);
+}
+
+.view-tabs button {
+  position: relative;
+  height: 32px;
+  padding: 0 var(--sp4);
+  font-size: var(--size-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  transition: color var(--base);
+}
+
+.view-tabs button:hover {
+  color: var(--text);
+}
+
+.view-tabs button[aria-pressed="true"] {
+  color: var(--s0);
+}
+
+.view-tabs .marker {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / var(--of));
+  background: var(--text);
+  border: 2px solid var(--s0);
+  border-radius: var(--r);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform var(--base) var(--ease);
+}
+
+.updated {
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+  color: var(--dim);
+}
+
+.sort-menu {
+  display: flex;
+  align-items: center;
+  gap: var(--sp2);
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
+  color: var(--dim);
+}
+
+.sort-menu .field {
+  width: auto;
+  min-height: 30px;
+  padding: 0 var(--sp2);
+  color: var(--text);
+}
+
+.sort-menu option,
+.form option {
+  background: var(--s1);
+}
+
+.filter-menu {
+  position: relative;
+}
+
+.filter-menu > .btn[data-active="true"] {
+  background: var(--s-hover);
+  border-color: var(--text);
+}
+
+.filter-menu .menu-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp4);
+  width: 480px;
+  max-height: calc(100vh - 256px);
+  padding: var(--sp4);
+  overflow-y: auto;
+  border-color: var(--line-strong);
+  border-radius: var(--r);
+  animation: pop var(--base) var(--ease);
+}
+
+.menu-panel fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp2);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.menu-panel legend {
+  padding: 0 0 var(--sp2);
+  font-size: var(--size-label);
+  text-transform: uppercase;
+  color: var(--dim);
 }
 
 /* A board page is as tall as the window: the board's sideways scrollbar stays in reach and each
@@ -29,98 +203,88 @@
   padding-bottom: 16px;
 }
 
+/* The padding is room for the corner dots of the columns inside the scroll. */
 .board {
-  display: flex;
+  display: grid;
   flex: 1 1 auto;
-  min-height: 240px;
-  align-items: flex-start;
-  gap: 12px;
-  max-width: 100%;
-  padding-bottom: 8px;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(6, minmax(160px, 1fr)) 44px;
+  gap: var(--sp3);
+  align-items: start;
+  min-height: 256px;
+  padding: 8px 8px 12px;
+  margin: 0 -8px;
   overflow-x: auto;
 }
 
-.column {
-  display: flex;
-  flex: 1 1 244px;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 244px;
-  max-width: 320px;
-  max-height: 100%;
-  padding: 8px;
-  background: var(--fill-1);
-  border: 1px solid var(--line-faint);
-  border-radius: var(--r-panel);
+.board:has(> .column[data-status="cancelled"]) {
+  grid-template-columns: repeat(6, minmax(160px, 1fr)) minmax(240px, 1fr);
 }
 
-.column[data-over="true"] {
-  border-color: var(--accent);
+.board.by-agent {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(240px, 400px);
+  grid-auto-flow: column;
+}
+
+.column {
+  gap: var(--sp2);
+  min-width: 0;
+  min-height: 240px;
+  max-height: 100%;
+  padding: var(--sp2);
+  background: var(--s1);
+  border: 1px solid var(--line);
+  transition:
+    background-color var(--fast),
+    border-color var(--fast);
+}
+
+.column.over,
+.strip.over {
+  background: var(--s2);
+  border-color: var(--text);
 }
 
 .column header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp2);
+  min-width: 0;
   min-height: 30px;
-  padding: 0 12px;
+  padding: 0 var(--sp1);
 }
 
 .column h2 {
-  margin: 0;
+  display: block;
+  overflow: hidden;
   font-size: var(--size-control);
-  font-weight: 500;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* An agent's id is content: its case is kept. */
+.by-agent .column h2 {
+  text-transform: none;
 }
 
 .column-count {
-  margin-right: auto;
-  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+  font-family: var(--font-mono);
   font-size: var(--size-small);
-  color: var(--text-dim);
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.column[data-status="proposed"] .dot {
-  background: var(--status-proposed);
-}
-
-.column[data-status="backlog"] .dot {
-  background: var(--status-backlog);
-}
-
-.column[data-status="ready"] .dot {
-  background: var(--status-ready);
-}
-
-.column[data-status="in_progress"] .dot {
-  background: var(--status-in_progress);
-}
-
-.column[data-status="in_review"] .dot {
-  background: var(--status-in_review);
-}
-
-.column[data-status="done"] .dot {
-  background: var(--status-done);
-}
-
-.column[data-status="cancelled"] .dot {
-  background: var(--status-cancelled);
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
 }
 
 .cards {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp2);
   min-height: 0;
   /* Room for a card's focus ring inside the scroll. */
-  margin: -2px;
-  padding: 2px;
+  padding: 4px;
+  margin: -4px;
   overflow-y: auto;
   scrollbar-width: none;
   list-style: none;
@@ -129,30 +293,39 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--sp2);
   min-width: 0;
-  padding: 12px;
-  background: var(--card);
+  padding: var(--sp3);
+  background: var(--s2);
   border: 1px solid var(--line);
-  border-radius: var(--r-field);
+  border-radius: var(--r);
   cursor: grab;
   transition:
-    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color var(--fast),
+    border-color var(--fast),
+    translate var(--base) var(--ease),
+    box-shadow var(--base);
 }
 
 .card:hover {
-  background: var(--card-hover);
-  border-color: var(--stroke-strong);
+  background: var(--s-hover);
+  border-color: var(--line-strong);
+  box-shadow: var(--lift);
+  translate: 0 -2px;
 }
 
-.card[data-dragging="true"] {
+.card[data-readonly] {
+  cursor: default;
+}
+
+.card.dragging {
   opacity: 0.4;
 }
 
-.card.lifted {
-  border-color: var(--accent);
+.card.picked {
+  border-color: var(--text);
   box-shadow: var(--lift);
+  rotate: -1.5deg;
   cursor: grabbing;
 }
 
@@ -161,71 +334,61 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--sp2);
+  min-width: 0;
+}
+
+.card-foot {
+  flex-wrap: wrap;
+}
+
+.card-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp1) var(--sp2);
+  min-width: 0;
 }
 
 .card-title {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  font-weight: 500;
+  line-height: 1.35;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
 
 .card[data-status="cancelled"] .card-title {
-  color: var(--text-dim);
+  color: var(--dim);
   text-decoration: line-through;
 }
 
-.card .badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+/* A state in a narrow card may take two lines; it is never cut. */
+.card > .tag {
+  flex: none;
+  align-self: flex-start;
   max-width: 100%;
   overflow-wrap: anywhere;
-  color: var(--text-dim);
-  background: var(--fill-2);
-  border-radius: var(--r-pill);
-}
-
-.card .badge svg {
-  flex: none;
-}
-
-.card .badge.waiting {
-  color: var(--status-in_review-text);
-  background: var(--status-in_review-tint);
 }
 
 .card-labels {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin: 0;
+  gap: var(--sp1);
+  min-width: 0;
   padding: 0;
+  margin: 0;
   list-style: none;
 }
 
-.card-labels li,
-.card .chip,
-.card .badge {
-  line-height: 16px;
-}
-
-.card .avatar {
-  width: 20px;
-  height: 20px;
-}
-
+/* A label is read whole; one that is too long ends in dots. */
 .card-labels li {
-  padding: 2px 8px;
-  font-size: var(--size-label);
-  overflow-wrap: anywhere;
-  color: var(--text-soft);
-  background: var(--fill-2);
-  border-radius: var(--r-chip);
+  max-width: min(160px, 100%);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .card-foot .assignee {
@@ -233,124 +396,107 @@
   overflow-wrap: anywhere;
 }
 
+/* Many criteria wrap their dots: they never widen a card or a cell. */
 .card-criteria {
   display: flex;
-  flex: none;
   align-items: center;
-  gap: 8px;
-  font-size: var(--size-label);
+  gap: var(--sp2);
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
   font-variant-numeric: tabular-nums;
-  color: var(--text-dim);
+  color: var(--dim);
+}
+
+.card-criteria .meter {
+  flex-wrap: wrap;
+  max-width: 116px;
 }
 
 .card-note {
   margin: 0;
+  font-family: var(--font-mono);
   font-size: var(--size-small);
   overflow-wrap: anywhere;
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
-.column.strip {
-  width: 48px;
-  padding: 0;
-}
-
-.strip-open {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
+.strip {
   width: 100%;
-  min-height: 224px;
-  padding: 16px 0;
+  min-height: 240px;
+  padding: var(--sp3) 0;
   font-size: var(--size-control);
-  font-weight: 500;
-  color: var(--text-soft);
-  background: none;
-  border: 0;
-  border-radius: var(--r-panel);
-}
-
-.strip-label {
+  text-transform: uppercase;
   writing-mode: vertical-rl;
+  color: var(--dim);
+  background: var(--s1);
+  border: 1px dotted var(--line-strong);
+  border-radius: var(--r);
+  transition:
+    color var(--fast),
+    background-color var(--fast);
 }
 
-/* A refusal floats at the foot of the page until it is answered. */
-.refusal {
-  position: sticky;
-  bottom: 16px;
-  z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  align-self: center;
-  gap: 16px;
-  width: min(640px, 100%);
-  padding: 16px;
-  border-color: var(--stroke-strong);
-  box-shadow: var(--lift);
-  border-radius: var(--r-panel);
-}
-
-.refusal[role="alert"] {
+.strip:hover {
   color: var(--text);
+  background: var(--s2);
 }
 
-.refusal-icon {
-  display: grid;
+.btn.ghost.add-card {
   flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  color: var(--danger);
-  background: var(--p0-tint);
-  border-radius: var(--r-tile);
+  border: 1px dotted var(--line-strong);
 }
 
-.refusal strong {
-  font-weight: 500;
-  color: var(--text);
-}
-
-.refusal-text > span:not(.refusal-gate) {
-  font-size: var(--size-control);
-  color: var(--text-soft);
+/* A refusal floats at the foot of the window until it is answered. */
+.refusal.banner {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 10;
+  flex-wrap: wrap;
+  width: min(640px, calc(100vw - 32px));
+  color: var(--amber);
+  box-shadow: var(--lift);
+  translate: -50% 0;
+  animation: pop var(--base) var(--ease);
 }
 
 .refusal-text {
   display: flex;
   flex: 1 1 280px;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--sp1);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
+.refusal-text > span:not(.refusal-gate) {
+  color: var(--soft);
+}
+
 .refusal-gate {
-  color: var(--text-dim);
+  color: var(--dim);
 }
 
 .refusal-actions {
   display: flex;
-  gap: 8px;
-}
-
-.form,
-.form label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: var(--sp2);
 }
 
 .form {
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp4);
 }
 
-.form label {
+.form label:not(.toggle) {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--sp1);
   min-width: 0;
-  font-size: var(--size-control);
-  color: var(--text-soft);
+  font-size: var(--size-small);
+  color: var(--soft);
 }
 
 .form .field {
@@ -358,158 +504,14 @@
   color: var(--text);
 }
 
-.form select option {
-  background: var(--panel);
-}
-
 .form-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-}
-
-.add-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 32px;
-  font-size: var(--size-control);
-  color: var(--text-dim);
-  background: none;
-  border: 1px dashed var(--stroke-strong);
-  border-radius: var(--r-button);
-}
-
-.add-card:hover {
-  color: var(--text);
-  background: var(--fill-2);
-}
-
-/* The row over the three views. */
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
-}
-
-.view-tabs {
-  display: flex;
-  gap: 4px;
-  margin-right: auto;
-}
-
-.view-tabs a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  padding: 0 12px;
-  font-size: var(--size-control);
-  font-weight: 500;
-  color: var(--text-soft);
-  text-decoration: none;
-  border-radius: var(--r-nav);
-}
-
-.view-tabs a:hover,
-.view-tabs a[aria-current="page"] {
-  color: var(--text);
-  background: var(--fill-3);
-}
-
-.menu {
-  position: relative;
-}
-
-.menu > .btn[data-active="true"] {
-  color: var(--text);
-  background: var(--fill-3);
-}
-
-.menu-panel {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 10;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  gap: 16px;
-  width: 480px;
-  max-height: calc(100vh - 256px);
-  padding: 16px;
-  overflow-y: auto;
-  border-radius: var(--r-field);
-}
-
-.menu-panel fieldset {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-
-.menu-panel legend {
-  padding: 0 0 4px;
-  font-size: var(--size-small);
-  color: var(--text-dim);
-}
-
-.menu-panel label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 24px;
-  font-size: var(--size-control);
-  overflow-wrap: anywhere;
-}
-
-.menu-panel input {
-  accent-color: var(--accent);
-}
-
-/* "Blocked only" and Clear are no field: they take a row of their own. */
-.menu-panel > label,
-.menu-panel > .btn {
-  grid-column: 1 / -1;
-}
-
-.sort-menu {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--size-control);
-  color: var(--text-soft);
-}
-
-.sort-menu select {
-  height: 30px;
-  padding: 0 8px;
-  font: inherit;
-  color: var(--text);
-  background: var(--panel);
-  border: 1px solid transparent;
-  border-radius: var(--r-button);
-}
-
-.sort-menu select:hover {
-  border-color: var(--stroke-strong);
-}
-
-.updated {
-  font-size: var(--size-small);
-  color: var(--text-dim);
+  gap: var(--sp4);
 }
 
 .panel:has(> .table-wrap) {
-  padding: 8px 12px;
+  padding: 0;
 }
 
 .table-wrap {
@@ -517,40 +519,18 @@
 }
 
 .task-table {
-  width: 100%;
-  min-width: 660px;
-  border-collapse: collapse;
-  font-size: var(--size-control);
-  text-align: left;
-}
-
-.task-table th,
-.task-table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: middle;
+  min-width: 860px;
 }
 
 .task-table th {
-  text-align: left;
-}
-
-.task-table th button {
-  padding: 0;
-  font: inherit;
-  font-size: var(--size-small);
-  font-weight: 500;
-  color: var(--text-dim);
   white-space: nowrap;
-  background: none;
-  border: 0;
 }
 
 /* The arrow's room is kept, so no column moves when the sort does. */
 .task-table th button::after {
-  content: "" / "";
   display: inline-block;
   width: 12px;
+  content: "" / "";
 }
 
 .task-table th[aria-sort="ascending"] button::after {
@@ -579,41 +559,11 @@
 }
 
 .task-table .cell-figure {
+  font-family: var(--font-mono);
+  font-size: var(--size-small);
   font-variant-numeric: tabular-nums;
 }
 
 .task-table .cell-none {
-  color: var(--text-dim);
-}
-
-.task-table tbody tr:hover {
-  background: var(--fill-1);
-}
-
-.card[data-readonly] {
-  cursor: default;
-}
-
-.card-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-/* A label is read whole; one that is too long ends in dots. */
-.task-table .card-labels li {
-  max-width: 160px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.card-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.card-link:hover {
-  text-decoration: underline;
+  color: var(--dim);
 }

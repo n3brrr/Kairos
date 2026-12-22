@@ -118,20 +118,3 @@
   margin: 0;
   color: var(--amber);
 }
-
-/* A wrong password: the card shakes once. Reduced motion shortens it to nothing. */
-.shake {
-  animation: shake var(--slow) var(--ease);
-}
-
-@keyframes shake {
-  20%,
-  60% {
-    translate: -6px 0;
-  }
-
-  40%,
-  80% {
-    translate: 6px 0;
-  }
-}

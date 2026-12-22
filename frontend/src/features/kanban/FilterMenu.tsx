@@ -93,7 +93,7 @@ export function FilterMenu({
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape from anywhere inside closes it.
     <div
       ref={menu}
-      className="menu"
+      className="filter-menu"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !open) return;
         setOpen(false);
@@ -108,7 +108,7 @@ export function FilterMenu({
       <button
         ref={button}
         type="button"
-        className="btn ghost small"
+        className="btn sm"
         aria-expanded={open}
         aria-controls={panel}
         data-active={count > 0}
@@ -125,7 +125,7 @@ export function FilterMenu({
                 <fieldset key={field}>
                   <legend>{words[field]}</legend>
                   {choices.map(({ value, label }) => (
-                    <label key={value}>
+                    <label key={value} className="toggle">
                       <input
                         type="checkbox"
                         checked={(filter[field] as readonly string[]).includes(value)}
@@ -138,7 +138,7 @@ export function FilterMenu({
               )
             );
           })}
-          <label>
+          <label className="toggle">
             <input
               type="checkbox"
               checked={filter.blocked}
@@ -149,7 +149,7 @@ export function FilterMenu({
           {count > 0 && (
             <button
               type="button"
-              className="btn ghost small"
+              className="btn ghost sm"
               onClick={() => {
                 // This button leaves with the filter: the focus must not leave the menu with it.
                 button.current?.focus();

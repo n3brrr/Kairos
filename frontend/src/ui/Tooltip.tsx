@@ -25,7 +25,11 @@ export function Tooltip({
 
   const cut = () => {
     const target = host.current?.firstElementChild;
-    return !!target && target.scrollWidth > target.clientWidth;
+    // Clamped lines are cut in height; a pixel of it is only rounding.
+    return (
+      !!target &&
+      (target.scrollWidth > target.clientWidth || target.scrollHeight > target.clientHeight + 1)
+    );
   };
   const arm = () => {
     clearTimeout(timer.current);
@@ -49,6 +53,7 @@ export function Tooltip({
       data-tip={text}
       onPointerEnter={arm}
       onPointerLeave={disarm}
+      onPointerDown={disarm}
       onFocus={arm}
       onBlur={disarm}
       onKeyDown={(event) => event.key === "Escape" && disarm()}

@@ -1,30 +1,22 @@
-import { Link } from "wouter";
-import { toSearch, VIEWS, type ViewState } from "../../lib/boardView";
-import { projectPath } from "../../lib/paths";
+import type { CSSProperties } from "react";
+import { VIEWS, type ViewState } from "../../lib/boardView";
 import { messages } from "../../messages";
-import { Icon } from "../../ui/Icon";
 
 const { views } = messages.kanban;
-const ICONS = { board: "kanban", table: "list", agents: "agents" } as const;
+type View = ViewState["view"];
 
-/** Board, Table or By agent: a link each, so the address holds the choice. */
-export function ViewTabs({ projectId, state }: { projectId: string; state: ViewState }) {
+/** Board, Table or By agent. The marker is as wide as one button and slides to the pressed one. */
+export function ViewTabs({ view, onChange }: { view: View; onChange: (view: View) => void }) {
+  const place = { "--at": VIEWS.indexOf(view), "--of": VIEWS.length } as CSSProperties;
   return (
-    <nav className="view-tabs" aria-label={views.label}>
-      {VIEWS.map((view) => {
-        const search = toSearch({ ...state, view });
-        return (
-          <Link
-            key={view}
-            href={`${projectPath(projectId)}${search ? `?${search}` : ""}`}
-            replace
-            aria-current={view === state.view ? "page" : undefined}
-          >
-            <Icon name={ICONS[view]} size={14} />
-            {views[view]}
-          </Link>
-        );
-      })}
-    </nav>
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset is for form fields.
+    <div className="view-tabs" role="group" aria-label={views.label}>
+      <span className="marker" style={place} aria-hidden="true" />
+      {VIEWS.map((one) => (
+        <button key={one} type="button" aria-pressed={one === view} onClick={() => onChange(one)}>
+          {views[one]}
+        </button>
+      ))}
+    </div>
   );
 }

@@ -2,7 +2,6 @@ import type { ApiProblem } from "../../api/problem";
 import type { components } from "../../api/schema";
 import { shortId } from "../../lib/format";
 import { messages } from "../../messages";
-import { Icon } from "../../ui/Icon";
 
 type Status = components["schemas"]["Status"];
 
@@ -25,10 +24,7 @@ export function RefusalBar({
   onDismiss: () => void;
 }) {
   return (
-    <div role="alert" className="refusal surface">
-      <span className="refusal-icon">
-        <Icon name="alert" size={16} stroke={2.2} />
-      </span>
+    <div role="alert" className="refusal banner">
       <div className="refusal-text">
         <strong>{kanban.wentBack(shortId(taskId), status)}</strong>
         <span>{problem.code === "stale" ? kanban.changedMeanwhile : problem.message}</span>
@@ -40,11 +36,11 @@ export function RefusalBar({
       </div>
       <div className="refusal-actions">
         {onOverride && (
-          <button type="button" className="btn small" onClick={onOverride}>
+          <button type="button" className="btn sm" onClick={onOverride}>
             {kanban.moveAnyway}
           </button>
         )}
-        <button type="button" className="btn small ghost" onClick={onDismiss}>
+        <button type="button" className="btn sm ghost" onClick={onDismiss}>
           {kanban.dismiss}
         </button>
       </div>
