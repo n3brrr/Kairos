@@ -89,6 +89,46 @@ it("counts a lock down, with the button off until it ends", async () => {
   }
 });
 
+it("never shows a wrong wait, however long the page was open before", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const shown = new Set<string>();
+  const watch = new MutationObserver(() => {
+    const wait = document.body.textContent?.match(/Try again in [^.]+\./)?.[0];
+    if (wait) shown.add(wait);
+  });
+  try {
+    mockFetch({
+      ...EMPTY_BOARD,
+      "GET /api/session": { status: 401, json: NOT_LOGGED },
+      "POST /api/session": {
+        status: 429,
+        json: { code: "locked", message: "Too many failed attempts." },
+        headers: { "Retry-After": "30" },
+      },
+    });
+    renderApp("/");
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const password = await screen.findByLabelText(messages.login.password);
+    await act(() => vi.advanceTimersByTimeAsync(600_000));
+    watch.observe(document.body, { childList: true, subtree: true, characterData: true });
+    await user.type(password, "nope");
+    const submit = screen.getByRole("button", { name: messages.login.submit });
+    await user.click(submit);
+    await screen.findByRole("alert");
+    // The computer slept: the clock is past the end of the lock before the next tick.
+    vi.setSystemTime(Date.now() + 3_600_000);
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(submit).toBeEnabled();
+    // 30 s, or 29 s if a tick passed on a slow machine; never the ten minutes the page was open.
+    expect(shown.size).toBeGreaterThan(0);
+    for (const wait of shown) expect(wait).toMatch(/^Try again in (30|29) s\.$/);
+  } finally {
+    watch.disconnect();
+    vi.useRealTimers();
+  }
+});
+
 it.each([
   [45, "Too many attempts. Try again in 45 s."],
   [60, "Too many attempts. Try again in 1 min 0 s."],

@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -291,3 +292,19 @@ def test_an_orchestrator_cannot_hand_out_a_longer_queue_than_its_own():
     assert isinstance(decide_register_agent(OWN_ACTOR, fits, own), Created)
     assert _code(decide_register_agent(OWN_ACTOR, too_long, own)) is RejectionCode.OUT_OF_SCOPE
     assert isinstance(decide_register_agent(OWNER, too_long), Created)  # the owner is not capped
+
+
+@pytest.mark.parametrize("agent_id", ["owner", "system"])
+def test_nobody_registers_a_reserved_id(agent_id: str):
+    profile = replace(PROFILE, id=agent_id)
+    for actor, registrar in (
+        (OWNER, None),
+        (
+            ACTORS[ActorKind.ORCHESTRATOR],
+            AgentProfile("o1", ActorKind.ORCHESTRATOR, frozenset({"bug"}), frozenset({"p1"})),
+        ),
+    ):
+        refusal = decide_register_agent(actor, profile, registrar)
+        assert isinstance(refusal, Rejected)
+        assert refusal.code is RejectionCode.FIELD_NOT_ALLOWED
+        assert refusal.message == "That agent id is reserved."

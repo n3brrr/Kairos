@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
 
+from kairos.adapters.db.engine import read_connection
 from kairos.adapters.runtime import Clock, NewId
 from kairos.domain.actor import Actor
 from kairos.domain.decision import Rejected, RejectionCode
@@ -112,7 +113,7 @@ class TokenService:
     def list_tokens(self, actor: Actor) -> list[AgentToken] | Rejected:
         if (refusal := decide_list_tokens(actor)) is not None:
             return refusal
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             return TokenRepository(conn).list_all()
 
     def authenticate(self, bearer: str) -> Actor | None:
@@ -121,7 +122,7 @@ class TokenService:
         if not well_formed(bearer):
             return None
         now = self._clock()
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             token = TokenRepository(conn).get_by_hash(_digest(bearer))
             if token is None or token.revoked_at is not None:
                 return None

@@ -1,4 +1,12 @@
-import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  useEffect,
+  useId,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { ApiProblem } from "../../api/problem";
 import { useSession } from "../../api/session";
 import { messages } from "../../messages";
@@ -19,14 +27,14 @@ function messageFor(error: unknown): string {
 
 /** The whole seconds left until `until`, counting down; 0 once there or with no lock. */
 function useSecondsUntil(until: number | null): number {
-  const [now, setNow] = useState(() => Date.now());
+  // The tick only asks for a new render: the clock is read there, so no frame shows an old "now".
+  const [, tick] = useReducer((count: number) => count + 1, 0);
   useEffect(() => {
     if (until === null) return;
-    setNow(Date.now());
-    const tick = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(tick);
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
   }, [until]);
-  return until === null ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
+  return until === null ? 0 : Math.max(0, Math.ceil((until - Date.now()) / 1000));
 }
 
 export function LoginPage() {

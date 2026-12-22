@@ -176,3 +176,13 @@ def test_an_agent_sees_only_the_epics_of_its_projects(api: Api, project: str):
     queries = api.app.state.registry_queries
     assert [e.id for e in queries.list_epics(Actor(ActorKind.AGENT, "a1"))] == ["mine"]
     assert queries.list_epics(Actor(ActorKind.AGENT, "nobody")) == []
+
+
+@pytest.mark.parametrize("agent_id", ["owner", "system"])
+def test_a_reserved_agent_id_is_refused_and_nothing_is_registered(
+    api: Api, project: str, agent_id: str
+):
+    refused = api.post("/api/agents", {**AGENT, "id": agent_id})
+    assert refused.status_code == 422
+    assert refused.json()["code"] == "field_not_allowed"
+    assert api.get("/api/agents").json() == []

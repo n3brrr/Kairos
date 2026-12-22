@@ -60,7 +60,7 @@ def decide_move_task(
 
     `expected` is the status the mover saw: when the task has left it, nothing else is looked at.
     """
-    if expected is not None and expected is not task.status:
+    if expected is not None and expected != task.status:
         return Rejected(RejectionCode.STALE, f"The task is now in {task.status.value}; reload.")
     decision = decide_transition(
         task, actor, target, ctx, reason=reason, override_reason=override_reason
