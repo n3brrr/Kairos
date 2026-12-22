@@ -14,6 +14,9 @@ from kairos.domain.events import Event, EventType
 from kairos.domain.model import is_blank
 from kairos.domain.status import ProjectStatus
 
+_RESERVED_IDS = frozenset({"owner", "system"})
+"""Ids the history and the comments already use for someone who is not an agent."""
+
 
 @dataclass(frozen=True)
 class Project:
@@ -110,6 +113,13 @@ def decide_create_epic(
     return Created(epic, (event,))
 
 
+def refuse_reserved_id(agent_id: str) -> Rejected | None:
+    """Every way an agent gets a profile asks this first."""
+    if agent_id in _RESERVED_IDS:
+        return Rejected(RejectionCode.FIELD_NOT_ALLOWED, "That agent id is reserved.")
+    return None
+
+
 def decide_register_agent(
     actor: Actor,
     profile: AgentProfile,
@@ -125,6 +135,8 @@ def decide_register_agent(
         return Rejected(RejectionCode.NOT_PERMITTED, "Only the owner or the orchestrator.")
     if is_blank(profile.id):
         return Rejected(RejectionCode.EMPTY_TEXT, "An agent needs an id.")
+    if (reserved := refuse_reserved_id(profile.id)) is not None:
+        return reserved
     if profile.kind not in (ActorKind.AGENT, ActorKind.ORCHESTRATOR) or profile.queue_limit < 1:
         return Rejected(
             RejectionCode.FIELD_NOT_ALLOWED,

@@ -15,6 +15,7 @@ from typing import Literal
 
 from sqlalchemy import Engine
 
+from kairos.adapters.db.engine import read_connection
 from kairos.adapters.runtime import Clock, NewId
 from kairos.domain.actor import Actor, ActorKind
 from kairos.domain.auth import (
@@ -133,14 +134,14 @@ class AuthService:
             return self._record(uow, now, event)
 
     def owner_exists(self) -> bool:
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             return AuthRepository(conn).get_owner() is not None
 
     # --- logging in -----------------------------------------------------------------------
 
     def login(self, password: str) -> LoggedIn | LoginRefused:
         now = self._clock()
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             owner = AuthRepository(conn).get_owner()
         if owner is None:
             self._hasher.dummy_verify()  # the same work as a wrong password: no way to tell
@@ -192,7 +193,7 @@ class AuthService:
             return None
         id_hash = _digest(session_token)
         now = self._clock()
-        with self._engine.connect() as conn:
+        with read_connection(self._engine) as conn:
             row = AuthRepository(conn).get_session(id_hash)
         if row is None:
             return None
