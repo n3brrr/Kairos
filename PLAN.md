@@ -102,12 +102,11 @@ Plan Task 9: the four statistics as dot numerals, "Tasks by status" as one linke
 - [ ] Approving a cancellation uses the destructive button.
 - [ ] `python tools/check.py` exits `0` and `pnpm e2e` passes.
 
-## Redesign the UI, slice 5: task page, Agents, Others and cleanup
+## Redesign the UI, last step: delete the alias tokens and pin the rules
 - type: feature · priority: P0
 
-Plan Tasks 12 to 14. Slice 4 (Kanban) was not taken: the owner keeps the Kanban's present design (2026-12-22). If the owner has settled "Settle the task page's three differences from the mockup", follow that ruling here.
+Plan Task 14. Every screen already follows the Dashboard (ADR-0013, BOOT-069); this changes names and tests, not the look.
 
-- [ ] The task page, Agents and Others use the new components; the "Copy task id" menu item works; the secret still appears only in its panel (its existing test passes).
 - [ ] The alias tokens are deleted, and a test fails on any literal color, stray shadow, other radius, or timing outside the tokens in any `*.css`.
 - [ ] `docs/design/DESIGN-SYSTEM.md` says the migration is done.
 - [ ] `python tools/check.py` exits `0` and `pnpm e2e` passes.
