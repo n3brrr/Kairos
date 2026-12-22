@@ -63,6 +63,7 @@ def test_what_a_task_holds_does_not_change_the_size_of_an_answer(live: str, app:
     a1, o1 = issue(app, "a1"), issue(app, "o1")
     _attach(live, a1)
     first = _sizes(live, a1, o1)
+    app.state.tasks.update_fields(OWNER, "t1", {"description": "z" * 5000})
     for _ in range(8):
         _attach(live, a1)
     assert _sizes(live, a1, o1) == first
@@ -114,13 +115,15 @@ def test_a_summary_counts_the_evidence_and_the_open_steps(live: str, app: FastAP
     call(live, a1, "move_subtask", task_id="t1", subtask_id="s1", to="in_progress")
     call(live, a1, "move_subtask", task_id="t1", subtask_id="s1", to="in_review")
     tasks.move_subtask(OWNER, "t1", "s1", SubtaskStatus.DONE)
+    call(live, a1, "move_subtask", task_id="t1", subtask_id="s2", to="in_progress")
+    call(live, a1, "move_subtask", task_id="t1", subtask_id="s2", to="in_review")
     states = [s.status.value for s in app.state.queries.get_task(OWNER, "t1").subtasks]
-    assert states == ["cancelled", "done", "todo", "todo"]
+    assert states == ["cancelled", "done", "in_review", "todo"]
 
     [mine] = call(live, a1, "list_my_tasks").structured_content["result"]
     assert set(mine) == SUMMARY
     assert (mine["criteria_total"], mine["criteria_with_evidence"]) == (2, 1)
-    assert (mine["subtasks_total"], mine["subtasks_open"]) == (4, 2)
+    assert (mine["subtasks_total"], mine["subtasks_open"]) == (4, 1)  # what blocks review
     assert mine["blocked_by"] == ["t0"]
     assert call(live, a1, "get_context").structured_content["tasks"] == [mine]
     listed = call(live, issue(app, "o1"), "orchestrator_list_tasks", assignee="a1")

@@ -23,6 +23,6 @@ Each answer is built twice, as text and as `structured_content`. Whether the str
 
 ## Decided while building
 
-- `subtasks_open` leaves out the cancelled subtasks as well as the done ones. The spec says "not `done`", but the review gate treats a cancelled step as closed, so counting it would show work that nobody has to do.
+- `subtasks_open` counts the steps that still block a review (`SUBTASK_OPEN` in the domain: `todo` and `in_progress`), not every step that is "not `done`" as the spec says. An agent cannot move a step past `in_review`, so the spec's count would never reach zero for it.
 - `due_date` is not in the summary: no agent flow or skill reads it, which is the spec's own condition for keeping it.
 - The spec says `sync-plan` is unaffected. It is not: its step 3 copied the description and the criteria from `list_my_tasks`. It now calls `get_task` for each task it adds.

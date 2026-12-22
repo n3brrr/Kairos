@@ -8,10 +8,8 @@ from pydantic import BaseModel
 
 from kairos.domain.decision import Decision
 from kairos.domain.model import Priority, Task
-from kairos.domain.status import Status, SubtaskStatus
+from kairos.domain.status import SUBTASK_OPEN, Status
 from kairos.features.mcp.results import unwrap
-
-_CLOSED = frozenset({SubtaskStatus.DONE, SubtaskStatus.CANCELLED})
 
 
 class TaskReceipt(BaseModel):
@@ -22,6 +20,8 @@ class TaskReceipt(BaseModel):
 
 
 class TaskSummary(BaseModel):
+    """`subtasks_open` counts the steps that still keep the task from going to review."""
+
     id: str
     title: str
     type: str
@@ -57,5 +57,5 @@ def task_summary(task: Task) -> TaskSummary:
         criteria_total=len(task.criteria),
         criteria_with_evidence=sum(bool(c.evidence) for c in task.criteria),
         subtasks_total=len(task.subtasks),
-        subtasks_open=sum(s.status not in _CLOSED for s in task.subtasks),
+        subtasks_open=sum(s.status in SUBTASK_OPEN for s in task.subtasks),
     )

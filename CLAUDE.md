@@ -49,7 +49,7 @@ Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 
 One worker, the `builder` profile, carries the tasks: a session started with `python tools/kairos_agent.py start builder`. It works only on what the owner asks for.
 
-1. `get_context`. Resume the task in progress, if there is one; otherwise take the assigned `ready` task the owner means and `start_task` it.
+1. `get_context`. Resume the task in progress, if there is one (`get_task` gives its criteria); otherwise take the assigned `ready` task the owner means and `start_task` it.
 2. Branch and worktree as in "Git flow", with the task's id: `<type>/KAI-<n>-<slug>` (`feature` → `feat`, `bug` → `fix`, `chore` → `chore`, `research` → `docs`). A task created in the app has no `KAI` number: use the first 8 characters of its id.
 3. Do the work, test-first. Put what the owner should know in `comment_task` or the working notes; `request_access` if the task needs a project or type you lack.
 4. `attach_evidence` for every criterion (command output, a link), open the pull request, then `submit_for_review` with a summary that links it.
