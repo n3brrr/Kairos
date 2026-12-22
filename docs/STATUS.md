@@ -2,27 +2,28 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work. Keep it short: it is read on every resume. What each block built is in [`HISTORY.md`](HISTORY.md); deferred findings and accepted risks are in [`RISKS.md`](RISKS.md).
 
-**Last updated:** 2026-12-22 · **Phase:** stage 1, slice 6 (dogfood). Everything the code needed is in `main` (up to PR #95): the six slices, access requests, the working loop (`PLAN.md`, `sync-plan`), the session secret guard ([ADR-0010](adr/0010-guard-sessions-from-other-agents-access.md), [ADR-0011](adr/0011-guard-acts-not-mentions.md)) and the owner's first-day guide ([`FIRST-DAY.md`](FIRST-DAY.md)). Only the first day on the real board remains.
+**Last updated:** 2026-12-22 · **Open stage:** stage 1. **The goal of the project and the "Closes when" list of each stage are in [`ROADMAP.md`](ROADMAP.md). A stage closes strictly: nothing of stage 2 starts until every box of stage 1 is ticked with its evidence.**
 
 ## Where we are
 
-- The Kairos container (`kairos-kairos-1`, `127.0.0.1:8000`) was **stopped by the owner** on 2026-12-09 while testing; its data is intact in the `kairos-data` volume. Start it with `docker compose up -d --wait` (add `--build` to show the new UI). Whether its board is still empty has not been checked: step 1 of `FIRST-DAY.md` says to look before going on.
-- `builder-kairos` asked for a profile (types bug, chore, feature, research; no project, because `kairos` is not open yet) and waits for the owner's approval in "Needs you". A profile called `builder` already exists.
-- **UI redesign, top priority: the Dashboard is the design of the whole project** (the owner, 2026-12-22; [ADR-0013](adr/0013-dashboard-is-the-reference-design.md), [`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md)). When it and the mock differ, the Dashboard wins. The redesign is finished: every screen is in `main` (last, BOOT-069, PR #95; the Kanban keeps the layout the owner chose). BOOT-070 (PR #96) deletes the alias tokens and pins the rules in `design-rules.test.ts`, with no change of look.
-- Also in `main`: the [spec for compact MCP answers](superpowers/specs/2026-12-09-compact-mcp-answers-design.md) (no plan or code yet). `PLAN.md` holds the open work, with two backend optimizations first (BOOT-058, merged). The README shows a Dashboard screenshot (BOOT-064).
-- Token cost: the startup docs were the biggest fixed cost, so the long history and the deferred findings moved out of this file. A second step, not started, would make the MCP tools answer less (every write returns the whole task, and the list tools return every task with its evidence); it needs a spec and a plan.
+- The six slices of stage 1 and the UI redesign ([ADR-0013](adr/0013-dashboard-is-the-reference-design.md): the Dashboard as built is the reference) are in `main` (up to PR #96).
+- **In review, independent of each other:** BOOT-071 (PR #97, cheap reads that do not wait for a writer), BOOT-072 (PR #98, three small bugs), BOOT-074 (PR #99, compact MCP answers) and BOOT-073 (this goal and these stage gates).
+- **The first day is not done.** The orchestrator joined and the plan was synced as KAI-1 to KAI-6, but the owner said on 2026-12-22 that those tasks were only a rehearsal. No task has gone all the way to `Done`.
+- The real container (`kairos-kairos-1`, `127.0.0.1:8000`) is running and healthy, and its history check printed `OK: 42 events verified` on 2026-12-22. It still serves a build older than PR #95.
 
 ## Next (in order)
 
-1. The first day on the real board ([`FIRST-DAY.md`](FIRST-DAY.md)), with the owner: it is also the acceptance test of stage 1.
-2. Two backend optimizations, each its own PR (`PLAN.md`), and compact MCP answers (its spec is approved; the plan is next).
+1. **Owner:** merge the pull requests in review.
+2. BOOT-075, the last code planned for stage 1: status times and task saves cost what changed ([design](superpowers/specs/2026-12-22-status-times-and-saves-design.md), approved by the owner on 2026-12-22). It is built on PR #97, so it merges after it.
+3. **Owner:** update the real container, then the first day with a real task ([`FIRST-DAY.md`](FIRST-DAY.md)). The task is still to be chosen: a small one from `RISKS.md` would do.
+4. Tick the boxes of stage 1 in `ROADMAP.md` with their evidence. Only when the owner says it is closed does stage 2 start.
+
+- **Backups stay in stage 4** (the owner, 2026-12-22): Kairos is not stable enough for daily use yet, so nothing irreplaceable should live only on the board until then.
 
 ## Waiting on the owner
 
-- Merge PR #96 (BOOT-070, **Squash and merge**), then rebuild the container with `docker compose up -d --wait --build`.
-- The Dependabot pull requests #80 to #92 are open.
-- Approve the `builder-kairos` card in "Needs you", then run `python tools/kairos_agent.py start builder-kairos` in their own terminal.
-- Discard the proposal for **KAI-1** (the task page's three differences from the old mockup) when it reaches the Dashboard: the new design makes it moot.
+- The Dependabot pull requests #81, #84, #85 and #87 to #92: merge or close each.
+- In the app: discard the rehearsal proposals KAI-1 to KAI-6 (KAI-2 to KAI-4 are fixed by BOOT-072, the redesign made KAI-1 moot, KAI-5 and KAI-6 belong to stage 2), and decide on the `builder-kairos` request if it still waits (a profile called `builder` already exists).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 
 ## How to resume ("continúa por donde lo dejaste")

@@ -89,7 +89,7 @@ python tools/kairos_agent.py start builder
 
 Say to the builder:
 
-> En una rama aparte, escribe en `PLAN.md` el trabajo abierto: las tres decisiones de diseño de la página de tarea, los hallazgos aplazados de `docs/STATUS.md` que merezcan la pena y lo que falta de la etapa 2. Pocas tareas y pequeñas, cada una con criterios verificables. Luego usa la skill `sync-plan`.
+> En una rama aparte, revisa `PLAN.md`: deja solo trabajo de la etapa 1 (`docs/ROADMAP.md`), en pocas tareas pequeñas y con criterios verificables. Luego usa la skill `sync-plan`.
 
 Each entry gets an id (`KAI-1`, `KAI-2`…) and appears in the app as a proposal.
 
@@ -113,11 +113,11 @@ Choose a small one for this first run.
 
    It should print `OK`.
 
-**Stage 1 is done when this task is `Done`, its pull request is merged and the check prints `OK`.**
+**The first day is done when this task is `Done`, its pull request is merged and the check prints `OK`.** It must be a real task: a rehearsal does not count. Stage 1 closes when the rest of its list in [`ROADMAP.md`](ROADMAP.md) is ticked too.
 
 ## 7. Close the day
 
-- Tell a Claude session what got in your way. It goes into `docs/FEATURES.md`, and the stage is marked done in `docs/ROADMAP.md`.
+- Tell a Claude session what got in your way. It goes into `docs/FEATURES.md`, and the box of the first day is ticked in `docs/ROADMAP.md` with its evidence.
 - To stop Kairos: `docker compose down` (your data stays).
 
 ## If something goes wrong
