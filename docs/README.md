@@ -11,6 +11,7 @@ This folder is the **project's memory**: what to read to resume work without rel
 | [`HISTORY.md`](HISTORY.md) | What each block of work built, kept out of `STATUS.md`. | A bullet is added when a slice or point lands. |
 | [`RISKS.md`](RISKS.md) | Minor findings deferred from reviews and risks accepted for now. | A line is removed when it is fixed. |
 | [`FIRST-DAY.md`](FIRST-DAY.md) | The first day on the real board, step by step; the acceptance test of stage 1. | Changed when the first-day steps change. |
+| [`CONNECT.md`](CONNECT.md) | How an agent session connects over MCP: setup, errors and tool behaviour. | Changed when the connection steps or the tools change. |
 | [`bootstrap-tasks.md`](bootstrap-tasks.md) | Tasks until Kairos can track them itself. | Migrated into Kairos in stage 1, then kept as history. |
 | [`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md) | Look, components and motion of every screen, with its approved mock. | Changed in the same PR as the UI it describes. |
 | [`adr/`](adr/) | Architecture decisions and their reasons. | One ADR per decision. Accepted ones are not edited; they are superseded. |
