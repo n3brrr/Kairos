@@ -2,11 +2,12 @@
 
 > **Read this first.** If context was lost, this file says where we are. Rewrite it (do not append) when closing each block of work. Keep it short: it is read on every resume. What each block built is in [`HISTORY.md`](HISTORY.md); deferred findings and accepted risks are in [`RISKS.md`](RISKS.md).
 
-**Last updated:** 2026-12-23 · **Open stage:** stage 2, board and dashboard. **Stage 1 was closed by the owner on 2026-12-23.** The goal of the project and what closes each stage are in [`ROADMAP.md`](ROADMAP.md); nothing of stage 3 starts until every box of stage 2 is ticked with its evidence.
+**Last updated:** 2026-12-24 · **Open stage:** stage 2, board and dashboard. **Stage 1 was closed by the owner on 2026-12-23.** The goal of the project and what closes each stage are in [`ROADMAP.md`](ROADMAP.md); nothing of stage 3 starts until every box of stage 2 is ticked with its evidence.
 
 ## Where we are
 
 - Stage 1 is in `main` (up to PR #104) and the agents track Kairos's own work on the real board: KAI-7 went all the way, from `Ready` to `Done`, with its pull request merged.
+- After the close: the command guards also cover PowerShell and `CLAUDE.md` is shorter (BOOT-079, PR #114). The eight Dependabot updates open on 2026-12-24 (#106 to #113) are applied together in BOOT-080, waiting for the owner's merge.
 - The first design of stage 2 is approved: [a task that reads like a pull request, and a card that opens anywhere](superpowers/specs/2026-12-23-read-like-a-pr-design.md) (BOOT-078). The owner asked on 2026-12-23 to leave it **documented only for now**: no plan and no code until they say so.
 - The real container (`kairos-kairos-1`, `127.0.0.1:8000`) has the code of PR #102 and was stopped on 2026-12-23; `docker compose up -d --wait` starts it with its data.
 - **Backups stay in stage 4** (the owner, 2026-12-22): Kairos is not stable enough for daily use yet, so nothing irreplaceable should live only on the board until then.
@@ -19,6 +20,7 @@
 
 ## Waiting on the owner
 
+- Merge the BOOT-080 pull request; Dependabot's #106 to #113 are then redundant. Playwright 1.66 needs its browser once: `pnpm exec playwright install chromium` from `frontend/`.
 - In the app: decide on the `builder-kairos` request if it still waits (a profile called `builder` already exists).
 - Decide how agents finish tasks that have subtasks if the slice 2 rule is not what you want: subtasks are items with ids, and the carrier moves them among `todo`, `in_progress` and `in_review`; only the owner approves.
 

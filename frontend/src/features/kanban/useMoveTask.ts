@@ -16,8 +16,7 @@ export type MoveOptions = {
   expected?: Status;
 };
 export type MoveResult =
-  | { ok: true }
-  | { ok: false; problem: ApiProblem; canOverride: boolean; needsReason: boolean };
+  { ok: true } | { ok: false; problem: ApiProblem; canOverride: boolean; needsReason: boolean };
 
 type Move = MoveOptions & { taskId: string; to: Status };
 
