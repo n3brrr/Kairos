@@ -6,15 +6,15 @@
 
 ## Where we are
 
-- Stage 1 is in `main` (up to PR #103) and the agents track Kairos's own work on the real board: KAI-7 went all the way, from `Ready` to `Done`, with its pull request merged.
-- Nothing of stage 2 is designed, planned or built yet.
+- Stage 1 is in `main` (up to PR #104) and the agents track Kairos's own work on the real board: KAI-7 went all the way, from `Ready` to `Done`, with its pull request merged.
+- The first design of stage 2 is approved: [a task that reads like a pull request, and a card that opens anywhere](superpowers/specs/2026-12-23-read-like-a-pr-design.md) (BOOT-078). The owner asked on 2026-12-23 to leave it **documented only for now**: no plan and no code until they say so.
 - The real container (`kairos-kairos-1`, `127.0.0.1:8000`) has the code of PR #102 and was stopped on 2026-12-23; `docker compose up -d --wait` starts it with its data.
 - **Backups stay in stage 4** (the owner, 2026-12-22): Kairos is not stable enough for daily use yet, so nothing irreplaceable should live only on the board until then.
 
 ## Next (in order)
 
-1. Design, for the owner's approval, the two things that got in their way on the first day ([`FEATURES.md`](FEATURES.md)): a task that reads like a pull request, *What changed / Why / How it was tested* (IDEA-27), and a card that opens from anywhere on it (IDEA-28).
-2. Then a plan, the tasks on the board, and the code.
+1. **Owner:** say when to start that design. It covers the two things that got in their way on the first day ([`FEATURES.md`](FEATURES.md)): a task that reads like a pull request, *What changed / Why / How it was tested* (IDEA-27), and a card that opens from anywhere on it (IDEA-28).
+2. Then a plan, the tasks on the board, and the code: the card first, then the deliveries.
 3. The rest of stage 2 in `ROADMAP.md`. `PLAN.md` already holds two entries for it, without an id because their rehearsal copies were cancelled on the board: the filter by subtask progress and how live updates reach the page.
 
 ## Waiting on the owner
