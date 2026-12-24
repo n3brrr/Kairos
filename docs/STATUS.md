@@ -24,7 +24,7 @@
 
 ## How to resume ("continúa por donde lo dejaste")
 
-Default execution mode is **native**: Claude does the tasks itself with `superpowers:executing-plans`, then an independent review of the branch (the `reviewer` agent, once per slice). Subagent-driven only if the owner asks.
+Default execution mode is **native**: Claude does the tasks itself with `executing-plans` (the owner's user-level skill), then an independent review of the branch (the `reviewer` agent, once per slice). Subagent-driven only if the owner asks.
 
 1. Read this file, then `CLAUDE.md`. Open the current plan in `docs/superpowers/plans/` only when you work on it. Open `RISKS.md` only before touching an area it lists.
 2. Run `gh pr list` to see what the owner merged. Start every new task from `origin/main` in its own worktree (`git worktree add ../Kairos-wt/<ID> -b <branch> origin/main`). Check `git worktree list` first: the next free `BOOT-` number is the highest one in the branches plus one. Push with `git push -u origin <branch>`.
