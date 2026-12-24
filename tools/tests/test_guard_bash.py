@@ -41,6 +41,11 @@ HOOK = Path(__file__).resolve().parents[1] / "hooks" / "guard_bash.py"
         "docker-compose down -v",
         "git status\ngit push --force",
         "docker volume prune -f",
+        # PowerShell spellings
+        "Set-Location D:\\repo; git push origin main",
+        "& git push --force",
+        "git add .; git commit -m x",
+        "if ($?) { npm install }",
     ],
 )
 def test_blocks_destructive_commands(cmd):

@@ -9,7 +9,7 @@ description: Rewrite docs/STATUS.md when a block of work closes. Use at the end 
 
 1. Read the current file and `git log --oneline -10`, `git status` and `gh pr list` so the facts are real, not remembered.
 2. Rewrite these sections, keeping them short:
-   - **Last updated** (today's date) and **Phase**.
+   - **Last updated** (today's date) and **Open stage**.
    - **Where we are:** what exists in `main`, which branches and PRs are open, what is running.
    - **Next (in order):** the concrete next steps.
    - **Waiting on the owner:** merges, approvals and decisions only the owner can make.

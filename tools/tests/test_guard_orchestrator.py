@@ -187,3 +187,13 @@ def test_the_hook_exits_0_for_the_session():
 @pytest.mark.parametrize("stdin", ["", "not json", "[]", "null", '"text"', "{"])
 def test_the_hook_never_breaks_a_session_on_unreadable_input(stdin: str):
     assert _run(stdin).returncode == 0
+
+
+def test_a_subagent_is_denied_a_powershell_command_that_reaches_for_the_token():
+    payload = {
+        "agent_id": "x",
+        "tool_name": "PowerShell",
+        "tool_input": {"command": "echo $env:KAIROS_TOKEN"},
+    }
+    result = _run(json.dumps(payload))
+    assert result.returncode == 2
