@@ -1,4 +1,4 @@
-"""PreToolUse hook for Bash: blocks commands the project forbids.
+"""PreToolUse hook for Bash and PowerShell: blocks commands the project forbids.
 
 Reads the hook JSON on stdin (`tool_input.command`). When a command is blocked it prints the
 reason to stderr and exits 2, which makes Claude Code refuse the call and show the reason.
@@ -34,9 +34,9 @@ def _segments(command: str) -> list[list[str]]:
 
 
 def _words(segment: list[str]) -> list[str]:
-    """The segment without leading `VAR=value` assignments."""
+    """The segment without leading `VAR=value` assignments or block braces."""
     index = 0
-    while index < len(segment) and _ENV_ASSIGNMENT.match(segment[index]):
+    while index < len(segment) and (segment[index] == "{" or _ENV_ASSIGNMENT.match(segment[index])):
         index += 1
     return segment[index:]
 

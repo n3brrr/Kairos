@@ -5,8 +5,8 @@ subagent and leaves it out of the session's own calls (also when the session run
 `claude --agent orchestrator`, which only adds `agent_type`). So the rule keys on `agent_id`:
 
 - a subagent calling `mcp__kairos*__orchestrator_*` is denied;
-- a subagent's Bash that names `KAIROS_TOKEN` (or `KAIROS_TOKEN_*`) or calls the `/mcp` endpoint
-  of a URL is denied.
+- a subagent's Bash or PowerShell command that names
+  `KAIROS_TOKEN` (or `KAIROS_TOKEN_*`) or calls the `/mcp` endpoint of a URL is denied.
 
 This stops mistakes and prompt injection, not a determined caller: the server decides who a
 caller is from its token (golden rule 1). Denying prints the reason to stderr and exits 2, like
@@ -47,7 +47,7 @@ def decide(payload: dict[str, Any]) -> str | None:
         return None
     if _ORCHESTRATOR_TOOL.match(tool):
         return "orchestrator tools belong to the orchestrator session, not to its subagents"
-    if tool == "Bash":
+    if tool in ("Bash", "PowerShell"):
         tool_input = payload.get("tool_input")
         if isinstance(tool_input, dict):
             return _bash_reason(tool_input.get("command"))  # pyright: ignore[reportUnknownMemberType]

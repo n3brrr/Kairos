@@ -72,6 +72,17 @@ def test_settings_hooks_point_at_existing_scripts():
         assert script and (ROOT / script.group(0)).is_file(), command
 
 
+def test_the_command_guard_runs_before_both_shells():
+    settings = json.loads((CLAUDE / "settings.json").read_text(encoding="utf-8"))
+    (group,) = [
+        group
+        for group in settings["hooks"]["PreToolUse"]
+        if any("guard_bash.py" in hook["command"] for hook in group["hooks"])
+    ]
+    for tool in ("Bash", "PowerShell"):
+        assert re.fullmatch(group["matcher"], tool), tool
+
+
 def test_the_orchestrator_guard_runs_before_kairos_tools_and_bash():
     settings = json.loads((CLAUDE / "settings.json").read_text(encoding="utf-8"))
     groups = [
@@ -83,6 +94,7 @@ def test_the_orchestrator_guard_runs_before_kairos_tools_and_bash():
     matcher = groups[0]["matcher"]
     for tool in (
         "Bash",
+        "PowerShell",
         "mcp__kairos__orchestrator_assign_task",
         "mcp__kairos_reviewer__orchestrator_assign_task",
     ):
