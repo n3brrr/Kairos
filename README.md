@@ -132,7 +132,7 @@ export KAIROS_ALLOWED_ORIGINS='["http://localhost:8000", "http://127.0.0.1:8000"
 
 ### Demo board
 
-To look at the UI without touching real data, seed a scratch folder and run the backend on port 8001, so nothing can reach the container on 8000:
+To run the Playwright scenarios, `python tools/e2e.py` does everything below by itself and cleans up. To look at the UI without touching real data, seed a scratch folder and run the backend on port 8001, so nothing can reach the container on 8000:
 
 ```bash
 export DEMO=/path/to/a/new/empty/folder
@@ -178,13 +178,14 @@ Python runs through `uv` and JavaScript/TypeScript through `pnpm` only (never `p
 | `pnpm test` | `frontend/` | Vitest. |
 | `pnpm lint` | `frontend/` | Biome. |
 | `pnpm typecheck` | `frontend/` | `tsc --noEmit`. |
+| `python tools/e2e.py` | repo root | **The single e2e command**: seeds a demo in a new temporary folder, starts both servers on free ports, runs `pnpm e2e` and stops everything. It never touches the real container or its data. Exit `0` passed, `1` a scenario failed, `2` the demo did not start or the browser is missing. |
 | `pnpm e2e` | `frontend/` | Playwright scenarios with screenshots against a running demo (see [Demo board](#demo-board)). Needs the browser once: `pnpm exec playwright install chromium`. |
 
 ## Quality and tests
 
 - **Domain tests are table-driven and property-based.** The transition policy is checked for every (status, status, actor kind) combination against a hand-written copy of the design. A stateful [Hypothesis](https://hypothesis.readthedocs.io/) model plays the use cases and checks the invariants after every step.
 - **Backend:** `pytest` over the domain, persistence, auth and REST layers; `pyright` in strict mode; `ruff` for lint and format.
-- **Frontend:** Vitest with Testing Library; Biome for lint and format; `tsc` for types. Playwright scenarios (`pnpm e2e`) drive the real app against a demo board and save a screenshot per step; they are not part of `check`.
+- **Frontend:** Vitest with Testing Library; Biome for lint and format; `tsc` for types. Playwright scenarios (`python tools/e2e.py`) drive the real app against a demo board and save a screenshot per step; they are not part of `check`.
 - **Contracts:** `gen_api_types.py --check` fails when the generated TypeScript types differ from the OpenAPI schema.
 - **Repository tooling:** the Claude Code hooks and the `.claude/` configuration have their own tests.
 - **CI:** a GitHub Actions workflow runs every step of `python tools/check.py`, shared among parallel jobs that the required `check` job waits for, and a Docker smoke test (build, start, health check) on every pull request.

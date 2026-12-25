@@ -10,6 +10,7 @@
 - After the close: the command guards also cover PowerShell and `CLAUDE.md` is shorter (BOOT-079, PR #114). The eight Dependabot updates open on 2026-12-24 (#106 to #113) are applied together in BOOT-080, waiting for the owner's merge.
 - The first design of stage 2 is approved: [a task that reads like a pull request, and a card that opens anywhere](superpowers/specs/2026-12-23-read-like-a-pr-design.md) (BOOT-078). The owner asked on 2026-12-23 to leave it **documented only for now**: no plan and no code until they say so.
 - The real container (`kairos-kairos-1`, `127.0.0.1:8000`) has the code of PR #102 and was stopped on 2026-12-23; `docker compose up -d --wait` starts it with its data.
+- `python tools/e2e.py` runs the Playwright scenarios on a throwaway demo with one command (BOOT-081). It is not in CI yet.
 - **Backups stay in stage 4** (the owner, 2026-12-22): Kairos is not stable enough for daily use yet, so nothing irreplaceable should live only on the board until then.
 
 ## Next (in order)
