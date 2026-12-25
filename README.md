@@ -164,7 +164,7 @@ Python runs through `uv` and JavaScript/TypeScript through `pnpm` only (never `p
 
 | Command | From | Description |
 |---|---|---|
-| `python tools/check.py` | repo root | The single verification: format, lint, types and tests for backend, tools and frontend, the contract drift check and the frontend build. Runs every step and exits `1` if any fails. |
+| `python tools/check.py` | repo root | The single verification: format, lint, types and tests for backend, tools and frontend, the contract drift check and the frontend build. Runs every step and exits `1` if any fails. `--only NAME...` runs just those steps. |
 | `uv run pytest -q` | `backend/` | Backend tests. |
 | `uv run ruff check --config pyproject.toml . ../tools` | `backend/` | Python lint, including `tools/`. Use `ruff format` to format. |
 | `uv run pyright` | `backend/` | Strict type check. |
@@ -188,7 +188,7 @@ Python runs through `uv` and JavaScript/TypeScript through `pnpm` only (never `p
 - **Frontend:** Vitest with Testing Library; Biome for lint and format; `tsc` for types. Playwright scenarios (`python tools/e2e.py`) drive the real app against a demo board and save a screenshot per step; they are not part of `check`.
 - **Contracts:** `gen_api_types.py --check` fails when the generated TypeScript types differ from the OpenAPI schema.
 - **Repository tooling:** the Claude Code hooks and the `.claude/` configuration have their own tests.
-- **CI:** a GitHub Actions workflow runs `python tools/check.py` and a Docker smoke test (build, start, health check) on every pull request.
+- **CI:** a GitHub Actions workflow runs every step of `python tools/check.py`, shared among parallel jobs that the required `check` job waits for, and a Docker smoke test (build, start, health check) on every pull request.
 
 ## Deployment
 

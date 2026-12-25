@@ -1,7 +1,8 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from check import Step, StepResult, build_steps, run_steps, summarize
+import pytest
+from check import Step, StepResult, build_steps, main, run_steps, summarize
 
 ROOT = Path("/repo")
 
@@ -51,3 +52,23 @@ def test_build_steps_cover_backend_frontend_and_contracts():
         "frontend:test",
         "frontend:build",
     ]
+
+
+def test_only_runs_the_named_steps():
+    ran: list[list[str]] = []
+
+    def run(argv: list[str], **_: object) -> SimpleNamespace:
+        ran.append(argv)
+        return SimpleNamespace(returncode=0)
+
+    assert main(["--only", "frontend:lint", "contracts"], runner=run) == 0
+    assert [argv[-1] for argv in ran] == ["--check", "lint"]
+    ran.clear()
+    assert main([], runner=run) == 0
+    assert len(ran) == len(build_steps(ROOT))
+
+
+def test_only_refuses_a_name_that_does_not_exist():
+    with pytest.raises(SystemExit) as stopped:
+        main(["--only", "backend:tset"])
+    assert stopped.value.code == 2
