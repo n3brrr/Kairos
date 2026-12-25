@@ -25,7 +25,7 @@ Commands (Python via `uv`, JavaScript/TypeScript via `pnpm` only):
 
 | Command | From | What it does |
 |---|---|---|
-| `python tools/check.py` | repo root | **The single `check`**: format, lint, types and tests for backend, tools and frontend, the contract drift check and the frontend build. Runs every step and exits `1` if any fails. |
+| `python tools/check.py` | repo root | **The single `check`**: format, lint, types and tests for backend, tools and frontend, the contract drift check and the frontend build. Runs every step and exits `1` if any fails. `--only NAME...` runs just those steps (CI shares them among parallel jobs). |
 | `uv run pytest -q` | `backend/` | Backend tests. |
 | `uv run ruff check --config pyproject.toml . ../tools` | `backend/` | Python lint (also covers `tools/`). Use `ruff format` to format. |
 | `uv run pyright` | `backend/` | Strict type check. |

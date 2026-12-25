@@ -1,13 +1,15 @@
 """Single `check` command: runs every verification and fails if any step fails.
 
 Run: `python tools/check.py` (standard library only). Every step runs, even after a failure,
-so one run shows everything that is broken.
+so one run shows everything that is broken. `--only NAME...` runs just those steps: CI uses it to
+share the steps among parallel jobs.
 """
 
+import argparse
 import shutil
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -75,9 +77,13 @@ def summarize(results: list[StepResult]) -> tuple[str, int]:
     return "\n".join(lines), 0 if all(r.returncode == 0 for r in results) else 1
 
 
-def main() -> int:
-    root = Path(__file__).resolve().parent.parent
-    text, code = summarize(run_steps(build_steps(root)))
+def main(argv: Sequence[str] | None = None, *, runner: Callable[..., Any] = subprocess.run) -> int:
+    steps = build_steps(Path(__file__).resolve().parent.parent)
+    parser = argparse.ArgumentParser(description="Run every verification of the repo.")
+    names = [step.name for step in steps]
+    parser.add_argument("--only", nargs="+", choices=names, metavar="NAME", default=names)
+    only = parser.parse_args(argv).only
+    text, code = summarize(run_steps([s for s in steps if s.name in only], runner))
     print(f"\n{text}\n\ncheck: {'OK' if code == 0 else 'FAILED'}")
     return code
 

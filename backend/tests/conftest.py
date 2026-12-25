@@ -1,4 +1,5 @@
 import shutil
+import zlib
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -10,6 +11,29 @@ from kairos.adapters.db.engine import make_engine
 from kairos.adapters.db.migrate import upgrade
 from kairos.config import Settings
 from kairos.main import create_app
+
+# --- shards --------------------------------------------------------------------------------
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption("--shard", metavar="K/N", help="run only part K of N (CI runs them all)")
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Keep the tests of one shard. The id decides, so no test can fall between two shards."""
+    shard: str | None = config.getoption("--shard")
+    if shard is None:
+        return
+    part, total = (int(number) for number in shard.split("/"))
+    if not 1 <= part <= total:
+        raise pytest.UsageError(f"--shard {shard}: K must be between 1 and N")
+    mine: list[pytest.Item] = []
+    others: list[pytest.Item] = []
+    for item in items:
+        chosen = zlib.crc32(item.nodeid.encode()) % total == part - 1
+        (mine if chosen else others).append(item)
+    config.hook.pytest_deselected(items=others)
+    items[:] = mine
 
 
 @pytest.fixture
