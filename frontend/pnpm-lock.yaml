@@ -173,8 +173,8 @@ importers:
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource/departure-mono':
-        specifier: ^5.2.2
-        version: 5.2.2
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/jetbrains-mono':
         specifier: ^5.3.1
         version: 5.3.1
@@ -843,8 +843,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/departure-mono@5.2.2':
-    resolution: {integrity: sha512-P0rjcBES8Z8PoARaNOaIEc68ReTV+7Ed7qOOhrA0zlKLuVlRONzLKxV0Q1zjS+TjJXSON+OQtOBoEmKYbS/e7g==}
+  '@fontsource/departure-mono@6.0.0':
+    resolution: {integrity: sha512-H6id4YtxGNuz7ancx7iCdxi25M8DI4j46F6fy/d3UYDkHxhmXJ9x1JmKcylO7rW3tVeT9gNrOWlXxH78VmVx4A==}
 
   '@fontsource/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
@@ -3341,7 +3341,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource/departure-mono@5.2.2': {}
+  '@fontsource/departure-mono@6.0.0': {}
 
   '@fontsource/jetbrains-mono@5.3.1': {}
 
